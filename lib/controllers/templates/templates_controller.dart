@@ -142,7 +142,7 @@ class TemplatesController extends GetxController {
     if (selectedTypeIndex.value == typeIndex && apiCategories.isNotEmpty) {
       final idx = apiCategories.indexWhere((c) => c.id == categoryId);
       if (idx >= 0) {
-        selectedCategoryIndex.value = idx;
+        onCategoryChanged(idx);
         return;
       }
     }

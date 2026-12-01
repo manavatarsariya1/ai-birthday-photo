@@ -398,6 +398,11 @@ class HomeController extends GetxController {
 
   void onViewAllTemplatesTap() {
     LogEventManager.logEvent('home_view_all_templates_click');
+    final templatesCtrl = Get.isRegistered<TemplatesController>()
+        ? Get.find<TemplatesController>()
+        : Get.put(TemplatesController());
+    templatesCtrl.onTypeChanged(0);
+    templatesCtrl.resetToFirstCategory();
     selectedTabIndex.value = 1;
   }
 
