@@ -15,7 +15,7 @@ bool isLiveMode    = false;
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
 
 // Navigation Transition
-const Transition appDefaultTransition = Transition.rightToLeft;
+const Transition appDefaultTransition = Transition.noTransition;
 
 /// Standard static constants class
 class AppConstant {
@@ -28,3 +28,8 @@ class AppConstant {
   static const String appStoreUrl =
       'https://apps.apple.com/app/id0000000000';
 }
+
+const String appShareLink =
+    'https://play.google.com/store/apps/details?id=com.aibirthdayphoto.ai_birthday_photo';
+const String appShareMessage =
+    'Check out AI Birthday Photo & Video! Create stunning birthday photos, videos & cards:\n$appShareLink';

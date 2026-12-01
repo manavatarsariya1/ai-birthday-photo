@@ -9,6 +9,8 @@ import '../../data/models/templates_api_model.dart';
 import '../../services/api_service.dart';
 
 class AnniversaryController extends GetxController {
+  static List<TemplateCategoryModel> _cachedCategories = [];
+
   final RxInt selectedCategoryIndex = 0.obs;
   final ScrollController categoryScrollController = ScrollController();
   final RxBool isLoading = false.obs;
@@ -27,8 +29,19 @@ class AnniversaryController extends GetxController {
     fetchAnniversaryTemplates();
   }
 
-  Future<void> fetchAnniversaryTemplates() async {
-    isLoading.value = true;
+  Future<void> fetchAnniversaryTemplates({bool forceRefresh = false}) async {
+    if (!forceRefresh && _cachedCategories.isNotEmpty) {
+      categories.assignAll(_cachedCategories);
+      isLoading.value = false;
+      return;
+    }
+    if (!forceRefresh && categories.isNotEmpty) {
+      isLoading.value = false;
+      return;
+    }
+    if (categories.isEmpty) {
+      isLoading.value = true;
+    }
     try {
       final response = await ApiService.get(
         url: '${baseUrl}templates/app?type=anniversary',
@@ -37,6 +50,7 @@ class AnniversaryController extends GetxController {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         final parsed = TemplatesApiResponse.fromJson(decoded);
         if (parsed.success) {
+          _cachedCategories = List<TemplateCategoryModel>.from(parsed.data);
           categories.assignAll(parsed.data);
           selectedCategoryIndex.value = 0;
           if (categoryScrollController.hasClients) {

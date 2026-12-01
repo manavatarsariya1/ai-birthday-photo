@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -11,7 +14,9 @@ import '../../controllers/home/home_controller.dart';
 import '../../data/models/home_models.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
+import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_shimmer_box.dart';
+import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
@@ -20,11 +25,33 @@ import '../templates/templates_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  void _showExitDialog() {
+    CommonBirthdayDialog.show(
+      type: BirthdayDialogType.logout,
+      title: 'Leaving So Soon?',
+      message:
+          'Your birthday cakes, videos, and drafts are safely saved. Come back anytime to continue celebrating!',
+      confirmText: 'Yes, Exit',
+      cancelText: 'Stay Here',
+      onConfirm: () => SystemNavigator.pop(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(HomeController());
 
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (controller.selectedTabIndex.value != 0) {
+          controller.onTabChanged(0);
+        } else {
+          _showExitDialog();
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: Obx(() {
         if (controller.selectedTabIndex.value == 1) {
@@ -37,7 +64,15 @@ class HomeScreen extends StatelessWidget {
           return const SettingsScreen();
         }
         return SafeArea(
-          child: RefreshIndicator(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification.metrics.pixels >=
+                  notification.metrics.maxScrollExtent - 200) {
+                controller.loadMoreHomeSections();
+              }
+              return false;
+            },
+            child: RefreshIndicator(
             color: AppColors.primaryPink,
             onRefresh: controller.refreshHomeSections,
             child: SingleChildScrollView(
@@ -286,48 +321,127 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 12.h),
-
-              SizedBox(
-                height: 156.h,
-                child: Obx(() {
-                  if (controller.isLoadingHomeSections.value &&
-                      controller.dynamicTrendingTemplates.isEmpty) {
-                    return ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 4,
-                      separatorBuilder: (_, __) => SizedBox(width: 12.w),
-                      itemBuilder: (_, __) => SizedBox(
-                        width: 118.w,
-                        child: const CommonShimmerBox(borderRadius: 16),
-                      ),
-                    );
-                  }
-                  final list = controller.dynamicTrendingTemplates;
-                  if (list.isEmpty) return const SizedBox.shrink();
-                  return ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    physics: const ClampingScrollPhysics(),
-                    itemCount: list.length,
-                    separatorBuilder: (_, __) => SizedBox(width: 10.w),
-                    itemBuilder: (context, index) {
-                      final tpl = list[index];
-                      return _TrendingTemplateCard(
-                        template: tpl,
-                        onTap: () => controller.onTemplateTap(
-                          tpl.id,
-                          type: tpl.type,
+              // ── Paginated Dynamic Home Sections ───────────────
+              Obx(() {
+                if (controller.isLoadingHomeSections.value &&
+                    controller.homeSectionsList.isEmpty) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Shimmer.fromColors(
+                          baseColor: const Color(0xFFE6E6EC),
+                          highlightColor: const Color(0xFFF7F7FA),
+                          child: Container(
+                            width: 140.w,
+                            height: 14.h,
+                            decoration: BoxDecoration(
+                              color: AppColors.whiteColor,
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                          ),
                         ),
-                      );
-                    },
+                      ),
+                      SizedBox(height: 12.h),
+                      SizedBox(
+                        height: 156.h,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: 4,
+                          separatorBuilder: (_, __) => SizedBox(width: 12.w),
+                          itemBuilder: (_, __) => SizedBox(
+                            width: 118.w,
+                            child: const CommonShimmerBox(borderRadius: 16),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20.h),
+                    ],
                   );
-                }),
-              ),
+                }
 
-              SizedBox(height: 20.h),
+                final sections = controller.homeSectionsList;
+                if (sections.isEmpty) return const SizedBox.shrink();
+
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sections.length,
+                  itemBuilder: (context, sIdx) {
+                    final sec = sections[sIdx];
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              CommonText.text(
+                                title: sec.title.toUpperCase(),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                textColor: AppColors.blackColor,
+                              ),
+                              GestureDetector(
+                                onTap: controller.onViewAllTemplatesTap,
+                                child: CommonText.text(
+                                  title: AppStrings.viewAll,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  textColor: AppColors.blackColor
+                                      .withValues(alpha: 0.55),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        SizedBox(
+                          height: 156.h,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            physics: const ClampingScrollPhysics(),
+                            itemCount: sec.items.length,
+                            separatorBuilder: (_, __) => SizedBox(width: 10.w),
+                            itemBuilder: (context, index) {
+                              final tpl = sec.items[index];
+                              return _TrendingTemplateCard(
+                                template: tpl,
+                                onTap: () => controller.onTemplateTap(
+                                  tpl.id,
+                                  type: tpl.type,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 20.h),
+                      ],
+                    );
+                  },
+                );
+              }),
+              Obx(() {
+                if (!controller.isLoadingMoreHomeSections.value) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 16.h),
+                  child: const Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                );
+              }),
                   ],
                 );
               }),
@@ -420,6 +534,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         ),
+        ),
         );
       }),
 
@@ -481,6 +596,7 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       }),
+      ),
     );
   }
 }
@@ -753,7 +869,10 @@ class _UpcomingBirthdayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onWishTap,
+      child: Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: AppColors.backgroundColor.withValues(alpha: 0.5),
@@ -761,21 +880,33 @@ class _UpcomingBirthdayTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 38.r,
-            height: 38.r,
-            decoration: BoxDecoration(
-              color: item.avatarColor,
-              shape: BoxShape.circle,
+          if (item.photoPath != null &&
+              item.photoPath!.isNotEmpty &&
+              File(item.photoPath!).existsSync())
+            ClipOval(
+              child: Image.file(
+                File(item.photoPath!),
+                width: 38.r,
+                height: 38.r,
+                fit: BoxFit.cover,
+              ),
+            )
+          else
+            Container(
+              width: 38.r,
+              height: 38.r,
+              decoration: BoxDecoration(
+                color: item.avatarColor,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: CommonText.text(
+                title: item.initials,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                textColor: AppColors.whiteColor,
+              ),
             ),
-            alignment: Alignment.center,
-            child: CommonText.text(
-              title: item.initials,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              textColor: AppColors.whiteColor,
-            ),
-          ),
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
@@ -818,6 +949,7 @@ class _UpcomingBirthdayTile extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }

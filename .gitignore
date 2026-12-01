@@ -51,7 +51,7 @@ android/key.properties
 /build/
 /coverage/
 remote_config_jsons/
-measure_tape_temp/
+temp/
 assets/special splash
 
 

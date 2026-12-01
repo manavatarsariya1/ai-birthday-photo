@@ -86,7 +86,11 @@ class CaptionController extends GetxController {
     }
   }
 
-  Future<void> fetchCategories() async {
+  Future<void> fetchCategories({bool forceRefresh = false}) async {
+    if (!forceRefresh && categories.isNotEmpty) {
+      isLoadingCategories.value = false;
+      return;
+    }
     isLoadingCategories.value = true;
     try {
       final response = await ApiService.get(
@@ -177,7 +181,9 @@ class CaptionController extends GetxController {
   }
 
   Future<void> shareCaption(String text) async {
-    await SharePlus.instance.share(ShareParams(text: text));
+    await SharePlus.instance.share(
+      ShareParams(text: '$text\n\n$appShareLink'),
+    );
     LogEventManager.logEvent('caption_share_click');
   }
 

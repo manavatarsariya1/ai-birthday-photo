@@ -136,6 +136,31 @@ class AddCardDetailsScreen extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                       textColor: AppColors.blackColor.withValues(alpha: 0.45),
                     ),
+                    Obx(() {
+                      if (controller.photoErrorText.value.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: EdgeInsets.only(top: 6.h),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              size: 14.r,
+                              color: AppColors.errorColor,
+                            ),
+                            SizedBox(width: 4.w),
+                            CommonText.text(
+                              title: controller.photoErrorText.value,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              textColor: AppColors.errorColor,
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
                     SizedBox(height: 18.h),
 
                     Container(
@@ -369,9 +394,13 @@ class AddCardDetailsScreen extends StatelessWidget {
 
             Padding(
               padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
-              child: CommonButton.primary(
-                onTap: controller.generateCard,
-                title: 'Generate Card',
+              child: Obx(
+                () => CommonButton.primary(
+                  onTap: controller.generateCard,
+                  title: 'Generate Card',
+                  isLoading: controller.isGenerating.value,
+                  loadingText: 'Generating...',
+                ),
               ),
             ),
           ],

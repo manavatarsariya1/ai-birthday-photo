@@ -18,6 +18,20 @@ class CelebrationToolModel {
   });
 }
 
+class HomeDisplaySectionModel {
+  final String id;
+  final String title;
+  final String categoryId;
+  final List<TrendingTemplateModel> items;
+
+  const HomeDisplaySectionModel({
+    required this.id,
+    required this.title,
+    required this.categoryId,
+    required this.items,
+  });
+}
+
 class TrendingTemplateModel {
   final String id;
   final String title;
@@ -39,6 +53,7 @@ class UpcomingBirthdayModel {
   final String subtitle;
   final Color avatarColor;
   final bool isToday;
+  final String? photoPath;
 
   const UpcomingBirthdayModel({
     required this.id,
@@ -47,5 +62,6 @@ class UpcomingBirthdayModel {
     required this.subtitle,
     required this.avatarColor,
     this.isToday = false,
+    this.photoPath,
   });
 }

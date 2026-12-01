@@ -16,6 +16,7 @@ import '../../utils/common_photo_picker_sheet.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_svg_image.dart';
 import '../../utils/common_text.dart';
+import '../templates/widgets/template_sheets.dart';
 import '../crop/crop_screen.dart';
 import '../result/result_screen.dart';
 
@@ -99,6 +100,22 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                             return Obx(() {
                               final isActive =
                                   controller.selectedCategoryIndex.value == i;
+                              if (isActive) {
+                                WidgetsBinding.instance.addPostFrameCallback((
+                                  _,
+                                ) {
+                                  if (pillContext.mounted) {
+                                    Scrollable.ensureVisible(
+                                      pillContext,
+                                      alignment: 0.5,
+                                      duration: const Duration(
+                                        milliseconds: 280,
+                                      ),
+                                      curve: Curves.easeOut,
+                                    );
+                                  }
+                                });
+                              }
                               return GestureDetector(
                                 onTap: () {
                                   controller.selectedCategoryIndex.value = i;
@@ -159,14 +176,27 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
 
             // ── 2-Column Templates Grid ───────────────────────────────
             Expanded(
-              child: Obx(() {
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: (details) {
+                  final v = details.primaryVelocity ?? 0;
+                  final len = controller.categories.length;
+                  final curr = controller.selectedCategoryIndex.value;
+                  if (v < -250 && curr < len - 1) {
+                    controller.selectedCategoryIndex.value = curr + 1;
+                  } else if (v > 250 && curr > 0) {
+                    controller.selectedCategoryIndex.value = curr - 1;
+                  }
+                },
+                child: Obx(() {
                 final items = controller.currentTemplates;
                 final isLoading = controller.isLoading.value;
 
                 if (!isLoading && items.isEmpty) {
                   return RefreshIndicator(
                     color: AppColors.primaryPink,
-                    onRefresh: controller.fetchAnniversaryTemplates,
+                    onRefresh: () =>
+                        controller.fetchAnniversaryTemplates(forceRefresh: true),
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: SizedBox(
@@ -201,7 +231,8 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
 
                 return RefreshIndicator(
                   color: AppColors.primaryPink,
-                  onRefresh: controller.fetchAnniversaryTemplates,
+                  onRefresh: () =>
+                      controller.fetchAnniversaryTemplates(forceRefresh: true),
                   child: GridView.builder(
                     key: ValueKey(controller.selectedCategoryIndex.value),
                     cacheExtent: 1200,
@@ -224,11 +255,19 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                           ? items[index].image
                           : '';
                       return GestureDetector(
-                        onTap: _showAnniversaryUploadSheet,
+                        onTap: () {
+                          if (items.isNotEmpty && index < items.length) {
+                            TemplateSheets.showTipsSheet(
+                              isVideo: false,
+                              template: items[index],
+                            );
+                          }
+                        },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16.r),
                           child: imageUrl.startsWith('http')
                               ? CachedNetworkImage(
+                                  key: ValueKey(imageUrl),
                                   imageUrl: imageUrl,
                                   fit: BoxFit.cover,
                                   memCacheWidth: 500,
@@ -268,6 +307,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                   ),
                 );
               }),
+              ),
             ),
           ],
         ),

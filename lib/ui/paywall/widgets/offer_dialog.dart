@@ -26,9 +26,30 @@ class OfferDialog extends StatefulWidget {
     required VoidCallback onDismiss,
   }) {
     LogEventManager.logEvent('offer_dialog_view');
-    Get.dialog(
-      OfferDialog(onClaim: onClaim, onDismiss: onDismiss),
+    Get.generalDialog(
       barrierDismissible: false,
+      barrierLabel: 'OfferDialog',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 380),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return OfferDialog(onClaim: onClaim, onDismiss: onDismiss);
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final slideAnimation = Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        );
+        return SlideTransition(
+          position: slideAnimation,
+          child: child,
+        );
+      },
     );
   }
 
@@ -41,8 +62,6 @@ class _OfferDialogState extends State<OfferDialog>
   int _remainingSeconds = 29 * 3600 + 59 * 60 + 59; // 29:59:59
   Timer? _timer;
   late final AnimationController _animController;
-  late final Animation<double> _dialogFade;
-  late final Animation<double> _dialogScale;
   late final Animation<double> _letterSlide;
   bool _isClosing = false;
 
@@ -51,24 +70,14 @@ class _OfferDialogState extends State<OfferDialog>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 520),
-      reverseDuration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 650),
+      reverseDuration: const Duration(milliseconds: 260),
     );
 
-    _dialogFade = CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
-    );
-    _dialogScale = Tween<double>(begin: 0.92, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutCubic),
-      ),
-    );
     _letterSlide = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _animController,
-        curve: const Interval(0.25, 1.0, curve: Curves.easeOutCubic),
+        curve: const Interval(0.30, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -107,14 +116,10 @@ class _OfferDialogState extends State<OfferDialog>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _dialogFade,
-      child: ScaleTransition(
-        scale: _dialogScale,
-        child: Dialog(
-          backgroundColor: AppColors.transparentColor,
-          insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 20.h),
-          child: ConstrainedBox(
+    return Dialog(
+      backgroundColor: AppColors.transparentColor,
+      insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 20.h),
+      child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 370.w),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -566,8 +571,6 @@ class _OfferDialogState extends State<OfferDialog>
           },
         ),
       ),
-    ),
-    ),
     );
   }
 }

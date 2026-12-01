@@ -34,7 +34,9 @@ class AddReminderScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       LogEventManager.logEvent('add_reminder_back_click');
-                      Get.back();
+                      if (Get.key.currentState?.canPop() ?? false) {
+                        Get.back();
+                      }
                     },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
@@ -47,7 +49,9 @@ class AddReminderScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Add Reminder',
+                    title: controller.isEditing
+                        ? 'Edit Reminder'
+                        : 'Add Reminder',
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -404,8 +408,9 @@ class AddReminderScreen extends StatelessWidget {
                                     SizedBox(height: 2.h),
                                     Obx(
                                       () => CommonText.text(
-                                        title:
-                                            'Automatic reminder recurring every ${controller.formattedSelectedDate}',
+                                        title: controller.repeatAnnually.value
+                                            ? 'Automatic reminder recurring every ${controller.formattedSelectedDate}'
+                                            : 'One-time reminder for ${controller.formattedSelectedDate} only',
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w400,
                                         textColor: AppColors.blackColor
@@ -418,8 +423,7 @@ class AddReminderScreen extends StatelessWidget {
                               Obx(
                                 () => CommonSwitch(
                                   value: controller.repeatAnnually.value,
-                                  onChanged: (v) =>
-                                      controller.repeatAnnually.value = v,
+                                  onChanged: controller.setRepeatAnnually,
                                 ),
                               ),
                             ],
@@ -455,11 +459,14 @@ class AddReminderScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: _TimingTile(
-                                  timingKey: 'on_day',
-                                  title: 'On the Day',
-                                  subtitle: '09:00 AM Prompt',
-                                  controller: controller,
+                                child: Obx(
+                                  () => _TimingTile(
+                                    timingKey: 'on_day',
+                                    title: 'On the Day',
+                                    subtitle:
+                                        '${controller.formattedReminderTime} Prompt',
+                                    controller: controller,
+                                  ),
                                 ),
                               ),
                               SizedBox(width: 10.w),
@@ -535,15 +542,18 @@ class AddReminderScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: 22.h),
-
-                    // ── Save Reminder CTA ─────────────────────────────
-                    CommonButton.primary(
-                      onTap: controller.saveReminder,
-                      title: 'Save Reminder',
-                    ),
+                    SizedBox(height: 16.h),
                   ],
                 ),
+              ),
+            ),
+
+            // ── Fixed Bottom Save Reminder CTA ────────────────────────
+            Padding(
+              padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 16.h),
+              child: CommonButton.primary(
+                onTap: controller.saveReminder,
+                title: 'Save Reminder',
               ),
             ),
           ],
@@ -638,10 +648,14 @@ class _TimingTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final isSelected = controller.selectedTimings.contains(timingKey);
-      return GestureDetector(
-        onTap: () => controller.toggleTiming(timingKey),
-        child: Container(
+      final isAvailable = controller.isTimingAvailable(timingKey);
+      final isSelected =
+          isAvailable && controller.selectedTimings.contains(timingKey);
+      return Opacity(
+        opacity: isAvailable ? 1.0 : 0.42,
+        child: GestureDetector(
+          onTap: () => controller.toggleTiming(timingKey),
+          child: Container(
           padding: EdgeInsets.all(12.r),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
@@ -690,6 +704,7 @@ class _TimingTile extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       );
     });

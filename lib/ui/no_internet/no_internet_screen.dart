@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -5,6 +6,7 @@ import 'package:get/get.dart';
 import '../../constant/app_assets.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 
@@ -50,12 +52,19 @@ class NoInternetScreen extends StatelessWidget {
               ),
               const Spacer(),
               CommonButton.primary(
-                onTap: () {
+                onTap: () async {
                   LogEventManager.logEvent('no_internet_try_again_click');
                   if (onTryAgain != null) {
                     onTryAgain!();
                   } else {
-                    Get.back();
+                    final results = await Connectivity().checkConnectivity();
+                    final hasInternet = results.isNotEmpty &&
+                        !results.every((r) => r == ConnectivityResult.none);
+                    if (hasInternet) {
+                      Get.back();
+                    } else {
+                      AppToast.showError('Still no internet connection');
+                    }
                   }
                 },
                 title: 'Try Again',

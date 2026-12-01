@@ -70,7 +70,11 @@ class _CardResultScreenState extends State<CardResultScreen> {
                       ),
                       SizedBox(width: 6.w),
                       GestureDetector(
-                        onTap: () => Get.offAllNamed(AppRoutes.home),
+                        onTap: () => Get.until(
+                          (route) =>
+                              route.settings.name == AppRoutes.home ||
+                              route.isFirst,
+                        ),
                         child: Padding(
                           padding: EdgeInsets.all(6.r),
                           child: CommonSvgImage(

@@ -7,6 +7,7 @@ import '../../controllers/onboarding/onboarding_controller.dart';
 import '../../data/models/onboarding_page_model.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
+import '../../utils/double_back_to_exit.dart';
 import '../../utils/common_text.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -16,7 +17,8 @@ class OnboardingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(OnboardingController());
 
-    return Scaffold(
+    return DoubleBackToExit(
+      child: Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Column(
@@ -120,6 +122,7 @@ class OnboardingScreen extends StatelessWidget {
             SizedBox(height: 28.h),
           ],
         ),
+      ),
       ),
     );
   }

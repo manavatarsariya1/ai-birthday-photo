@@ -154,6 +154,20 @@ class TemplatesScreen extends StatelessWidget {
                           return Obx(() {
                             final isActive =
                                 controller.selectedCategoryIndex.value == index;
+                            if (isActive) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (pillContext.mounted) {
+                                  Scrollable.ensureVisible(
+                                    pillContext,
+                                    alignment: 0.5,
+                                    duration: const Duration(
+                                      milliseconds: 280,
+                                    ),
+                                    curve: Curves.easeOut,
+                                  );
+                                }
+                              });
+                            }
                             return GestureDetector(
                               onTap: () {
                                 controller.onCategoryChanged(index);
@@ -213,14 +227,26 @@ class TemplatesScreen extends StatelessWidget {
 
           // ── 2-Column Templates Grid ───────────────────────────
           Expanded(
-            child: Obx(() {
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final v = details.primaryVelocity ?? 0;
+                final len = controller.categories.length;
+                final curr = controller.selectedCategoryIndex.value;
+                if (v < -250 && curr < len - 1) {
+                  controller.onCategoryChanged(curr + 1);
+                } else if (v > 250 && curr > 0) {
+                  controller.onCategoryChanged(curr - 1);
+                }
+              },
+              child: Obx(() {
               final items = controller.currentTemplates;
               final isLoading = controller.isLoading.value;
 
               if (!isLoading && items.isEmpty) {
                 return RefreshIndicator(
                   color: AppColors.primaryPink,
-                  onRefresh: controller.fetchTemplates,
+                  onRefresh: () => controller.fetchTemplates(forceRefresh: true),
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: SizedBox(
@@ -255,8 +281,16 @@ class TemplatesScreen extends StatelessWidget {
 
               return RefreshIndicator(
                 color: AppColors.primaryPink,
-                onRefresh: controller.fetchTemplates,
-                child: GridView.builder(
+                onRefresh: () => controller.fetchTemplates(forceRefresh: true),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.pixels >=
+                        notification.metrics.maxScrollExtent - 200) {
+                      controller.loadMoreTemplatesForCurrentCategory();
+                    }
+                    return false;
+                  },
+                  child: GridView.builder(
                   key: ValueKey(
                     '${controller.selectedTypeIndex.value}_${controller.selectedCategoryIndex.value}',
                   ),
@@ -339,8 +373,10 @@ class TemplatesScreen extends StatelessWidget {
                     );
                   },
                 ),
+                ),
               );
             }),
+            ),
           ),
         ],
       ),

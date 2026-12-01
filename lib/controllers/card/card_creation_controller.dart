@@ -24,9 +24,11 @@ class CardCreationController extends GetxController {
   final FocusNode venueFocusNode = FocusNode();
   final RxString nameErrorText = ''.obs;
   final RxString venueErrorText = ''.obs;
+  final RxString photoErrorText = ''.obs;
   final Rx<DateTime> celebrationDate = DateTime.now().obs;
   final RxString selectedPhotoPath = ''.obs;
   final RxString templateImageUrl = ''.obs;
+  final RxBool isGenerating = false.obs;
   TemplateItemModel? selectedTemplate;
 
   @override
@@ -97,10 +99,16 @@ class CardCreationController extends GetxController {
         }
       }
       selectedPhotoPath.value = path;
+      photoErrorText.value = '';
     }
   }
 
-  void generateCard() {
+  Future<void> generateCard() async {
+    if (isGenerating.value) return;
+    if (selectedPhotoPath.value.isEmpty) {
+      photoErrorText.value = 'Please add a photo';
+      return;
+    }
     final name = nameController.text.trim();
     if (name.isEmpty) {
       nameErrorText.value = 'Please enter full name';
@@ -108,15 +116,6 @@ class CardCreationController extends GetxController {
       return;
     }
     final venue = venueController.text.trim();
-    if (venue.isEmpty) {
-      venueErrorText.value = 'Please enter venue';
-      venueFocusNode.requestFocus();
-      return;
-    }
-    if (selectedPhotoPath.value.isEmpty) {
-      AppToast.showError('Please add a photo');
-      return;
-    }
     final requiredCredits = selectedTemplate?.credits ?? 1;
     final balance = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>().coinsCount.value
@@ -126,19 +125,37 @@ class CardCreationController extends GetxController {
       return;
     }
     LogEventManager.logEvent('card_generate_click');
-    Get.to(
-      () => GenerationScreen(
-        imageFile: File(selectedPhotoPath.value),
+    isGenerating.value = true;
+    try {
+      final imageFile = File(selectedPhotoPath.value);
+      final extraFields = <String, String>{
+        'name': name,
+        'date': formattedDate,
+        'venue': venue,
+      };
+      final result = await GenerationScreen.startGenerationJob(
+        imageFile: imageFile,
         template: selectedTemplate,
         customEndpoint: 'generations/card',
         imageFieldName: 'image1',
-        extraFields: {
-          'name': name,
-          'date': formattedDate,
-          'venue': venue,
-        },
-      ),
-    );
+        extraFields: extraFields,
+      );
+      if (result != null) {
+        Get.to(
+          () => GenerationScreen(
+            imageFile: imageFile,
+            template: selectedTemplate,
+            customEndpoint: 'generations/card',
+            imageFieldName: 'image1',
+            extraFields: extraFields,
+            initialJobId: result.jobId,
+            initialProgress: result.initialProgress,
+          ),
+        );
+      }
+    } finally {
+      isGenerating.value = false;
+    }
   }
 
   @override

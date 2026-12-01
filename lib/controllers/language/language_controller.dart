@@ -105,6 +105,11 @@ class LanguageController extends GetxController {
     await prefs.setString(_prefSelectedLanguage, selectedCode.value);
     await PrefService.setValue(PrefService.isLanguageDone, true);
     await Get.updateLocale(Locale(selectedCode.value));
-    Get.offAllNamed(AppRoutes.onboarding);
+    final args = Get.arguments;
+    if (args is Map && args['fromSettings'] == true) {
+      Get.back();
+    } else {
+      Get.offAllNamed(AppRoutes.onboarding);
+    }
   }
 }

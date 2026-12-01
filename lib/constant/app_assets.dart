@@ -85,6 +85,7 @@ class AppAssets {
   static const String imgNoCreation = 'assets/images/setting/no creation.webp';
   static const String imgInsufficientCoins =
       'assets/images/setting/insufficient coin.webp';
+  static const String imgRateUs = 'assets/images/Hero Graphic.webp';
   static const String imgGalleryAccess =
       'assets/images/setting/gallery access.webp';
   static const String imgNotification =

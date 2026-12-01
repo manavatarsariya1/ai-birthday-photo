@@ -1,4 +1,9 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_performance/firebase_performance.dart';
+import 'routes/app_routes.dart';
+import 'services/notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -48,12 +53,35 @@ Future<void> main() async {
           : AndroidProvider.playIntegrity,
       appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.appAttest,
     );
+    FlutterError.onError =
+        FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+    await FirebasePerformance.instance.setPerformanceCollectionEnabled(true);
   } catch (e) {
     if (kDebugMode) {
       debugPrint('Firebase init error: $e');
     }
   }
   await PrefService.init();
+  await NotificationService().initialize();
+
+  Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
+    final hasInternet =
+        results.isNotEmpty && !results.every((r) => r == ConnectivityResult.none);
+    if (!hasInternet) {
+      if (Get.currentRoute != AppRoutes.noInternet) {
+        Get.toNamed(AppRoutes.noInternet);
+      }
+    } else {
+      if (Get.currentRoute == AppRoutes.noInternet) {
+        Get.back();
+      }
+    }
+  });
 
   runApp(const MyApp());
 }
@@ -77,6 +105,7 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           themeMode: ThemeMode.light,
           defaultTransition: appDefaultTransition,
+          transitionDuration: Duration.zero,
           translations: AppTranslations(),
           locale: const Locale('en', 'US'),
           fallbackLocale: const Locale('en', 'US'),

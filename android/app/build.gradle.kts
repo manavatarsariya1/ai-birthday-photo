@@ -10,10 +10,11 @@ plugins {
 
 android {
     namespace = "com.aibirthdayphoto.ai_birthday_photo"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,4 +51,8 @@ flutter {
 
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

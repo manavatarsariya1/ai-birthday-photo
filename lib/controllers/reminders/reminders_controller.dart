@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -6,14 +8,42 @@ import 'package:image_picker/image_picker.dart';
 import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../ui/camera/in_app_camera_screen.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_photo_picker_sheet.dart';
+import '../../utils/pref_service.dart';
 
 class RemindersController extends GetxController {
+  static const String _storageKey = 'saved_reminders_v1';
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadReminders();
+  }
+
+  void _loadReminders() {
+    final raw = PrefService.getString(_storageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final list = jsonDecode(raw) as List;
+      reminders.assignAll(
+        list
+            .map((e) => ReminderModel.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> _persistReminders() async {
+    final encoded = jsonEncode(reminders.map((e) => e.toJson()).toList());
+    await PrefService.setValue(_storageKey, encoded);
+  }
   final RxList<ReminderModel> reminders = <ReminderModel>[].obs;
   String? _editingReminderId;
+  bool get isEditing => _editingReminderId != null;
 
   // Add Reminder form state
   final TextEditingController nameController = TextEditingController();
@@ -88,6 +118,72 @@ class RemindersController extends GetxController {
   String get formattedSelectedDate =>
       '${monthNames[selectedMonth.value - 1]} ${selectedDay.value}';
 
+  static int offsetDaysForTiming(String key) {
+    switch (key) {
+      case '1_day':
+        return 1;
+      case '3_days':
+        return 3;
+      case '1_week':
+        return 7;
+      case '2_weeks':
+        return 14;
+      case 'on_day':
+      default:
+        return 0;
+    }
+  }
+
+  DateTime _nextOccurrenceForSelection() {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final maxDayThisYear = DateTime(now.year, selectedMonth.value + 1, 0).day;
+    var target = DateTime(
+      now.year,
+      selectedMonth.value,
+      selectedDay.value.clamp(1, maxDayThisYear),
+    );
+    if (target.isBefore(today)) {
+      final maxDayNextYear =
+          DateTime(now.year + 1, selectedMonth.value + 1, 0).day;
+      target = DateTime(
+        now.year + 1,
+        selectedMonth.value,
+        selectedDay.value.clamp(1, maxDayNextYear),
+      );
+    }
+    return target;
+  }
+
+  int get daysUntilSelectedDate {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return _nextOccurrenceForSelection().difference(today).inDays;
+  }
+
+  bool isTimingAvailable(String key) {
+    if (repeatAnnually.value) return true;
+    return offsetDaysForTiming(key) <= daysUntilSelectedDate;
+  }
+
+  void syncValidTimings() {
+    selectedTimings.removeWhere((k) => !isTimingAvailable(k));
+    if (selectedTimings.isEmpty) {
+      selectedTimings.add('on_day');
+    }
+  }
+
+  void setRepeatAnnually(bool value) {
+    repeatAnnually.value = value;
+    syncValidTimings();
+  }
+
+  void updateSelectedDate(int month, int day) {
+    selectedMonth.value = month;
+    selectedDay.value = day;
+    syncValidTimings();
+  }
+
   int get turningAge => DateTime.now().year - selectedYear.value;
 
   String get formattedReminderTime {
@@ -135,6 +231,7 @@ class RemindersController extends GetxController {
     reminderMinute.value = item.reminderMinute;
     isAm.value = item.isAm;
     selectedPhotoPath.value = item.photoPath ?? '';
+    syncValidTimings();
     Get.toNamed(AppRoutes.addReminder);
   }
 
@@ -142,7 +239,12 @@ class RemindersController extends GetxController {
     final index = reminders.indexWhere((r) => r.id == id);
     if (index == -1) return;
     final old = reminders[index];
-    reminders[index] = ReminderModel(
+    final validTimings = value
+        ? old.notificationTimings
+        : old.notificationTimings
+            .where((k) => offsetDaysForTiming(k) <= old.daysUntil)
+            .toList();
+    final updated = ReminderModel(
       id: old.id,
       fullName: old.fullName,
       occasion: old.occasion,
@@ -151,22 +253,33 @@ class RemindersController extends GetxController {
       day: old.day,
       birthYear: old.birthYear,
       repeatAnnually: value,
-      notificationTimings: old.notificationTimings,
+      notificationTimings: validTimings.isEmpty ? ['on_day'] : validTimings,
       reminderHour: old.reminderHour,
       reminderMinute: old.reminderMinute,
       isAm: old.isAm,
       photoPath: old.photoPath,
       avatarColor: old.avatarColor,
     );
+    reminders[index] = updated;
+    NotificationService().scheduleReminderNotifications(updated);
+    _persistReminders();
   }
 
   void deleteReminder(String id) {
     LogEventManager.logEvent('reminder_detail_delete_click');
     reminders.removeWhere((r) => r.id == id);
+    NotificationService().cancelReminderNotifications(id);
+    _persistReminders();
     Get.back();
   }
 
   void toggleTiming(String key) {
+    if (!isTimingAvailable(key)) {
+      AppToast.showInfo(
+        'Enable Repeat Annually or choose a future date for this timing',
+      );
+      return;
+    }
     if (selectedTimings.contains(key)) {
       selectedTimings.remove(key);
     } else {
@@ -213,6 +326,36 @@ class RemindersController extends GetxController {
       return;
     }
 
+    final validTimings = selectedTimings.where(isTimingAvailable).toList();
+    if (validTimings.isEmpty) {
+      AppToast.showError('Please select at least one notification timing');
+      return;
+    }
+
+    if (!repeatAnnually.value) {
+      final now = DateTime.now();
+      final hour24 = (reminderHour.value % 12) + (isAm.value ? 0 : 12);
+      final targetDate = _nextOccurrenceForSelection();
+      final baseDt = DateTime(
+        targetDate.year,
+        targetDate.month,
+        targetDate.day,
+        hour24,
+        reminderMinute.value,
+      );
+      final hasFutureNotification = validTimings.any(
+        (t) => baseDt
+            .subtract(Duration(days: offsetDaysForTiming(t)))
+            .isAfter(now),
+      );
+      if (!hasFutureNotification) {
+        AppToast.showError(
+          'Reminder time has already passed. Pick a future time or turn on Repeat Annually.',
+        );
+        return;
+      }
+    }
+
     const palette = [
       AppColors.avatarPurple,
       AppColors.avatarBlue,
@@ -221,10 +364,12 @@ class RemindersController extends GetxController {
     ];
     final color = palette[reminders.length % palette.length];
 
-    if (_editingReminderId != null) {
+    final isEditing = _editingReminderId != null;
+    ReminderModel? savedItem;
+    if (isEditing) {
       final idx = reminders.indexWhere((r) => r.id == _editingReminderId);
       if (idx != -1) {
-        reminders[idx] = ReminderModel(
+        savedItem = ReminderModel(
           id: _editingReminderId!,
           fullName: name,
           occasion: selectedOccasion.value,
@@ -233,7 +378,7 @@ class RemindersController extends GetxController {
           day: selectedDay.value,
           birthYear: selectedYear.value,
           repeatAnnually: repeatAnnually.value,
-          notificationTimings: selectedTimings.toList(),
+          notificationTimings: validTimings,
           reminderHour: reminderHour.value,
           reminderMinute: reminderMinute.value,
           isAm: isAm.value,
@@ -242,33 +387,44 @@ class RemindersController extends GetxController {
               : null,
           avatarColor: reminders[idx].avatarColor,
         );
+        reminders[idx] = savedItem;
       }
       _editingReminderId = null;
     } else {
-      reminders.add(
-        ReminderModel(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          fullName: name,
-          occasion: selectedOccasion.value,
-          relationship: selectedRelationship.value,
-          month: selectedMonth.value,
-          day: selectedDay.value,
-          birthYear: selectedYear.value,
-          repeatAnnually: repeatAnnually.value,
-          notificationTimings: selectedTimings.toList(),
-          reminderHour: reminderHour.value,
-          reminderMinute: reminderMinute.value,
-          isAm: isAm.value,
-          photoPath: selectedPhotoPath.value.isNotEmpty
-              ? selectedPhotoPath.value
-              : null,
-          avatarColor: color,
-        ),
+      savedItem = ReminderModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        fullName: name,
+        occasion: selectedOccasion.value,
+        relationship: selectedRelationship.value,
+        month: selectedMonth.value,
+        day: selectedDay.value,
+        birthYear: selectedYear.value,
+        repeatAnnually: repeatAnnually.value,
+        notificationTimings: validTimings,
+        reminderHour: reminderHour.value,
+        reminderMinute: reminderMinute.value,
+        isAm: isAm.value,
+        photoPath: selectedPhotoPath.value.isNotEmpty
+            ? selectedPhotoPath.value
+            : null,
+        avatarColor: color,
       );
+      reminders.add(savedItem);
     }
 
-    LogEventManager.logEvent('add_reminder_save_click');
-    Get.back();
+    if (savedItem != null) {
+      NotificationService().scheduleReminderNotifications(savedItem);
+      _persistReminders();
+      LogEventManager.logEvent('add_reminder_save_click');
+      AppToast.showSuccess(
+        isEditing
+            ? 'Reminder updated successfully!'
+            : 'Reminder saved successfully!',
+      );
+      Get.back();
+    } else {
+      AppToast.showError('Failed to save reminder');
+    }
   }
 
   @override

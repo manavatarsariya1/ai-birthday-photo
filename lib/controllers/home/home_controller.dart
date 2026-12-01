@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -7,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../constant/app_assets.dart';
 import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
+import '../../data/models/guest_login_model.dart';
 import '../../data/models/home_models.dart';
 import '../../data/models/home_sections_model.dart';
 import '../../routes/app_routes.dart';
@@ -18,6 +21,7 @@ import '../../ui/anniversary/anniversary_screen.dart';
 import '../../ui/caption/caption_screen.dart';
 import '../../utils/common_app_sheets.dart';
 import '../../utils/pref_service.dart';
+import '../../ui/reminders/reminder_detail_screen.dart';
 import '../reminders/reminders_controller.dart';
 import '../templates/templates_controller.dart';
 
@@ -34,6 +38,11 @@ class HomeController extends GetxController {
   final RxString trendingSectionTitle = ''.obs;
   final RxList<TrendingTemplateModel> dynamicTrendingTemplates =
       <TrendingTemplateModel>[].obs;
+  final RxList<HomeDisplaySectionModel> homeSectionsList =
+      <HomeDisplaySectionModel>[].obs;
+  final RxBool isLoadingMoreHomeSections = false.obs;
+  int _homePage = 1;
+  bool _hasNextHomePage = false;
 
   List<CelebrationToolModel> get tools => [
     CelebrationToolModel(
@@ -121,6 +130,7 @@ class HomeController extends GetxController {
             subtitle: r.displaySubtitle,
             avatarColor: r.avatarColor,
             isToday: r.daysUntil == 0,
+            photoPath: r.photoPath,
           ),
         )
         .toList();
@@ -145,8 +155,56 @@ class HomeController extends GetxController {
     await CommonAppSheets.showNotificationPermission();
   }
 
-  Future<void> refreshHomeSections() =>
-      Future.wait([_fetchHomeSections(), fetchCredits()]);
+  Future<void> refreshHomeSections() async {
+    final token = PrefService.getString(PrefService.accessToken) ?? '';
+    if (token.isEmpty) {
+      await _performGuestLogin();
+    }
+    await Future.wait([_fetchHomeSections(), fetchCredits()]);
+  }
+
+  Future<void> _performGuestLogin() async {
+    try {
+      String fcmToken = '';
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken() ?? '';
+      } catch (_) {}
+
+      final response = await ApiService.post(
+        url: '${baseUrl}auth/guest-login',
+        requiresAuth: false,
+        body: {
+          'platform': Platform.isIOS ? 'ios' : 'android',
+          'appVersion': appVersion,
+          'fcmToken': fcmToken,
+          'adSource': 'organic',
+        },
+      );
+
+      if (response != null &&
+          (response.statusCode == 200 || response.statusCode == 201)) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final parsed = GuestLoginResponse.fromJson(decoded);
+        if (parsed.success && parsed.data != null) {
+          if (parsed.data!.token.isNotEmpty) {
+            await PrefService.setValue(
+              PrefService.accessToken,
+              parsed.data!.token,
+            );
+          }
+          await PrefService.setValue(
+            PrefService.userCredits,
+            parsed.data!.credits,
+          );
+          coinsCount.value = parsed.data!.credits;
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Home guest login error: $e');
+      }
+    }
+  }
 
   Future<void> fetchCredits() async {
     try {
@@ -167,15 +225,42 @@ class HomeController extends GetxController {
     }
   }
 
-  Future<void> _fetchHomeSections() async {
-    isLoadingHomeSections.value = true;
+  Future<void> loadMoreHomeSections() => _fetchHomeSections(loadMore: true);
+
+  Future<void> _fetchHomeSections({bool loadMore = false}) async {
+    if (loadMore) {
+      if (isLoadingMoreHomeSections.value || !_hasNextHomePage) return;
+      _homePage++;
+      isLoadingMoreHomeSections.value = true;
+    } else {
+      _homePage = 1;
+      final hasCached =
+          homeSectionsList.isNotEmpty ||
+          dynamicTrendingTemplates.isNotEmpty ||
+          heroPhotoUrl.value.isNotEmpty;
+      if (!hasCached) {
+        isLoadingHomeSections.value = true;
+      }
+    }
     try {
-      final response = await ApiService.get(url: '${baseUrl}home-sections/app');
+      final response = await ApiService.get(
+        url: '${baseUrl}home-sections/app?page=$_homePage&limit=10',
+      );
       if (response != null && response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final meta = decoded['meta'] as Map<String, dynamic>?;
+        if (meta != null) {
+          final page = (meta['page'] as num?)?.toInt() ?? _homePage;
+          final totalPages = (meta['totalPages'] as num?)?.toInt() ?? 1;
+          _hasNextHomePage =
+              meta['hasNextPage'] == true || page < totalPages;
+        } else {
+          _hasNextHomePage = false;
+        }
         final parsed = HomeSectionsResponse.fromJson(decoded);
         if (!parsed.success || parsed.data.isEmpty) return;
 
+        final List<HomeDisplaySectionModel> newSections = [];
         for (final section in parsed.data) {
           final lowerTitle = section.title.toLowerCase();
           if (lowerTitle.contains('hero')) {
@@ -194,28 +279,38 @@ class HomeController extends GetxController {
                 }
               }
             }
-          } else {
-            if (section.title.isNotEmpty) {
-              trendingSectionTitle.value = section.title;
-            }
-            if (section.items.isNotEmpty) {
-              dynamicTrendingTemplates.assignAll(
-                section.items
-                    .map(
-                      (item) => TrendingTemplateModel(
-                        id: item.id,
-                        title: item.name,
-                        imagePath:
-                            (item.imgSquare != null &&
-                                item.imgSquare!.isNotEmpty)
-                            ? item.imgSquare!
-                            : AppAssets.sampleTemplate,
-                        type: item.type,
-                      ),
-                    )
-                    .toList(),
-              );
-            }
+          } else if (section.items.isNotEmpty) {
+            final mappedItems = section.items
+                .map(
+                  (item) => TrendingTemplateModel(
+                    id: item.id,
+                    title: item.name,
+                    imagePath:
+                        (item.imgSquare != null && item.imgSquare!.isNotEmpty)
+                        ? item.imgSquare!
+                        : AppAssets.sampleTemplate,
+                    type: item.type,
+                  ),
+                )
+                .toList();
+            newSections.add(
+              HomeDisplaySectionModel(
+                id: section.id,
+                title: section.title,
+                categoryId: section.categoryId,
+                items: mappedItems,
+              ),
+            );
+          }
+        }
+
+        if (loadMore) {
+          homeSectionsList.addAll(newSections);
+        } else {
+          homeSectionsList.assignAll(newSections);
+          if (newSections.isNotEmpty) {
+            trendingSectionTitle.value = newSections.first.title;
+            dynamicTrendingTemplates.assignAll(newSections.first.items);
           }
         }
       }
@@ -225,13 +320,16 @@ class HomeController extends GetxController {
       }
     } finally {
       isLoadingHomeSections.value = false;
+      isLoadingMoreHomeSections.value = false;
     }
   }
 
   void onTabChanged(int index) {
     if (index == 1 && selectedTabIndex.value != 1) {
       if (Get.isRegistered<TemplatesController>()) {
-        Get.find<TemplatesController>().onTypeChanged(0);
+        final templatesCtrl = Get.find<TemplatesController>();
+        templatesCtrl.onTypeChanged(0);
+        templatesCtrl.resetToFirstCategory();
       }
     }
     selectedTabIndex.value = index;
@@ -310,5 +408,17 @@ class HomeController extends GetxController {
 
   void onWishTap(String id) {
     LogEventManager.logEvent('home_wish_click', {'id': id});
+    if (Get.isRegistered<RemindersController>()) {
+      final remindersCtrl = Get.find<RemindersController>();
+      final idx = remindersCtrl.reminders.indexWhere((r) => r.id == id);
+      if (idx != -1) {
+        Get.to(
+          () => const ReminderDetailScreen(),
+          arguments: id,
+        );
+        return;
+      }
+    }
+    selectedTabIndex.value = 2;
   }
 }

@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
@@ -15,6 +18,7 @@ import '../../controllers/creation/creation_controller.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/templates/templates_controller.dart';
 import '../../data/models/templates_api_model.dart';
+import '../../utils/common_birthday_dialog.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
@@ -55,12 +59,17 @@ class ResultScreen extends StatefulWidget {
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
-class _ResultScreenState extends State<ResultScreen> {
+class _ResultScreenState extends State<ResultScreen>
+    with SingleTickerProviderStateMixin {
   bool _showAfter = true;
   bool _showWatermark = true;
   String? _reaction;
   List<Map<String, dynamic>> _moreItems = [];
   bool _isLoadingMore = true;
+  bool _isSaving = false;
+  bool _isRegenerating = false;
+  late final AnimationController _panController;
+  late final Animation<Alignment> _afterAlignmentAnim;
 
   Future<void> _fetchMoreSubcategories() async {
     try {
@@ -108,13 +117,129 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   void initState() {
     super.initState();
+    _panController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+    _afterAlignmentAnim = TweenSequence<Alignment>([
+      TweenSequenceItem(
+        tween: AlignmentTween(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 45,
+      ),
+      TweenSequenceItem(
+        tween: ConstantTween<Alignment>(Alignment.bottomCenter),
+        weight: 10,
+      ),
+      TweenSequenceItem(
+        tween: AlignmentTween(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 45,
+      ),
+    ]).animate(_panController);
+
+    if (!widget.isVideo) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _panController.forward();
+      });
+    }
+
     LogEventManager.logEvent('result_view');
     _fetchMoreSubcategories();
   }
 
   @override
+  void dispose() {
+    _panController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveCurrentCreation() async {
+    if (_isSaving) return;
+    final url = widget.resultUrl ?? '';
+    if (url.isEmpty) {
+      AppToast.showError('Nothing to save');
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      final mediaType =
+          widget.isVideo ? 'video' : (widget.isCard ? 'card' : 'photo');
+      final savedItem = await CreationController.saveCreationFromUrl(
+        url: url,
+        type: mediaType,
+        id: widget.jobId ?? '',
+        includeWatermark: _showWatermark,
+      );
+      if (!mounted) return;
+      if (savedItem != null) {
+        final label = widget.isVideo
+            ? 'Video'
+            : (widget.isCard ? 'Card' : 'Photo');
+        AppToast.showSuccess('$label saved to Gallery & Creations!');
+        final tabIndex =
+            mediaType == 'video' ? 1 : (mediaType == 'card' ? 2 : 0);
+        CommonBirthdayDialog.show(
+          type: BirthdayDialogType.success,
+          barrierDismissible: false,
+          title: '$label Saved!',
+          message:
+              'Your HD ${label.toLowerCase()} is saved to your gallery and ready to share.',
+          confirmText: 'Go to Collection',
+          cancelText: 'Generate More',
+          onConfirm: () {
+            final creationCtrl = Get.isRegistered<CreationController>()
+                ? Get.find<CreationController>()
+                : Get.put(CreationController());
+            creationCtrl.selectedTabIndex.value = tabIndex;
+            Get.offNamedUntil(
+              AppRoutes.creation,
+              (route) => route.settings.name == AppRoutes.home || route.isFirst,
+            );
+            Get.toNamed(AppRoutes.creationPreview, arguments: savedItem);
+          },
+          onCancel: () {
+            Get.back();
+          },
+        );
+      } else {
+        final label = widget.isVideo
+            ? 'video'
+            : (widget.isCard ? 'card' : 'photo');
+        AppToast.showError('Failed to save $label');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  void _handleBack() {
+    CommonBirthdayDialog.show(
+      type: BirthdayDialogType.confirm,
+      title: 'Leave without saving?',
+      message:
+          'Your generated creation has not been saved yet. Would you like to save it before leaving?',
+      confirmText: 'Save & Continue',
+      cancelText: 'Discard',
+      onConfirm: _saveCurrentCreation,
+      onCancel: () => Get.back(),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack();
+      },
+      child: Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -131,7 +256,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     GestureDetector(
-                      onTap: () => Get.back(),
+                      onTap: _handleBack,
                       child: Padding(
                         padding: EdgeInsets.all(4.r),
                         child: Icon(
@@ -158,7 +283,11 @@ class _ResultScreenState extends State<ResultScreen> {
                         ),
                         SizedBox(width: 6.w),
                         GestureDetector(
-                          onTap: () => Get.offAllNamed(AppRoutes.home),
+                          onTap: () => Get.until(
+                            (route) =>
+                                route.settings.name == AppRoutes.home ||
+                                route.isFirst,
+                          ),
                           child: Padding(
                             padding: EdgeInsets.all(6.r),
                             child: SvgPicture.asset(
@@ -216,17 +345,23 @@ class _ResultScreenState extends State<ResultScreen> {
                                           videoUrl: widget.resultUrl!,
                                           enableTapToToggle: true,
                                         )
-                                      : CachedNetworkImage(
-                                          imageUrl: widget.resultUrl!,
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment.topCenter,
-                                          placeholder: (_, __) =>
-                                              Shimmer.fromColors(
-                                            baseColor: const Color(0xFFD6D6E0),
-                                            highlightColor:
-                                                const Color(0xFFF5F5FA),
-                                            child: Container(
-                                              color: AppColors.whiteColor,
+                                      : AnimatedBuilder(
+                                          animation: _afterAlignmentAnim,
+                                          builder: (context, _) =>
+                                              CachedNetworkImage(
+                                            imageUrl: widget.resultUrl!,
+                                            fit: BoxFit.cover,
+                                            alignment:
+                                                _afterAlignmentAnim.value,
+                                            placeholder: (_, __) =>
+                                                Shimmer.fromColors(
+                                              baseColor:
+                                                  const Color(0xFFD6D6E0),
+                                              highlightColor:
+                                                  const Color(0xFFF5F5FA),
+                                              child: Container(
+                                                color: AppColors.whiteColor,
+                                              ),
                                             ),
                                           ),
                                         ))
@@ -235,11 +370,33 @@ class _ResultScreenState extends State<ResultScreen> {
                                     fit: BoxFit.cover,
                                     alignment: Alignment.topCenter,
                                   ))
-                          : Image.file(
-                              widget.beforeImage,
-                              fit: BoxFit.cover,
-                              alignment: Alignment.topCenter,
-                            ),
+                          : (widget.imageFile2 != null
+                              ? Row(
+                                  children: [
+                                    Expanded(
+                                      child: Image.file(
+                                        widget.beforeImage,
+                                        height: double.infinity,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                      ),
+                                    ),
+                                    SizedBox(width: 2.w),
+                                    Expanded(
+                                      child: Image.file(
+                                        widget.imageFile2!,
+                                        height: double.infinity,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Image.file(
+                                  widget.beforeImage,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.topCenter,
+                                )),
 
                       // Top-left: Eye, Like, Dislike
                       Positioned(
@@ -414,39 +571,11 @@ class _ResultScreenState extends State<ResultScreen> {
                   title: widget.isVideo
                       ? 'Save Video'
                       : (widget.isCard ? 'Save Card' : 'Save Photo'),
-                  onTap: () async {
+                  isLoading: _isSaving,
+                  loadingText: 'Saving...',
+                  onTap: () {
                     LogEventManager.logEvent('result_save_click');
-                    final url = widget.resultUrl ?? '';
-                    if (url.isEmpty) {
-                      AppToast.showError('Nothing to save');
-                      return;
-                    }
-                    final mediaType = widget.isVideo
-                        ? 'video'
-                        : (widget.isCard ? 'card' : 'photo');
-                    final savedItem =
-                        await CreationController.saveCreationFromUrl(
-                      url: url,
-                      type: mediaType,
-                      id: widget.jobId ?? '',
-                    );
-                    if (savedItem != null) {
-                      AppToast.showSuccess('Saved to Creations!');
-                      final creationCtrl =
-                          Get.isRegistered<CreationController>()
-                              ? Get.find<CreationController>()
-                              : Get.put(CreationController());
-                      creationCtrl.selectedTabIndex.value = mediaType == 'video'
-                          ? 1
-                          : (mediaType == 'card' ? 2 : 0);
-                      Get.offNamed(AppRoutes.creation);
-                      Get.toNamed(
-                        AppRoutes.creationPreview,
-                        arguments: savedItem,
-                      );
-                    } else {
-                      AppToast.showError('Failed to save');
-                    }
+                    _saveCurrentCreation();
                   },
                 ),
               ),
@@ -463,16 +592,38 @@ class _ResultScreenState extends State<ResultScreen> {
                         icon: Icons.auto_awesome,
                         svgPath: AppAssets.icRegenerate,
                         title: 'Regenerate',
-                        onTap: () {
+                        isLoading: _isRegenerating,
+                        isDisabled: _isSaving,
+                        loadingText: 'Generating...',
+                        onTap: () async {
+                          if (_isSaving || _isRegenerating) return;
                           LogEventManager.logEvent('result_regenerate_click');
-                          Get.off(
-                            () => GenerationScreen(
+                          setState(() => _isRegenerating = true);
+                          try {
+                            final result =
+                                await GenerationScreen.startGenerationJob(
                               imageFile: widget.beforeImage,
                               imageFile2: widget.imageFile2,
-                              isVideo: widget.isVideo,
                               template: widget.template,
-                            ),
-                          );
+                            );
+                            if (!mounted) return;
+                            if (result != null) {
+                              Get.off(
+                                () => GenerationScreen(
+                                  imageFile: widget.beforeImage,
+                                  imageFile2: widget.imageFile2,
+                                  isVideo: widget.isVideo,
+                                  template: widget.template,
+                                  initialJobId: result.jobId,
+                                  initialProgress: result.initialProgress,
+                                ),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isRegenerating = false);
+                            }
+                          }
                         },
                       ),
                     ),
@@ -481,11 +632,34 @@ class _ResultScreenState extends State<ResultScreen> {
                       child: _SecondaryActionBtn(
                         icon: Icons.ios_share,
                         title: 'Share',
-                        onTap: () {
+                        isDisabled: _isSaving || _isRegenerating,
+                        onTap: () async {
+                          if (_isSaving || _isRegenerating) return;
                           LogEventManager.logEvent('result_share_click');
-                          ShareHelper.shareText(
-                            'Check out my creation made with AI Birthday!',
-                          );
+                          final url = widget.resultUrl ?? '';
+                          if (url.isEmpty) {
+                            ShareHelper.shareText(
+                              'Check out my creation made with AI Birthday!',
+                            );
+                            return;
+                          }
+                          try {
+                            final res = await http.get(Uri.parse(url));
+                            if (res.statusCode == 200) {
+                              final tempDir = await getTemporaryDirectory();
+                              final ext = widget.isVideo ? 'mp4' : 'png';
+                              final file = File(
+                                '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
+                              );
+                              await file.writeAsBytes(res.bodyBytes);
+                              await Share.shareXFiles(
+                                [XFile(file.path)],
+                                text: appShareMessage,
+                              );
+                              return;
+                            }
+                          } catch (_) {}
+                          ShareHelper.shareText(appShareMessage);
                         },
                       ),
                     ),
@@ -515,6 +689,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 SizedBox(
                   height: 112.h,
                   child: ListView.separated(
+                    cacheExtent: 1200,
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     itemCount: _isLoadingMore ? 4 : _moreItems.length,
@@ -570,6 +745,9 @@ class _ResultScreenState extends State<ResultScreen> {
                                 ? CachedNetworkImage(
                                     imageUrl: coverUrl,
                                     fit: BoxFit.cover,
+                                    memCacheWidth: 400,
+                                    fadeInDuration: Duration.zero,
+                                    fadeOutDuration: Duration.zero,
                                     placeholder: (_, __) => Shimmer.fromColors(
                                       baseColor: const Color(0xFFD6D6E0),
                                       highlightColor: const Color(0xFFF5F5FA),
@@ -594,6 +772,7 @@ class _ResultScreenState extends State<ResultScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -671,19 +850,27 @@ class _SecondaryActionBtn extends StatelessWidget {
   final String? svgPath;
   final String title;
   final VoidCallback onTap;
+  final bool isLoading;
+  final bool isDisabled;
+  final String? loadingText;
 
   const _SecondaryActionBtn({
     required this.icon,
     this.svgPath,
     required this.title,
     required this.onTap,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.loadingText,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
+      onTap: (isLoading || isDisabled) ? null : onTap,
+      child: Opacity(
+        opacity: isDisabled ? 0.5 : 1.0,
+        child: Container(
         padding: EdgeInsets.symmetric(vertical: 11.h),
         decoration: BoxDecoration(
           color: AppColors.backgroundColor,
@@ -696,23 +883,44 @@ class _SecondaryActionBtn extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (svgPath != null)
-              SvgPicture.asset(
-                svgPath!,
-                width: 17.r,
-                height: 17.r,
-              )
-            else
-              Icon(icon, size: 17.r, color: AppColors.blackColor),
-            SizedBox(width: 6.w),
-            CommonText.text(
-              title: title,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              textColor: AppColors.blackColor,
-            ),
+            if (isLoading) ...[
+              SizedBox(
+                width: 16.r,
+                height: 16.r,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.w,
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.primaryPink,
+                  ),
+                ),
+              ),
+              SizedBox(width: 6.w),
+              CommonText.text(
+                title: loadingText ?? title,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                textColor: AppColors.blackColor,
+              ),
+            ] else ...[
+              if (svgPath != null)
+                SvgPicture.asset(
+                  svgPath!,
+                  width: 17.r,
+                  height: 17.r,
+                )
+              else
+                Icon(icon, size: 17.r, color: AppColors.blackColor),
+              SizedBox(width: 6.w),
+              CommonText.text(
+                title: title,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                textColor: AppColors.blackColor,
+              ),
+            ],
           ],
         ),
+      ),
       ),
     );
   }

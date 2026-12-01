@@ -28,15 +28,25 @@ class TemplateCategoryModel {
   final String id;
   final String name;
   final List<TemplateItemModel> templates;
+  int page;
+  int totalPages;
+  bool hasNextPage;
 
-  const TemplateCategoryModel({
+  TemplateCategoryModel({
     required this.id,
     required this.name,
     required this.templates,
+    this.page = 1,
+    this.totalPages = 1,
+    this.hasNextPage = false,
   });
 
   factory TemplateCategoryModel.fromJson(Map<String, dynamic> json) {
     final rawTemplates = json['templates'];
+    final pagination = json['pagination'] as Map<String, dynamic>?;
+    final page = (pagination?['page'] as num?)?.toInt() ?? 1;
+    final totalPages = (pagination?['totalPages'] as num?)?.toInt() ?? 1;
+    final hasNextPage = pagination?['hasNextPage'] == true || page < totalPages;
     return TemplateCategoryModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
@@ -46,6 +56,9 @@ class TemplateCategoryModel {
               .map(TemplateItemModel.fromJson)
               .toList()
           : [],
+      page: page,
+      totalPages: totalPages,
+      hasNextPage: hasNextPage,
     );
   }
 }

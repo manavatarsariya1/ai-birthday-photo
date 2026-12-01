@@ -22,8 +22,7 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
     _PickerSheetContainer(
       title: 'Select Date',
       onClose: () {
-        controller.selectedDay.value = tempDay;
-        controller.selectedMonth.value = tempMonth;
+        controller.updateSelectedDate(tempMonth, tempDay);
         Get.back();
       },
       child: Stack(
@@ -70,8 +69,7 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
     isScrollControlled: true,
     backgroundColor: AppColors.transparentColor,
   );
-  controller.selectedDay.value = tempDay;
-  controller.selectedMonth.value = tempMonth;
+  controller.updateSelectedDate(tempMonth, tempDay);
 }
 
 Future<void> showSelectYearSheet(RemindersController controller) async {

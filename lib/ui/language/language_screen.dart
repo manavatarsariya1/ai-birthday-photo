@@ -6,6 +6,7 @@ import '../../constant/app_strings.dart';
 import '../../controllers/language/language_controller.dart';
 import '../../data/models/language_model.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/double_back_to_exit.dart';
 import '../../utils/common_text.dart';
 
 class LanguageScreen extends StatelessWidget {
@@ -15,7 +16,11 @@ class LanguageScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(LanguageController());
 
-    return Scaffold(
+    final fromSettings =
+        Get.arguments is Map && Get.arguments['fromSettings'] == true;
+    return DoubleBackToExit(
+      enabled: !fromSettings,
+      child: Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
         child: Column(
@@ -125,6 +130,7 @@ class LanguageScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

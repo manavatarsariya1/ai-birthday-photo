@@ -1,11 +1,16 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_assets.dart';
+import '../../constant/app_constant.dart';
+import '../../controllers/home/home_controller.dart';
 import '../../controllers/settings/settings_controller.dart';
 import '../../routes/app_routes.dart';
+import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -148,7 +153,7 @@ class SettingsScreen extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                               textColor: AppColors.blackColor,
                             ),
-                            SizedBox(height: 2.h),
+                            SizedBox(height: 10.h),
                             CommonText.text(
                               title: 'Birthday reminders alerts',
                               fontSize: 11.5,
@@ -205,6 +210,13 @@ class SettingsScreen extends StatelessWidget {
                   title: 'Restore Purchases',
                   subtitle: 'Sync existing App Store purchases',
                   onTap: controller.restorePurchases,
+                ),
+                _divider(),
+                _SettingsTile(
+                  icon: Icons.verified_outlined,
+                  title: 'Test Login',
+                  subtitle: 'Sign in with reviewer test account',
+                  onTap: () => _showTestLoginSheet(context),
                 ),
               ],
             ),
@@ -310,20 +322,8 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                width: 64.r,
-                height: 64.r,
-                decoration: const BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.cake_rounded,
-                  size: 32.r,
-                  color: AppColors.whiteColor,
-                ),
-              ),
-              SizedBox(height: 14.h),
+              const _RateUsCelebrationBadge(),
+              SizedBox(height: 15.h),
               CommonText.text(
                 title: 'Enjoying This App?',
                 fontSize: 19,
@@ -412,6 +412,261 @@ class SettingsScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.transparentColor,
       barrierColor: AppColors.blackColor.withValues(alpha: 0.25),
+    );
+  }
+
+  void _showTestLoginSheet(BuildContext context) {
+    LogEventManager.logEvent('settings_test_login_click');
+    final emailController = TextEditingController();
+    final passwordController = TextEditingController();
+    final emailFocus = FocusNode();
+    final passwordFocus = FocusNode();
+    String? emailError;
+    String? passwordError;
+    bool isLoading = false;
+    bool obscurePassword = true;
+
+    Get.bottomSheet(
+      StatefulBuilder(
+        builder: (context, setModalState) => SafeArea(
+          child: Container(
+            padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.blackColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 14.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CommonText.text(
+                    title: 'Test Login',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    textColor: AppColors.blackColor,
+                  ),
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Container(
+                      width: 28.r,
+                      height: 28.r,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryPink.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 16.r,
+                        color: AppColors.primaryPink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 4.h),
+              CommonText.text(
+                title: 'Enter reviewer credentials to unlock test credits',
+                fontSize: 12,
+                textColor: AppColors.blackColor.withValues(alpha: 0.55),
+              ),
+              SizedBox(height: 16.h),
+              CommonText.text(
+                title: 'Email',
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                textColor: AppColors.blackColor,
+              ),
+              SizedBox(height: 6.h),
+              TextField(
+                controller: emailController,
+                focusNode: emailFocus,
+                keyboardType: TextInputType.emailAddress,
+                onChanged: (_) {
+                  if (emailError != null) {
+                    setModalState(() => emailError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: 'reviewer.google@aibirthday.com',
+                  filled: true,
+                  fillColor: AppColors.captionCardBg,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 12.h,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              if (emailError != null) ...[
+                SizedBox(height: 6.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 14.r,
+                      color: AppColors.errorColor,
+                    ),
+                    SizedBox(width: 4.w),
+                    CommonText.text(
+                      title: emailError!,
+                      fontSize: 11.5,
+                      textColor: AppColors.errorColor,
+                    ),
+                  ],
+                ),
+              ],
+              SizedBox(height: 12.h),
+              CommonText.text(
+                title: 'Password',
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                textColor: AppColors.blackColor,
+              ),
+              SizedBox(height: 6.h),
+              TextField(
+                controller: passwordController,
+                focusNode: passwordFocus,
+                obscureText: obscurePassword,
+                onChanged: (_) {
+                  if (passwordError != null) {
+                    setModalState(() => passwordError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: 'Enter password',
+                  filled: true,
+                  fillColor: AppColors.captionCardBg,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 12.h,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 18.r,
+                      color: AppColors.blackColor.withValues(alpha: 0.5),
+                    ),
+                    onPressed: () => setModalState(
+                      () => obscurePassword = !obscurePassword,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              if (passwordError != null) ...[
+                SizedBox(height: 6.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 14.r,
+                      color: AppColors.errorColor,
+                    ),
+                    SizedBox(width: 4.w),
+                    CommonText.text(
+                      title: passwordError!,
+                      fontSize: 11.5,
+                      textColor: AppColors.errorColor,
+                    ),
+                  ],
+                ),
+              ],
+              SizedBox(height: 18.h),
+              CommonButton.primary(
+                title: 'Login',
+                isLoading: isLoading,
+                onTap: () async {
+                  if (isLoading) return;
+                  final email = emailController.text.trim();
+                  final password = passwordController.text.trim();
+                  if (email.isEmpty) {
+                    setModalState(() => emailError = 'Please enter email');
+                    emailFocus.requestFocus();
+                    return;
+                  }
+                  if (!GetUtils.isEmail(email)) {
+                    setModalState(
+                      () => emailError = 'Please enter a valid email address',
+                    );
+                    emailFocus.requestFocus();
+                    return;
+                  }
+                  if (password.isEmpty) {
+                    setModalState(
+                      () => passwordError = 'Please enter password',
+                    );
+                    passwordFocus.requestFocus();
+                    return;
+                  }
+                  setModalState(() => isLoading = true);
+                  try {
+                    final response = await ApiService.post(
+                      url: '${baseUrl}auth/test-login',
+                      body: {'email': email, 'password': password},
+                    );
+                    if (response != null &&
+                        (response.statusCode == 200 ||
+                            response.statusCode == 201)) {
+                      String msg = 'Test login successful';
+                      try {
+                        final decoded =
+                            jsonDecode(response.body) as Map<String, dynamic>;
+                        if (decoded['message'] != null) {
+                          msg = decoded['message'].toString();
+                        }
+                      } catch (_) {}
+                      if (Get.isRegistered<HomeController>()) {
+                        final homeCtrl = Get.find<HomeController>();
+                        homeCtrl.fetchCredits();
+                        homeCtrl.selectedTabIndex.value = 0;
+                      }
+                      Get.back();
+                      Get.until(
+                        (route) =>
+                            route.settings.name == AppRoutes.home ||
+                            route.isFirst,
+                      );
+                      AppToast.showSuccess(msg);
+                    } else {
+                      AppToast.showError('Invalid credentials');
+                    }
+                  } finally {
+                    if (context.mounted) {
+                      setModalState(() => isLoading = false);
+                    }
+                  }
+                },
+              ),
+            ],
+          ),
+          ),
+        ),
+        ),
+      ),
+      isScrollControlled: true,
     );
   }
 }
@@ -510,7 +765,7 @@ class _SettingsTile extends StatelessWidget {
                     textColor: AppColors.blackColor,
                   ),
                   if (subtitle != null) ...[
-                    SizedBox(height: 2.h),
+                    SizedBox(height: 10.h),
                     CommonText.text(
                       title: subtitle!,
                       fontSize: 11.5,
@@ -537,6 +792,121 @@ class _SettingsTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RateUsCelebrationBadge extends StatelessWidget {
+  const _RateUsCelebrationBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 108.r,
+      height: 92.r,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          // Outer soft ring + ambient glow
+          Container(
+            width: 70.r,
+            height: 70.r,
+            padding: EdgeInsets.all(6.r),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFF0EDFF),
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFF0F8),
+                ],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryPink.withValues(alpha: 0.22),
+                  blurRadius: 18.r,
+                  spreadRadius: 1.r,
+                  offset: Offset(0, 4.h),
+                ),
+                BoxShadow(
+                  color: const Color(0xFF9B6EB9).withValues(alpha: 0.14),
+                  blurRadius: 10.r,
+                  offset: Offset(0, 3.h),
+                ),
+              ],
+            ),
+            child: Container(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: AppColors.primaryGradient,
+              ),
+              child: Icon(
+                Icons.cake_rounded,
+                size: 28.r,
+                color: AppColors.whiteColor,
+              ),
+            ),
+          ),
+
+          // Top-left pink sparkles
+          Positioned(
+            left: 6.r,
+            top: 4.r,
+            child: Icon(
+              Icons.auto_awesome,
+              size: 17.r,
+              color: AppColors.primaryPink,
+            ),
+          ),
+
+          // Bottom overlapping 3-star white pill
+          Positioned(
+            bottom: 4.r,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.h),
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.circular(9999.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryPink.withValues(alpha: 0.18),
+                    blurRadius: 10.r,
+                    offset: Offset(0, 3.h),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(
+                  3,
+                  (_) => Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 1.5.w),
+                    child: Icon(
+                      Icons.star_rounded,
+                      size: 11.r,
+                      color: const Color(0xFFFFA000),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Bottom-right pink party popper
+          Positioned(
+            right: 6.r,
+            bottom: 4.r,
+            child: Icon(
+              Icons.celebration_rounded,
+              size: 18.r,
+              color: const Color(0xFFF6449E),
+            ),
+          ),
+        ],
       ),
     );
   }

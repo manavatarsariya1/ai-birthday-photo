@@ -311,6 +311,7 @@ class _UploadPhotoBottomSheet extends StatefulWidget {
 class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
   File? _selectedImage;
   File? _selectedImage2;
+  bool _isGenerating = false;
 
   int get _imageCount => (widget.template?.imageCount ?? 1) >= 2 ? 2 : 1;
 
@@ -330,6 +331,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
   }) {
     return GestureDetector(
       onTap: () {
+        if (_isGenerating) return;
         TemplateSheets.showImageSourceSheet(
           onImagePicked: (file) async {
             final File? cropped = await Get.to<File?>(
@@ -485,7 +487,9 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return PopScope(
+      canPop: !_isGenerating,
+      child: Container(
       padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -705,62 +709,85 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
             title: _selectedImage != null
                 ? AppStrings.generate
                 : AppStrings.createNow,
+            isLoading: _isGenerating,
+            loadingText: 'Generating...',
             onTap: () async {
+              if (_isGenerating) return;
               if (_selectedImage == null ||
                   (_imageCount == 2 && _selectedImage2 == null)) {
                 AppToast.showError('Please add a photo');
                 return;
               }
-              if (widget.template?.singleFace == true) {
-                final detector = FaceDetector(options: FaceDetectorOptions());
-                try {
-                  final filesToCheck = <File>[
-                    _selectedImage!,
-                    if (_imageCount == 2 && _selectedImage2 != null)
-                      _selectedImage2!,
-                  ];
-                  for (final file in filesToCheck) {
-                    final inputImage = InputImage.fromFile(file);
-                    final faces = await detector.processImage(inputImage);
-                    if (faces.isEmpty) {
-                      AppToast.showError(
-                        'No face detected. Please upload a clear face photo.',
-                      );
-                      return;
+              setState(() => _isGenerating = true);
+              try {
+                if (widget.template?.singleFace == true) {
+                  final detector =
+                      FaceDetector(options: FaceDetectorOptions());
+                  try {
+                    final filesToCheck = <File>[
+                      _selectedImage!,
+                      if (_imageCount == 2 && _selectedImage2 != null)
+                        _selectedImage2!,
+                    ];
+                    for (final file in filesToCheck) {
+                      final inputImage = InputImage.fromFile(file);
+                      final faces = await detector.processImage(inputImage);
+                      if (faces.isEmpty) {
+                        AppToast.showError(
+                          'No face detected. Please upload a clear face photo.',
+                        );
+                        return;
+                      }
+                      if (faces.length > 1) {
+                        AppToast.showError(
+                          'Multiple faces detected. Please upload a single face photo.',
+                        );
+                        return;
+                      }
                     }
-                    if (faces.length > 1) {
-                      AppToast.showError(
-                        'Multiple faces detected. Please upload a single face photo.',
-                      );
-                      return;
-                    }
+                  } finally {
+                    await detector.close();
                   }
-                } finally {
-                  await detector.close();
+                }
+                final requiredCredits = widget.template?.credits ?? 1;
+                final balance = Get.isRegistered<HomeController>()
+                    ? Get.find<HomeController>().coinsCount.value
+                    : (PrefService.getInt(PrefService.userCredits) ?? 0);
+                if (balance < requiredCredits) {
+                  CommonAppSheets.showInsufficientCredits();
+                  return;
+                }
+                LogEventManager.logEvent('upload_photo_generate_click');
+                final secondImage = _imageCount == 2 ? _selectedImage2 : null;
+                final result = await GenerationScreen.startGenerationJob(
+                  imageFile: _selectedImage!,
+                  imageFile2: secondImage,
+                  template: widget.template,
+                );
+                if (!mounted) return;
+                if (result != null) {
+                  Get.back();
+                  Get.to(
+                    () => GenerationScreen(
+                      imageFile: _selectedImage!,
+                      imageFile2: secondImage,
+                      isVideo: widget.isVideo,
+                      template: widget.template,
+                      initialJobId: result.jobId,
+                      initialProgress: result.initialProgress,
+                    ),
+                  );
+                }
+              } finally {
+                if (mounted) {
+                  setState(() => _isGenerating = false);
                 }
               }
-              final requiredCredits = widget.template?.credits ?? 1;
-              final balance = Get.isRegistered<HomeController>()
-                  ? Get.find<HomeController>().coinsCount.value
-                  : (PrefService.getInt(PrefService.userCredits) ?? 0);
-              if (balance < requiredCredits) {
-                CommonAppSheets.showInsufficientCredits();
-                return;
-              }
-              LogEventManager.logEvent('upload_photo_generate_click');
-              Get.back();
-              Get.to(
-                () => GenerationScreen(
-                  imageFile: _selectedImage!,
-                  imageFile2: _imageCount == 2 ? _selectedImage2 : null,
-                  isVideo: widget.isVideo,
-                  template: widget.template,
-                ),
-              );
             },
           ),
         ],
       ),
+    ),
     );
   }
 }

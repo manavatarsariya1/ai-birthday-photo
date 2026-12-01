@@ -24,6 +24,16 @@ import '../../utils/common_app_sheets.dart';
 import '../../utils/common_text.dart';
 import '../result/result_screen.dart';
 
+class GenerationStartResult {
+  final String jobId;
+  final int initialProgress;
+
+  const GenerationStartResult({
+    required this.jobId,
+    this.initialProgress = 0,
+  });
+}
+
 class GenerationScreen extends StatefulWidget {
   final File imageFile;
   final File? imageFile2;
@@ -32,6 +42,8 @@ class GenerationScreen extends StatefulWidget {
   final String customEndpoint;
   final String imageFieldName;
   final Map<String, String>? extraFields;
+  final String? initialJobId;
+  final int initialProgress;
 
   const GenerationScreen({
     super.key,
@@ -42,20 +54,11 @@ class GenerationScreen extends StatefulWidget {
     this.customEndpoint = 'generations/generate',
     this.imageFieldName = 'image_1',
     this.extraFields,
+    this.initialJobId,
+    this.initialProgress = 0,
   });
 
-  @override
-  State<GenerationScreen> createState() => _GenerationScreenState();
-}
-
-class _GenerationScreenState extends State<GenerationScreen> {
-  int _percent = 0;
-  int _targetPercent = 18;
-  Timer? _timer;
-  Timer? _creepTimer;
-  late final String _idempotencyKey;
-
-  String _generateUuidV4() {
+  static String _generateUuidV4() {
     final rng = Random.secure();
     final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -65,27 +68,14 @@ class _GenerationScreenState extends State<GenerationScreen> {
     return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20, 32)}';
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _idempotencyKey = _generateUuidV4();
-    LogEventManager.logEvent('generation_view');
-    _timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
-      if (!mounted) return;
-      if (_percent < _targetPercent && _percent < 99) {
-        setState(() => _percent++);
-      }
-    });
-    _creepTimer = Timer.periodic(const Duration(milliseconds: 450), (_) {
-      if (!mounted) return;
-      if (_targetPercent < 95) {
-        _targetPercent++;
-      }
-    });
-    _callGenerateApi();
-  }
-
-  Future<void> _callGenerateApi() async {
+  static Future<GenerationStartResult?> startGenerationJob({
+    required File imageFile,
+    File? imageFile2,
+    TemplateItemModel? template,
+    String customEndpoint = 'generations/generate',
+    String imageFieldName = 'image_1',
+    Map<String, String>? extraFields,
+  }) async {
     try {
       String appCheckToken = '';
       try {
@@ -97,28 +87,23 @@ class _GenerationScreenState extends State<GenerationScreen> {
       }
 
       final files = <http.MultipartFile>[
-        await http.MultipartFile.fromPath(
-          widget.imageFieldName,
-          widget.imageFile.path,
-        ),
-        if (widget.imageFile2 != null)
-          await http.MultipartFile.fromPath('image_2', widget.imageFile2!.path),
+        await http.MultipartFile.fromPath(imageFieldName, imageFile.path),
+        if (imageFile2 != null)
+          await http.MultipartFile.fromPath('image_2', imageFile2.path),
       ];
 
       final response = await ApiService.multipartPost(
-        url: '$baseUrl${widget.customEndpoint}',
+        url: '$baseUrl$customEndpoint',
         fields: {
-          'prompt_id': widget.template?.id ?? '',
-          if (widget.extraFields != null) ...widget.extraFields!,
+          'prompt_id': template?.id ?? '',
+          if (extraFields != null) ...extraFields,
         },
         files: files,
         headers: {
-          'Idempotency-Key': _idempotencyKey,
+          'Idempotency-Key': _generateUuidV4(),
           if (appCheckToken.isNotEmpty) 'X-Firebase-AppCheck': appCheckToken,
         },
       );
-
-      if (!mounted) return;
 
       if (response != null &&
           (response.statusCode == 200 || response.statusCode == 201)) {
@@ -126,14 +111,11 @@ class _GenerationScreenState extends State<GenerationScreen> {
         final data = decoded['data'] as Map<String, dynamic>?;
         final jobId = data?['jobId']?.toString() ?? '';
         final initialProgress = (data?['progress'] as num?)?.toInt() ?? 0;
-
-        if (mounted && initialProgress > _targetPercent) {
-          _targetPercent = initialProgress.clamp(0, 100);
-        }
-
         if (jobId.isNotEmpty) {
-          await _pollJobStatus(jobId);
-          return;
+          return GenerationStartResult(
+            jobId: jobId,
+            initialProgress: initialProgress,
+          );
         }
       }
 
@@ -151,18 +133,72 @@ class _GenerationScreenState extends State<GenerationScreen> {
         } catch (_) {}
       }
       if (response?.statusCode == 402 || errorCode == 'INSUFFICIENT_CREDITS') {
-        Get.back();
         CommonAppSheets.showInsufficientCredits();
-        return;
+        return null;
       }
       AppToast.showError(msg);
-      Get.back();
+      return null;
     } catch (e) {
       if (kDebugMode) {
         debugPrint('Generate API error: $e');
       }
-      if (!mounted) return;
       AppToast.showError('Generation failed. Please try again.');
+      return null;
+    }
+  }
+
+  @override
+  State<GenerationScreen> createState() => _GenerationScreenState();
+}
+
+class _GenerationScreenState extends State<GenerationScreen> {
+  int _percent = 0;
+  int _targetPercent = 18;
+  Timer? _timer;
+  Timer? _creepTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    LogEventManager.logEvent('generation_view');
+    if (widget.initialProgress > _targetPercent) {
+      _targetPercent = widget.initialProgress.clamp(18, 100);
+    }
+    _timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
+      if (!mounted) return;
+      if (_percent < _targetPercent && _percent < 99) {
+        setState(() => _percent++);
+      }
+    });
+    _creepTimer = Timer.periodic(const Duration(milliseconds: 450), (_) {
+      if (!mounted) return;
+      if (_targetPercent < 95) {
+        _targetPercent++;
+      }
+    });
+    if (widget.initialJobId != null && widget.initialJobId!.isNotEmpty) {
+      _pollJobStatus(widget.initialJobId!);
+    } else {
+      _callGenerateApi();
+    }
+  }
+
+  Future<void> _callGenerateApi() async {
+    final result = await GenerationScreen.startGenerationJob(
+      imageFile: widget.imageFile,
+      imageFile2: widget.imageFile2,
+      template: widget.template,
+      customEndpoint: widget.customEndpoint,
+      imageFieldName: widget.imageFieldName,
+      extraFields: widget.extraFields,
+    );
+    if (!mounted) return;
+    if (result != null) {
+      if (result.initialProgress > _targetPercent) {
+        _targetPercent = result.initialProgress.clamp(0, 100);
+      }
+      await _pollJobStatus(result.jobId);
+    } else {
       Get.back();
     }
   }
@@ -267,15 +303,38 @@ class _GenerationScreenState extends State<GenerationScreen> {
                       children: [
                         ImageFiltered(
                           imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                          child: Image.file(
-                            widget.imageFile,
-                            fit: BoxFit.cover,
-                          ),
+                          child: widget.imageFile2 != null
+                              ? Row(
+                                  children: [
+                                    Expanded(
+                                      child: Image.file(
+                                        widget.imageFile,
+                                        height: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                    SizedBox(width: 2.w),
+                                    Expanded(
+                                      child: Image.file(
+                                        widget.imageFile2!,
+                                        height: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : Image.file(
+                                  widget.imageFile,
+                                  fit: BoxFit.cover,
+                                ),
+                        ),
+                        Container(
+                          color: AppColors.blackColor.withValues(alpha: 0.16),
                         ),
                         Shimmer.fromColors(
-                          baseColor: AppColors.whiteColor.withValues(alpha: 0.0),
+                          baseColor: AppColors.blackColor.withValues(alpha: 0.08),
                           highlightColor:
-                              AppColors.whiteColor.withValues(alpha: 0.25),
+                              AppColors.whiteColor.withValues(alpha: 0.34),
                           period: const Duration(milliseconds: 1400),
                           child: Container(color: AppColors.whiteColor),
                         ),

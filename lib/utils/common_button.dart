@@ -30,6 +30,7 @@ class CommonButton extends StatelessWidget {
   final double? iconGap;
   final ButtonIconPosition iconPosition;
   final bool isLoading;
+  final String? loadingText;
   final bool isEnabled;
   final Gradient? gradient;
   final Gradient? disabledGradient;
@@ -61,6 +62,7 @@ class CommonButton extends StatelessWidget {
     this.iconGap,
     this.iconPosition = ButtonIconPosition.left,
     this.isLoading = false,
+    this.loadingText,
     this.isEnabled = true,
     this.boxShadow,
   });
@@ -81,6 +83,7 @@ class CommonButton extends StatelessWidget {
     Color? textColor,
     Color? disabledTextColor,
     bool isLoading = false,
+    String? loadingText,
     bool isEnabled = true,
   }) {
     return CommonButton(
@@ -101,6 +104,7 @@ class CommonButton extends StatelessWidget {
       fontWeight: FontWeight.bold,
       iconPath: iconPath,
       isLoading: isLoading,
+      loadingText: loadingText,
       isEnabled: isEnabled,
     );
   }
@@ -204,13 +208,31 @@ class CommonButton extends StatelessWidget {
           boxShadow: boxShadow,
         ),
         child: isLoading
-            ? SizedBox(
-                width: 22.r,
-                height: 22.r,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2.w,
-                  valueColor: AlwaysStoppedAnimation<Color>(effectiveTextColor),
-                ),
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 20.r,
+                    height: 20.r,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2.w,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(effectiveTextColor),
+                    ),
+                  ),
+                  if (loadingText != null && loadingText!.isNotEmpty) ...[
+                    SizedBox(width: 10.w),
+                    CommonText.text(
+                      title: loadingText!,
+                      color: effectiveTextColor,
+                      fontWeight: fontWeight ?? FontWeight.w700,
+                      fontSize: fontSize ?? 16,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
               )
             : LayoutBuilder(
                 builder: (context, constraints) {

@@ -70,7 +70,7 @@ class SettingsController extends GetxController {
 
   void openLanguage() {
     LogEventManager.logEvent('settings_language_click');
-    Get.toNamed(AppRoutes.language);
+    Get.toNamed(AppRoutes.language, arguments: {'fromSettings': true});
   }
 
   void openFeedback() {

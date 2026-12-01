@@ -254,7 +254,7 @@ class ReminderDetailScreen extends StatelessWidget {
                                         ),
                                         SizedBox(height: 2.h),
                                         CommonText.text(
-                                          title: _timingSubtitle(key),
+                                          title: _timingSubtitle(key, item),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           textColor: AppColors.blackColor
@@ -367,10 +367,10 @@ class ReminderDetailScreen extends StatelessWidget {
     }
   }
 
-  String _timingSubtitle(String key) {
+  String _timingSubtitle(String key, ReminderModel item) {
     switch (key) {
       case 'on_day':
-        return '09:00 AM Prompt';
+        return '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${item.isAm ? 'AM' : 'PM'} Prompt';
       case '1_day':
         return 'Prep AI Gift/Card';
       case '3_days':

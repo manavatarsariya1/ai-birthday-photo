@@ -103,4 +103,46 @@ class ReminderModel {
         return '${n}th';
     }
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'fullName': fullName,
+        'occasion': occasion,
+        'relationship': relationship,
+        'month': month,
+        'day': day,
+        'birthYear': birthYear,
+        'repeatAnnually': repeatAnnually,
+        'notificationTimings': notificationTimings,
+        'reminderHour': reminderHour,
+        'reminderMinute': reminderMinute,
+        'isAm': isAm,
+        'photoPath': photoPath,
+        'avatarColor': avatarColor.toARGB32(),
+      };
+
+  factory ReminderModel.fromJson(Map<String, dynamic> json) {
+    return ReminderModel(
+      id: json['id']?.toString() ?? '',
+      fullName: json['fullName']?.toString() ?? '',
+      occasion: json['occasion']?.toString() ?? 'Birthday',
+      relationship: json['relationship']?.toString() ?? 'Friend',
+      month: (json['month'] as num?)?.toInt() ?? 1,
+      day: (json['day'] as num?)?.toInt() ?? 1,
+      birthYear: (json['birthYear'] as num?)?.toInt(),
+      repeatAnnually: json['repeatAnnually'] != false,
+      notificationTimings: json['notificationTimings'] is List
+          ? (json['notificationTimings'] as List)
+              .map((e) => e.toString())
+              .toList()
+          : const ['on_day'],
+      reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 9,
+      reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 0,
+      isAm: json['isAm'] != false,
+      photoPath: json['photoPath']?.toString(),
+      avatarColor: Color(
+        (json['avatarColor'] as num?)?.toInt() ?? 0xFFE91E63,
+      ),
+    );
+  }
 }

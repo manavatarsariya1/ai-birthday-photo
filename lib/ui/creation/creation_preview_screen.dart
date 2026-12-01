@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
@@ -12,6 +13,7 @@ import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../../utils/common_unlock_dialog.dart';
@@ -30,7 +32,9 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final item = Get.arguments as CreationItemModel?;
-    final controller = Get.find<CreationController>();
+    final controller = Get.isRegistered<CreationController>()
+        ? Get.find<CreationController>()
+        : Get.put(CreationController());
     LogEventManager.logEvent('creation_preview_view');
 
     return Scaffold(
@@ -56,7 +60,11 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () => Get.offAllNamed(AppRoutes.home),
+                    onTap: () => Get.until(
+                      (route) =>
+                          route.settings.name == AppRoutes.home ||
+                          route.isFirst,
+                    ),
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -69,10 +77,20 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () {
-                      if (item != null) {
-                        controller.deleteSingle(item.id);
-                      }
-                      Get.back();
+                      if (item == null) return;
+                      CommonBirthdayDialog.show(
+                        type: BirthdayDialogType.delete,
+                        title: 'Delete Creation?',
+                        message:
+                            'Are you sure you want to permanently delete this creation? This action cannot be undone.',
+                        confirmText: 'Yes, Delete',
+                        cancelText: 'Cancel',
+                        onConfirm: () {
+                          controller.deleteSingle(item.id);
+                          Get.back();
+                          AppToast.showSuccess('Deleted successfully');
+                        },
+                      );
                     },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
@@ -181,9 +199,15 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 20.h),
               child: CommonButton.primary(
-                onTap: () => ShareHelper.shareText(
-                  'Check out my creation made with AI Birthday!',
-                ),
+                onTap: () {
+                  if (item != null &&
+                      item.path.isNotEmpty &&
+                      File(item.path).existsSync()) {
+                    controller.shareCreation(item);
+                  } else {
+                    ShareHelper.shareText(appShareMessage);
+                  }
+                },
                 title: 'Share',
               ),
             ),

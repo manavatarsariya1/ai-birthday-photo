@@ -12,6 +12,7 @@ import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 
@@ -217,7 +218,18 @@ class CreationScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     GestureDetector(
-                      onTap: controller.deleteSelected,
+                      onTap: () {
+                        final count = controller.selectedIds.length;
+                        CommonBirthdayDialog.show(
+                          type: BirthdayDialogType.delete,
+                          title: 'Delete Selected?',
+                          message:
+                              'Are you sure you want to permanently delete $count selected item${count > 1 ? 's' : ''}? This action cannot be undone.',
+                          confirmText: 'Yes, Delete',
+                          cancelText: 'Cancel',
+                          onConfirm: controller.deleteSelected,
+                        );
+                      },
                       child: Container(
                         width: 50.r,
                         height: 50.r,
@@ -464,7 +476,8 @@ class _CreationTile extends StatelessWidget {
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () => AppToast.showInfo('Sharing...'),
+                          onTap: () =>
+                              Get.find<CreationController>().shareCreation(item),
                           child: Container(
                             width: 28.r,
                             height: 28.r,

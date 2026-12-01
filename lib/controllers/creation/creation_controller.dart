@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../data/models/creation_model.dart';
 import '../../services/log_event_manager.dart';
@@ -18,6 +22,7 @@ class CreationController extends GetxController {
   final RxList<CreationItemModel> creations = <CreationItemModel>[].obs;
   final RxBool isSelectionMode = false.obs;
   final RxSet<String> selectedIds = <String>{}.obs;
+  bool _isSharing = false;
 
   static const List<String> tabs = ['Photo', 'Video', 'Card'];
 
@@ -25,6 +30,19 @@ class CreationController extends GetxController {
   void onInit() {
     super.onInit();
     _loadCreations();
+    _selectFirstNonEmptyTab();
+  }
+
+  void _selectFirstNonEmptyTab() {
+    if (creations.any((c) => c.type == 'photo')) {
+      selectedTabIndex.value = 0;
+    } else if (creations.any((c) => c.type == 'video')) {
+      selectedTabIndex.value = 1;
+    } else if (creations.any((c) => c.type == 'card')) {
+      selectedTabIndex.value = 2;
+    } else {
+      selectedTabIndex.value = 0;
+    }
   }
 
   void _loadCreations() {
@@ -49,10 +67,74 @@ class CreationController extends GetxController {
     await PrefService.setValue(_storageKey, encoded);
   }
 
+  static Future<Uint8List> _burnWatermark(Uint8List imageBytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(imageBytes);
+      final frame = await codec.getNextFrame();
+      final srcImage = frame.image;
+      final width = srcImage.width.toDouble();
+      final height = srcImage.height.toDouble();
+
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawImage(srcImage, Offset.zero, Paint());
+
+      final fontSize = (width * 0.032).clamp(14.0, 42.0);
+      final textPainter = TextPainter(
+        text: TextSpan(
+          text: 'AI Birthday Photo',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.92),
+            fontSize: fontSize,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+
+      final padH = fontSize * 0.7;
+      final padV = fontSize * 0.35;
+      final margin = (width * 0.03).clamp(12.0, 36.0);
+      final boxW = textPainter.width + padH * 2;
+      final boxH = textPainter.height + padV * 2;
+      final left = width - boxW - margin;
+      final top = height - boxH - margin;
+
+      final bgPaint = Paint()
+        ..color = Colors.black.withValues(alpha: 0.45)
+        ..style = PaintingStyle.fill;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(left, top, boxW, boxH),
+          Radius.circular(boxH / 2),
+        ),
+        bgPaint,
+      );
+      textPainter.paint(canvas, Offset(left + padH, top + padV));
+
+      final picture = recorder.endRecording();
+      final outImage =
+          await picture.toImage(srcImage.width, srcImage.height);
+      final byteData =
+          await outImage.toByteData(format: ui.ImageByteFormat.png);
+      srcImage.dispose();
+      outImage.dispose();
+      if (byteData != null) {
+        return byteData.buffer.asUint8List();
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Watermark burn error: $e');
+      }
+    }
+    return imageBytes;
+  }
+
   static Future<CreationItemModel?> saveCreationFromUrl({
     required String url,
     required String type,
     required String id,
+    bool includeWatermark = true,
   }) async {
     try {
       final response = await http.get(Uri.parse(url));
@@ -70,8 +152,23 @@ class CreationController extends GetxController {
           : DateTime.now().millisecondsSinceEpoch.toString();
       final filePath =
           '${creationsDir.path}/${safeId}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      final bytesToSave = (type != 'video' && includeWatermark)
+          ? await _burnWatermark(response.bodyBytes)
+          : response.bodyBytes;
       final file = File(filePath);
-      await file.writeAsBytes(response.bodyBytes);
+      await file.writeAsBytes(bytesToSave);
+
+      try {
+        if (type == 'video') {
+          await Gal.putVideo(filePath);
+        } else {
+          await Gal.putImage(filePath);
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Gallery save error: $e');
+        }
+      }
 
       final item = CreationItemModel(
         id: safeId,
@@ -104,6 +201,26 @@ class CreationController extends GetxController {
         debugPrint('Save creation error: $e');
       }
       return null;
+    }
+  }
+
+  Future<void> shareCreation(CreationItemModel item) async {
+    if (_isSharing) return;
+    _isSharing = true;
+    try {
+      LogEventManager.logEvent('creation_share_click');
+      if (item.path.isNotEmpty && File(item.path).existsSync()) {
+        await Share.shareXFiles([XFile(item.path)]);
+      } else {
+        AppToast.showError('File not found');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Share creation error: $e');
+      }
+      AppToast.showError('Failed to share');
+    } finally {
+      _isSharing = false;
     }
   }
 
