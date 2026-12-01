@@ -9,8 +9,8 @@ String dynamicAppVersion = '1.0.0';
 
 // API Base URLs
 String baseUrlLive = 'https://api.yourapp.com/';
-String baseUrlDev  = 'http://192.168.0.61:7040/api/v1/';
-bool isLiveMode    = false;
+String baseUrlDev = 'http://192.168.0.61:7040/api/v1/';
+bool isLiveMode = false;
 
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
 
@@ -25,8 +25,7 @@ class AppConstant {
   static const String appVersion = '1.0.0';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.example.flutter_getx_project_structure';
-  static const String appStoreUrl =
-      'https://apps.apple.com/app/id0000000000';
+  static const String appStoreUrl = 'https://apps.apple.com/app/id0000000000';
 }
 
 const String appShareLink =

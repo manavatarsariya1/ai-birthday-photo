@@ -207,7 +207,7 @@ class HomeScreen extends StatelessWidget {
                         child: _HeroFeatureCard(
                           imagePath: controller.heroPhotoUrl.value,
                           title: controller.heroPhotoTitle.value,
-                          subtitle: 'Luxe Studio Magic',
+                          subtitle: '',
                           onTap: controller.onBirthdayPhotoTap,
                         ),
                       ),
@@ -216,7 +216,7 @@ class HomeScreen extends StatelessWidget {
                         child: _HeroFeatureCard(
                           imagePath: controller.heroVideoUrl.value,
                           title: controller.heroVideoTitle.value,
-                          subtitle: 'Cinematic 4K Reels',
+                          subtitle: '',
                           isVideo: true,
                           onTap: controller.onBirthdayVideoTap,
                         ),
@@ -267,60 +267,6 @@ class HomeScreen extends StatelessWidget {
 
               SizedBox(height: 20.h),
 
-              // ── Trending Templates (Full Width Edge-to-Edge) ──
-              Obx(() {
-                if (!controller.isLoadingHomeSections.value &&
-                    controller.dynamicTrendingTemplates.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Obx(() {
-                      if (controller.isLoadingHomeSections.value &&
-                          controller.trendingSectionTitle.value.isEmpty) {
-                        return Shimmer.fromColors(
-                          baseColor: const Color(0xFFD6D6E0),
-                          highlightColor: const Color(0xFFF5F5FA),
-                          child: Container(
-                            width: 140.w,
-                            height: 14.h,
-                            decoration: BoxDecoration(
-                              color: AppColors.whiteColor,
-                              borderRadius: BorderRadius.circular(6.r),
-                            ),
-                          ),
-                        );
-                      }
-                      return CommonText.text(
-                        title: (controller.trendingSectionTitle.value.isNotEmpty
-                                ? controller.trendingSectionTitle.value
-                                : AppStrings.trendingTemplates)
-                            .toUpperCase(),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        textColor: AppColors.blackColor,
-                      );
-                    }),
-                    GestureDetector(
-                      onTap: controller.onViewAllTemplatesTap,
-                      child: CommonText.text(
-                        title: AppStrings.viewAll,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        textColor:
-                            AppColors.blackColor.withValues(alpha: 0.55),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               // ── Paginated Dynamic Home Sections ───────────────
               Obx(() {
                 if (controller.isLoadingHomeSections.value &&
@@ -440,9 +386,6 @@ class HomeScreen extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                   ),
-                );
-              }),
-                  ],
                 );
               }),
 

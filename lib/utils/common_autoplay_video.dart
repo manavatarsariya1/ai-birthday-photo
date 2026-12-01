@@ -56,7 +56,10 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
       return;
     }
 
-    final controller = VideoPlayerController.networkUrl(uri);
+    final controller = VideoPlayerController.networkUrl(
+      uri,
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
     _controller = controller;
 
     controller

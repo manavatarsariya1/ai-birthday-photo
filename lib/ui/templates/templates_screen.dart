@@ -240,74 +240,158 @@ class TemplatesScreen extends StatelessWidget {
                 }
               },
               child: Obx(() {
-              final items = controller.currentTemplates;
-              final isLoading = controller.isLoading.value;
+              final cats = controller.apiCategories;
+              final selectedCatIdx = controller.selectedCategoryIndex.value;
+              final isLoading =
+                  controller.isLoading.value || controller.isLoadingAssets.value;
 
-              if (!isLoading && items.isEmpty) {
-                return RefreshIndicator(
-                  color: AppColors.primaryPink,
-                  onRefresh: () => controller.fetchTemplates(forceRefresh: true),
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: SizedBox(
-                      height: 0.55.sh,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.photo_library_outlined,
-                              size: 48.r,
-                              color: AppColors.blackColor.withValues(alpha: 0.25),
-                            ),
-                            SizedBox(height: 10.h),
-                            CommonText.text(
-                              title: 'No templates available',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              textColor:
-                                  AppColors.blackColor.withValues(alpha: 0.45),
-                            ),
-                          ],
+              if (cats.isEmpty) {
+                final items = controller.currentTemplates;
+                if (!isLoading && items.isEmpty) {
+                  return RefreshIndicator(
+                    color: AppColors.primaryPink,
+                    onRefresh: () => controller.fetchTemplates(forceRefresh: true),
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: SizedBox(
+                        height: 0.55.sh,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.photo_library_outlined,
+                                size: 48.r,
+                                color: AppColors.blackColor.withValues(alpha: 0.25),
+                              ),
+                              SizedBox(height: 10.h),
+                              CommonText.text(
+                                title: 'No templates available',
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                textColor:
+                                    AppColors.blackColor.withValues(alpha: 0.45),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  );
+                }
+                return _buildCategoryGrid(
+                  controller: controller,
+                  items: items,
+                  isLoading: isLoading,
+                  catKey: '${controller.selectedTypeIndex.value}_empty',
                 );
               }
 
-              final count = items.isNotEmpty ? items.length : 6;
-              final isVideo = controller.isVideoMode;
+              final safeIdx =
+                  selectedCatIdx.clamp(0, cats.length - 1);
 
-              return RefreshIndicator(
-                color: AppColors.primaryPink,
-                onRefresh: () => controller.fetchTemplates(forceRefresh: true),
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.metrics.pixels >=
-                        notification.metrics.maxScrollExtent - 200) {
-                      controller.loadMoreTemplatesForCurrentCategory();
-                    }
-                    return false;
-                  },
-                  child: GridView.builder(
-                  key: ValueKey(
-                    '${controller.selectedTypeIndex.value}_${controller.selectedCategoryIndex.value}',
-                  ),
-                  cacheExtent: 1200,
-                  padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-                  physics: const AlwaysScrollableScrollPhysics(
-                    parent: ClampingScrollPhysics(),
-                  ),
-                  itemCount: count,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12.w,
-                    mainAxisSpacing: 12.h,
-                    childAspectRatio: 0.76,
-                  ),
-                  itemBuilder: (context, index) {
-                    if (controller.isLoading.value && items.isEmpty) {
+              return IndexedStack(
+                index: safeIdx,
+                children: List.generate(cats.length, (catIdx) {
+                  final cat = cats[catIdx];
+                  final isCurrent = catIdx == safeIdx;
+                  final isVisited = isCurrent ||
+                      controller.visitedCategoryIds.contains(cat.id);
+                  if (!isVisited) {
+                    return const SizedBox.shrink();
+                  }
+                  final items = isCurrent
+                      ? controller.currentTemplates
+                      : controller.templatesForCategory(catIdx);
+                  final catLoading = isCurrent && isLoading;
+
+                  if (!catLoading && items.isEmpty) {
+                    return RefreshIndicator(
+                      color: AppColors.primaryPink,
+                      onRefresh: () =>
+                          controller.fetchTemplates(forceRefresh: true),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: 0.55.sh,
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.photo_library_outlined,
+                                  size: 48.r,
+                                  color: AppColors.blackColor
+                                      .withValues(alpha: 0.25),
+                                ),
+                                SizedBox(height: 10.h),
+                                CommonText.text(
+                                  title: 'No templates available',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  textColor: AppColors.blackColor
+                                      .withValues(alpha: 0.45),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return _buildCategoryGrid(
+                    controller: controller,
+                    items: items,
+                    isLoading: catLoading,
+                    catKey: '${controller.selectedTypeIndex.value}_${cat.id}',
+                  );
+                }),
+              );
+            }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryGrid({
+    required TemplatesController controller,
+    required List<dynamic> items,
+    required bool isLoading,
+    required String catKey,
+  }) {
+    final count = items.isNotEmpty ? items.length : 6;
+    final isVideo = controller.isVideoMode;
+
+    return RefreshIndicator(
+      color: AppColors.primaryPink,
+      onRefresh: () => controller.fetchTemplates(forceRefresh: true),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.pixels >=
+              notification.metrics.maxScrollExtent - 200) {
+            controller.loadMoreTemplatesForCurrentCategory();
+          }
+          return false;
+        },
+        child: GridView.builder(
+          key: ValueKey(catKey),
+          cacheExtent: 1200,
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: ClampingScrollPhysics(),
+          ),
+          itemCount: count,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 12.w,
+            mainAxisSpacing: 12.h,
+            childAspectRatio: 0.76,
+          ),
+          itemBuilder: (context, index) {
+                    if (isLoading && items.isEmpty) {
                       return const CommonShimmerBox();
                     }
                     final imageUrl =
@@ -373,12 +457,6 @@ class TemplatesScreen extends StatelessWidget {
                     );
                   },
                 ),
-                ),
-              );
-            }),
-            ),
-          ),
-        ],
       ),
     );
   }

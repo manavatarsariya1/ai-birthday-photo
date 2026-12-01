@@ -29,8 +29,9 @@ class RemoteConfigService {
     'flutter_getx_project_structure/referrer',
   );
 
-  /// Test Mode flag for ads (uses test_ads if enabled)
-  static const bool isTestMode = false;
+  /// Test Mode flag for ads (uses test_ads in debug mode)
+  static const bool isTestMode = kDebugMode;
+  static int _appBuildNumber = 1;
 
   // ── Remote Config Keys ─────────────────────────────────────────────────────
   // App Update
@@ -505,7 +506,14 @@ class RemoteConfigService {
         keyFirebaseAdConfig,
       ];
     } else {
+      final prefix = attribution == 'meta'
+          ? 'meta_ads'
+          : (attribution == 'marketing' ? 'marketing_ads' : 'organic_ads');
       candidateKeys = [
+        for (int v = _appBuildNumber; v >= 1; v--) ...[
+          '${prefix}_v1_0_$v',
+          '${prefix}_v${v}_$v',
+        ],
         if (attribution == 'meta') ...[
           keyMetaMarketingLiveAds,
           keyMarketingLiveAds,
@@ -525,7 +533,25 @@ class RemoteConfigService {
         final val = _remoteConfig.getValue(key);
         if (val.source == ValueSource.valueRemote &&
             val.asString().trim().isNotEmpty) {
-          final str = val.asString().trim();
+          var str = val.asString().trim();
+          // Support {"use_version": "v1_0_1"} zero-duplication pointer
+          try {
+            final decoded = jsonDecode(str);
+            if (decoded is Map && decoded['use_version'] is String) {
+              final targetVer = (decoded['use_version'] as String).trim();
+              final prefix = attribution == 'meta'
+                  ? 'meta_ads'
+                  : (attribution == 'marketing'
+                      ? 'marketing_ads'
+                      : 'organic_ads');
+              final pointerKey = '${prefix}_$targetVer';
+              final targetVal = _remoteConfig.getValue(pointerKey);
+              if (targetVal.source == ValueSource.valueRemote &&
+                  targetVal.asString().trim().isNotEmpty) {
+                str = targetVal.asString().trim();
+              }
+            }
+          } catch (_) {}
           if (kDebugMode && _lastLoggedAdConfigKey != key) {
             _lastLoggedAdConfigKey = key;
             debugPrint(
@@ -716,6 +742,7 @@ class RemoteConfigService {
   static Future<AppUpdateInfo> checkAppUpdate() async {
     try {
       final packageInfo = await PackageInfo.fromPlatform();
+      _appBuildNumber = int.tryParse(packageInfo.buildNumber) ?? 1;
       final currentVersion = packageInfo.version.trim();
 
       final isIos = !kIsWeb && Platform.isIOS;

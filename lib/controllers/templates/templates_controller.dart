@@ -23,6 +23,8 @@ class TemplatesController extends GetxController {
   final RxList<TemplateCategoryModel> apiCategories =
       <TemplateCategoryModel>[].obs;
   final Map<int, List<TemplateCategoryModel>> _cachedByType = {};
+  final Map<String, List<TemplateItemModel>> _cachedAssetsByCatId = {};
+  final RxBool isLoadingAssets = false.obs;
 
   List<String> get types => [
     AppStrings.tabPhoto,
@@ -71,6 +73,10 @@ class TemplatesController extends GetxController {
         selectedCategoryIndex.value = idx >= 0 ? idx : 0;
         _pendingCategoryId = null;
       }
+      await fetchCategoryAssets(
+        apiCategories[selectedCategoryIndex.value],
+        forceRefresh: false,
+      );
       return;
     }
 
@@ -80,7 +86,7 @@ class TemplatesController extends GetxController {
     }
     try {
       final response = await ApiService.get(
-        url: '${baseUrl}templates/app?type=$_currentTypeQuery&page=1&limit=8',
+        url: '${baseUrl}templates/app?type=$_currentTypeQuery&page=1&limit=20',
       );
       if (requestId != _fetchRequestId) return;
       if (response != null && response.statusCode == 200) {
@@ -105,6 +111,12 @@ class TemplatesController extends GetxController {
                 curve: Curves.easeOut,
               );
             }
+          }
+          if (apiCategories.isNotEmpty) {
+            await fetchCategoryAssets(
+              apiCategories[selectedCategoryIndex.value],
+              forceRefresh: forceRefresh,
+            );
           }
         }
       }
@@ -172,47 +184,100 @@ class TemplatesController extends GetxController {
     fetchTemplates();
   }
 
+  Future<void> fetchCategoryAssets(
+    TemplateCategoryModel cat, {
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh && _cachedAssetsByCatId.containsKey(cat.id)) {
+      if (cat.templates.isEmpty) {
+        cat.templates.addAll(_cachedAssetsByCatId[cat.id]!);
+        apiCategories.refresh();
+      }
+      isLoadingAssets.value = false;
+      return;
+    }
+
+    if (cat.templates.isEmpty) {
+      isLoadingAssets.value = true;
+    }
+    try {
+      final response = await ApiService.get(
+        url: '${baseUrl}subcategories/app/${cat.id}/assets?page=1&limit=20',
+      );
+      if (response != null && response.statusCode == 200) {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        if (decoded['success'] == true && decoded['data'] is Map) {
+          final data = decoded['data'] as Map<String, dynamic>;
+          final rawAssets = data['assets'] as List? ?? const [];
+          final parsedAssets = rawAssets
+              .whereType<Map<String, dynamic>>()
+              .map(TemplateItemModel.fromJson)
+              .toList();
+          final meta = decoded['meta'] as Map<String, dynamic>?;
+          final page = (meta?['page'] as num?)?.toInt() ?? 1;
+          final totalPages = (meta?['totalPages'] as num?)?.toInt() ?? 1;
+          final hasNextPage =
+              meta?['hasNextPage'] == true || page < totalPages;
+
+          cat.templates
+            ..clear()
+            ..addAll(parsedAssets);
+          cat.page = page;
+          cat.totalPages = totalPages;
+          cat.hasNextPage = hasNextPage;
+          _cachedAssetsByCatId[cat.id] =
+              List<TemplateItemModel>.from(parsedAssets);
+          apiCategories.refresh();
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('Category assets fetch error: $e');
+      }
+    } finally {
+      isLoadingAssets.value = false;
+    }
+  }
+
   Future<void> loadMoreTemplatesForCurrentCategory() async {
     if (isLoadingMore.value || apiCategories.isEmpty) return;
     final catIdx = selectedCategoryIndex.value.clamp(0, apiCategories.length - 1);
     final cat = apiCategories[catIdx];
     if (!cat.hasNextPage) return;
 
-    final int typeIndex = selectedTypeIndex.value;
     final int nextPage = cat.page + 1;
     isLoadingMore.value = true;
     try {
       final response = await ApiService.get(
         url:
-            '${baseUrl}templates/app?type=$_currentTypeQuery&page=$nextPage&limit=8',
+            '${baseUrl}subcategories/app/${cat.id}/assets?page=$nextPage&limit=20',
       );
-      if (selectedTypeIndex.value != typeIndex) return;
       if (response != null && response.statusCode == 200) {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        final parsed = TemplatesApiResponse.fromJson(decoded);
-        if (parsed.success) {
-          final updatedCat = parsed.data.firstWhere(
-            (c) => c.id == cat.id,
-            orElse: () => TemplateCategoryModel(
-              id: cat.id,
-              name: cat.name,
-              templates: const [],
-              page: nextPage,
-              totalPages: cat.totalPages,
-              hasNextPage: false,
-            ),
-          );
-          final existingIds = cat.templates.map((t) => t.id).toSet();
-          final newItems = updatedCat.templates
-              .where((t) => !existingIds.contains(t.id))
+        if (decoded['success'] == true && decoded['data'] is Map) {
+          final data = decoded['data'] as Map<String, dynamic>;
+          final rawAssets = data['assets'] as List? ?? const [];
+          final parsedAssets = rawAssets
+              .whereType<Map<String, dynamic>>()
+              .map(TemplateItemModel.fromJson)
               .toList();
+          final meta = decoded['meta'] as Map<String, dynamic>?;
+          final page = (meta?['page'] as num?)?.toInt() ?? nextPage;
+          final totalPages =
+              (meta?['totalPages'] as num?)?.toInt() ?? cat.totalPages;
+          final hasNextPage =
+              meta?['hasNextPage'] == true || page < totalPages;
+
+          final existingIds = cat.templates.map((t) => t.id).toSet();
+          final newItems =
+              parsedAssets.where((t) => !existingIds.contains(t.id)).toList();
           cat.templates.addAll(newItems);
-          cat.page = updatedCat.page;
-          cat.totalPages = updatedCat.totalPages;
-          cat.hasNextPage = updatedCat.hasNextPage;
+          cat.page = page;
+          cat.totalPages = totalPages;
+          cat.hasNextPage = hasNextPage;
+          _cachedAssetsByCatId[cat.id] =
+              List<TemplateItemModel>.from(cat.templates);
           apiCategories.refresh();
-          _cachedByType[typeIndex] =
-              List<TemplateCategoryModel>.from(apiCategories);
         }
       }
     } catch (e) {
@@ -225,10 +290,31 @@ class TemplatesController extends GetxController {
   }
 
   void onCategoryChanged(int index) {
+    if (index >= 0 && index < apiCategories.length) {
+      final catId = apiCategories[index].id;
+      visitedCategoryIds.remove(catId);
+      visitedCategoryIds.add(catId);
+      if (isVideoMode && visitedCategoryIds.length > 2) {
+        visitedCategoryIds.remove(visitedCategoryIds.first);
+      }
+      if (!_cachedAssetsByCatId.containsKey(catId)) {
+        isLoadingAssets.value = true;
+      }
+    }
     selectedCategoryIndex.value = index;
+    if (index >= 0 && index < apiCategories.length) {
+      fetchCategoryAssets(apiCategories[index]);
+    }
     LogEventManager.logEvent('templates_category_click', {
       'category': categories[index],
     });
+  }
+
+  final visitedCategoryIds = <String>{}.obs;
+
+  List<TemplateItemModel> templatesForCategory(int catIndex) {
+    if (catIndex < 0 || catIndex >= apiCategories.length) return [];
+    return _cachedAssetsByCatId[apiCategories[catIndex].id] ?? [];
   }
 
   void onTemplateTap(int index) {
