@@ -25,6 +25,18 @@ class PrefService {
   static const String isPremium = 'is_premium';
   static const String appOpenCount = 'app_open_count';
 
+  // Background generation job polling
+  static const String pendingGenerationJobId = 'pending_generation_job_id';
+  static const String pendingGenerationIsVideo = 'pending_generation_is_video';
+  static const String pendingGenerationIsCard = 'pending_generation_is_card';
+  static const String pendingGenerationImagePath =
+      'pending_generation_image_path';
+  static const String pendingGenerationEndpoint =
+      'pending_generation_endpoint';
+  static const String lastGenerationStatus = 'last_generation_status';
+  static const String lastGenerationResultUrl = 'last_generation_result_url';
+  static const String lastGenerationJobId = 'last_generation_job_id';
+
   // Initialize SharedPreferences
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();

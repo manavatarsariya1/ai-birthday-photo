@@ -52,10 +52,25 @@ flutter {
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
 
-    // AndroidX dependencies required by Firebase Performance
+    // AndroidX — required by Firebase Performance AppStateMonitor (ComponentActivity).
+    // Keep activity + core in sync; mismatched versions cause:
+    // NoClassDefFoundError: ComponentActivity / PictureInPictureProvider at cold start.
     implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.core:core:1.16.0")
+    implementation("androidx.core:core-ktx:1.16.0")
 
     // Core library desugaring
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// Force one compatible AndroidX pair so transitive Flutter/Firebase deps
+// cannot pull an older core that lacks PictureInPictureProvider.
+configurations.all {
+    resolutionStrategy {
+        force("androidx.activity:activity:1.10.1")
+        force("androidx.activity:activity-ktx:1.10.1")
+        force("androidx.core:core:1.16.0")
+        force("androidx.core:core-ktx:1.16.0")
+    }
 }

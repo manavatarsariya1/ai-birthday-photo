@@ -270,9 +270,12 @@ class _CardResultScreenState extends State<CardResultScreen> {
                   SizedBox(width: 10.w),
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => ShareHelper.shareText(
-                        'Check out my Birthday Card created with AI Birthday!',
-                      ),
+                      onTap: () {
+                        if (ShareHelper.isSharing) return;
+                        ShareHelper.shareText(
+                          'Check out my Birthday Card created with AI Birthday!',
+                        );
+                      },
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         decoration: BoxDecoration(

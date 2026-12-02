@@ -19,6 +19,7 @@ import '../../constant/app_strings.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../services/api_service.dart';
+import '../../services/generation_job_poll_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -116,6 +117,14 @@ class GenerationScreen extends StatefulWidget {
         final jobId = data?['jobId']?.toString() ?? '';
         final initialProgress = (data?['progress'] as num?)?.toInt() ?? 0;
         if (jobId.isNotEmpty) {
+          // Start background polling immediately so credits/status keep
+          // settling even if the user kills the app before the UI mounts.
+          await GenerationJobPollService.start(
+            jobId: jobId,
+            isCard: customEndpoint == 'generations/card',
+            imagePath: imageFile.path,
+            endpoint: customEndpoint,
+          );
           return GenerationStartResult(
             jobId: jobId,
             initialProgress: initialProgress,
@@ -181,10 +190,21 @@ class _GenerationScreenState extends State<GenerationScreen> {
       }
     });
     if (widget.initialJobId != null && widget.initialJobId!.isNotEmpty) {
+      _startBackgroundPoll(widget.initialJobId!);
       _pollJobStatus(widget.initialJobId!);
     } else {
       _callGenerateApi();
     }
+  }
+
+  Future<void> _startBackgroundPoll(String jobId) {
+    return GenerationJobPollService.start(
+      jobId: jobId,
+      isVideo: widget.isVideo,
+      isCard: widget.customEndpoint == 'generations/card',
+      imagePath: widget.imageFile.path,
+      endpoint: widget.customEndpoint,
+    );
   }
 
   Future<void> _callGenerateApi() async {
@@ -201,6 +221,7 @@ class _GenerationScreenState extends State<GenerationScreen> {
       if (result.initialProgress > _targetPercent) {
         _targetPercent = result.initialProgress.clamp(0, 100);
       }
+      await _startBackgroundPoll(result.jobId);
       await _pollJobStatus(result.jobId);
     } else {
       Get.back();
@@ -234,6 +255,11 @@ class _GenerationScreenState extends State<GenerationScreen> {
           if (status == 'completed' &&
               resultUrl != null &&
               resultUrl.isNotEmpty) {
+            await GenerationJobPollService.onTerminalStatus(
+              jobId: jobId,
+              status: 'completed',
+              resultUrl: resultUrl,
+            );
             if (Get.isRegistered<HomeController>()) {
               Get.find<HomeController>().fetchCredits();
             }
@@ -260,6 +286,10 @@ class _GenerationScreenState extends State<GenerationScreen> {
           }
 
           if (status == 'failed' || status == 'error') {
+            await GenerationJobPollService.onTerminalStatus(
+              jobId: jobId,
+              status: status,
+            );
             final errMsg = data['error']?.toString() ??
                 'Generation failed. Please try again.';
             AppToast.showError(errMsg);
@@ -284,126 +314,134 @@ class _GenerationScreenState extends State<GenerationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final adLabel = widget.adLabel ??
+        (widget.isVideo
+            ? ADLabelKey.videoGenerationScreen
+            : ADLabelKey.photoGenerationScreen);
+
     return PopScope(
       canPop: false,
       child: Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+        backgroundColor: AppColors.backgroundColor,
+        body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
-              SizedBox(height: 20.h),
-
-              // ── Blurred Preview Card ──────────────────────────
               Expanded(
-                flex: 6,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24.r),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ImageFiltered(
-                          imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                          child: widget.imageFile2 != null
-                              ? Row(
-                                  children: [
-                                    Expanded(
-                                      child: Image.file(
-                                        widget.imageFile,
-                                        height: double.infinity,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                    SizedBox(width: 2.w),
-                                    Expanded(
-                                      child: Image.file(
-                                        widget.imageFile2!,
-                                        height: double.infinity,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Image.file(
-                                  widget.imageFile,
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
-                        Container(
-                          color: AppColors.blackColor.withValues(alpha: 0.16),
-                        ),
-                        Shimmer.fromColors(
-                          baseColor: AppColors.blackColor.withValues(alpha: 0.08),
-                          highlightColor:
-                              AppColors.whiteColor.withValues(alpha: 0.34),
-                          period: const Duration(milliseconds: 1400),
-                          child: Container(color: AppColors.whiteColor),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 28.h),
-
-              // ── Percentage + Status Text ──────────────────────
-              ShaderMask(
-                shaderCallback: (bounds) =>
-                    AppColors.primaryGradient.createShader(
-                  Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                ),
                 child: Padding(
-                  padding: EdgeInsets.only(top: 6.h),
-                  child: CommonText.text(
-                    title: '$_percent%',
-                    fontSize: 44,
-                    fontWeight: FontWeight.w800,
-                    textColor: AppColors.whiteColor,
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 16.h),
+
+                      // ── Blurred Preview Card ──────────────────
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24.r),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                ImageFiltered(
+                                  imageFilter: ImageFilter.blur(
+                                    sigmaX: 12,
+                                    sigmaY: 12,
+                                  ),
+                                  child: widget.imageFile2 != null
+                                      ? Row(
+                                          children: [
+                                            Expanded(
+                                              child: Image.file(
+                                                widget.imageFile,
+                                                height: double.infinity,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                            SizedBox(width: 2.w),
+                                            Expanded(
+                                              child: Image.file(
+                                                widget.imageFile2!,
+                                                height: double.infinity,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : Image.file(
+                                          widget.imageFile,
+                                          fit: BoxFit.cover,
+                                        ),
+                                ),
+                                Container(
+                                  color: AppColors.blackColor
+                                      .withValues(alpha: 0.16),
+                                ),
+                                Shimmer.fromColors(
+                                  baseColor: AppColors.blackColor
+                                      .withValues(alpha: 0.08),
+                                  highlightColor: AppColors.whiteColor
+                                      .withValues(alpha: 0.34),
+                                  period: const Duration(milliseconds: 1400),
+                                  child: Container(color: AppColors.whiteColor),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 20.h),
+
+                      // ── Percentage + Status Text ──────────────
+                      ShaderMask(
+                        shaderCallback: (bounds) =>
+                            AppColors.primaryGradient.createShader(
+                          Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+                        ),
+                        child: CommonText.text(
+                          title: '$_percent%',
+                          fontSize: 44,
+                          fontWeight: FontWeight.w800,
+                          textColor: AppColors.whiteColor,
+                        ),
+                      ),
+
+                      SizedBox(height: 8.h),
+
+                      CommonText.text(
+                        title: AppStrings.creatingBirthdayMagic,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        textAlign: TextAlign.center,
+                      ),
+
+                      SizedBox(height: 6.h),
+
+                      CommonText.text(
+                        title: AppStrings.creatingBirthdayMagicSub,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        textColor:
+                            AppColors.blackColor.withValues(alpha: 0.55),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      SizedBox(height: 16.h),
+                    ],
                   ),
                 ),
               ),
 
-              SizedBox(height: 8.h),
-
-              CommonText.text(
-                title: AppStrings.creatingBirthdayMagic,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                textColor: AppColors.blackColor,
-                textAlign: TextAlign.center,
+              // ── Full-width ad pinned to bottom ────────────────
+              Padding(
+                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 7.h),
+                child: DynamicAdWidget(adLabel: adLabel),
               ),
-
-              SizedBox(height: 6.h),
-
-              CommonText.text(
-                title: AppStrings.creatingBirthdayMagicSub,
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                textAlign: TextAlign.center,
-              ),
-
-              const Spacer(flex: 3),
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
-          child: DynamicAdWidget(
-            adLabel: widget.adLabel ??
-                (widget.isVideo
-                    ? ADLabelKey.videoGenerationScreen
-                    : ADLabelKey.photoGenerationScreen),
-          ),
-        ),
-      ),
       ),
     );
   }

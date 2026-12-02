@@ -438,8 +438,15 @@ class AdManagerInterstitial {
           },
         ),
       );
+      final adToLoad = admobNativeAd;
       Future.microtask(() {
-        admobNativeAd?.load();
+        if (adToLoad == null || !identical(admobNativeAd, adToLoad)) return;
+        adToLoad.load().catchError((Object e) {
+          if (kDebugMode) {
+            debugPrint('[$_tag] NativeAd.load error: $e');
+          }
+          return null;
+        });
       });
     } catch (e) {
       if (kDebugMode) {

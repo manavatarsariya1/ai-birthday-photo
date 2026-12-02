@@ -68,11 +68,13 @@ class CardCreationController extends GetxController {
   }
 
   void updateDate(int day, int month, int year) {
+    if (isGenerating.value) return;
     final maxDay = DateTime(year, month + 1, 0).day;
     celebrationDate.value = DateTime(year, month, day.clamp(1, maxDay));
   }
 
   Future<void> pickPhoto() async {
+    if (isGenerating.value) return;
     final path = await CommonPhotoPickerSheet.show();
     if (path != null && path.isNotEmpty) {
       if (selectedTemplate?.singleFace == true) {
@@ -129,6 +131,8 @@ class CardCreationController extends GetxController {
     final name = nameController.text.trim();
     final venue = venueController.text.trim();
     LogEventManager.logEvent('card_generate_click');
+    nameFocusNode.unfocus();
+    venueFocusNode.unfocus();
     isGenerating.value = true;
     try {
       final imageFile = File(selectedPhotoPath.value);

@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -15,6 +16,7 @@ import 'constant/app_constant.dart';
 import 'firebase_options.dart';
 import 'localization/app_translations.dart';
 import 'routes/app_pages.dart';
+import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
 import 'theme/app_theme.dart';
 import 'utils/pref_service.dart';
@@ -72,10 +74,28 @@ Future<void> main() async {
           ? const AppleDebugProvider()
           : const AppleAppAttestProvider(),
     );
-    FlutterError.onError =
-        FirebaseCrashlytics.instance.recordFlutterFatalError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      // Layout overflows (e.g. RenderFlex +2px) are UI warnings, not real
+      // crashes — reporting them as fatal floods Crashlytics.
+      final message = details.exceptionAsString();
+      final isLayoutOverflow = message.contains('A RenderFlex overflowed') ||
+          message.contains('A RenderFlex overflowed by') ||
+          message.contains('overflowed by');
+      if (isLayoutOverflow) {
+        FirebaseCrashlytics.instance.recordFlutterError(details);
+        return;
+      }
+      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+    };
     PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      final message = error.toString();
+      final isLayoutOverflow = message.contains('A RenderFlex overflowed') ||
+          message.contains('overflowed by');
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        fatal: !isLayoutOverflow,
+      );
       return true;
     };
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
@@ -87,6 +107,7 @@ Future<void> main() async {
   }
   await PrefService.init();
   await NotificationService().initialize();
+  await GenerationJobPollService.init();
 
   Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
     final hasInternet =
@@ -115,26 +136,54 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return GetMaterialApp(
-          title: appName,
-          debugShowCheckedModeBanner: false,
-          scrollBehavior: const MaterialScrollBehavior().copyWith(
-            overscroll: false,
+        return WithForegroundTask(
+          child: _GenerationPollBootstrap(
+            child: GetMaterialApp(
+              title: appName,
+              debugShowCheckedModeBanner: false,
+              scrollBehavior: const MaterialScrollBehavior().copyWith(
+                overscroll: false,
+              ),
+              theme: AppTheme.lightTheme,
+              themeMode: ThemeMode.light,
+              defaultTransition: appDefaultTransition,
+              transitionDuration: Duration.zero,
+              translations: AppTranslations(),
+              locale: const Locale('en', 'US'),
+              fallbackLocale: const Locale('en', 'US'),
+              initialRoute: AppPages.initial,
+              getPages: AppPages.pages,
+              navigatorObservers: [
+                if (LogEventManager.observer != null) LogEventManager.observer!,
+              ],
+            ),
           ),
-          theme: AppTheme.lightTheme,
-          themeMode: ThemeMode.light,
-          defaultTransition: appDefaultTransition,
-          transitionDuration: Duration.zero,
-          translations: AppTranslations(),
-          locale: const Locale('en', 'US'),
-          fallbackLocale: const Locale('en', 'US'),
-          initialRoute: AppPages.initial,
-          getPages: AppPages.pages,
-          navigatorObservers: [
-            if (LogEventManager.observer != null) LogEventManager.observer!,
-          ],
         );
       },
     );
   }
+}
+
+/// Resumes a pending generation poll after cold start / force-stop recovery.
+class _GenerationPollBootstrap extends StatefulWidget {
+  const _GenerationPollBootstrap({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_GenerationPollBootstrap> createState() =>
+      _GenerationPollBootstrapState();
+}
+
+class _GenerationPollBootstrapState extends State<_GenerationPollBootstrap> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      GenerationJobPollService.resumePendingIfNeeded();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

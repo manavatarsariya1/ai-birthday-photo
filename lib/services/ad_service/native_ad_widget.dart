@@ -55,6 +55,9 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
   bool _isFailToLoad = false;
   bool _shouldShowAd = false;
   Timer? _cooldownTimer;
+  /// Bumped on refresh/dispose so a stale microtask cannot call [NativeAd.load]
+  /// on an ad that was already tracked (Crashlytics: "adId already exists").
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -69,11 +72,19 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
   void didUpdateWidget(covariant NativeAdWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.adLabel != widget.adLabel) {
-      _nativeAd?.dispose();
+      _loadGeneration++;
+      final old = _nativeAd;
       _nativeAd = null;
       _isLoaded = false;
       _isLoading = false;
       _isFailToLoad = false;
+      if (old != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          try {
+            old.dispose();
+          } catch (_) {}
+        });
+      }
       _checkAdConditions();
     }
   }
@@ -217,12 +228,22 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
     _cancelCooldownTimer();
     _cancelAutoRefreshTimer();
     if (!mounted) return;
-    _nativeAd?.dispose();
+    // Invalidate any pending load microtask before replacing the ad.
+    _loadGeneration++;
+    final old = _nativeAd;
     _nativeAd = null;
     _isLoaded = false;
     _isLoading = false;
     _isFailToLoad = false;
     setState(() {});
+    // Dispose after AdWidget is removed from the tree (same pattern as banner).
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          old.dispose();
+        } catch (_) {}
+      });
+    }
     _loadAd(attemptIndex);
   }
 
@@ -305,6 +326,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         adType: 'native_${_resolvedVariant.name}',
       );
 
+      final generation = ++_loadGeneration;
       _nativeAd = NativeAd(
         adUnitId: adUnitId,
         request: ConsentService.getAdRequest(),
@@ -325,6 +347,10 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
             );
           },
           onAdLoaded: (ad) {
+            if (generation != _loadGeneration) {
+              ad.dispose();
+              return;
+            }
             if (!mounted || ADService.isSubscribed()) {
               ad.dispose();
               if (identical(_nativeAd, ad)) _nativeAd = null;
@@ -393,6 +419,10 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
             }
           },
           onAdFailedToLoad: (ad, error) {
+            if (generation != _loadGeneration) {
+              ad.dispose();
+              return;
+            }
             if (kDebugMode) {
               debugPrint(
                 '❌ [AD LOAD FAILED] Native Ad | Label: ${widget.adLabel} | ID: $adUnitId | Error: ${error.message}',
@@ -404,7 +434,9 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
             );
             _dispatchDedicatedAdFail(error.message);
             ad.dispose();
-            _nativeAd = null;
+            if (identical(_nativeAd, ad)) {
+              _nativeAd = null;
+            }
 
             int nextIndex = attemptIndex + 1;
             while (nextIndex < adIds.length && adIds[nextIndex] == adUnitId) {
@@ -426,10 +458,35 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
           },
         ),
       );
+      final adToLoad = _nativeAd!;
+      // Capture this instance: a refresh may replace `_nativeAd` before the
+      // microtask runs; never call load() twice on the same platform adId.
       Future.microtask(() {
-        if (mounted && _nativeAd != null) {
-          _nativeAd!.load();
+        if (!mounted ||
+            generation != _loadGeneration ||
+            !identical(_nativeAd, adToLoad)) {
+          return;
         }
+        adToLoad.load().catchError((Object e) {
+          if (kDebugMode) {
+            debugPrint(
+              '❌ [NativeAdWidget] load() error for ${widget.adLabel}: $e',
+            );
+          }
+          if (!identical(_nativeAd, adToLoad) || generation != _loadGeneration) {
+            return null;
+          }
+          try {
+            adToLoad.dispose();
+          } catch (_) {}
+          _nativeAd = null;
+          _isLoading = false;
+          _isLoaded = false;
+          _isFailToLoad = true;
+          widget.onAdLoadedStatus?.call(false);
+          _safeSetState();
+          return null;
+        });
       });
     } catch (e) {
       _isLoading = false;
@@ -464,6 +521,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
 
   @override
   void dispose() {
+    _loadGeneration++;
     AdManagerNative.unregisterAdClickListener(widget.adLabel);
     _cancelCooldownTimer();
     _cancelAutoRefreshTimer();
@@ -616,7 +674,6 @@ class _AdShimmer extends StatelessWidget {
         baseColor: AppColors.shimmerBase,
         highlightColor: AppColors.shimmerHighlight,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
@@ -631,6 +688,7 @@ class _AdShimmer extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -670,12 +728,13 @@ class _AdShimmer extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
-              height: 145,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -1039,12 +1098,13 @@ class _AdShimmer extends StatelessWidget {
         highlightColor: AppColors.shimmerHighlight,
         child: Column(
           children: [
-            Container(
-              height: 140,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -1061,6 +1121,7 @@ class _AdShimmer extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(

@@ -83,20 +83,38 @@ class ResultPreviewScreen extends StatelessWidget {
                                   videoUrl: resultUrl!,
                                   enableTapToToggle: true,
                                 )
-                              : CachedNetworkImage(
-                                  imageUrl: resultUrl!,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, _) => Shimmer.fromColors(
-                                    baseColor: const Color(0xFFD6D6E0),
-                                    highlightColor: const Color(0xFFF5F5FA),
-                                    child: Container(
-                                      color: AppColors.whiteColor,
+                              : InteractiveViewer(
+                                  minScale: 1,
+                                  maxScale: 4,
+                                  clipBehavior: Clip.hardEdge,
+                                  child: SizedBox.expand(
+                                    child: CachedNetworkImage(
+                                      imageUrl: resultUrl!,
+                                      fit: BoxFit.cover,
+                                      alignment: Alignment.center,
+                                      placeholder: (_, _) =>
+                                          Shimmer.fromColors(
+                                        baseColor: const Color(0xFFD6D6E0),
+                                        highlightColor:
+                                            const Color(0xFFF5F5FA),
+                                        child: Container(
+                                          color: AppColors.whiteColor,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ))
-                          : Image.asset(
-                              AppAssets.templatesSample,
-                              fit: BoxFit.cover,
+                          : InteractiveViewer(
+                              minScale: 1,
+                              maxScale: 4,
+                              clipBehavior: Clip.hardEdge,
+                              child: SizedBox.expand(
+                                child: Image.asset(
+                                  AppAssets.templatesSample,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.center,
+                                ),
+                              ),
                             ),
                       if (showWatermark)
                         Positioned(
@@ -162,9 +180,12 @@ class ResultPreviewScreen extends StatelessWidget {
 
               SizedBox(height: 16.h),
               CommonButton.primary(
-                onTap: () => ShareHelper.shareText(
-                  'Check out my creation made with AI Birthday!',
-                ),
+                onTap: () {
+                  if (ShareHelper.isSharing) return;
+                  ShareHelper.shareText(
+                    'Check out my creation made with AI Birthday!',
+                  );
+                },
                 title: 'Share',
               ),
               SizedBox(height: 8.h),

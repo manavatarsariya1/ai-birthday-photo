@@ -158,9 +158,12 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
             Padding(
               padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
               child: CommonButton.primary(
-                onTap: () => ShareHelper.shareText(
-                  'Check out my Birthday Card created with AI Birthday!',
-                ),
+                onTap: () {
+                  if (ShareHelper.isSharing) return;
+                  ShareHelper.shareText(
+                    'Check out my Birthday Card created with AI Birthday!',
+                  );
+                },
                 title: 'Share',
               ),
             ),

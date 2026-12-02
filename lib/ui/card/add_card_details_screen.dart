@@ -29,48 +29,59 @@ class AddCardDetailsScreen extends StatelessWidget {
     }
     LogEventManager.logEvent('add_card_details_view');
 
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── AppBar ────────────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Get.back(),
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: AppColors.blackColor,
+    return Obx(
+      () => PopScope(
+        canPop: !controller.isGenerating.value,
+        child: Scaffold(
+          backgroundColor: AppColors.whiteColor,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // ── AppBar ────────────────────────────────────────────────
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: controller.isGenerating.value
+                            ? null
+                            : () => Get.back(),
+                        child: Padding(
+                          padding: EdgeInsets.all(6.r),
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 20.r,
+                            color: AppColors.blackColor.withValues(
+                              alpha: controller.isGenerating.value ? 0.35 : 1,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      SizedBox(width: 8.w),
+                      CommonText.text(
+                        title: 'Add Details',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 8.w),
-                  CommonText.text(
-                    title: 'Add Details',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
-                  ),
-                ],
-              ),
-            ),
+                ),
 
-            // ── Form ──────────────────────────────────────────────────
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 24.h),
-                physics: const ClampingScrollPhysics(),
-                child: Column(
-                  children: [
-                    GestureDetector(
-                      onTap: controller.pickPhoto,
-                      child: Stack(
+                // ── Form ──────────────────────────────────────────────────
+                Expanded(
+                  child: AbsorbPointer(
+                    absorbing: controller.isGenerating.value,
+                    child: Opacity(
+                      opacity: controller.isGenerating.value ? 0.55 : 1,
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 24.h),
+                        physics: const ClampingScrollPhysics(),
+                        child: Column(
+                          children: [
+                            GestureDetector(
+                              onTap: controller.pickPhoto,
+                              child: Stack(
                         clipBehavior: Clip.none,
                         children: [
                           Obx(() {
@@ -192,6 +203,7 @@ class AddCardDetailsScreen extends StatelessWidget {
                             child: TextField(
                               controller: controller.nameController,
                               focusNode: controller.nameFocusNode,
+                              readOnly: controller.isGenerating.value,
                               inputFormatters: [
                                 FilteringTextInputFormatter.deny(
                                   RegExp(r'^\s+'),
@@ -332,6 +344,7 @@ class AddCardDetailsScreen extends StatelessWidget {
                               controller: controller.venueController,
                               focusNode: controller.venueFocusNode,
                               maxLines: 3,
+                              readOnly: controller.isGenerating.value,
                               inputFormatters: [
                                 FilteringTextInputFormatter.deny(
                                   RegExp(r'^\s+'),
@@ -389,35 +402,38 @@ class AddCardDetailsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
 
-            Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
-              child: Obx(
-                () => CommonButton.primary(
-                  onTap: () {
-                    if (!controller.validateCardInputs()) return;
-                    ADService.showActionAd(
-                      adLabel: ADLabelKey.cardGenerateButton,
-                      onProceed: controller.generateCard,
-                    );
-                  },
-                  title: 'Generate Card',
-                  isLoading: controller.isGenerating.value,
-                  loadingText: 'Generating...',
+                Padding(
+                  padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
+                  child: CommonButton.primary(
+                    onTap: () {
+                      if (!controller.validateCardInputs()) return;
+                      ADService.showActionAd(
+                        adLabel: ADLabelKey.cardGenerateButton,
+                        onProceed: controller.generateCard,
+                      );
+                    },
+                    title: 'Generate Card',
+                    isLoading: controller.isGenerating.value,
+                    loadingText: 'Generating...',
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Future<void> _showDatePicker(CardCreationController controller) async {
+    if (controller.isGenerating.value) return;
     const startYear = 2020;
     final endYear = DateTime.now().year + 10;
 

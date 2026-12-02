@@ -7,9 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
@@ -726,39 +723,19 @@ class _ResultScreenState extends State<ResultScreen>
                                 title: 'Share',
                                 isDisabled: _isSaving || _isRegenerating,
                                 onTap: () async {
-                                  if (_isSaving || _isRegenerating) return;
+                                  if (_isSaving ||
+                                      _isRegenerating ||
+                                      ShareHelper.isSharing) {
+                                    return;
+                                  }
                                   LogEventManager.logEvent(
                                     'result_share_click',
                                   );
-                                  final url = widget.resultUrl ?? '';
-                                  if (url.isEmpty) {
-                                    ShareHelper.shareText(
-                                      'Check out my creation made with AI Birthday!',
-                                    );
-                                    return;
-                                  }
-                                  try {
-                                    final res = await http.get(Uri.parse(url));
-                                    if (res.statusCode == 200) {
-                                      final tempDir =
-                                          await getTemporaryDirectory();
-                                      final ext = widget.isVideo
-                                          ? 'mp4'
-                                          : 'png';
-                                      final file = File(
-                                        '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
-                                      );
-                                      await file.writeAsBytes(res.bodyBytes);
-                                      await SharePlus.instance.share(
-                                        ShareParams(
-                                          files: [XFile(file.path)],
-                                          text: appShareMessage,
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                  } catch (_) {}
-                                  ShareHelper.shareText(appShareMessage);
+                                  await ShareHelper.shareNetworkMedia(
+                                    url: widget.resultUrl ?? '',
+                                    isVideo: widget.isVideo,
+                                    fallbackText: appShareMessage,
+                                  );
                                 },
                               ),
                             ),

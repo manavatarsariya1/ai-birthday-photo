@@ -13,6 +13,7 @@ import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/templates/widgets/template_sheets.dart';
+import '../../utils/video_cache_manager.dart';
 
 class TemplatesController extends GetxController {
   final RxInt selectedTypeIndex = 0.obs;
@@ -75,10 +76,9 @@ class TemplatesController extends GetxController {
         selectedCategoryIndex.value = idx >= 0 ? idx : 0;
         _pendingCategoryId = null;
       }
-      await fetchCategoryAssets(
-        apiCategories[selectedCategoryIndex.value],
-        forceRefresh: false,
-      );
+      final selected = apiCategories[selectedCategoryIndex.value];
+      _markCategoryVisited(selected.id);
+      await fetchCategoryAssets(selected, forceRefresh: false);
       return;
     }
 
@@ -115,8 +115,10 @@ class TemplatesController extends GetxController {
             }
           }
           if (apiCategories.isNotEmpty) {
+            final selected = apiCategories[selectedCategoryIndex.value];
+            _markCategoryVisited(selected.id);
             await fetchCategoryAssets(
-              apiCategories[selectedCategoryIndex.value],
+              selected,
               forceRefresh: forceRefresh,
             );
           }
@@ -174,16 +176,38 @@ class TemplatesController extends GetxController {
     if (selectedTypeIndex.value == index) return;
     selectedTypeIndex.value = index;
     selectedCategoryIndex.value = 0;
+    visitedCategoryIds.clear();
     LogEventManager.logEvent('templates_type_click', {'type': types[index]});
     final cached = _cachedByType[index];
     if (cached != null && cached.isNotEmpty) {
       apiCategories.assignAll(cached);
       isLoading.value = false;
+      if (apiCategories.isNotEmpty) {
+        _markCategoryVisited(apiCategories.first.id);
+        fetchCategoryAssets(apiCategories.first);
+      }
       return;
     }
     isLoading.value = true;
     apiCategories.clear();
     fetchTemplates();
+  }
+
+  void _markCategoryVisited(String catId) {
+    if (isVideoMode) {
+      // Video: only active category keeps live players; others dispose.
+      visitedCategoryIds
+        ..clear()
+        ..add(catId);
+    } else {
+      visitedCategoryIds.remove(catId);
+      visitedCategoryIds.add(catId);
+    }
+  }
+
+  void _prefetchVideoAssets(List<TemplateItemModel> items) {
+    if (!isVideoMode || items.isEmpty) return;
+    AppVideoCache.prefetch(items.map((e) => e.image));
   }
 
   Future<void> fetchCategoryAssets(
@@ -196,6 +220,7 @@ class TemplatesController extends GetxController {
         apiCategories.refresh();
       }
       isLoadingAssets.value = false;
+      _prefetchVideoAssets(_cachedAssetsByCatId[cat.id] ?? cat.templates);
       return;
     }
 
@@ -230,6 +255,7 @@ class TemplatesController extends GetxController {
           _cachedAssetsByCatId[cat.id] =
               List<TemplateItemModel>.from(parsedAssets);
           apiCategories.refresh();
+          _prefetchVideoAssets(parsedAssets);
         }
       }
     } catch (e) {
@@ -280,6 +306,7 @@ class TemplatesController extends GetxController {
           _cachedAssetsByCatId[cat.id] =
               List<TemplateItemModel>.from(cat.templates);
           apiCategories.refresh();
+          _prefetchVideoAssets(newItems);
         }
       }
     } catch (e) {
@@ -298,11 +325,7 @@ class TemplatesController extends GetxController {
       onProceed: () {
         if (index >= 0 && index < apiCategories.length) {
           final catId = apiCategories[index].id;
-          visitedCategoryIds.remove(catId);
-          visitedCategoryIds.add(catId);
-          if (isVideoMode && visitedCategoryIds.length > 2) {
-            visitedCategoryIds.remove(visitedCategoryIds.first);
-          }
+          _markCategoryVisited(catId);
           if (!_cachedAssetsByCatId.containsKey(catId)) {
             isLoadingAssets.value = true;
           }

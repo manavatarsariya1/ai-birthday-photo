@@ -62,11 +62,7 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () => Get.until(
-                      (route) =>
-                          route.settings.name == AppRoutes.home ||
-                          route.isFirst,
-                    ),
+                    onTap: () => Get.offAllNamed(AppRoutes.home),
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -116,10 +112,41 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (item != null && item.path.startsWith('http'))
-                        Image.network(item.path, fit: BoxFit.cover)
+                      if (item != null && item.type == 'video')
+                        (item.path.startsWith('http')
+                            ? Image.network(item.path, fit: BoxFit.cover)
+                            : File(item.path).existsSync()
+                                ? Image.file(
+                                    File(item.path),
+                                    fit: BoxFit.cover,
+                                  )
+                                : Container(color: AppColors.reminderCardBg))
+                      else if (item != null && item.path.startsWith('http'))
+                        InteractiveViewer(
+                          minScale: 1,
+                          maxScale: 4,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox.expand(
+                            child: Image.network(
+                              item.path,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                            ),
+                          ),
+                        )
                       else if (item != null && File(item.path).existsSync())
-                        Image.file(File(item.path), fit: BoxFit.cover)
+                        InteractiveViewer(
+                          minScale: 1,
+                          maxScale: 4,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox.expand(
+                            child: Image.file(
+                              File(item.path),
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                            ),
+                          ),
+                        )
                       else
                         Container(color: AppColors.reminderCardBg),
 

@@ -664,7 +664,18 @@ class AdManagerNative {
       }
 
       Future.microtask(() {
-        nativeAd.load();
+        final stillCurrent = screenType == NativeAdScreenType.onboarding
+            ? identical(onboardingNativeAd, nativeAd)
+            : identical(languageSelectionNativeAd, nativeAd);
+        if (!stillCurrent) return;
+        nativeAd.load().catchError((Object e) {
+          if (kDebugMode) {
+            debugPrint(
+              '[$_tag] NativeAd.load error (${screenType.name}): $e',
+            );
+          }
+          return null;
+        });
       });
     } catch (e) {
       if (kDebugMode) {

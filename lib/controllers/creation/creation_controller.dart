@@ -14,6 +14,7 @@ import '../../data/models/creation_model.dart';
 import '../../services/log_event_manager.dart';
 import '../../utils/pref_service.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/share_helper.dart';
 
 class CreationController extends GetxController {
   static const String _storageKey = 'saved_creations_v1';
@@ -22,7 +23,6 @@ class CreationController extends GetxController {
   final RxList<CreationItemModel> creations = <CreationItemModel>[].obs;
   final RxBool isSelectionMode = false.obs;
   final RxSet<String> selectedIds = <String>{}.obs;
-  bool _isSharing = false;
 
   static const List<String> tabs = ['Photo', 'Video', 'Card'];
 
@@ -205,22 +205,19 @@ class CreationController extends GetxController {
   }
 
   Future<void> shareCreation(CreationItemModel item) async {
-    if (_isSharing) return;
-    _isSharing = true;
-    try {
-      LogEventManager.logEvent('creation_share_click');
-      if (item.path.isNotEmpty && File(item.path).existsSync()) {
-        await SharePlus.instance.share(ShareParams(files: [XFile(item.path)]));
-      } else {
-        AppToast.showError('File not found');
+    if (ShareHelper.isSharing) return;
+    LogEventManager.logEvent('creation_share_click');
+    if (item.path.isNotEmpty && File(item.path).existsSync()) {
+      try {
+        await ShareHelper.shareFiles(files: [XFile(item.path)]);
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('Share creation error: $e');
+        }
+        AppToast.showError('Failed to share');
       }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Share creation error: $e');
-      }
-      AppToast.showError('Failed to share');
-    } finally {
-      _isSharing = false;
+    } else {
+      AppToast.showError('File not found');
     }
   }
 

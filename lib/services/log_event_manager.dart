@@ -14,9 +14,37 @@ class LogEventManager {
   static FirebaseAnalytics get _analytics =>
       _analyticsInstance ??= FirebaseAnalytics.instance;
 
+  static final FacebookAppEvents _facebookAppEvents = FacebookAppEvents();
+  /// Disabled after first init failure so unpaid FB SDK crashes don't spam Crashlytics.
+  static bool _facebookEventsAvailable = true;
+
   static FirebaseAnalyticsObserver? get observer {
     if (Firebase.apps.isEmpty) return null;
     return FirebaseAnalyticsObserver(analytics: _analytics);
+  }
+
+  /// Safe Meta/Facebook logging — never lets plugin init races crash the app.
+  static Future<void> _logFacebookEvent({
+    required String name,
+    Map<String, dynamic>? parameters,
+    double? valueToSum,
+  }) async {
+    if (!_facebookEventsAvailable) return;
+    try {
+      await _facebookAppEvents.logEvent(
+        name: name,
+        parameters: parameters,
+        valueToSum: valueToSum,
+      );
+    } catch (e) {
+      _facebookEventsAvailable = false;
+      if (kDebugMode) {
+        log(
+          'Facebook logEvent skipped (SDK not ready/configured): $e',
+          name: 'LOGEVENTMANAGER',
+        );
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1124,8 +1152,9 @@ class LogEventManager {
       };
       _logEvent('ad_impression', params);
 
-      // Meta (Facebook) Standard Ad Impression Event (Matches native Android AppEventsConstants + metadata)
-      FacebookAppEvents().logEvent(
+      // Meta (Facebook) Ad Impression — must be awaited/caught; unawaited
+      // PlatformExceptions were crashing via Crashlytics (appEventsLogger not init).
+      _logFacebookEvent(
         name: 'AdImpression',
         parameters: {
           'fb_ad_type': adType,

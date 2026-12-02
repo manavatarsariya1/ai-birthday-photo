@@ -1,7 +1,15 @@
-import 'package:video_player/video_player.dart';
-import 'config_packages.dart';
+import 'dart:ui' as ui;
 
-/// Reusable muted, looping, auto-playing network video widget.
+import 'package:flutter/rendering.dart';
+import 'package:video_player/video_player.dart';
+
+import 'config_packages.dart';
+import 'video_cache_manager.dart';
+import 'video_frame_cache.dart';
+
+/// Reusable muted, looping, auto-playing video widget.
+/// Plays from disk cache when available so category revisits stay fast.
+/// Shows a cached last frame (not shimmer) while re-initializing on revisit.
 class CommonAutoPlayVideo extends StatefulWidget {
   final String videoUrl;
   final bool enableTapToToggle;
@@ -17,12 +25,18 @@ class CommonAutoPlayVideo extends StatefulWidget {
 }
 
 class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
+  final GlobalKey _repaintKey = GlobalKey();
   VideoPlayerController? _controller;
   bool _hasError = false;
+  int _initToken = 0;
+  Uint8List? _placeholderFrame;
+  Timer? _frameCaptureTimer;
+  bool _capturingFrame = false;
 
   @override
   void initState() {
     super.initState();
+    _placeholderFrame = AppVideoFrameCache.get(widget.videoUrl);
     _initController();
   }
 
@@ -33,8 +47,12 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
     if (controller == null || !controller.value.isInitialized) return;
     if (TickerMode.valuesOf(context).enabled) {
       controller.play();
+      _startFrameCaptureTimer();
     } else {
       controller.pause();
+      _stopFrameCaptureTimer();
+      // Category going offstage — refresh last frame before players die.
+      unawaited(_captureCurrentFrame());
     }
   }
 
@@ -42,45 +60,133 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
   void didUpdateWidget(covariant CommonAutoPlayVideo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.videoUrl != widget.videoUrl) {
+      _stopFrameCaptureTimer();
       _disposeController();
       _hasError = false;
+      _placeholderFrame = AppVideoFrameCache.get(widget.videoUrl);
       _initController();
     }
   }
 
-  void _initController() {
-    final uri = Uri.tryParse(widget.videoUrl);
-    if (uri == null) {
-      _hasError = true;
+  void _startFrameCaptureTimer() {
+    if (_frameCaptureTimer != null) return;
+    _frameCaptureTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      unawaited(_captureCurrentFrame());
+    });
+  }
+
+  void _stopFrameCaptureTimer() {
+    _frameCaptureTimer?.cancel();
+    _frameCaptureTimer = null;
+  }
+
+  Future<void> _captureCurrentFrame() async {
+    if (_capturingFrame) return;
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    if (!mounted) return;
+
+    _capturingFrame = true;
+    try {
+      await Future<void>.delayed(Duration.zero);
+      if (!mounted) return;
+      final boundary =
+          _repaintKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary == null || !boundary.hasSize) return;
+
+      final image = await boundary.toImage(pixelRatio: 1.0);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (byteData == null) return;
+
+      final bytes = byteData.buffer.asUint8List();
+      AppVideoFrameCache.put(widget.videoUrl, bytes);
+      _placeholderFrame = bytes;
+    } catch (_) {
+      // Capture is best-effort; never break playback.
+    } finally {
+      _capturingFrame = false;
+    }
+  }
+
+  Future<void> _initController() async {
+    final token = ++_initToken;
+    final url = widget.videoUrl;
+    final uri = Uri.tryParse(url);
+    if (uri == null || url.isEmpty) {
+      if (mounted) setState(() => _hasError = true);
       return;
     }
 
-    final controller = VideoPlayerController.networkUrl(
-      uri,
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-    _controller = controller;
+    VideoPlayerController? controller;
+    try {
+      File? cachedFile;
+      try {
+        cachedFile = await AppVideoCache.getFile(url);
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('CommonAutoPlayVideo cache miss/fallback: $e');
+        }
+      }
 
-    controller
-        .initialize()
-        .then((_) {
-          if (!mounted || _controller != controller) return;
-          controller.setLooping(true);
-          controller.setVolume(0.0);
-          controller.play();
-          setState(() {});
-        })
-        .catchError((e) {
-          if (kDebugMode) {
-            debugPrint('CommonAutoPlayVideo error: $e');
-          }
-          if (mounted && _controller == controller) {
-            setState(() => _hasError = true);
-          }
+      if (!mounted || token != _initToken) return;
+
+      if (cachedFile != null && await cachedFile.exists()) {
+        controller = VideoPlayerController.file(
+          cachedFile,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+      } else {
+        controller = VideoPlayerController.networkUrl(
+          uri,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+      }
+
+      _controller = controller;
+      await controller.initialize();
+      if (!mounted || token != _initToken || _controller != controller) {
+        await controller.dispose();
+        return;
+      }
+
+      await controller.setLooping(true);
+      await controller.setVolume(0.0);
+      if (!mounted || token != _initToken || _controller != controller) {
+        await controller.dispose();
+        return;
+      }
+      if (TickerMode.valuesOf(context).enabled) {
+        await controller.play();
+        _startFrameCaptureTimer();
+      }
+      if (mounted && token == _initToken) {
+        setState(() {});
+        // Cache first painted frame shortly after play starts.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Future<void>.delayed(const Duration(milliseconds: 120), () {
+            unawaited(_captureCurrentFrame());
+          });
         });
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('CommonAutoPlayVideo error: $e');
+      }
+      if (controller != null && _controller == controller) {
+        _controller = null;
+        Future.delayed(const Duration(milliseconds: 50), () {
+          controller?.dispose();
+        });
+      }
+      if (mounted && token == _initToken) {
+        setState(() => _hasError = true);
+      }
+    }
   }
 
   void _disposeController() {
+    _initToken++;
     final controller = _controller;
     _controller = null;
     if (controller != null) {
@@ -93,14 +199,46 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
 
   @override
   void dispose() {
+    _stopFrameCaptureTimer();
+    // Persist whatever frame we already hold (last successful capture).
+    final frame = _placeholderFrame;
+    if (frame != null && frame.isNotEmpty) {
+      AppVideoFrameCache.put(widget.videoUrl, frame);
+    }
     _disposeController();
     super.dispose();
+  }
+
+  Widget _buildPlaceholder() {
+    final frame = _placeholderFrame ?? AppVideoFrameCache.get(widget.videoUrl);
+    if (frame != null && frame.isNotEmpty) {
+      return Image.memory(
+        frame,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.low,
+      );
+    }
+    return Shimmer.fromColors(
+      baseColor: const Color(0xFFD6D6E0),
+      highlightColor: const Color(0xFFF5F5FA),
+      child: Container(color: AppColors.whiteColor),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
     if (_hasError) {
+      // Prefer last frame over error icon if we have one.
+      final frame = _placeholderFrame ?? AppVideoFrameCache.get(widget.videoUrl);
+      if (frame != null && frame.isNotEmpty) {
+        return Image.memory(
+          frame,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+        );
+      }
       return Container(
         color: AppColors.captionCardBg,
         child: Center(
@@ -114,21 +252,20 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
     }
 
     if (controller == null || !controller.value.isInitialized) {
-      return Shimmer.fromColors(
-        baseColor: const Color(0xFFD6D6E0),
-        highlightColor: const Color(0xFFF5F5FA),
-        child: Container(color: AppColors.whiteColor),
-      );
+      return _buildPlaceholder();
     }
 
     final size = controller.value.size;
-    final videoWidget = FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.width > 0 ? size.width : 1,
-        height: size.height > 0 ? size.height : 1,
-        child: VideoPlayer(controller),
+    final videoWidget = RepaintBoundary(
+      key: _repaintKey,
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: size.width > 0 ? size.width : 1,
+          height: size.height > 0 ? size.height : 1,
+          child: VideoPlayer(controller),
+        ),
       ),
     );
 
