@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -353,7 +354,7 @@ class _ResultScreenState extends State<ResultScreen>
                                             fit: BoxFit.cover,
                                             alignment:
                                                 _afterAlignmentAnim.value,
-                                            placeholder: (_, __) =>
+                                            placeholder: (_, _) =>
                                                 Shimmer.fromColors(
                                               baseColor:
                                                   const Color(0xFFD6D6E0),
@@ -652,9 +653,11 @@ class _ResultScreenState extends State<ResultScreen>
                                 '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
                               );
                               await file.writeAsBytes(res.bodyBytes);
-                              await Share.shareXFiles(
-                                [XFile(file.path)],
-                                text: appShareMessage,
+                              await SharePlus.instance.share(
+                                ShareParams(
+                                  files: [XFile(file.path)],
+                                  text: appShareMessage,
+                                ),
                               );
                               return;
                             }
@@ -689,11 +692,11 @@ class _ResultScreenState extends State<ResultScreen>
                 SizedBox(
                   height: 112.h,
                   child: ListView.separated(
-                    cacheExtent: 1200,
+                    scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     itemCount: _isLoadingMore ? 4 : _moreItems.length,
-                    separatorBuilder: (_, __) => SizedBox(width: 10.w),
+                    separatorBuilder: (_, _) => SizedBox(width: 10.w),
                     itemBuilder: (context, index) {
                       if (_isLoadingMore) {
                         return Shimmer.fromColors(
@@ -748,14 +751,14 @@ class _ResultScreenState extends State<ResultScreen>
                                     memCacheWidth: 400,
                                     fadeInDuration: Duration.zero,
                                     fadeOutDuration: Duration.zero,
-                                    placeholder: (_, __) => Shimmer.fromColors(
+                                    placeholder: (_, _) => Shimmer.fromColors(
                                       baseColor: const Color(0xFFD6D6E0),
                                       highlightColor: const Color(0xFFF5F5FA),
                                       child: Container(
                                         color: AppColors.whiteColor,
                                       ),
                                     ),
-                                    errorWidget: (_, __, ___) => Container(
+                                    errorWidget: (_, _, _) => Container(
                                       color: AppColors.captionCardBg,
                                     ),
                                   )

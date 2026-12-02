@@ -229,7 +229,7 @@ class AddReminderScreen extends StatelessWidget {
                               scrollDirection: Axis.horizontal,
                               physics: const ClampingScrollPhysics(),
                               itemCount: RemindersController.occasions.length,
-                              separatorBuilder: (_, __) => SizedBox(width: 8.w),
+                              separatorBuilder: (_, _) => SizedBox(width: 8.w),
                               itemBuilder: (_, index) {
                                 final item =
                                     RemindersController.occasions[index];
@@ -256,7 +256,7 @@ class AddReminderScreen extends StatelessWidget {
                               physics: const ClampingScrollPhysics(),
                               itemCount:
                                   RemindersController.relationships.length,
-                              separatorBuilder: (_, __) => SizedBox(width: 8.w),
+                              separatorBuilder: (_, _) => SizedBox(width: 8.w),
                               itemBuilder: (_, index) {
                                 final item =
                                     RemindersController.relationships[index];

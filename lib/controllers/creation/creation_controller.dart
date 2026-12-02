@@ -47,7 +47,7 @@ class CreationController extends GetxController {
 
   void _loadCreations() {
     final raw = PrefService.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return;
+    if (raw.isEmpty) return;
     try {
       final list = jsonDecode(raw) as List;
       final loaded = list
@@ -179,7 +179,7 @@ class CreationController extends GetxController {
 
       final existingRaw = PrefService.getString(_storageKey);
       final List<CreationItemModel> list = [];
-      if (existingRaw != null && existingRaw.isNotEmpty) {
+      if (existingRaw.isNotEmpty) {
         try {
           final decoded = jsonDecode(existingRaw) as List;
           list.addAll(
@@ -210,7 +210,7 @@ class CreationController extends GetxController {
     try {
       LogEventManager.logEvent('creation_share_click');
       if (item.path.isNotEmpty && File(item.path).existsSync()) {
-        await Share.shareXFiles([XFile(item.path)]);
+        await SharePlus.instance.share(ShareParams(files: [XFile(item.path)]));
       } else {
         AppToast.showError('File not found');
       }

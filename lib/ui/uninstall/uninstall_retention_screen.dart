@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/templates/templates_controller.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -19,6 +21,10 @@ class UninstallRetentionScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: DynamicAdWidget(adLabel: ADLabelKey.uninstallRetentionNative),
+      ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),

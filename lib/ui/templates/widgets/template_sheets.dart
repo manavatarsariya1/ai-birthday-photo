@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../constant/app_assets.dart';
 import '../../../constant/app_strings.dart';
@@ -22,7 +21,6 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../controllers/home/home_controller.dart';
 import '../../../data/models/templates_api_model.dart';
 import '../../../utils/common_app_sheets.dart';
-import '../../camera/in_app_camera_screen.dart';
 import '../../crop/crop_screen.dart';
 import '../../generation/generation_screen.dart';
 
@@ -600,7 +598,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 Obx(() {
                   final balance = Get.isRegistered<HomeController>()
                       ? Get.find<HomeController>().coinsCount.value
-                      : (PrefService.getInt(PrefService.userCredits) ?? 0);
+                      : PrefService.getInt(PrefService.userCredits);
                   return CommonText.text(
                     title:
                         '${widget.template?.credits ?? 1} CREDITS  |  Balance: $balance',
@@ -752,7 +750,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 final requiredCredits = widget.template?.credits ?? 1;
                 final balance = Get.isRegistered<HomeController>()
                     ? Get.find<HomeController>().coinsCount.value
-                    : (PrefService.getInt(PrefService.userCredits) ?? 0);
+                    : PrefService.getInt(PrefService.userCredits);
                 if (balance < requiredCredits) {
                   CommonAppSheets.showInsufficientCredits();
                   return;
@@ -788,137 +786,6 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
         ],
       ),
     ),
-    );
-  }
-}
-
-class _ImageSourceBottomSheet extends StatelessWidget {
-  final ValueChanged<File> onImagePicked;
-
-  const _ImageSourceBottomSheet({required this.onImagePicked});
-
-  Future<void> _pick(ImageSource source) async {
-    if (source == ImageSource.camera) {
-      final File? captured = await Get.to<File?>(
-        () => const InAppCameraScreen(),
-      );
-      if (captured != null) {
-        Get.back();
-        onImagePicked(captured);
-      }
-      return;
-    }
-
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: source, imageQuality: 90);
-    if (picked != null) {
-      Get.back();
-      onImagePicked(File(picked.path));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 28.h),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: AppColors.borderColor,
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-          ),
-          SizedBox(height: 20.h),
-          Row(
-            children: [
-              Expanded(
-                child: _SourceCard(
-                  icon: Icons.camera_alt_outlined,
-                  title: AppStrings.camera,
-                  subtitle: AppStrings.takeAPhoto,
-                  onTap: () => _pick(ImageSource.camera),
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: _SourceCard(
-                  icon: Icons.photo_library_outlined,
-                  title: AppStrings.gallery,
-                  subtitle: AppStrings.chooseExisting,
-                  onTap: () => _pick(ImageSource.gallery),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SourceCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _SourceCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 11.h),
-        decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: AppColors.sourceCardBorderPink,
-            width: 1.5.r,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48.r,
-              height: 48.r,
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-              child: Icon(icon, size: 26.r, color: AppColors.primaryPink),
-            ),
-            SizedBox(height: 6.h),
-            CommonText.text(
-              title: title,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              textColor: AppColors.blackColor,
-            ),
-            SizedBox(height: 2.h),
-            CommonText.text(
-              title: subtitle,
-              fontSize: 10.5,
-              textColor: AppColors.blackColor.withValues(alpha: 0.55),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

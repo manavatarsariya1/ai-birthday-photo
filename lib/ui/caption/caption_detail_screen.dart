@@ -80,7 +80,7 @@ class CaptionDetailScreen extends StatelessWidget {
                     physics: const ClampingScrollPhysics(),
                     itemCount: controller.generatedCaptions.length +
                         (controller.isLoadingMoreCaptions.value ? 1 : 0),
-                    separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
                     itemBuilder: (context, index) {
                       if (index >= controller.generatedCaptions.length) {
                         return Padding(

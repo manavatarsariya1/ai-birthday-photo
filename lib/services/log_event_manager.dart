@@ -368,7 +368,7 @@ class LogEventManager {
   static void logHomeFilterApplyClick({required String target, String? age}) =>
       _logEvent(homeFilterApplyClick, {
         "target": target,
-        if (age != null) "age": age,
+        "age": ?age,
       });
   static void logHomeFilterSheetCloseClick() =>
       _logEvent(homeFilterSheetCloseClick);

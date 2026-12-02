@@ -113,7 +113,7 @@ class LanguageScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 24.h),
                 physics: const ClampingScrollPhysics(),
                 itemCount: controller.languages.length,
-                separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                separatorBuilder: (_, _) => SizedBox(height: 12.h),
                 itemBuilder: (context, index) {
                   final item = controller.languages[index];
                   return Obx(() {

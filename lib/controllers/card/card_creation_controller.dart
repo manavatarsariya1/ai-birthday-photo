@@ -2,13 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../data/models/templates_api_model.dart';
-import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
@@ -119,7 +116,7 @@ class CardCreationController extends GetxController {
     final requiredCredits = selectedTemplate?.credits ?? 1;
     final balance = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>().coinsCount.value
-        : (PrefService.getInt(PrefService.userCredits) ?? 0);
+        : PrefService.getInt(PrefService.userCredits);
     if (balance < requiredCredits) {
       CommonAppSheets.showInsufficientCredits();
       return;

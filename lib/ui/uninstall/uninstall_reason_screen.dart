@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import '../../constant/app_constant.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -46,6 +48,10 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: DynamicAdWidget(adLabel: ADLabelKey.uninstallReasonNative),
+      ),
       body: SafeArea(
         child: Column(
           children: [

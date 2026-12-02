@@ -1,16 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
-import '../../ui/camera/in_app_camera_screen.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_photo_picker_sheet.dart';
 import '../../utils/pref_service.dart';
@@ -26,7 +23,7 @@ class RemindersController extends GetxController {
 
   void _loadReminders() {
     final raw = PrefService.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return;
+    if (raw.isEmpty) return;
     try {
       final list = jsonDecode(raw) as List;
       reminders.assignAll(
@@ -292,30 +289,6 @@ class RemindersController extends GetxController {
     if (path != null && path.isNotEmpty) {
       selectedPhotoPath.value = path;
     }
-  }
-
-  Future<void> _pickFromInAppCamera() async {
-    try {
-      final result = await Get.to(() => const InAppCameraScreen());
-      if (result is XFile) {
-        selectedPhotoPath.value = result.path;
-      } else if (result is String && result.isNotEmpty) {
-        selectedPhotoPath.value = result;
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _pickFromSource(ImageSource source) async {
-    try {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        imageQuality: 85,
-      );
-      if (picked != null) {
-        selectedPhotoPath.value = picked.path;
-      }
-    } catch (_) {}
   }
 
   void saveReminder() {

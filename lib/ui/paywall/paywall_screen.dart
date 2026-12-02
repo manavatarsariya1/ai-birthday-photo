@@ -175,7 +175,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       final items = controller.carouselItems;
                       return _CarouselCard(item: items[index % items.length]);
                     },
-                    separatorBuilder: (_, __) => SizedBox(width: 10.w),
+                    separatorBuilder: (_, _) => SizedBox(width: 10.w),
                     itemCount: 100000,
                   ),
                 ),

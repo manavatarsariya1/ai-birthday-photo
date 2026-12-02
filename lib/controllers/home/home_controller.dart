@@ -139,7 +139,7 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    coinsCount.value = PrefService.getInt(PrefService.userCredits) ?? 0;
+    coinsCount.value = PrefService.getInt(PrefService.userCredits);
     LogEventManager.logEvent('home_view');
     _fetchHomeSections();
     Future.microtask(ShortcutService.init);
@@ -156,7 +156,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> refreshHomeSections() async {
-    final token = PrefService.getString(PrefService.accessToken) ?? '';
+    final token = PrefService.getString(PrefService.accessToken);
     if (token.isEmpty) {
       await _performGuestLogin();
     }

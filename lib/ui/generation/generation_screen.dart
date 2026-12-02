@@ -96,7 +96,7 @@ class GenerationScreen extends StatefulWidget {
         url: '$baseUrl$customEndpoint',
         fields: {
           'prompt_id': template?.id ?? '',
-          if (extraFields != null) ...extraFields,
+          ...?extraFields,
         },
         files: files,
         headers: {

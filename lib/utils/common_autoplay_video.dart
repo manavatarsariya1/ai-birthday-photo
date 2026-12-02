@@ -1,4 +1,3 @@
-import 'package:shimmer/shimmer.dart';
 import 'package:video_player/video_player.dart';
 import 'config_packages.dart';
 
@@ -32,7 +31,7 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
     super.didChangeDependencies();
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
-    if (TickerMode.of(context)) {
+    if (TickerMode.valuesOf(context).enabled) {
       controller.play();
     } else {
       controller.pause();

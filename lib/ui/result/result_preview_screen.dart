@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
@@ -85,7 +84,7 @@ class ResultPreviewScreen extends StatelessWidget {
                               : CachedNetworkImage(
                                   imageUrl: resultUrl!,
                                   fit: BoxFit.cover,
-                                  placeholder: (_, __) => Shimmer.fromColors(
+                                  placeholder: (_, _) => Shimmer.fromColors(
                                     baseColor: const Color(0xFFD6D6E0),
                                     highlightColor: const Color(0xFFF5F5FA),
                                     child: Container(

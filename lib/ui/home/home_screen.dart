@@ -16,7 +16,6 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_shimmer_box.dart';
-import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
@@ -297,8 +296,8 @@ class HomeScreen extends StatelessWidget {
                           padding: EdgeInsets.symmetric(horizontal: 16.w),
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: 4,
-                          separatorBuilder: (_, __) => SizedBox(width: 12.w),
-                          itemBuilder: (_, __) => SizedBox(
+                          separatorBuilder: (_, _) => SizedBox(width: 12.w),
+                          itemBuilder: (_, _) => SizedBox(
                             width: 118.w,
                             child: const CommonShimmerBox(borderRadius: 16),
                           ),
@@ -354,7 +353,7 @@ class HomeScreen extends StatelessWidget {
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             physics: const ClampingScrollPhysics(),
                             itemCount: sec.items.length,
-                            separatorBuilder: (_, __) => SizedBox(width: 10.w),
+                            separatorBuilder: (_, _) => SizedBox(width: 10.w),
                             itemBuilder: (context, index) {
                               final tpl = sec.items[index];
                               return _TrendingTemplateCard(
@@ -458,7 +457,7 @@ class HomeScreen extends StatelessWidget {
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+                        separatorBuilder: (_, _) => SizedBox(height: 10.h),
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return _UpcomingBirthdayTile(
@@ -588,12 +587,12 @@ class _HeroFeatureCard extends StatelessWidget {
                           memCacheWidth: 500,
                           fadeInDuration: Duration.zero,
                           fadeOutDuration: Duration.zero,
-                          placeholder: (_, __) => Shimmer.fromColors(
+                          placeholder: (_, _) => Shimmer.fromColors(
                             baseColor: const Color(0xFFE6E6EC),
                             highlightColor: const Color(0xFFF7F7FA),
                             child: Container(color: AppColors.whiteColor),
                           ),
-                          errorWidget: (_, __, ___) => Container(
+                          errorWidget: (_, _, _) => Container(
                             color: AppColors.reminderCardBg,
                             child: Icon(
                               isVideo
@@ -759,12 +758,12 @@ class _TrendingTemplateCard extends StatelessWidget {
                       memCacheWidth: 500,
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
-                      placeholder: (_, __) => Shimmer.fromColors(
+                      placeholder: (_, _) => Shimmer.fromColors(
                         baseColor: const Color(0xFFE6E6EC),
                         highlightColor: const Color(0xFFF7F7FA),
                         child: Container(color: AppColors.whiteColor),
                       ),
-                      errorWidget: (_, __, ___) => Image.asset(
+                      errorWidget: (_, _, _) => Image.asset(
                         AppAssets.sampleTemplate,
                         fit: BoxFit.cover,
                       ),

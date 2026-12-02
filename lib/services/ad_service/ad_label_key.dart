@@ -11,8 +11,12 @@ class ADLabelKey {
 
   // ── Onboarding & Language ─────────────────────────────────────────────────
   static const String languageScreen = "language_screen";
+  static const String settingLanguage = "setting_language";
+  static const String settingsMiddleAd = "settings_middle_ad";
   static const String onboarding1 = "onboarding_1";
+  static const String onboarding1NextPage = "onboarding_1_next_page";
   static const String onboarding2 = "onboarding_2";
+  static const String onboarding2NextPage = "onboarding_2_next_page";
   static const String onboarding3 = "onboarding_3";
   static const String onboardingScreen = "onboarding_1";
 
@@ -85,4 +89,9 @@ class ADLabelKey {
   static const String videoResultSaveButton = "video_result_save_button";
   static const String cardResultSaveButton = "card_result_save_button";
   static const String anniResultSaveButton = "anni_result_save_button";
+
+  // ── Uninstall Flow ────────────────────────────────────────────────────────
+  static const String uninstallRetentionNative = "uninstall_retention_native";
+  static const String uninstallReasonNative = "uninstall_reason_native";
+  static const String uninstallThankYouNative = "uninstall_thank_you_native";
 }

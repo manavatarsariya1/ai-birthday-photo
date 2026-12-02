@@ -12,7 +12,6 @@ import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
-import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import 'caption_detail_screen.dart';
@@ -413,7 +412,7 @@ class CaptionScreen extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
                     physics: const ClampingScrollPhysics(),
                     itemCount: controller.savedCaptions.length,
-                    separatorBuilder: (_, __) => SizedBox(height: 12.h),
+                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
                     itemBuilder: (context, index) {
                       return CaptionCardWidget(
                         item: controller.savedCaptions[index],
@@ -435,7 +434,7 @@ class CaptionScreen extends StatelessWidget {
                       mainAxisSpacing: 10.h,
                       childAspectRatio: 0.88,
                     ),
-                    itemBuilder: (_, __) => Shimmer.fromColors(
+                    itemBuilder: (_, _) => Shimmer.fromColors(
                       baseColor: const Color(0xFFE6E6EC),
                       highlightColor: const Color(0xFFF7F7FA),
                       child: Container(
@@ -486,7 +485,7 @@ class CaptionScreen extends StatelessWidget {
                                 width: 72.r,
                                 height: 72.r,
                                 fit: BoxFit.contain,
-                                placeholder: (_, __) => Shimmer.fromColors(
+                                placeholder: (_, _) => Shimmer.fromColors(
                                   baseColor: const Color(0xFFE6E6EC),
                                   highlightColor: const Color(0xFFF7F7FA),
                                   child: Container(
@@ -498,7 +497,7 @@ class CaptionScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                errorWidget: (_, __, ___) => Icon(
+                                errorWidget: (_, _, _) => Icon(
                                   Icons.auto_awesome,
                                   size: 28.r,
                                   color: AppColors.primaryPink,

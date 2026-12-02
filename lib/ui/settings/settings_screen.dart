@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../constant/app_assets.dart';
 import '../../constant/app_constant.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/settings/settings_controller.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -176,6 +177,9 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
+            SizedBox(height: 18.h),
+
+            DynamicAdWidget(adLabel: ADLabelKey.settingsMiddleAd),
             SizedBox(height: 18.h),
 
             // ── SUPPORT & FEEDBACK ────────────────────────────────────

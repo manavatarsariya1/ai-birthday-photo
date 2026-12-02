@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/templates/templates_controller.dart';
 import '../../theme/app_colors.dart';
@@ -131,8 +131,8 @@ class TemplatesScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: 4,
-                  separatorBuilder: (_, __) => SizedBox(width: 8.w),
-                  itemBuilder: (_, __) => SizedBox(
+                  separatorBuilder: (_, _) => SizedBox(width: 8.w),
+                  itemBuilder: (_, _) => SizedBox(
                     width: 86.w,
                     child: CommonShimmerBox(borderRadius: 9999.r),
                   ),
@@ -378,7 +378,7 @@ class TemplatesScreen extends StatelessWidget {
         },
         child: GridView.builder(
           key: ValueKey(catKey),
-          cacheExtent: 1200,
+          scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
           padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
           physics: const AlwaysScrollableScrollPhysics(
             parent: ClampingScrollPhysics(),
@@ -422,7 +422,7 @@ class TemplatesScreen extends StatelessWidget {
                                         memCacheWidth: 500,
                                         fadeInDuration: Duration.zero,
                                         fadeOutDuration: Duration.zero,
-                                        placeholder: (_, __) => Shimmer.fromColors(
+                                        placeholder: (_, _) => Shimmer.fromColors(
                                           baseColor: const Color(0xFFE6E6EC),
                                           highlightColor:
                                               const Color(0xFFF7F7FA),
@@ -430,7 +430,7 @@ class TemplatesScreen extends StatelessWidget {
                                             color: AppColors.whiteColor,
                                           ),
                                         ),
-                                        errorWidget: (_, __, ___) => Container(
+                                        errorWidget: (_, _, _) => Container(
                                           color: AppColors.captionCardBg,
                                           child: Icon(
                                             Icons.image_outlined,
