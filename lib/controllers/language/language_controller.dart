@@ -5,7 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/language_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/remote_config_service.dart';
 import '../../utils/pref_service.dart';
 
 class LanguageController extends GetxController {
@@ -13,7 +16,10 @@ class LanguageController extends GetxController {
 
   final RxString selectedCode = 'en'.obs;
 
-  final List<LanguageModel> languages = const [
+  static const String _defaultListLanguage =
+      'en, hi, es, fr, de, ar, ru, ko, vi, fil';
+
+  static const List<LanguageModel> _allLanguages = [
     LanguageModel(
       code: 'en',
       name: 'English',
@@ -76,6 +82,28 @@ class LanguageController extends GetxController {
     ),
   ];
 
+  List<LanguageModel> get languages {
+    final raw = RemoteConfigService.getString(
+      'list_language',
+      defaultValue: _defaultListLanguage,
+    );
+    final codes = raw
+        .split(',')
+        .map((c) => c.trim().toLowerCase())
+        .where((c) => c.isNotEmpty)
+        .toList();
+    if (codes.isEmpty) return _allLanguages;
+
+    final byCode = {for (final item in _allLanguages) item.code: item};
+    final ordered = codes
+        .map((code) => byCode[code])
+        .whereType<LanguageModel>()
+        .toList();
+    final remaining =
+        _allLanguages.where((item) => !codes.contains(item.code)).toList();
+    return [...ordered, ...remaining];
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -106,10 +134,18 @@ class LanguageController extends GetxController {
     await PrefService.setValue(PrefService.isLanguageDone, true);
     await Get.updateLocale(Locale(selectedCode.value));
     final args = Get.arguments;
-    if (args is Map && args['fromSettings'] == true) {
-      Get.back();
-    } else {
-      Get.offAllNamed(AppRoutes.onboarding);
-    }
+    final fromSettings = args is Map && args['fromSettings'] == true;
+    ADService.showCtaForceAdIfEnabled(
+      adLabel: fromSettings
+          ? ADLabelKey.settingLanguage
+          : ADLabelKey.languageScreen,
+      onProceed: () {
+        if (fromSettings) {
+          Get.back();
+        } else {
+          Get.offAllNamed(AppRoutes.onboarding);
+        }
+      },
+    );
   }
 }

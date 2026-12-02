@@ -6,6 +6,7 @@ class AppStrings {
   static String get appName => 'appName'.tr;
   static String get ad => 'ad'.tr;
   static String get continueText => 'continue'.tr;
+  static String get getStarted => 'getStarted'.tr;
   static String get next => 'next'.tr;
   static String get skip => 'skip'.tr;
   static String get save => 'save'.tr;

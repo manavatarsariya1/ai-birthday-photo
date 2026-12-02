@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -25,6 +27,7 @@ class ReminderDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Obx(() {
           final item = controller.reminders.firstWhereOrNull(
             (r) => r.id == reminderId,
@@ -302,10 +305,16 @@ class ReminderDetailScreen extends StatelessWidget {
 
               // ── Bottom Edit Reminder CTA ────────────────────────────
               Padding(
-                padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
+                padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 12.h),
                 child: CommonButton.primary(
                   onTap: () => controller.openEditReminder(item),
                   title: 'Edit Reminder',
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+                child: const DynamicAdWidget(
+                  adLabel: ADLabelKey.reminderDetailBottomAd,
                 ),
               ),
             ],

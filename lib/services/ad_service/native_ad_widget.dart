@@ -11,6 +11,7 @@ import '../log_event_manager.dart';
 import 'ad_helper.dart';
 import 'ad_managers/ad_manager_native.dart';
 import 'ad_services.dart';
+import 'ads_logger.dart';
 import 'ad_visibility_mixin.dart';
 
 enum NativeAdVariant {
@@ -92,9 +93,16 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
   Future<void> _checkAdConditions() async {
     _cancelCooldownTimer();
     final connected = await ADService.isNetworkConnected();
+    final showStatus = ADService.getAdShowStatus();
     if (!connected ||
-        !ADService.getAdShowStatus() ||
+        !showStatus ||
         ADService.suppressAdsUntilHomeScreen) {
+      AdsLogger.failed(
+        placement: widget.adLabel,
+        format: 'native',
+        reason:
+            'skipped: connected=$connected, showStatus=$showStatus, suppressUntilHome=${ADService.suppressAdsUntilHomeScreen}',
+      );
       _shouldShowAd = false;
       _isLoading = false;
       _isFailToLoad = true;
@@ -138,6 +146,11 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         }
       });
     } else {
+      AdsLogger.failed(
+        placement: widget.adLabel,
+        format: 'native',
+        reason: 'ADHelper.isAdEnable(${widget.adLabel}) returned false',
+      );
       _shouldShowAd = false;
       _isLoading = false;
       _isFailToLoad = true;
@@ -159,17 +172,23 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
       LogEventManager.logDedicatedNativeAdFail(widget.adLabel, error);
 
   NativeAdVariant get _resolvedVariant {
-    final remoteLayout =
-        ADHelper.getNativeLayout(widget.adLabel).toLowerCase().trim();
-    if (remoteLayout == 'large' || remoteLayout == 'big') {
+    final layout = ADHelper.getNativeLayout(widget.adLabel).toLowerCase().trim();
+    final remoteLayout = layout.isNotEmpty
+        ? layout
+        : ADHelper.getAdType(widget.adLabel).toLowerCase().trim();
+    if (remoteLayout == 'large' ||
+        remoteLayout == 'big' ||
+        remoteLayout == 'native_large') {
       return NativeAdVariant.large;
     } else if (remoteLayout == 'languagelargemedia' ||
         remoteLayout == 'language_large_media' ||
         remoteLayout == 'large_media') {
       return NativeAdVariant.languageLargeMedia;
-    } else if (remoteLayout == 'medium') {
+    } else if (remoteLayout == 'medium' || remoteLayout == 'native_medium') {
       return NativeAdVariant.medium;
-    } else if (remoteLayout == 'small' || remoteLayout == 'listtile') {
+    } else if (remoteLayout == 'small' ||
+        remoteLayout == 'listtile' ||
+        remoteLayout == 'native_small') {
       return NativeAdVariant.small;
     } else if (remoteLayout == 'mediasquare' ||
         remoteLayout == 'media_square') {
@@ -283,7 +302,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
       LogEventManager.trackAdRequest(
         adPlatform: 'Admob',
         adUnitId: adUnitId,
-        adType: 'native',
+        adType: 'native_${_resolvedVariant.name}',
       );
 
       _nativeAd = NativeAd(
@@ -330,7 +349,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
             LogEventManager.trackAdMatchedRequest(
               adPlatform: 'Admob',
               adUnitId: adUnitId,
-              adType: 'native',
+              adType: 'native_${_resolvedVariant.name}',
               responseInfo: ad.responseInfo,
             );
             LogEventManager.logNativeAdLoad(widget.adLabel);
@@ -470,12 +489,12 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         borderRadius = 12.0;
         break;
       case NativeAdVariant.medium:
-        adHeight = 225.0;
+        adHeight = 120.0;
         adMargin = const EdgeInsets.symmetric(vertical: 4);
         borderRadius = 16.0;
         break;
       case NativeAdVariant.large:
-        adHeight = 250.0;
+        adHeight = 260.0;
         adMargin = const EdgeInsets.symmetric(vertical: 4);
         borderRadius = 16.0;
         break;
@@ -927,7 +946,7 @@ class _AdShimmer extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: margin,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       height: height,
       decoration: BoxDecoration(
         color: AppColors.cardColor,
@@ -937,79 +956,65 @@ class _AdShimmer extends StatelessWidget {
       child: Shimmer.fromColors(
         baseColor: AppColors.shimmerBase,
         highlightColor: AppColors.shimmerHighlight,
-        child: Column(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Top Row (36x36 Icon + Title + 2-line Body)
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Square Side Icon (88x88) matching medium_native_ad.xml
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Container(
-                              height: 14,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
                       Container(
-                        height: 10,
-                        width: double.infinity,
+                        width: 22,
+                        height: 15,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Container(
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            // Middle Media (Flexibly fills middle space identical to layout_weight=1)
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            // Bottom CTA Button (36dp pill shape)
-            Container(
-              height: 36,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                  const SizedBox(height: 5),
+                  Container(
+                    height: 11,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 40,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -1035,7 +1040,7 @@ class _AdShimmer extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              height: 135,
+              height: 140,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -1096,7 +1101,7 @@ class _AdShimmer extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Container(
-              height: 40,
+              height: 48,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: Colors.white,

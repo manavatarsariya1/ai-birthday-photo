@@ -5,8 +5,10 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../consent_service.dart';
 import '../../log_event_manager.dart';
+import '../../remote_config_service.dart';
 import '../ad_helper.dart';
 import '../ad_services.dart';
+import '../ads_logger.dart';
 import '../../../ui/splash/splash_full_native_ad_screen.dart';
 
 /// Splash-only ad waterfall:
@@ -34,10 +36,16 @@ class SplashAdWaterfall {
         return;
       }
       final connected = await ADService.isNetworkConnected();
-      if (ADService.isSubscribed() ||
-          !connected ||
-          !ADService.getAdShowStatus() ||
-          !ADHelper.isAdEnable(ADHelper.splashOpenApp)) {
+      final subscribed = ADService.isSubscribed();
+      final showStatus = ADService.getAdShowStatus();
+      final adEnable = ADHelper.isAdEnable(ADHelper.splashOpenApp);
+      if (subscribed || !connected || !showStatus || !adEnable) {
+        AdsLogger.failed(
+          placement: ADHelper.splashOpenApp,
+          format: 'splash_waterfall',
+          reason:
+              'skipped: subscribed=$subscribed, connected=$connected, showStatus=$showStatus, adEnable=$adEnable',
+        );
         finish();
         return;
       }
@@ -47,6 +55,15 @@ class SplashAdWaterfall {
       await ConsentService.initializeMobileAds();
 
       final primaryType = ADHelper.getSplashPrimaryType();
+      final rcDatum = RemoteConfigService.getFirebaseAdConfig()
+          .adsData?[ADHelper.splashOpenApp];
+      AdsLogger.config(
+        placement: ADHelper.splashOpenApp,
+        remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
+        found: rcDatum != null,
+        adType: primaryType,
+        secondaryType: rcDatum?.secondaryAdsType ?? '',
+      );
       if (kDebugMode) {
         debugPrint('[$_tag] Attempting primary splash ad: $primaryType');
       }

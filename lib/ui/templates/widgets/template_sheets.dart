@@ -9,6 +9,9 @@ import 'package:get/get.dart';
 import '../../../constant/app_assets.dart';
 import '../../../constant/app_strings.dart';
 import '../../../routes/app_routes.dart';
+import '../../../services/ad_service/ad_label_key.dart';
+import '../../../services/ad_service/ad_services.dart';
+import '../../../services/ad_service/dynamic_ad_widget.dart';
 import '../../../services/log_event_manager.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/app_toast.dart';
@@ -30,15 +33,20 @@ class TemplateSheets {
   static void showTipsSheet({
     bool isVideo = false,
     TemplateItemModel? template,
+    String? adLabel,
   }) {
     if (PrefService.getBool(PrefService.hasSeenTipsSheet)) {
-      showUploadPhotoSheet(isVideo: isVideo, template: template);
+      showUploadPhotoSheet(
+        isVideo: isVideo,
+        template: template,
+        adLabel: adLabel,
+      );
       return;
     }
     PrefService.setValue(PrefService.hasSeenTipsSheet, true);
     LogEventManager.logEvent('tips_sheet_view');
     Get.bottomSheet(
-      _TipsBottomSheet(isVideo: isVideo, template: template),
+      _TipsBottomSheet(isVideo: isVideo, template: template, adLabel: adLabel),
       isScrollControlled: true,
       backgroundColor: AppColors.transparentColor,
     );
@@ -47,10 +55,15 @@ class TemplateSheets {
   static void showUploadPhotoSheet({
     bool isVideo = false,
     TemplateItemModel? template,
+    String? adLabel,
   }) {
     LogEventManager.logEvent('upload_photo_sheet_view');
     Get.bottomSheet(
-      _UploadPhotoBottomSheet(isVideo: isVideo, template: template),
+      _UploadPhotoBottomSheet(
+        isVideo: isVideo,
+        template: template,
+        adLabel: adLabel,
+      ),
       isScrollControlled: true,
       backgroundColor: AppColors.transparentColor,
     );
@@ -75,13 +88,14 @@ class TemplateSheets {
 class _TipsBottomSheet extends StatelessWidget {
   final bool isVideo;
   final TemplateItemModel? template;
+  final String? adLabel;
 
-  const _TipsBottomSheet({this.isVideo = false, this.template});
+  const _TipsBottomSheet({this.isVideo = false, this.template, this.adLabel});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -220,6 +234,7 @@ class _TipsBottomSheet extends StatelessWidget {
               TemplateSheets.showUploadPhotoSheet(
                 isVideo: isVideo,
                 template: template,
+                adLabel: adLabel,
               );
             },
           ),
@@ -298,8 +313,13 @@ class _TipPhotoCard extends StatelessWidget {
 class _UploadPhotoBottomSheet extends StatefulWidget {
   final bool isVideo;
   final TemplateItemModel? template;
+  final String? adLabel;
 
-  const _UploadPhotoBottomSheet({this.isVideo = false, this.template});
+  const _UploadPhotoBottomSheet({
+    this.isVideo = false,
+    this.template,
+    this.adLabel,
+  });
 
   @override
   State<_UploadPhotoBottomSheet> createState() =>
@@ -488,263 +508,269 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
     return PopScope(
       canPop: !_isGenerating,
       child: Container(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 36.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: AppColors.borderColor,
-              borderRadius: BorderRadius.circular(10.r),
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.borderColor,
+                borderRadius: BorderRadius.circular(10.r),
+              ),
             ),
-          ),
-          SizedBox(height: 14.h),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CommonText.text(
-                      title: AppStrings.pleaseSelectPhoto,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
+            SizedBox(height: 14.h),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CommonText.text(
+                        title: AppStrings.pleaseSelectPhoto,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                      ),
+                      SizedBox(height: 2.h),
+                      CommonText.text(
+                        title: AppStrings.pleaseSelectPhotoSubtitle,
+                        fontSize: 11.5,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                        maxLines: 2,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                GestureDetector(
+                  onTap: () => Get.back(),
+                  child: Container(
+                    width: 28.r,
+                    height: 28.r,
+                    decoration: const BoxDecoration(
+                      color: AppColors.backgroundColor,
+                      shape: BoxShape.circle,
                     ),
-                    SizedBox(height: 2.h),
+                    child: Icon(
+                      Icons.close,
+                      size: 16.r,
+                      color: AppColors.blackColor.withValues(alpha: 0.7),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16.h),
+
+            // Add Image Box (1 or 2 based on imageCount)
+            if (_imageCount == 2)
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildUploadBox(
+                      imageFile: _selectedImage,
+                      genderLabel: _genderLabelFor(0),
+                      onPicked: (f) => setState(() => _selectedImage = f),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: _buildUploadBox(
+                      imageFile: _selectedImage2,
+                      genderLabel: _genderLabelFor(1),
+                      onPicked: (f) => setState(() => _selectedImage2 = f),
+                    ),
+                  ),
+                ],
+              )
+            else
+              SizedBox(
+                width: 195.w,
+                height: 225.h,
+                child: _buildUploadBox(
+                  imageFile: _selectedImage,
+                  genderLabel: _genderLabelFor(0),
+                  onPicked: (f) => setState(() => _selectedImage = f),
+                ),
+              ),
+
+            SizedBox(height: 14.h),
+
+            // Credits Pill
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: AppColors.blackColor.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(AppAssets.coin, width: 16.r, height: 16.r),
+                  SizedBox(width: 6.w),
+                  Obx(() {
+                    final balance = Get.isRegistered<HomeController>()
+                        ? Get.find<HomeController>().coinsCount.value
+                        : PrefService.getInt(PrefService.userCredits);
+                    return CommonText.text(
+                      title:
+                          '${widget.template?.credits ?? 1} CREDITS  |  Balance: $balance',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.whiteColor,
+                    );
+                  }),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 12.h),
+
+            // Upgrade to PRO Banner
+            GestureDetector(
+              onTap: () {
+                Get.toNamed(AppRoutes.paywall);
+              },
+              child: Container(
+                height: 50.h,
+                padding: EdgeInsets.symmetric(horizontal: 14.w),
+                decoration: BoxDecoration(
+                  color: AppColors.photoPickerBg,
+                  borderRadius: BorderRadius.circular(9999.r),
+                  border: Border.all(
+                    color: AppColors.photoPickerBorder,
+                    width: 1.r,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28.r,
+                      height: 28.r,
+                      decoration: const BoxDecoration(
+                        gradient: AppColors.primaryGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      padding: EdgeInsets.all(6.r),
+                      child: SvgPicture.asset(
+                        AppAssets.icPremiumCrown,
+                        colorFilter: const ColorFilter.mode(
+                          AppColors.whiteColor,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              CommonText.text(
+                                title: AppStrings.upgradeToPro,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                textColor: AppColors.blackColor,
+                              ),
+                              SizedBox(width: 6.w),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w,
+                                  vertical: 2.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFD54F),
+                                  borderRadius: BorderRadius.circular(9999.r),
+                                ),
+                                child: CommonText.text(
+                                  title: '50% OFF',
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w700,
+                                  textColor: AppColors.blackColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          CommonText.text(
+                            title: AppStrings.master4kRendering,
+                            fontSize: 10,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.55,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     CommonText.text(
-                      title: AppStrings.pleaseSelectPhotoSubtitle,
-                      fontSize: 11.5,
-                      textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                      maxLines: 2,
+                      title: '${AppStrings.claim} >',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.primaryPink,
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: 8.w),
-              GestureDetector(
-                onTap: () => Get.back(),
-                child: Container(
-                  width: 28.r,
-                  height: 28.r,
-                  decoration: const BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.close,
-                    size: 16.r,
-                    color: AppColors.blackColor.withValues(alpha: 0.7),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 16.h),
-
-          // Add Image Box (1 or 2 based on imageCount)
-          if (_imageCount == 2)
-            Row(
-              children: [
-                Expanded(
-                  child: _buildUploadBox(
-                    imageFile: _selectedImage,
-                    genderLabel: _genderLabelFor(0),
-                    onPicked: (f) => setState(() => _selectedImage = f),
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: _buildUploadBox(
-                    imageFile: _selectedImage2,
-                    genderLabel: _genderLabelFor(1),
-                    onPicked: (f) => setState(() => _selectedImage2 = f),
-                  ),
-                ),
-              ],
-            )
-          else
-            SizedBox(
-              width: 195.w,
-              height: 225.h,
-              child: _buildUploadBox(
-                imageFile: _selectedImage,
-                genderLabel: _genderLabelFor(0),
-                onPicked: (f) => setState(() => _selectedImage = f),
-              ),
             ),
 
-          SizedBox(height: 14.h),
+            SizedBox(height: 16.h),
 
-          // Credits Pill
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: AppColors.blackColor.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(AppAssets.coin, width: 16.r, height: 16.r),
-                SizedBox(width: 6.w),
-                Obx(() {
-                  final balance = Get.isRegistered<HomeController>()
-                      ? Get.find<HomeController>().coinsCount.value
-                      : PrefService.getInt(PrefService.userCredits);
-                  return CommonText.text(
-                    title:
-                        '${widget.template?.credits ?? 1} CREDITS  |  Balance: $balance',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    textColor: AppColors.whiteColor,
-                  );
-                }),
-              ],
-            ),
-          ),
-
-          SizedBox(height: 12.h),
-
-          // Upgrade to PRO Banner
-          GestureDetector(
-            onTap: () {
-              Get.toNamed(AppRoutes.paywall);
-            },
-            child: Container(
-              height: 50.h,
-              padding: EdgeInsets.symmetric(horizontal: 14.w),
-              decoration: BoxDecoration(
-                color: AppColors.photoPickerBg,
-                borderRadius: BorderRadius.circular(9999.r),
-                border: Border.all(
-                  color: AppColors.photoPickerBorder,
-                  width: 1.r,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28.r,
-                    height: 28.r,
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.primaryGradient,
-                      shape: BoxShape.circle,
-                    ),
-                    padding: EdgeInsets.all(6.r),
-                    child: SvgPicture.asset(
-                      AppAssets.icPremiumCrown,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.whiteColor,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CommonText.text(
-                              title: AppStrings.upgradeToPro,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              textColor: AppColors.blackColor,
-                            ),
-                            SizedBox(width: 6.w),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 6.w,
-                                vertical: 2.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFD54F),
-                                borderRadius: BorderRadius.circular(9999.r),
-                              ),
-                              child: CommonText.text(
-                                title: '50% OFF',
-                                fontSize: 8.5,
-                                fontWeight: FontWeight.w700,
-                                textColor: AppColors.blackColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        CommonText.text(
-                          title: AppStrings.master4kRendering,
-                          fontSize: 10,
-                          textColor: AppColors.blackColor.withValues(
-                            alpha: 0.55,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  CommonText.text(
-                    title: '${AppStrings.claim} >',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    textColor: AppColors.primaryPink,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          SizedBox(height: 16.h),
-
-          CommonButton.primary(
-            title: _selectedImage != null
-                ? AppStrings.generate
-                : AppStrings.createNow,
-            isLoading: _isGenerating,
-            loadingText: 'Generating...',
-            onTap: () async {
-              if (_isGenerating) return;
-              if (_selectedImage == null ||
-                  (_imageCount == 2 && _selectedImage2 == null)) {
-                AppToast.showError('Please add a photo');
-                return;
-              }
-              setState(() => _isGenerating = true);
-              try {
-                if (widget.template?.singleFace == true) {
-                  final detector =
-                      FaceDetector(options: FaceDetectorOptions());
-                  try {
-                    final filesToCheck = <File>[
-                      _selectedImage!,
-                      if (_imageCount == 2 && _selectedImage2 != null)
-                        _selectedImage2!,
-                    ];
-                    for (final file in filesToCheck) {
-                      final inputImage = InputImage.fromFile(file);
-                      final faces = await detector.processImage(inputImage);
-                      if (faces.isEmpty) {
-                        AppToast.showError(
-                          'No face detected. Please upload a clear face photo.',
-                        );
-                        return;
+            CommonButton.primary(
+              title: _selectedImage != null
+                  ? AppStrings.generate
+                  : AppStrings.createNow,
+              isLoading: _isGenerating,
+              loadingText: 'Generating...',
+              onTap: () async {
+                if (_isGenerating) return;
+                if (_selectedImage == null ||
+                    (_imageCount == 2 && _selectedImage2 == null)) {
+                  AppToast.showError('Please add a photo');
+                  return;
+                }
+                setState(() => _isGenerating = true);
+                try {
+                  if (widget.template?.singleFace == true) {
+                    final detector = FaceDetector(
+                      options: FaceDetectorOptions(),
+                    );
+                    try {
+                      final filesToCheck = <File>[
+                        _selectedImage!,
+                        if (_imageCount == 2 && _selectedImage2 != null)
+                          _selectedImage2!,
+                      ];
+                      for (final file in filesToCheck) {
+                        final inputImage = InputImage.fromFile(file);
+                        final faces = await detector.processImage(inputImage);
+                        if (faces.isEmpty) {
+                          AppToast.showError(
+                            'No face detected. Please upload a clear face photo.',
+                          );
+                          return;
+                        }
+                        if (faces.length > 1) {
+                          AppToast.showError(
+                            'Multiple faces detected. Please upload a single face photo.',
+                          );
+                          return;
+                        }
                       }
-                      if (faces.length > 1) {
-                        AppToast.showError(
-                          'Multiple faces detected. Please upload a single face photo.',
-                        );
-                        return;
-                      }
+                    } finally {
+                      await detector.close();
                     }
-                  } finally {
-                    await detector.close();
+                  }
+                } finally {
+                  if (mounted) {
+                    setState(() => _isGenerating = false);
                   }
                 }
                 final requiredCredits = widget.template?.credits ?? 1;
@@ -757,35 +783,63 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 }
                 LogEventManager.logEvent('upload_photo_generate_click');
                 final secondImage = _imageCount == 2 ? _selectedImage2 : null;
-                final result = await GenerationScreen.startGenerationJob(
-                  imageFile: _selectedImage!,
-                  imageFile2: secondImage,
-                  template: widget.template,
+                final generateAdLabel =
+                    widget.adLabel == ADLabelKey.anniPhotoSelectSheet
+                        ? ADLabelKey.anniGenerateButton
+                        : (widget.isVideo
+                            ? ADLabelKey.videoGenerateButton
+                            : ADLabelKey.photoGenerateButton);
+                ADService.showActionAd(
+                  adLabel: generateAdLabel,
+                  onProceed: () async {
+                    if (!mounted) return;
+                    setState(() => _isGenerating = true);
+                    try {
+                      final result = await GenerationScreen.startGenerationJob(
+                        imageFile: _selectedImage!,
+                        imageFile2: secondImage,
+                        template: widget.template,
+                      );
+                      if (!mounted) return;
+                      if (result != null) {
+                        Get.back();
+                        Get.to(
+                          () => GenerationScreen(
+                            imageFile: _selectedImage!,
+                            imageFile2: secondImage,
+                            isVideo: widget.isVideo,
+                            template: widget.template,
+                            initialJobId: result.jobId,
+                            initialProgress: result.initialProgress,
+                            adLabel:
+                                widget.adLabel == ADLabelKey.anniPhotoSelectSheet
+                                    ? ADLabelKey.anniGenerationScreen
+                                    : (widget.isVideo
+                                        ? ADLabelKey.videoGenerationScreen
+                                        : ADLabelKey.photoGenerationScreen),
+                          ),
+                        );
+                      }
+                    } finally {
+                      if (mounted) {
+                        setState(() => _isGenerating = false);
+                      }
+                    }
+                  },
                 );
-                if (!mounted) return;
-                if (result != null) {
-                  Get.back();
-                  Get.to(
-                    () => GenerationScreen(
-                      imageFile: _selectedImage!,
-                      imageFile2: secondImage,
-                      isVideo: widget.isVideo,
-                      template: widget.template,
-                      initialJobId: result.jobId,
-                      initialProgress: result.initialProgress,
-                    ),
-                  );
-                }
-              } finally {
-                if (mounted) {
-                  setState(() => _isGenerating = false);
-                }
-              }
-            },
-          ),
-        ],
+              },
+            ),
+            SizedBox(height: 6.h),
+            DynamicAdWidget(
+              adLabel:
+                  widget.adLabel ??
+                  (widget.isVideo
+                      ? ADLabelKey.videoPhotoSelectSheet
+                      : ADLabelKey.photoPhotoSelectSheet),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

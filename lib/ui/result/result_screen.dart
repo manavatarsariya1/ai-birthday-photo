@@ -13,6 +13,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
@@ -85,6 +88,9 @@ class _ResultScreenState extends State<ResultScreen>
         if (decoded['success'] == true && decoded['data'] is List) {
           final list = (decoded['data'] as List)
               .map((e) => e as Map<String, dynamic>)
+              .where(
+                (e) => (e['coverImage']?.toString().trim() ?? '').isNotEmpty,
+              )
               .toList();
           setState(() {
             _moreItems = list;
@@ -168,8 +174,9 @@ class _ResultScreenState extends State<ResultScreen>
     }
     setState(() => _isSaving = true);
     try {
-      final mediaType =
-          widget.isVideo ? 'video' : (widget.isCard ? 'card' : 'photo');
+      final mediaType = widget.isVideo
+          ? 'video'
+          : (widget.isCard ? 'card' : 'photo');
       final savedItem = await CreationController.saveCreationFromUrl(
         url: url,
         type: mediaType,
@@ -182,8 +189,9 @@ class _ResultScreenState extends State<ResultScreen>
             ? 'Video'
             : (widget.isCard ? 'Card' : 'Photo');
         AppToast.showSuccess('$label saved to Gallery & Creations!');
-        final tabIndex =
-            mediaType == 'video' ? 1 : (mediaType == 'card' ? 2 : 0);
+        final tabIndex = mediaType == 'video'
+            ? 1
+            : (mediaType == 'card' ? 2 : 0);
         CommonBirthdayDialog.show(
           type: BirthdayDialogType.success,
           barrierDismissible: false,
@@ -204,7 +212,22 @@ class _ResultScreenState extends State<ResultScreen>
             Get.toNamed(AppRoutes.creationPreview, arguments: savedItem);
           },
           onCancel: () {
-            Get.back();
+            final type = widget.isCard
+                ? 'card'
+                : (widget.isVideo ? 'video' : 'photo');
+            final templatesCtrl = Get.isRegistered<TemplatesController>()
+                ? Get.find<TemplatesController>()
+                : Get.put(TemplatesController());
+            templatesCtrl.selectTypeAndCategory(type, '');
+            if (Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().selectedTabIndex.value = 1;
+            }
+            Get.until(
+              (route) =>
+                  (route.settings.name?.contains('Anniversary') == true) ||
+                  route.settings.name == AppRoutes.home ||
+                  route.isFirst,
+            );
           },
         );
       } else {
@@ -241,16 +264,11 @@ class _ResultScreenState extends State<ResultScreen>
         if (!didPop) _handleBack();
       },
       child: Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          padding: EdgeInsets.zero,
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
           child: Column(
             children: [
-              SizedBox(height: 8.h),
-
-              // ── Top Bar: Back | Crown ─────────────────────────
+              // ── Top Bar: Back | Report & Home ─────────────────
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Row(
@@ -304,478 +322,589 @@ class _ResultScreenState extends State<ResultScreen>
                 ),
               ),
 
-              SizedBox(height: 18.h),
-
-              // ── Title & Subtitle ──────────────────────────────
-              CommonText.text(
-                title: 'Your Birthday Creation is Ready!',
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                textColor: AppColors.blackColor,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 2.h),
-              CommonText.text(
-                title: 'Do you want to change anything?',
-                fontSize: 12,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                textAlign: TextAlign.center,
-              ),
-
-              SizedBox(height: 12.h),
-
-              // ── Main Result Image Card ────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18.r),
-                  child: SizedBox(
-                    height: 380.h,
-                    width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  child: Column(
                     children: [
-                      _showAfter
-                          ? (widget.resultUrl != null &&
-                                    widget.resultUrl!.isNotEmpty
-                                ? ((widget.isVideo ||
-                                          widget.resultUrl!
-                                              .toLowerCase()
-                                              .endsWith('.mp4'))
-                                      ? CommonAutoPlayVideo(
-                                          videoUrl: widget.resultUrl!,
-                                          enableTapToToggle: true,
-                                        )
-                                      : AnimatedBuilder(
-                                          animation: _afterAlignmentAnim,
-                                          builder: (context, _) =>
-                                              CachedNetworkImage(
-                                            imageUrl: widget.resultUrl!,
-                                            fit: BoxFit.cover,
-                                            alignment:
-                                                _afterAlignmentAnim.value,
-                                            placeholder: (_, _) =>
-                                                Shimmer.fromColors(
-                                              baseColor:
-                                                  const Color(0xFFD6D6E0),
-                                              highlightColor:
-                                                  const Color(0xFFF5F5FA),
-                                              child: Container(
-                                                color: AppColors.whiteColor,
-                                              ),
+                      SizedBox(height: 6.h),
+
+                      // ── Title ─────────────────────────────────────────
+                      CommonText.text(
+                        title: 'Your Birthday Creation is Ready!',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        textAlign: TextAlign.center,
+                      ),
+
+                      SizedBox(height: 8.h),
+
+                      // ── Main Result Image Card ────────────────────────
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18.r),
+                          child: SizedBox(
+                            height: 380.h,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                _showAfter
+                                    ? (widget.resultUrl != null &&
+                                              widget.resultUrl!.isNotEmpty
+                                          ? ((widget.isVideo ||
+                                                    widget.resultUrl!
+                                                        .toLowerCase()
+                                                        .endsWith('.mp4'))
+                                                ? CommonAutoPlayVideo(
+                                                    videoUrl: widget.resultUrl!,
+                                                    enableTapToToggle: true,
+                                                  )
+                                                : AnimatedBuilder(
+                                                    animation:
+                                                        _afterAlignmentAnim,
+                                                    builder: (context, _) =>
+                                                        CachedNetworkImage(
+                                                          imageUrl:
+                                                              widget.resultUrl!,
+                                                          fit: BoxFit.cover,
+                                                          alignment:
+                                                              _afterAlignmentAnim
+                                                                  .value,
+                                                          placeholder: (_, _) =>
+                                                              Shimmer.fromColors(
+                                                                baseColor:
+                                                                    const Color(
+                                                                      0xFFD6D6E0,
+                                                                    ),
+                                                                highlightColor:
+                                                                    const Color(
+                                                                      0xFFF5F5FA,
+                                                                    ),
+                                                                child: Container(
+                                                                  color: AppColors
+                                                                      .whiteColor,
+                                                                ),
+                                                              ),
+                                                        ),
+                                                  ))
+                                          : Image.asset(
+                                              AppAssets.templatesSample,
+                                              fit: BoxFit.cover,
+                                              alignment: Alignment.topCenter,
+                                            ))
+                                    : (widget.imageFile2 != null
+                                          ? Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Image.file(
+                                                    widget.beforeImage,
+                                                    height: double.infinity,
+                                                    fit: BoxFit.cover,
+                                                    alignment:
+                                                        Alignment.topCenter,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 2.w),
+                                                Expanded(
+                                                  child: Image.file(
+                                                    widget.imageFile2!,
+                                                    height: double.infinity,
+                                                    fit: BoxFit.cover,
+                                                    alignment:
+                                                        Alignment.topCenter,
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : Image.file(
+                                              widget.beforeImage,
+                                              fit: BoxFit.cover,
+                                              alignment: Alignment.topCenter,
+                                            )),
+
+                                // Top-left: Eye, Like, Dislike
+                                Positioned(
+                                  top: 10.h,
+                                  left: 10.w,
+                                  child: Column(
+                                    children: [
+                                      _OverlayCircleBtn(
+                                        icon: Icons.visibility_outlined,
+                                        onTap: () {
+                                          LogEventManager.logEvent(
+                                            'result_preview_click',
+                                          );
+                                          Get.to(
+                                            () => ResultPreviewScreen(
+                                              resultUrl: widget.resultUrl,
+                                              showWatermark: _showWatermark,
+                                              onRemoveWatermark: () {
+                                                CommonUnlockDialog.show(
+                                                  title: 'Remove Watermark',
+                                                  subtitle:
+                                                      'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
+                                                  buttonTitle:
+                                                      'Remove Watermark (Ad)',
+                                                  onPrimaryTap: () {
+                                                    setState(
+                                                      () => _showWatermark =
+                                                          false,
+                                                    );
+                                                    Get.back();
+                                                  },
+                                                  onUpgradeTap: () =>
+                                                      Get.toNamed(
+                                                        AppRoutes.paywall,
+                                                      ),
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      SizedBox(height: 8.h),
+                                      _OverlayCircleBtn(
+                                        icon: _reaction == 'like'
+                                            ? Icons.thumb_up_alt
+                                            : Icons.thumb_up_alt_outlined,
+                                        isSelected: _reaction == 'like',
+                                        isDisabled: _reaction != null,
+                                        onTap: _reaction == null
+                                            ? () => _submitReaction('like')
+                                            : () {},
+                                      ),
+                                      SizedBox(height: 8.h),
+                                      _OverlayCircleBtn(
+                                        icon: _reaction == 'dislike'
+                                            ? Icons.thumb_down_alt
+                                            : Icons.thumb_down_alt_outlined,
+                                        isSelected: _reaction == 'dislike',
+                                        isDisabled: _reaction != null,
+                                        onTap: _reaction == null
+                                            ? () => _submitReaction('dislike')
+                                            : () {},
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // Bottom-left: Before | After Toggle (Photo only)
+                                if (!widget.isVideo)
+                                  Positioned(
+                                    left: 10.w,
+                                    bottom: 10.h,
+                                    child: Container(
+                                      padding: EdgeInsets.all(3.r),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.blackColor.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          _ToggleChip(
+                                            title: 'Before',
+                                            isSelected: !_showAfter,
+                                            onTap: () => setState(
+                                              () => _showAfter = false,
                                             ),
                                           ),
-                                        ))
-                                : Image.asset(
-                                    AppAssets.templatesSample,
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
-                                  ))
-                          : (widget.imageFile2 != null
-                              ? Row(
-                                  children: [
-                                    Expanded(
-                                      child: Image.file(
-                                        widget.beforeImage,
-                                        height: double.infinity,
-                                        fit: BoxFit.cover,
-                                        alignment: Alignment.topCenter,
+                                          _ToggleChip(
+                                            title: 'After',
+                                            isSelected: _showAfter,
+                                            onTap: () => setState(
+                                              () => _showAfter = true,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    SizedBox(width: 2.w),
-                                    Expanded(
-                                      child: Image.file(
-                                        widget.imageFile2!,
-                                        height: double.infinity,
-                                        fit: BoxFit.cover,
-                                        alignment: Alignment.topCenter,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Image.file(
-                                  widget.beforeImage,
-                                  fit: BoxFit.cover,
-                                  alignment: Alignment.topCenter,
-                                )),
-
-                      // Top-left: Eye, Like, Dislike
-                      Positioned(
-                        top: 10.h,
-                        left: 10.w,
-                        child: Column(
-                          children: [
-                            _OverlayCircleBtn(
-                              icon: Icons.visibility_outlined,
-                              onTap: () {
-                                LogEventManager.logEvent('result_preview_click');
-                                Get.to(
-                                  () => ResultPreviewScreen(
-                                    resultUrl: widget.resultUrl,
-                                    showWatermark: _showWatermark,
-                                    onRemoveWatermark: () {
-                                      CommonUnlockDialog.show(
-                                        title: 'Remove Watermark',
-                                        subtitle:
-                                            'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
-                                        buttonTitle: 'Remove Watermark (Ad)',
-                                        onPrimaryTap: () {
-                                          setState(
-                                            () => _showWatermark = false,
-                                          );
-                                          Get.back();
-                                        },
-                                        onUpgradeTap: () =>
-                                            Get.toNamed(AppRoutes.paywall),
-                                      );
-                                    },
                                   ),
-                                );
-                              },
+
+                                // Bottom-right: Watermark (App Name)
+                                if (_showWatermark)
+                                  Positioned(
+                                    right: 4.w,
+                                    bottom: 4.h,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () {
+                                        CommonUnlockDialog.show(
+                                          title: 'Remove Watermark',
+                                          subtitle:
+                                              'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
+                                          buttonTitle: 'Remove Watermark (Ad)',
+                                          onPrimaryTap: () {
+                                            setState(
+                                              () => _showWatermark = false,
+                                            );
+                                          },
+                                          onUpgradeTap: () =>
+                                              Get.toNamed(AppRoutes.paywall),
+                                        );
+                                      },
+                                      child: Padding(
+                                        padding: EdgeInsets.only(
+                                          top: 8.r,
+                                          right: 8.r,
+                                          left: 4.w,
+                                          bottom: 4.h,
+                                        ),
+                                        child: Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 10.w,
+                                                vertical: 5.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.blackColor
+                                                    .withValues(alpha: 0.45),
+                                                borderRadius:
+                                                    BorderRadius.circular(8.r),
+                                              ),
+                                              child: CommonText.text(
+                                                title: AppStrings.appName,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: AppColors.whiteColor,
+                                              ),
+                                            ),
+                                            Positioned(
+                                              top: -6.r,
+                                              right: -6.r,
+                                              child: Container(
+                                                width: 18.r,
+                                                height: 18.r,
+                                                decoration: const BoxDecoration(
+                                                  color: AppColors.whiteColor,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                child: Icon(
+                                                  Icons.close,
+                                                  size: 12.r,
+                                                  color: AppColors.blackColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                            SizedBox(height: 8.h),
-                            _OverlayCircleBtn(
-                              icon: _reaction == 'like'
-                                  ? Icons.thumb_up_alt
-                                  : Icons.thumb_up_alt_outlined,
-                              isSelected: _reaction == 'like',
-                              isDisabled: _reaction != null,
-                              onTap: _reaction == null
-                                  ? () => _submitReaction('like')
-                                  : () {},
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 14.h),
+
+                      // ── Save Photo / Video CTA ────────────────────────
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: CommonButton.primary(
+                          title: widget.isVideo
+                              ? 'Save Video'
+                              : (widget.isCard ? 'Save Card' : 'Save Photo'),
+                          isLoading: _isSaving,
+                          loadingText: 'Saving...',
+                          onTap: () {
+                            if (_isSaving || _isRegenerating) return;
+                            LogEventManager.logEvent('result_save_click');
+                            final saveAdLabel = widget.isCard
+                                ? ADLabelKey.cardResultSaveButton
+                                : (widget.isVideo
+                                    ? ADLabelKey.videoResultSaveButton
+                                    : (Get.previousRoute.contains('Anniversary')
+                                        ? ADLabelKey.anniResultSaveButton
+                                        : ADLabelKey.photoResultSaveButton));
+                            ADService.showActionAd(
+                              adLabel: saveAdLabel,
+                              onProceed: _saveCurrentCreation,
+                            );
+                          },
+                        ),
+                      ),
+
+                      SizedBox(height: 10.h),
+
+                      // ── Regenerate & Share Row ────────────────────────
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _SecondaryActionBtn(
+                                icon: Icons.auto_awesome,
+                                svgPath: AppAssets.icRegenerate,
+                                title: 'Regenerate',
+                                isLoading: _isRegenerating,
+                                isDisabled: _isSaving,
+                                loadingText: 'Generating...',
+                                onTap: () {
+                                  if (_isSaving || _isRegenerating) return;
+                                  LogEventManager.logEvent(
+                                    'result_regenerate_click',
+                                  );
+                                  final regenAdLabel = widget.isCard
+                                      ? ADLabelKey.cardRegenerateButton
+                                      : (widget.isVideo
+                                            ? ADLabelKey.videoRegenerateButton
+                                            : ADLabelKey.photoRegenerateButton);
+                                  ADService.showActionAd(
+                                    adLabel: regenAdLabel,
+                                    onProceed: () async {
+                                      if (!mounted) return;
+                                      setState(() => _isRegenerating = true);
+                                      try {
+                                        final result =
+                                            await GenerationScreen.startGenerationJob(
+                                              imageFile: widget.beforeImage,
+                                              imageFile2: widget.imageFile2,
+                                              template: widget.template,
+                                              customEndpoint: widget.isCard
+                                                  ? 'generations/card'
+                                                  : 'generations/generate',
+                                              imageFieldName: widget.isCard
+                                                  ? 'image1'
+                                                  : 'image_1',
+                                            );
+                                        if (!mounted) return;
+                                        if (result != null) {
+                                          Get.off(
+                                            () => GenerationScreen(
+                                              imageFile: widget.beforeImage,
+                                              imageFile2: widget.imageFile2,
+                                              isVideo: widget.isVideo,
+                                              template: widget.template,
+                                              customEndpoint: widget.isCard
+                                                  ? 'generations/card'
+                                                  : 'generations/generate',
+                                              imageFieldName: widget.isCard
+                                                  ? 'image1'
+                                                  : 'image_1',
+                                              initialJobId: result.jobId,
+                                              initialProgress:
+                                                  result.initialProgress,
+                                              adLabel: widget.isCard
+                                                  ? ADLabelKey
+                                                        .cardGenerationScreen
+                                                  : (widget.isVideo
+                                                        ? ADLabelKey
+                                                              .videoGenerationScreen
+                                                        : ADLabelKey
+                                                              .photoGenerationScreen),
+                                            ),
+                                          );
+                                        }
+                                      } finally {
+                                        if (mounted) {
+                                          setState(
+                                            () => _isRegenerating = false,
+                                          );
+                                        }
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
                             ),
-                            SizedBox(height: 8.h),
-                            _OverlayCircleBtn(
-                              icon: _reaction == 'dislike'
-                                  ? Icons.thumb_down_alt
-                                  : Icons.thumb_down_alt_outlined,
-                              isSelected: _reaction == 'dislike',
-                              isDisabled: _reaction != null,
-                              onTap: _reaction == null
-                                  ? () => _submitReaction('dislike')
-                                  : () {},
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: _SecondaryActionBtn(
+                                icon: Icons.ios_share,
+                                title: 'Share',
+                                isDisabled: _isSaving || _isRegenerating,
+                                onTap: () async {
+                                  if (_isSaving || _isRegenerating) return;
+                                  LogEventManager.logEvent(
+                                    'result_share_click',
+                                  );
+                                  final url = widget.resultUrl ?? '';
+                                  if (url.isEmpty) {
+                                    ShareHelper.shareText(
+                                      'Check out my creation made with AI Birthday!',
+                                    );
+                                    return;
+                                  }
+                                  try {
+                                    final res = await http.get(Uri.parse(url));
+                                    if (res.statusCode == 200) {
+                                      final tempDir =
+                                          await getTemporaryDirectory();
+                                      final ext = widget.isVideo
+                                          ? 'mp4'
+                                          : 'png';
+                                      final file = File(
+                                        '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
+                                      );
+                                      await file.writeAsBytes(res.bodyBytes);
+                                      await SharePlus.instance.share(
+                                        ShareParams(
+                                          files: [XFile(file.path)],
+                                          text: appShareMessage,
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                  } catch (_) {}
+                                  ShareHelper.shareText(appShareMessage);
+                                },
+                              ),
                             ),
                           ],
                         ),
                       ),
 
-                      // Bottom-left: Before | After Toggle (Photo only)
-                      if (!widget.isVideo)
-                        Positioned(
-                        left: 10.w,
-                        bottom: 10.h,
-                        child: Container(
-                          padding: EdgeInsets.all(3.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.blackColor.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _ToggleChip(
-                                title: 'Before',
-                                isSelected: !_showAfter,
-                                onTap: () => setState(() => _showAfter = false),
-                              ),
-                              _ToggleChip(
-                                title: 'After',
-                                isSelected: _showAfter,
-                                onTap: () => setState(() => _showAfter = true),
-                              ),
-                            ],
-                          ),
+                      SizedBox(height: 8.h),
+
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: DynamicAdWidget(
+                          adLabel: widget.isVideo
+                              ? ADLabelKey.videoResultScreen
+                              : ADLabelKey.photoResultScreen,
                         ),
                       ),
 
-                      // Bottom-right: Watermark (App Name)
-                      if (_showWatermark)
-                        Positioned(
-                          right: 4.w,
-                          bottom: 4.h,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              CommonUnlockDialog.show(
-                                title: 'Remove Watermark',
-                                subtitle:
-                                    'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
-                                buttonTitle: 'Remove Watermark (Ad)',
-                                onPrimaryTap: () {
-                                  setState(() => _showWatermark = false);
-                                },
-                                onUpgradeTap: () =>
-                                    Get.toNamed(AppRoutes.paywall),
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: 8.r,
-                                right: 8.r,
-                                left: 4.w,
-                                bottom: 4.h,
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 5.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.blackColor
-                                          .withValues(alpha: 0.45),
-                                      borderRadius: BorderRadius.circular(8.r),
-                                    ),
-                                    child: CommonText.text(
-                                      title: AppStrings.appName,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: -6.r,
-                                    right: -6.r,
-                                    child: Container(
-                                      width: 18.r,
-                                      height: 18.r,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.close,
-                                        size: 12.r,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                      SizedBox(height: 8.h),
+
+                      // ── More Images (Full Width Edge-to-Edge) ─────────
+                      if (_isLoadingMore || _moreItems.isNotEmpty) ...[
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: CommonText.text(
+                              title: widget.isVideo
+                                  ? 'MORE VIDEOS'
+                                  : 'MORE IMAGES',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
+                              textColor: AppColors.blackColor,
                             ),
                           ),
                         ),
+                        SizedBox(height: 8.h),
+
+                        SizedBox(
+                          height: 112.h,
+                          child: ListView.separated(
+                            scrollCacheExtent: const ScrollCacheExtent.pixels(
+                              1200,
+                            ),
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            itemCount: _isLoadingMore ? 4 : _moreItems.length,
+                            separatorBuilder: (_, _) => SizedBox(width: 10.w),
+                            itemBuilder: (context, index) {
+                              if (_isLoadingMore) {
+                                return Shimmer.fromColors(
+                                  baseColor: const Color(0xFFD6D6E0),
+                                  highlightColor: const Color(0xFFF5F5FA),
+                                  child: Container(
+                                    width: 98.w,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(16.r),
+                                    ),
+                                  ),
+                                );
+                              }
+                              final item = _moreItems[index];
+                              final coverUrl =
+                                  item['coverImage']?.toString() ?? '';
+                              return GestureDetector(
+                                onTap: () {
+                                  LogEventManager.logEvent(
+                                    'result_more_item_click',
+                                  );
+                                  final catName =
+                                      item['categoryName']
+                                          ?.toString()
+                                          .toLowerCase() ??
+                                      '';
+                                  final type = catName.contains('video')
+                                      ? 'video'
+                                      : catName.contains('card')
+                                      ? 'card'
+                                      : 'photo';
+                                  final id = item['id']?.toString() ?? '';
+                                  final templatesCtrl =
+                                      Get.isRegistered<TemplatesController>()
+                                      ? Get.find<TemplatesController>()
+                                      : Get.put(TemplatesController());
+                                  templatesCtrl.selectTypeAndCategory(type, id);
+                                  if (Get.isRegistered<HomeController>()) {
+                                    Get.find<HomeController>()
+                                            .selectedTabIndex
+                                            .value =
+                                        1;
+                                  }
+                                  Get.until(
+                                    (route) =>
+                                        route.settings.name == AppRoutes.home ||
+                                        route.isFirst,
+                                  );
+                                },
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(16.r),
+                                  child: SizedBox(
+                                    width: 98.w,
+                                    child: coverUrl.isNotEmpty
+                                        ? CachedNetworkImage(
+                                            imageUrl: coverUrl,
+                                            fit: BoxFit.contain,
+                                            alignment: Alignment.topCenter,
+                                            memCacheWidth: 400,
+                                            fadeInDuration: Duration.zero,
+                                            fadeOutDuration: Duration.zero,
+                                            placeholder: (_, _) =>
+                                                Shimmer.fromColors(
+                                                  baseColor: const Color(
+                                                    0xFFD6D6E0,
+                                                  ),
+                                                  highlightColor: const Color(
+                                                    0xFFF5F5FA,
+                                                  ),
+                                                  child: Container(
+                                                    color: AppColors.whiteColor,
+                                                  ),
+                                                ),
+                                            errorWidget: (_, _, _) => Container(
+                                              color: AppColors.captionCardBg,
+                                            ),
+                                          )
+                                        : Container(
+                                            color: AppColors.captionCardBg,
+                                          ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+
+                      SizedBox(height: 16.h),
                     ],
                   ),
                 ),
               ),
-              ),
-
-              SizedBox(height: 14.h),
-
-              // ── Save Photo / Video CTA ────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: CommonButton.primary(
-                  title: widget.isVideo
-                      ? 'Save Video'
-                      : (widget.isCard ? 'Save Card' : 'Save Photo'),
-                  isLoading: _isSaving,
-                  loadingText: 'Saving...',
-                  onTap: () {
-                    LogEventManager.logEvent('result_save_click');
-                    _saveCurrentCreation();
-                  },
-                ),
-              ),
-
-              SizedBox(height: 10.h),
-
-              // ── Regenerate & Share Row ────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _SecondaryActionBtn(
-                        icon: Icons.auto_awesome,
-                        svgPath: AppAssets.icRegenerate,
-                        title: 'Regenerate',
-                        isLoading: _isRegenerating,
-                        isDisabled: _isSaving,
-                        loadingText: 'Generating...',
-                        onTap: () async {
-                          if (_isSaving || _isRegenerating) return;
-                          LogEventManager.logEvent('result_regenerate_click');
-                          setState(() => _isRegenerating = true);
-                          try {
-                            final result =
-                                await GenerationScreen.startGenerationJob(
-                              imageFile: widget.beforeImage,
-                              imageFile2: widget.imageFile2,
-                              template: widget.template,
-                            );
-                            if (!mounted) return;
-                            if (result != null) {
-                              Get.off(
-                                () => GenerationScreen(
-                                  imageFile: widget.beforeImage,
-                                  imageFile2: widget.imageFile2,
-                                  isVideo: widget.isVideo,
-                                  template: widget.template,
-                                  initialJobId: result.jobId,
-                                  initialProgress: result.initialProgress,
-                                ),
-                              );
-                            }
-                          } finally {
-                            if (mounted) {
-                              setState(() => _isRegenerating = false);
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: _SecondaryActionBtn(
-                        icon: Icons.ios_share,
-                        title: 'Share',
-                        isDisabled: _isSaving || _isRegenerating,
-                        onTap: () async {
-                          if (_isSaving || _isRegenerating) return;
-                          LogEventManager.logEvent('result_share_click');
-                          final url = widget.resultUrl ?? '';
-                          if (url.isEmpty) {
-                            ShareHelper.shareText(
-                              'Check out my creation made with AI Birthday!',
-                            );
-                            return;
-                          }
-                          try {
-                            final res = await http.get(Uri.parse(url));
-                            if (res.statusCode == 200) {
-                              final tempDir = await getTemporaryDirectory();
-                              final ext = widget.isVideo ? 'mp4' : 'png';
-                              final file = File(
-                                '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
-                              );
-                              await file.writeAsBytes(res.bodyBytes);
-                              await SharePlus.instance.share(
-                                ShareParams(
-                                  files: [XFile(file.path)],
-                                  text: appShareMessage,
-                                ),
-                              );
-                              return;
-                            }
-                          } catch (_) {}
-                          ShareHelper.shareText(appShareMessage);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 16.h),
-
-              // ── More Images (Full Width Edge-to-Edge) ─────────
-              if (_isLoadingMore || _moreItems.isNotEmpty) ...[
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: CommonText.text(
-                      title: widget.isVideo ? 'MORE VIDEOS' : 'MORE IMAGES',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      textColor: AppColors.blackColor,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 8.h),
-
-                SizedBox(
-                  height: 112.h,
-                  child: ListView.separated(
-                    scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    itemCount: _isLoadingMore ? 4 : _moreItems.length,
-                    separatorBuilder: (_, _) => SizedBox(width: 10.w),
-                    itemBuilder: (context, index) {
-                      if (_isLoadingMore) {
-                        return Shimmer.fromColors(
-                          baseColor: const Color(0xFFD6D6E0),
-                          highlightColor: const Color(0xFFF5F5FA),
-                          child: Container(
-                            width: 98.w,
-                            decoration: BoxDecoration(
-                              color: AppColors.whiteColor,
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                          ),
-                        );
-                      }
-                      final item = _moreItems[index];
-                      final coverUrl = item['coverImage']?.toString() ?? '';
-                      return GestureDetector(
-                        onTap: () {
-                          LogEventManager.logEvent('result_more_item_click');
-                          final catName =
-                              item['categoryName']?.toString().toLowerCase() ??
-                                  '';
-                          final type = catName.contains('video')
-                              ? 'video'
-                              : catName.contains('card')
-                                  ? 'card'
-                                  : 'photo';
-                          final id = item['id']?.toString() ?? '';
-                          final templatesCtrl =
-                              Get.isRegistered<TemplatesController>()
-                                  ? Get.find<TemplatesController>()
-                                  : Get.put(TemplatesController());
-                          templatesCtrl.selectTypeAndCategory(type, id);
-                          if (Get.isRegistered<HomeController>()) {
-                            Get.find<HomeController>().selectedTabIndex.value =
-                                1;
-                          }
-                          Get.until(
-                            (route) =>
-                                route.settings.name == AppRoutes.home ||
-                                route.isFirst,
-                          );
-                        },
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12.r),
-                          child: SizedBox(
-                            width: 98.w,
-                            child: coverUrl.isNotEmpty
-                                ? CachedNetworkImage(
-                                    imageUrl: coverUrl,
-                                    fit: BoxFit.cover,
-                                    memCacheWidth: 400,
-                                    fadeInDuration: Duration.zero,
-                                    fadeOutDuration: Duration.zero,
-                                    placeholder: (_, _) => Shimmer.fromColors(
-                                      baseColor: const Color(0xFFD6D6E0),
-                                      highlightColor: const Color(0xFFF5F5FA),
-                                      child: Container(
-                                        color: AppColors.whiteColor,
-                                      ),
-                                    ),
-                                    errorWidget: (_, _, _) => Container(
-                                      color: AppColors.captionCardBg,
-                                    ),
-                                  )
-                                : Container(color: AppColors.captionCardBg),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-
-              SizedBox(height: 20.h),
             ],
           ),
         ),
-      ),
       ),
     );
   }
@@ -805,8 +934,9 @@ class _OverlayCircleBtn extends StatelessWidget {
           height: 30.r,
           decoration: BoxDecoration(
             gradient: isSelected ? AppColors.primaryGradient : null,
-            color:
-                isSelected ? null : AppColors.blackColor.withValues(alpha: 0.45),
+            color: isSelected
+                ? null
+                : AppColors.blackColor.withValues(alpha: 0.45),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, size: 16.r, color: AppColors.whiteColor),
@@ -874,56 +1004,49 @@ class _SecondaryActionBtn extends StatelessWidget {
       child: Opacity(
         opacity: isDisabled ? 0.5 : 1.0,
         child: Container(
-        padding: EdgeInsets.symmetric(vertical: 11.h),
-        decoration: BoxDecoration(
-          color: AppColors.backgroundColor,
-          borderRadius: BorderRadius.circular(24.r),
-          border: Border.all(
-            color: AppColors.indicatorInactive,
-            width: 1.r,
+          padding: EdgeInsets.symmetric(vertical: 11.h),
+          decoration: BoxDecoration(
+            color: AppColors.backgroundColor,
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: AppColors.indicatorInactive, width: 1.r),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isLoading) ...[
-              SizedBox(
-                width: 16.r,
-                height: 16.r,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.w,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.primaryPink,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isLoading) ...[
+                SizedBox(
+                  width: 16.r,
+                  height: 16.r,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.w,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.primaryPink,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: 6.w),
-              CommonText.text(
-                title: loadingText ?? title,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor,
-              ),
-            ] else ...[
-              if (svgPath != null)
-                SvgPicture.asset(
-                  svgPath!,
-                  width: 17.r,
-                  height: 17.r,
-                )
-              else
-                Icon(icon, size: 17.r, color: AppColors.blackColor),
-              SizedBox(width: 6.w),
-              CommonText.text(
-                title: title,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor,
-              ),
+                SizedBox(width: 6.w),
+                CommonText.text(
+                  title: loadingText ?? title,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  textColor: AppColors.blackColor,
+                ),
+              ] else ...[
+                if (svgPath != null)
+                  SvgPicture.asset(svgPath!, width: 17.r, height: 17.r)
+                else
+                  Icon(icon, size: 17.r, color: AppColors.blackColor),
+                SizedBox(width: 6.w),
+                CommonText.text(
+                  title: title,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  textColor: AppColors.blackColor,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }

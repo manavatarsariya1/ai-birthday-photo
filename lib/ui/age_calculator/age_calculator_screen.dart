@@ -5,6 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/age_calculator/age_calculator_controller.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -21,9 +23,13 @@ class AgeCalculatorScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 18.w),
-          child: Column(
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // ── AppBar ──────────────────────────────────────────────
@@ -160,8 +166,17 @@ class AgeCalculatorScreen extends StatelessWidget {
                 onTap: controller.calculateAge,
                 title: 'Calculate Age',
               ),
-            ],
-          ),
+                ],
+              ),
+            ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+              child: const DynamicAdWidget(
+                adLabel: ADLabelKey.ageCalculatorBottomAd,
+              ),
+            ),
+          ],
         ),
       ),
     );

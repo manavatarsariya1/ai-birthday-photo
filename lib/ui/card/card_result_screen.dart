@@ -6,6 +6,9 @@ import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/card/card_creation_controller.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -184,8 +187,9 @@ class _CardResultScreenState extends State<CardResultScreen> {
                                       vertical: 5.h,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.blackColor
-                                          .withValues(alpha: 0.45),
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.45,
+                                      ),
                                       borderRadius: BorderRadius.circular(8.r),
                                     ),
                                     child: CommonText.text(
@@ -233,7 +237,10 @@ class _CardResultScreenState extends State<CardResultScreen> {
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: controller.generateCard,
+                      onTap: () => ADService.showActionAd(
+                        adLabel: ADLabelKey.cardRegenerateButton,
+                        onProceed: controller.generateCard,
+                      ),
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         decoration: BoxDecoration(
@@ -294,6 +301,8 @@ class _CardResultScreenState extends State<CardResultScreen> {
                   ),
                 ],
               ),
+              SizedBox(height: 16.h),
+              DynamicAdWidget(adLabel: ADLabelKey.cardResultScreen),
             ],
           ),
         ),
@@ -326,11 +335,7 @@ class _ActionCircle extends StatelessWidget {
               : AppColors.blackColor.withValues(alpha: 0.45),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 17.r,
-          color: AppColors.whiteColor,
-        ),
+        child: Icon(icon, size: 17.r, color: AppColors.whiteColor),
       ),
     );
   }

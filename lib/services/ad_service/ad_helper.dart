@@ -171,8 +171,7 @@ class ADHelper {
   static AdsDatum? get _splashFlowDatum {
     try {
       final config = RemoteConfigService.getFirebaseAdConfig();
-      return config.adsData?['splash_open_app'] ??
-          config.adsData?['splash_flow'];
+      return config.adsData?[ADLabelKey.splashOpenApp];
     } catch (_) {
       return null;
     }
@@ -569,6 +568,16 @@ class ADHelper {
     return true;
   }
 
+  static bool isCtaForceAd(String adLabel) {
+    final datum = RemoteConfigService.getFirebaseAdConfig().adsData?[adLabel];
+    return datum?.ctaForceAd ?? false;
+  }
+
+  static String getCtaForceAdType(String adLabel) {
+    final datum = RemoteConfigService.getFirebaseAdConfig().adsData?[adLabel];
+    return (datum?.ctaForceAdType ?? 'interstitial').toLowerCase();
+  }
+
   static String getAdType(String adLabel) {
     try {
       final config = RemoteConfigService.getFirebaseAdConfig();
@@ -646,9 +655,8 @@ class ADHelper {
   static bool isAutoRefreshEnabled(String adLabel) {
     try {
       final config = RemoteConfigService.getFirebaseAdConfig();
-      final specific = config.adsData?[adLabel]?.autoRefresh;
-      if (specific != null) return specific;
-      return config.nativeAutoRefresh ?? true;
+      if (config.nativeAutoRefresh == false) return false;
+      return config.adsData?[adLabel]?.autoRefresh ?? true;
     } catch (_) {
       return true;
     }
@@ -670,9 +678,8 @@ class ADHelper {
   static bool isClickAfterRefreshEnabled(String adLabel) {
     try {
       final config = RemoteConfigService.getFirebaseAdConfig();
-      final specific = config.adsData?[adLabel]?.clickAfterRefreshEnable;
-      if (specific != null) return specific;
-      return config.clickAfterRefreshEnable ?? true;
+      if (config.clickAfterRefreshEnable == false) return false;
+      return config.adsData?[adLabel]?.clickAfterRefreshEnable ?? true;
     } catch (_) {
       return true;
     }

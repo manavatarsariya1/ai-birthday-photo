@@ -703,6 +703,10 @@ class _SettingsGroupCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.reminderCardBg,
         borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(
+          color: AppColors.borderColor.withValues(alpha: 0.7),
+          width: 1.w,
+        ),
       ),
       child: Column(children: children),
     );

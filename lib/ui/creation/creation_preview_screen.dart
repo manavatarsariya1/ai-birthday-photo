@@ -9,6 +9,8 @@ import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -39,6 +41,7 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // ── AppBar ────────────────────────────────────────────────
@@ -196,7 +199,7 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
 
             // ── Share Button ──────────────────────────────────────────
             Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 20.h),
+              padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
               child: CommonButton.primary(
                 onTap: () {
                   if (item != null &&
@@ -208,6 +211,12 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   }
                 },
                 title: 'Share',
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+              child: const DynamicAdWidget(
+                adLabel: ADLabelKey.creationDetailBottomAd,
               ),
             ),
           ],

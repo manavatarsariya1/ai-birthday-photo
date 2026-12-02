@@ -5,6 +5,7 @@ const Map<String, String> fil = {
   'settings': 'Mga Setting',
   'cancel': 'Kanselahin',
   'continueText': 'Magpatuloy',
+  'getStarted': 'Magsimula',
   'delete': 'Burahin',
   'discard': 'Itapon',
   'save': 'I-save',

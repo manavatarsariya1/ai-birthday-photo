@@ -9,6 +9,8 @@ import '../../controllers/home/home_controller.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -73,6 +75,21 @@ class RemindersScreen extends StatelessWidget {
                           title: 'THIS WEEK',
                           items: thisWeek,
                           showWishButton: true,
+                          inlineAdAfterFourth: thisWeek.length > 4
+                              ? Padding(
+                                  padding: EdgeInsets.only(bottom: 2.h),
+                                  child: const DynamicAdWidget(
+                                    adLabel: ADLabelKey.reminderListMiddleAd,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      if (thisWeek.length <= 4)
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 10.h),
+                          child: const DynamicAdWidget(
+                            adLabel: ADLabelKey.reminderListMiddleAd,
+                          ),
                         ),
                       if (thisMonth.isNotEmpty)
                         _ReminderSection(
@@ -158,6 +175,10 @@ class _EmptyRemindersView extends StatelessWidget {
             onTap: onCreateTap,
             title: '+  Create Reminder',
           ),
+          SizedBox(height: 20.h),
+          const DynamicAdWidget(
+            adLabel: ADLabelKey.reminderListMiddleAd,
+          ),
         ],
       ),
     );
@@ -168,11 +189,13 @@ class _ReminderSection extends StatelessWidget {
   final String title;
   final List<ReminderModel> items;
   final bool showWishButton;
+  final Widget? inlineAdAfterFourth;
 
   const _ReminderSection({
     required this.title,
     required this.items,
     this.showWishButton = false,
+    this.inlineAdAfterFourth,
   });
 
   @override
@@ -205,16 +228,21 @@ class _ReminderSection extends StatelessWidget {
           ],
         ),
         SizedBox(height: 10.h),
-        ...items.map(
-          (item) => Padding(
-            padding: EdgeInsets.only(bottom: 10.h),
-            child: _ReminderCard(
-              item: item,
-              showWishButton: showWishButton && item.daysUntil == 0,
+        ...items.asMap().entries.expand((entry) {
+          final idx = entry.key;
+          final item = entry.value;
+          return [
+            Padding(
+              padding: EdgeInsets.only(bottom: 10.h),
+              child: _ReminderCard(
+                item: item,
+                showWishButton: showWishButton && item.daysUntil == 0,
+              ),
             ),
-          ),
-        ),
-        SizedBox(height: 14.h),
+            if (idx == 3 && inlineAdAfterFourth != null) inlineAdAfterFourth!,
+          ];
+        }),
+        SizedBox(height: 4.h),
       ],
     );
   }
@@ -238,6 +266,10 @@ class _ReminderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.captionCardBg,
         borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: AppColors.borderColor.withValues(alpha: 0.7),
+          width: 1.w,
+        ),
       ),
       child: Row(
         children: [

@@ -8,6 +8,8 @@ import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/templates/widgets/template_sheets.dart';
@@ -290,24 +292,30 @@ class TemplatesController extends GetxController {
   }
 
   void onCategoryChanged(int index) {
-    if (index >= 0 && index < apiCategories.length) {
-      final catId = apiCategories[index].id;
-      visitedCategoryIds.remove(catId);
-      visitedCategoryIds.add(catId);
-      if (isVideoMode && visitedCategoryIds.length > 2) {
-        visitedCategoryIds.remove(visitedCategoryIds.first);
-      }
-      if (!_cachedAssetsByCatId.containsKey(catId)) {
-        isLoadingAssets.value = true;
-      }
-    }
-    selectedCategoryIndex.value = index;
-    if (index >= 0 && index < apiCategories.length) {
-      fetchCategoryAssets(apiCategories[index]);
-    }
-    LogEventManager.logEvent('templates_category_click', {
-      'category': categories[index],
-    });
+    if (selectedCategoryIndex.value == index) return;
+    ADService.showInterstitialOnCondition(
+      adLabel: ADLabelKey.templateCategoryTap,
+      onProceed: () {
+        if (index >= 0 && index < apiCategories.length) {
+          final catId = apiCategories[index].id;
+          visitedCategoryIds.remove(catId);
+          visitedCategoryIds.add(catId);
+          if (isVideoMode && visitedCategoryIds.length > 2) {
+            visitedCategoryIds.remove(visitedCategoryIds.first);
+          }
+          if (!_cachedAssetsByCatId.containsKey(catId)) {
+            isLoadingAssets.value = true;
+          }
+        }
+        selectedCategoryIndex.value = index;
+        if (index >= 0 && index < apiCategories.length) {
+          fetchCategoryAssets(apiCategories[index]);
+        }
+        LogEventManager.logEvent('templates_category_click', {
+          'category': categories[index],
+        });
+      },
+    );
   }
 
   final visitedCategoryIds = <String>{}.obs;
@@ -335,6 +343,12 @@ class TemplatesController extends GetxController {
       );
       return;
     }
-    TemplateSheets.showTipsSheet(isVideo: isVideoMode, template: template);
+    TemplateSheets.showTipsSheet(
+      isVideo: isVideoMode,
+      template: template,
+      adLabel: isVideoMode
+          ? ADLabelKey.videoPhotoSelectSheet
+          : ADLabelKey.photoPhotoSelectSheet,
+    );
   }
 }

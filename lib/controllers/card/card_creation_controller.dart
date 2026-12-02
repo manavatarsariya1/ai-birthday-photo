@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import '../../data/models/templates_api_model.dart';
+import '../../services/ad_service/ad_label_key.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
@@ -100,27 +101,33 @@ class CardCreationController extends GetxController {
     }
   }
 
-  Future<void> generateCard() async {
-    if (isGenerating.value) return;
+  bool validateCardInputs() {
+    if (isGenerating.value) return false;
     if (selectedPhotoPath.value.isEmpty) {
       photoErrorText.value = 'Please add a photo';
-      return;
+      return false;
     }
     final name = nameController.text.trim();
     if (name.isEmpty) {
       nameErrorText.value = 'Please enter full name';
       nameFocusNode.requestFocus();
-      return;
+      return false;
     }
-    final venue = venueController.text.trim();
     final requiredCredits = selectedTemplate?.credits ?? 1;
     final balance = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>().coinsCount.value
         : PrefService.getInt(PrefService.userCredits);
     if (balance < requiredCredits) {
       CommonAppSheets.showInsufficientCredits();
-      return;
+      return false;
     }
+    return true;
+  }
+
+  Future<void> generateCard() async {
+    if (!validateCardInputs()) return;
+    final name = nameController.text.trim();
+    final venue = venueController.text.trim();
     LogEventManager.logEvent('card_generate_click');
     isGenerating.value = true;
     try {
@@ -147,6 +154,7 @@ class CardCreationController extends GetxController {
             extraFields: extraFields,
             initialJobId: result.jobId,
             initialProgress: result.initialProgress,
+            adLabel: ADLabelKey.cardGenerationScreen,
           ),
         );
       }

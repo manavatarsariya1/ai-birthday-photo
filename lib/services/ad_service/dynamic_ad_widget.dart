@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'ad_helper.dart';
 import 'ad_services.dart';
+import 'ads_logger.dart';
 import 'banner_ad_widget.dart';
 import 'native_ad_widget.dart';
+import '../remote_config_service.dart';
 
 /// Dynamic Ad Widget that automatically loads a Banner Ad or Native Ad
 /// based on the `adsType` configured in Firebase Remote Config for [adLabel].
@@ -13,14 +15,21 @@ class DynamicAdWidget extends StatelessWidget {
     super.key,
     required this.adLabel,
     this.nativeVariant,
-    this.nativeHeight = 95,
+    this.nativeHeight,
     this.onAdLoadedStatus,
   });
 
   final String adLabel;
   final NativeAdVariant? nativeVariant;
-  final double nativeHeight;
+  final double? nativeHeight;
   final ValueChanged<bool>? onAdLoadedStatus;
+
+  double _resolvedNativeHeight(String adType) {
+    if (nativeHeight != null) return nativeHeight!;
+    if (adType.contains('large')) return 260;
+    if (adType.contains('medium')) return 120;
+    return 60;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +40,15 @@ class DynamicAdWidget extends StatelessWidget {
       }
 
       final adType = ADHelper.getAdType(adLabel).toLowerCase();
-      if (kDebugMode) {
-        debugPrint('[DynamicAdWidget] Label: $adLabel | Resolved AdType: $adType');
-      }
+      final rc = RemoteConfigService.getFirebaseAdConfig();
+      final datum = rc.adsData?[adLabel];
+      AdsLogger.config(
+        placement: adLabel,
+        remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
+        found: datum != null,
+        adType: adType,
+        secondaryType: datum?.secondaryAdsType ?? '',
+      );
 
       if (adType.contains('banner')) {
         return BannerAdWidget(adLabel: adLabel);
@@ -42,7 +57,7 @@ class DynamicAdWidget extends StatelessWidget {
       return NativeAdWidget(
         adLabel: adLabel,
         variant: nativeVariant,
-        height: nativeHeight,
+        height: _resolvedNativeHeight(adType),
         onAdLoadedStatus: onAdLoadedStatus,
       );
     });

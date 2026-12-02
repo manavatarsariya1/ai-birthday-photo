@@ -4,6 +4,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:facebook_app_events/facebook_app_events.dart';
 import 'ad_service/ad_label_key.dart';
+import 'ad_service/ads_logger.dart';
 import 'ad_service/ad_managers/revenue_threshold_manager.dart';
 
 class LogEventManager {
@@ -1146,6 +1147,11 @@ class LogEventManager {
     required String adUnitId,
     required String adType,
   }) {
+    AdsLogger.request(
+      placement: adType,
+      format: adType,
+      unitId: adUnitId,
+    );
     _logEvent(
       'track_ad_request',
       {
@@ -1167,16 +1173,24 @@ class LogEventManager {
       'ad_unit_id': adUnitId,
       'ad_format': adType,
     };
+    String adSource = '';
     if (responseInfo != null) {
       try {
         if (responseInfo.loadedAdapterResponseInfo != null) {
-          parameters['ad_source'] =
+          adSource =
               responseInfo.loadedAdapterResponseInfo?.adSourceName ?? 'unknown';
+          parameters['ad_source'] = adSource;
           parameters['ad_source_unit_id'] =
               responseInfo.loadedAdapterResponseInfo?.adSourceId ?? '';
         }
       } catch (_) {}
     }
+    AdsLogger.matched(
+      placement: adType,
+      format: adType,
+      unitId: adUnitId,
+      source: adSource,
+    );
     _logEvent('track_ad_matched_request', parameters);
   }
 
@@ -1202,12 +1216,17 @@ class LogEventManager {
   // Interstitial Ad Events
   static void logInterAdLoad(String adLabel) =>
       _logEvent('inter_ad_load', {'ad_label': adLabel});
-  static void logInterAdFailToLoad(String adLabel, String error) => _logEvent(
-        'inter_ad_fail_to_load',
-        {'ad_label': adLabel, 'error': error},
-      );
-  static void logInterAdShow(String adLabel) =>
-      _logEvent('inter_ad_show', {'ad_label': adLabel});
+  static void logInterAdFailToLoad(String adLabel, String error) {
+    AdsLogger.failed(placement: adLabel, format: 'interstitial', reason: error);
+    _logEvent(
+      'inter_ad_fail_to_load',
+      {'ad_label': adLabel, 'error': error},
+    );
+  }
+  static void logInterAdShow(String adLabel) {
+    AdsLogger.shown(placement: adLabel, format: 'interstitial');
+    _logEvent('inter_ad_show', {'ad_label': adLabel});
+  }
   static void logInterAdClick(String adLabel) =>
       _logEvent('inter_ad_click', {'ad_label': adLabel});
   static void logInterAdClose(String adLabel) =>
@@ -1216,12 +1235,17 @@ class LogEventManager {
   // App Open Ad Events
   static void logOpenAdLoad(String adLabel) =>
       _logEvent('open_ad_load', {'ad_label': adLabel});
-  static void logOpenAdFailToLoad(String adLabel, String error) => _logEvent(
-        'open_ad_fail_to_load',
-        {'ad_label': adLabel, 'error': error},
-      );
-  static void logOpenAdShow(String adLabel) =>
-      _logEvent('open_ad_show', {'ad_label': adLabel});
+  static void logOpenAdFailToLoad(String adLabel, String error) {
+    AdsLogger.failed(placement: adLabel, format: 'app_open', reason: error);
+    _logEvent(
+      'open_ad_fail_to_load',
+      {'ad_label': adLabel, 'error': error},
+    );
+  }
+  static void logOpenAdShow(String adLabel) {
+    AdsLogger.shown(placement: adLabel, format: 'app_open');
+    _logEvent('open_ad_show', {'ad_label': adLabel});
+  }
   static void logOpenAdClick(String adLabel) =>
       _logEvent('open_ad_click', {'ad_label': adLabel});
   static void logOpenAdClose(String adLabel) =>
@@ -1230,36 +1254,51 @@ class LogEventManager {
   // Native Ad Events
   static void logNativeAdLoad(String adLabel) =>
       _logEvent('native_ad_load', {'ad_label': adLabel});
-  static void logNativeAdFailToLoad(String adLabel, String error) => _logEvent(
-        'native_ad_fail_to_load',
-        {'ad_label': adLabel, 'error': error},
-      );
-  static void logNativeAdShow(String adLabel) =>
-      _logEvent('native_ad_show', {'ad_label': adLabel});
+  static void logNativeAdFailToLoad(String adLabel, String error) {
+    AdsLogger.failed(placement: adLabel, format: 'native', reason: error);
+    _logEvent(
+      'native_ad_fail_to_load',
+      {'ad_label': adLabel, 'error': error},
+    );
+  }
+  static void logNativeAdShow(String adLabel) {
+    AdsLogger.shown(placement: adLabel, format: 'native');
+    _logEvent('native_ad_show', {'ad_label': adLabel});
+  }
   static void logNativeAdClick(String adLabel) =>
       _logEvent('native_ad_click', {'ad_label': adLabel});
 
   // Banner Ad Events
   static void logBannerAdLoad(String adLabel) =>
       _logEvent('banner_ad_load', {'ad_label': adLabel});
-  static void logBannerAdFailToLoad(String adLabel, String error) => _logEvent(
-        'banner_ad_fail_to_load',
-        {'ad_label': adLabel, 'error': error},
-      );
-  static void logBannerAdShow(String adLabel) =>
-      _logEvent('banner_ad_show', {'ad_label': adLabel});
+  static void logBannerAdFailToLoad(String adLabel, String error) {
+    AdsLogger.failed(placement: adLabel, format: 'banner', reason: error);
+    _logEvent(
+      'banner_ad_fail_to_load',
+      {'ad_label': adLabel, 'error': error},
+    );
+  }
+  static void logBannerAdShow(String adLabel) {
+    AdsLogger.shown(placement: adLabel, format: 'banner');
+    _logEvent('banner_ad_show', {'ad_label': adLabel});
+  }
   static void logBannerAdClick(String adLabel) =>
       _logEvent('banner_ad_click', {'ad_label': adLabel});
 
   // Rewarded Ad Events
   static void logRewardAdLoad(String adLabel) =>
       _logEvent('reward_ad_load', {'ad_label': adLabel});
-  static void logRewardAdFailToLoad(String adLabel, String error) => _logEvent(
-        'reward_ad_fail_to_load',
-        {'ad_label': adLabel, 'error': error},
-      );
-  static void logRewardAdShow(String adLabel) =>
-      _logEvent('reward_ad_show', {'ad_label': adLabel});
+  static void logRewardAdFailToLoad(String adLabel, String error) {
+    AdsLogger.failed(placement: adLabel, format: 'rewarded', reason: error);
+    _logEvent(
+      'reward_ad_fail_to_load',
+      {'ad_label': adLabel, 'error': error},
+    );
+  }
+  static void logRewardAdShow(String adLabel) {
+    AdsLogger.shown(placement: adLabel, format: 'rewarded');
+    _logEvent('reward_ad_show', {'ad_label': adLabel});
+  }
   static void logRewardAdClick(String adLabel) =>
       _logEvent('reward_ad_click', {'ad_label': adLabel});
   static void logRewardAdClose(String adLabel) =>

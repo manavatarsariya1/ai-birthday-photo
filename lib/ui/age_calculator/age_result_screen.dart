@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/age_calculator/age_calculator_controller.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
@@ -22,6 +24,7 @@ class AgeResultScreen extends StatelessWidget {
       child: Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // ── AppBar ────────────────────────────────────────────────
@@ -228,6 +231,12 @@ class AgeResultScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+              child: const DynamicAdWidget(
+                adLabel: ADLabelKey.ageResultBottomAd,
               ),
             ),
           ],

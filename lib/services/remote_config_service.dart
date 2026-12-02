@@ -64,7 +64,7 @@ class RemoteConfigService {
   "show_ads": true,
   "first_time_user_open_count": 2,
   "interstitial_gap": 15,
-  "user_click_counter": 3,
+  "user_click_counter": 5,
   "is_inter_timer": false,
   "inter_timer_second": 30,
   "native_auto_refresh": true,
@@ -140,7 +140,7 @@ class RemoteConfigService {
     },
     "language_screen": {
       "ads_name": "language_screen",
-      "ads_type": "native",
+      "ads_type": "native_large",
       "enable_ads_first_time": true,
       "enable_ads_returning": true
     },
@@ -184,7 +184,7 @@ class RemoteConfigService {
   "show_ads": false,
   "first_time_user_open_count": 2,
   "interstitial_gap": 15,
-  "user_click_counter": 3,
+  "user_click_counter": 5,
   "is_inter_timer": false,
   "inter_timer_second": 30,
   "native_auto_refresh": false,
@@ -245,7 +245,7 @@ class RemoteConfigService {
     },
     "language_screen": {
       "ads_name": "language_screen",
-      "ads_type": "native",
+      "ads_type": "native_large",
       "enable_ads_first_time": false,
       "enable_ads_returning": false
     },
@@ -316,6 +316,7 @@ class RemoteConfigService {
     keyTestAds: defaultFirebaseAdConfigJson,
     keyFirebaseAdConfig: defaultFirebaseAdConfigJson,
     keyRepeatableLifetimeRevenueValues: '0.11',
+    'list_language': 'en, hi, es, fr, de, ar, ru, ko, vi, fil',
   };
 
   // ── Initialization ─────────────────────────────────────────────────────────
@@ -640,19 +641,13 @@ class RemoteConfigService {
       } catch (_) {}
 
       final config = getFirebaseAdConfig();
-      if (config.appLiveStatus != true) return false;
+      if (config.appLiveStatus == false) return false;
       if (config.showAds != true) return false;
 
-      if (adLabel == ADLabelKey.splashOpenApp ||
-          adLabel == 'splash_flow') {
-        if (config.adsData?.containsKey('splash_flow') == true) {
-          return _isPlacementEnabled(config.adsData?['splash_flow']);
-        }
-        if (config.adsData?.containsKey('splash_open_app') == true) {
-          return _isPlacementEnabled(config.adsData?['splash_open_app']);
-        }
-        return _isPlacementEnabled(config.adsData?['splash_flow']) ||
-            _isPlacementEnabled(config.adsData?['splash_open_app']);
+      if (adLabel == ADLabelKey.splashOpenApp) {
+        return _isPlacementEnabled(
+          config.adsData?[ADLabelKey.splashOpenApp],
+        );
       }
 
       if (adLabel == ADLabelKey.backgroundOpenApp ||

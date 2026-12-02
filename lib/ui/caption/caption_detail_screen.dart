@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
@@ -20,6 +22,7 @@ class CaptionDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             SizedBox(height: 16.h),
@@ -79,10 +82,19 @@ class CaptionDetailScreen extends StatelessWidget {
                     padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
                     physics: const ClampingScrollPhysics(),
                     itemCount: controller.generatedCaptions.length +
+                        1 +
                         (controller.isLoadingMoreCaptions.value ? 1 : 0),
                     separatorBuilder: (_, _) => SizedBox(height: 12.h),
                     itemBuilder: (context, index) {
-                      if (index >= controller.generatedCaptions.length) {
+                      final total = controller.generatedCaptions.length;
+                      final adInsertIndex = total >= 3 ? 3 : total;
+                      if (index == adInsertIndex) {
+                        return const DynamicAdWidget(
+                          adLabel: ADLabelKey.captionDetailBottomAd,
+                        );
+                      }
+                      final itemIndex = index > adInsertIndex ? index - 1 : index;
+                      if (itemIndex >= total) {
                         return Padding(
                           padding: EdgeInsets.symmetric(vertical: 12.h),
                           child: const Center(
@@ -93,7 +105,7 @@ class CaptionDetailScreen extends StatelessWidget {
                         );
                       }
                       return CaptionCardWidget(
-                        item: controller.generatedCaptions[index],
+                        item: controller.generatedCaptions[itemIndex],
                         controller: controller,
                       );
                     },

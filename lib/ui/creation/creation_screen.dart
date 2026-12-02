@@ -9,6 +9,8 @@ import '../../constant/app_assets.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_birthday_dialog.dart';
@@ -26,6 +28,7 @@ class CreationScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Stack(
           children: [
             Column(
@@ -110,8 +113,9 @@ class CreationScreen extends StatelessWidget {
                                         : FontWeight.w500,
                                     textColor: isActive
                                         ? AppColors.blackColor
-                                        : AppColors.blackColor
-                                            .withValues(alpha: 0.55),
+                                        : AppColors.blackColor.withValues(
+                                            alpha: 0.55,
+                                          ),
                                   ),
                                 ),
                               ),
@@ -129,26 +133,39 @@ class CreationScreen extends StatelessWidget {
                   child: Obx(() {
                     final grouped = controller.groupedCreations;
                     if (grouped.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Image.asset(
-                              AppAssets.imgNoCreation,
-                              width: 170.w,
-                              height: 140.h,
-                              fit: BoxFit.contain,
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Image.asset(
+                                    AppAssets.imgNoCreation,
+                                    width: 170.w,
+                                    height: 140.h,
+                                    fit: BoxFit.contain,
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  CommonText.text(
+                                    title: 'No Creation Yet',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            SizedBox(height: 12.h),
-                            CommonText.text(
-                              title: 'No Creation Yet',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              textColor:
-                                  AppColors.blackColor.withValues(alpha: 0.65),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 10.h),
+                            child: const DynamicAdWidget(
+                              adLabel: ADLabelKey.creationListMiddleAd,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       );
                     }
 
@@ -169,8 +186,9 @@ class CreationScreen extends StatelessWidget {
                                 title: entry.key,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                textColor: AppColors.blackColor
-                                    .withValues(alpha: 0.75),
+                                textColor: AppColors.blackColor.withValues(
+                                  alpha: 0.75,
+                                ),
                               ),
                             ),
                             GridView.builder(
@@ -179,11 +197,11 @@ class CreationScreen extends StatelessWidget {
                               itemCount: items.length,
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 12.w,
-                                mainAxisSpacing: 12.h,
-                                childAspectRatio: 0.76,
-                              ),
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 12.w,
+                                    mainAxisSpacing: 12.h,
+                                    childAspectRatio: 0.76,
+                                  ),
                               itemBuilder: (_, i) {
                                 final item = items[i];
                                 return _CreationTile(
@@ -195,6 +213,13 @@ class CreationScreen extends StatelessWidget {
                               },
                             ),
                             SizedBox(height: 14.h),
+                            if (sectionIdx == 0)
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 12.h),
+                                child: const DynamicAdWidget(
+                                  adLabel: ADLabelKey.creationListMiddleAd,
+                                ),
+                              ),
                           ],
                         );
                       },
@@ -237,8 +262,9 @@ class CreationScreen extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  AppColors.primaryPink.withValues(alpha: 0.35),
+                              color: AppColors.primaryPink.withValues(
+                                alpha: 0.35,
+                              ),
                               blurRadius: 12.r,
                               offset: Offset(0, 4.h),
                             ),
@@ -262,8 +288,9 @@ class CreationScreen extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  AppColors.primaryPink.withValues(alpha: 0.35),
+                              color: AppColors.primaryPink.withValues(
+                                alpha: 0.35,
+                              ),
                               blurRadius: 12.r,
                               offset: Offset(0, 4.h),
                             ),
@@ -360,8 +387,8 @@ class CreationScreen extends StatelessWidget {
                   child: item.path.startsWith('http')
                       ? Image.network(item.path, fit: BoxFit.cover)
                       : File(item.path).existsSync()
-                          ? Image.file(File(item.path), fit: BoxFit.cover)
-                          : Container(color: AppColors.reminderCardBg),
+                      ? Image.file(File(item.path), fit: BoxFit.cover)
+                      : Container(color: AppColors.reminderCardBg),
                 ),
               ),
               SizedBox(height: 20.h),
@@ -376,7 +403,10 @@ class CreationScreen extends StatelessWidget {
               GestureDetector(
                 onTap: () => Get.back(),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 6.h,
+                    horizontal: 16.w,
+                  ),
                   child: CommonText.text(
                     title: 'Cancel',
                     fontSize: 14,
@@ -475,13 +505,15 @@ class _CreationTile extends StatelessWidget {
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () =>
-                              Get.find<CreationController>().shareCreation(item),
+                          onTap: () => Get.find<CreationController>()
+                              .shareCreation(item),
                           child: Container(
                             width: 28.r,
                             height: 28.r,
                             decoration: BoxDecoration(
-                              color: AppColors.blackColor.withValues(alpha: 0.55),
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -498,7 +530,9 @@ class _CreationTile extends StatelessWidget {
                             width: 28.r,
                             height: 28.r,
                             decoration: BoxDecoration(
-                              color: AppColors.blackColor.withValues(alpha: 0.55),
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(

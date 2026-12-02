@@ -258,7 +258,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
     final margin = EdgeInsets.symmetric(vertical: 4.h);
 
     final bannerType = ADHelper.getBannerType(widget.adLabel);
-    double height = 60.h;
+    double height = 50.0;
     if (bannerType == 'large' || bannerType == 'large_banner') {
       height = 100.h;
     } else if (bannerType == 'medium_rectangle' || bannerType == 'mrec') {

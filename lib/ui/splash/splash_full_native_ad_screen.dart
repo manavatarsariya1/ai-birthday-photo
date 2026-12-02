@@ -253,7 +253,7 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
                               borderRadius: BorderRadius.circular(22.r),
                             ),
                             child: CommonText.text(
-                              title: AppStrings.next,
+                              title: AppStrings.continueText,
                               color: AppColors.whiteColor,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,

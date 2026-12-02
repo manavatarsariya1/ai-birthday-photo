@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/onboarding/onboarding_controller.dart';
 import '../../data/models/onboarding_page_model.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/double_back_to_exit.dart';
@@ -21,6 +23,7 @@ class OnboardingScreen extends StatelessWidget {
       child: Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // ── Top Bar (Back on pages 2-3, Skip on right) ──────
@@ -114,12 +117,26 @@ class OnboardingScreen extends StatelessWidget {
                     controller.currentIndex.value == controller.pages.length - 1;
                 return CommonButton.primary(
                   onTap: controller.onNextTap,
-                  title: isLast ? AppStrings.continueText : AppStrings.next,
+                  title: isLast ? AppStrings.getStarted : AppStrings.next,
                 );
               }),
             ),
 
-            SizedBox(height: 28.h),
+            SizedBox(height: 12.h),
+
+            Obx(() {
+              final idx = controller.currentIndex.value;
+              final adLabel = idx == 0
+                  ? ADLabelKey.onboarding1
+                  : (idx == 1 ? ADLabelKey.onboarding2 : ADLabelKey.onboarding3);
+              return Padding(
+                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+                child: DynamicAdWidget(
+                  key: ValueKey(adLabel),
+                  adLabel: adLabel,
+                ),
+              );
+            }),
           ],
         ),
       ),

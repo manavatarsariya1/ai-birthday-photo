@@ -8,6 +8,7 @@ const Map<String, String> es = {
   // Common Actions
   'cancel': 'Cancelar',
   'continueText': 'Continuar',
+  'getStarted': 'Comenzar',
   'delete': 'Eliminar',
   'discard': 'Descartar',
   'save': 'Guardar',

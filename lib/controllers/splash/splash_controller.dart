@@ -11,8 +11,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../constant/app_constant.dart';
 import '../../data/models/guest_login_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_managers/splash_ad_waterfall.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/remote_config_service.dart';
 import '../../services/shortcut_service.dart';
 import '../../utils/pref_service.dart';
 import '../home/home_controller.dart';
@@ -28,34 +30,38 @@ class SplashController extends GetxController {
   }
 
   Future<void> _startInitFlow() async {
-    progress.value = 0.3;
+    progress.value = 0.2;
+    await RemoteConfigService.init();
+    await RemoteConfigService.fetchLatestConfig();
+    progress.value = 0.6;
     await _performGuestLogin();
-    progress.value = 0.7;
-    await Future.delayed(const Duration(milliseconds: 600));
     progress.value = 1.0;
-    await Future.delayed(const Duration(milliseconds: 350));
 
-    final isLanguageDone = PrefService.getBool(PrefService.isLanguageDone);
-    final isIntroDone = PrefService.getBool(PrefService.isIntroDone);
+    await SplashAdWaterfall.run(
+      onComplete: () async {
+        final isLanguageDone = PrefService.getBool(PrefService.isLanguageDone);
+        final isIntroDone = PrefService.getBool(PrefService.isIntroDone);
 
-    if (!isLanguageDone) {
-      Get.offAllNamed(AppRoutes.language);
-    } else if (!isIntroDone) {
-      Get.offAllNamed(AppRoutes.onboarding);
-    } else {
-      final shortcut = await ShortcutService.getInitialShortcut();
-      if (shortcut == 'uninstall_app') {
-        Get.offAllNamed(AppRoutes.uninstallRetention);
-      } else {
-        Get.offAllNamed(AppRoutes.home);
-        if (shortcut == 'templates' && Get.isRegistered<HomeController>()) {
-          Get.find<HomeController>().selectedTabIndex.value = 1;
-        } else if (shortcut == 'reminders' &&
-            Get.isRegistered<HomeController>()) {
-          Get.find<HomeController>().selectedTabIndex.value = 2;
+        if (!isLanguageDone) {
+          Get.offAllNamed(AppRoutes.language);
+        } else if (!isIntroDone) {
+          Get.offAllNamed(AppRoutes.onboarding);
+        } else {
+          final shortcut = await ShortcutService.getInitialShortcut();
+          if (shortcut == 'uninstall_app') {
+            Get.offAllNamed(AppRoutes.uninstallRetention);
+          } else {
+            Get.offAllNamed(AppRoutes.home);
+            if (shortcut == 'templates' && Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().selectedTabIndex.value = 1;
+            } else if (shortcut == 'reminders' &&
+                Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().selectedTabIndex.value = 2;
+            }
+          }
         }
-      }
-    }
+      },
+    );
   }
 
   Future<String> _getRealDeviceId() async {

@@ -11,8 +11,10 @@ import '../../constant/app_strings.dart';
 import '../../data/models/firebase_ad_config_model.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
+import '../../ui/splash/splash_full_native_ad_screen.dart';
 import '../../utils/common_text.dart';
 import '../../utils/pref_service.dart';
+import 'ads_logger.dart';
 import '../consent_service.dart';
 import '../log_event_manager.dart';
 import '../remote_config_service.dart';
@@ -218,7 +220,7 @@ class ADService {
       }
     } catch (_) {}
     final config = RemoteConfigService.getFirebaseAdConfig();
-    if (config.appLiveStatus != true) return false;
+    if (config.appLiveStatus == false) return false;
     if (config.showAds != true) return false;
     return true;
   }
@@ -422,8 +424,15 @@ class ADService {
   // ─────────────────────────────────────────────────────────────
   // App Open Ads
   // ─────────────────────────────────────────────────────────────
-  static Future<void> loadOpenAd(String adLabel) async {
-    if (GetPlatform.isIOS) return;
+  static Future<void> loadOpenAd(
+    String adLabel, {
+    VoidCallback? onLoaded,
+    VoidCallback? onFailed,
+  }) async {
+    if (GetPlatform.isIOS) {
+      onFailed?.call();
+      return;
+    }
     final connected = await isNetworkConnected();
     if (isSubscribed() ||
         !connected ||
@@ -457,15 +466,22 @@ class ADService {
     }
 
     isOpenAdLoading = true;
-    _loadOpenAdAt(adLabel, adUnitIds, 0);
+    _loadOpenAdAt(adLabel, adUnitIds, 0, onLoaded: onLoaded, onFailed: onFailed);
   }
 
   /// Waterfall over open_app_ad_list: ID 1 fails -> ID 2 -> ... -> give up.
-  static void _loadOpenAdAt(String adLabel, List<String> ids, int index) {
+  static void _loadOpenAdAt(
+    String adLabel,
+    List<String> ids,
+    int index, {
+    VoidCallback? onLoaded,
+    VoidCallback? onFailed,
+  }) {
     if (index >= ids.length || !ADHelper.isAdEnable(adLabel)) {
       openAd = null;
       isOpenAdLoaded = false;
       isOpenAdLoading = false;
+      onFailed?.call();
       return;
     }
     final adUnitId = ids[index];
@@ -499,6 +515,7 @@ class ADService {
           LogEventManager.logOpenAdLoad(adLabel);
           openAd = ad;
           isOpenAdLoaded = true;
+          onLoaded?.call();
         },
         onAdFailedToLoad: (error) {
           if (kDebugMode) {
@@ -718,36 +735,36 @@ class ADService {
     Get.dialog(
       PopScope(
         canPop: false,
-        child: Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          backgroundColor: AppColors.whiteColor,
-          elevation: 8,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: 24.h,
-              horizontal: 20.w,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 24.r,
-                  height: 24.r,
+        child: Center(
+          child: Material(
+            color: AppColors.whiteColor,
+            elevation: 8,
+            borderRadius: BorderRadius.circular(14.r),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: 14.h,
+                horizontal: 18.w,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 22.r,
+                    height: 22.r,
                   child: const CircularProgressIndicator(
                     color: AppColors.primaryColor,
                     strokeWidth: 3,
                   ),
                 ),
-                SizedBox(width: 20.w),
-                CommonText.text(
-                  title: AppStrings.loadingAd,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.blackColor,
-                ),
-              ],
+                  SizedBox(width: 12.w),
+                  CommonText.text(
+                    title: AppStrings.loadingAd,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.blackColor,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1118,6 +1135,37 @@ class ADService {
     );
   }
 
+  static void showCtaForceAdIfEnabled({
+    required String adLabel,
+    required VoidCallback onProceed,
+  }) {
+    if (GetPlatform.isIOS ||
+        isSubscribed() ||
+        !getAdShowStatus() ||
+        !ADHelper.isCtaForceAd(adLabel)) {
+      onProceed();
+      return;
+    }
+
+    final forceType = ADHelper.getCtaForceAdType(adLabel);
+    if (forceType.contains('app_open') ||
+        forceType.contains('appopen') ||
+        forceType.contains('open_app')) {
+      showOpenAppBackgroundAds(adLabel);
+      onProceed();
+      return;
+    }
+    if (forceType.contains('reward')) {
+      showRewardedAd(
+        adLabel: adLabel,
+        onUserEarnedReward: (_, _) {},
+        onDismissed: onProceed,
+      );
+      return;
+    }
+    showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
+  }
+
   /// Show Action Ad with full Remote Config Fallback support:
   /// Primary Ad -> (if failed) -> Fallback 1 -> (if failed) -> Fallback 2 -> ... -> Continue Application (onProceed)
   static void showActionAd({
@@ -1133,6 +1181,14 @@ class ADService {
     }
 
     final primaryType = ADHelper.getAdType(adLabel).toLowerCase();
+    final rcDatum = RemoteConfigService.getFirebaseAdConfig().adsData?[adLabel];
+    AdsLogger.config(
+      placement: adLabel,
+      remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
+      found: rcDatum != null,
+      adType: primaryType,
+      secondaryType: rcDatum?.secondaryAdsType ?? '',
+    );
     final fallbackList = ADHelper.getFallbackAds(adLabel);
 
     // Interstitial actions (result save/share...) respect interstitial_gap;
@@ -1223,15 +1279,43 @@ class ADService {
           showOpenAppBackgroundAds(adLabel);
           onProceed();
         } else {
-          loadOpenAd(adLabel);
-          executeFallback(index + 1);
+          loadOpenAd(
+            adLabel,
+            onLoaded: () {
+              showOpenAppBackgroundAds(adLabel);
+              onProceed();
+            },
+            onFailed: () => executeFallback(index + 1),
+          );
         }
+      } else if (fbType.contains('native')) {
+        dismissLoadingDialog();
+        final unitIds = adLabel.contains('onboarding')
+            ? ADHelper.onboardNativeList()
+            : ADHelper.splashNativeAdList();
+        Get.to(
+          () => SplashFullNativeAdScreen(
+            adUnitIds: unitIds,
+            adLabel: adLabel,
+          ),
+        )?.then((_) => onProceed());
       } else {
         executeFallback(index + 1);
       }
     }
 
-    if (primaryType.contains('reward')) {
+    if (primaryType.contains('native')) {
+      dismissLoadingDialog();
+      final unitIds = adLabel.contains('onboarding')
+          ? ADHelper.onboardNativeList()
+          : ADHelper.splashNativeAdList();
+      Get.to(
+        () => SplashFullNativeAdScreen(
+          adUnitIds: unitIds,
+          adLabel: adLabel,
+        ),
+      )?.then((_) => onProceed());
+    } else if (primaryType.contains('reward')) {
       if (isRewardedLoaded && rewardedAd != null) {
         showRewardedAd(
           adLabel: adLabel,

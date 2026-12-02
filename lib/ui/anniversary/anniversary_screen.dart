@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../controllers/anniversary/anniversary_controller.dart';
+import '../../services/ad_service/ad_label_key.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_shimmer_box.dart';
@@ -110,7 +111,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                               }
                               return GestureDetector(
                                 onTap: () {
-                                  controller.selectedCategoryIndex.value = i;
+                                  controller.onCategoryChanged(i);
                                   WidgetsBinding.instance.addPostFrameCallback((
                                     _,
                                   ) {
@@ -175,9 +176,9 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                   final len = controller.categories.length;
                   final curr = controller.selectedCategoryIndex.value;
                   if (v < -250 && curr < len - 1) {
-                    controller.selectedCategoryIndex.value = curr + 1;
+                    controller.onCategoryChanged(curr + 1);
                   } else if (v > 250 && curr > 0) {
-                    controller.selectedCategoryIndex.value = curr - 1;
+                    controller.onCategoryChanged(curr - 1);
                   }
                 },
                 child: Obx(() {
@@ -225,7 +226,15 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                   color: AppColors.primaryPink,
                   onRefresh: () =>
                       controller.fetchAnniversaryTemplates(forceRefresh: true),
-                  child: GridView.builder(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification.metrics.pixels >=
+                          notification.metrics.maxScrollExtent - 200) {
+                        controller.loadMoreAssets();
+                      }
+                      return false;
+                    },
+                    child: GridView.builder(
                     key: ValueKey(controller.selectedCategoryIndex.value),
                     scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
                     padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
@@ -252,6 +261,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                             TemplateSheets.showTipsSheet(
                               isVideo: false,
                               template: items[index],
+                              adLabel: ADLabelKey.anniPhotoSelectSheet,
                             );
                           }
                         },
@@ -297,6 +307,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                       );
                     },
                   ),
+                ),
                 );
               }),
               ),

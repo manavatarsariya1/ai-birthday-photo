@@ -13,6 +13,8 @@ import 'package:http/http.dart' as http;
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_constant.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../data/models/templates_api_model.dart';
@@ -44,6 +46,7 @@ class GenerationScreen extends StatefulWidget {
   final Map<String, String>? extraFields;
   final String? initialJobId;
   final int initialProgress;
+  final String? adLabel;
 
   const GenerationScreen({
     super.key,
@@ -56,6 +59,7 @@ class GenerationScreen extends StatefulWidget {
     this.extraFields,
     this.initialJobId,
     this.initialProgress = 0,
+    this.adLabel,
   });
 
   static String _generateUuidV4() {
@@ -385,6 +389,18 @@ class _GenerationScreenState extends State<GenerationScreen> {
 
               const Spacer(flex: 3),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
+          child: DynamicAdWidget(
+            adLabel: widget.adLabel ??
+                (widget.isVideo
+                    ? ADLabelKey.videoGenerationScreen
+                    : ADLabelKey.photoGenerationScreen),
           ),
         ),
       ),

@@ -2,6 +2,7 @@ const Map<String, String> en = {
   'ad': 'Ad',
   'appName': 'AI Birthday',
   'continue': 'Continue',
+  'getStarted': 'Get Started',
   'exitAppTitle': 'Exit Application',
   'exitAppDescription': 'Are you sure you want to exit the application?',
   'yes': 'Yes',

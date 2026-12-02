@@ -7,6 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/card/card_creation_controller.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -396,7 +398,13 @@ class AddCardDetailsScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
               child: Obx(
                 () => CommonButton.primary(
-                  onTap: controller.generateCard,
+                  onTap: () {
+                    if (!controller.validateCardInputs()) return;
+                    ADService.showActionAd(
+                      adLabel: ADLabelKey.cardGenerateButton,
+                      onProceed: controller.generateCard,
+                    );
+                  },
                   title: 'Generate Card',
                   isLoading: controller.isGenerating.value,
                   loadingText: 'Generating...',

@@ -5,6 +5,7 @@ const Map<String, String> ar = {
   'settings': 'الإعدادات',
   'cancel': 'إلغاء',
   'continueText': 'متابعة',
+  'getStarted': 'ابدأ الآن',
   'delete': 'حذف',
   'discard': 'تجاهل',
   'save': 'حفظ',

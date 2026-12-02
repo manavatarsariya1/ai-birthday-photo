@@ -5,12 +5,16 @@ import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../data/models/onboarding_page_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
 import '../../utils/pref_service.dart';
 
 class OnboardingController extends GetxController {
   final PageController pageController = PageController();
   final RxInt currentIndex = 0.obs;
+  int _lastIndex = 0;
+  bool _isNavigatingFromNext = false;
 
   List<OnboardingPageModel> get pages => [
         OnboardingPageModel(
@@ -42,21 +46,48 @@ class OnboardingController extends GetxController {
   }
 
   void onPageChanged(int index) {
+    final prevIndex = _lastIndex;
+    _lastIndex = index;
     currentIndex.value = index;
     LogEventManager.logEvent('onboarding_${index + 1}_view');
+
+    if (!_isNavigatingFromNext && index > prevIndex) {
+      final swipeAdLabel = prevIndex == 0
+          ? ADLabelKey.onboarding1NextPage
+          : ADLabelKey.onboarding2NextPage;
+      ADService.showActionAd(
+        adLabel: swipeAdLabel,
+        onProceed: () {},
+      );
+    }
+    _isNavigatingFromNext = false;
   }
 
   Future<void> onNextTap() async {
     final idx = currentIndex.value;
     LogEventManager.logEvent('onboarding_${idx + 1}_next_click');
     if (idx < pages.length - 1) {
-      pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
+      final nextAdLabel = idx == 0
+          ? ADLabelKey.onboarding1NextPage
+          : ADLabelKey.onboarding2NextPage;
+      _isNavigatingFromNext = true;
+      ADService.showActionAd(
+        adLabel: nextAdLabel,
+        onProceed: () {
+          pageController.nextPage(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        },
       );
     } else {
-      await PrefService.setValue(PrefService.isIntroDone, true);
-      Get.offAllNamed(AppRoutes.paywall);
+      ADService.showCtaForceAdIfEnabled(
+        adLabel: ADLabelKey.onboarding3,
+        onProceed: () async {
+          await PrefService.setValue(PrefService.isIntroDone, true);
+          Get.offAllNamed(AppRoutes.paywall);
+        },
+      );
     }
   }
 

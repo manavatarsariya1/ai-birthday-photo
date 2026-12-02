@@ -6,6 +6,8 @@ import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/card/card_creation_controller.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
@@ -154,12 +156,18 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 20.h),
+              padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
               child: CommonButton.primary(
                 onTap: () => ShareHelper.shareText(
                   'Check out my Birthday Card created with AI Birthday!',
                 ),
                 title: 'Share',
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 4.h),
+              child: DynamicAdWidget(
+                adLabel: ADLabelKey.cardResultDetailScreen,
               ),
             ),
           ],

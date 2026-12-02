@@ -5,6 +5,7 @@ const Map<String, String> ru = {
   'settings': 'Настройки',
   'cancel': 'Отмена',
   'continueText': 'Продолжить',
+  'getStarted': 'Начать',
   'delete': 'Удалить',
   'discard': 'Отклонить',
   'save': 'Сохранить',

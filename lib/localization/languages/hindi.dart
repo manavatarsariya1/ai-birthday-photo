@@ -8,6 +8,7 @@ const Map<String, String> hi = {
   // Actions
   'cancel': 'रद्द करें',
   'continueText': 'जारी रखें',
+  'getStarted': 'शुरू करें',
   'delete': 'हटाएं',
   'discard': 'छोड़ें',
   'save': 'सेव करें',

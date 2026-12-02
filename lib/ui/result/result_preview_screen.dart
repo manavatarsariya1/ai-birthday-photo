@@ -7,6 +7,8 @@ import 'package:shimmer/shimmer.dart';
 import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_button.dart';
@@ -165,8 +167,19 @@ class ResultPreviewScreen extends StatelessWidget {
                 ),
                 title: 'Share',
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 8.h),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          child: DynamicAdWidget(
+            adLabel: (resultUrl?.toLowerCase().contains('.mp4') == true)
+                ? ADLabelKey.videoResultDetailScreen
+                : ADLabelKey.photoResultDetailScreen,
           ),
         ),
       ),

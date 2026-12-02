@@ -5,6 +5,8 @@ import 'package:get/get.dart';
 
 import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
@@ -208,9 +210,14 @@ class RemindersController extends GetxController {
 
   void openAddReminder() {
     LogEventManager.logEvent('reminders_create_click');
-    _editingReminderId = null;
-    resetForm();
-    Get.toNamed(AppRoutes.addReminder);
+    ADService.showInterstitialOnCondition(
+      adLabel: ADLabelKey.reminderFabTap,
+      onProceed: () {
+        _editingReminderId = null;
+        resetForm();
+        Get.toNamed(AppRoutes.addReminder);
+      },
+    );
   }
 
   void openEditReminder(ReminderModel item) {

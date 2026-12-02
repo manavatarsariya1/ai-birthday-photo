@@ -8,6 +8,7 @@ const Map<String, String> vi = {
   // Common Actions
   'cancel': 'Hủy',
   'continueText': 'Tiếp tục',
+  'getStarted': 'Bắt đầu',
   'delete': 'Xóa',
   'discard': 'Hủy bỏ',
   'save': 'Lưu',

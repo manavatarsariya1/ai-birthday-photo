@@ -5,6 +5,7 @@ const Map<String, String> ko = {
   'settings': '설정',
   'cancel': '취소',
   'continueText': '계속',
+  'getStarted': '시작하기',
   'delete': '삭제',
   'discard': '버리기',
   'save': '저장',

@@ -11,6 +11,9 @@ import '../../constant/app_strings.dart';
 import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
@@ -400,22 +403,44 @@ class CaptionScreen extends StatelessWidget {
               child: Obx(() {
                 if (controller.selectedTabIndex.value == 1) {
                   if (controller.savedCaptions.isEmpty) {
-                    return Center(
-                      child: CommonText.text(
-                        title: AppStrings.noSavedCaptions,
-                        fontSize: 14,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.5),
-                      ),
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: CommonText.text(
+                              title: AppStrings.noSavedCaptions,
+                              fontSize: 14,
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+                          child: const DynamicAdWidget(
+                            adLabel: ADLabelKey.captionSavedBottomAd,
+                          ),
+                        ),
+                      ],
                     );
                   }
+                  final total = controller.savedCaptions.length;
+                  final adInsertIndex = total >= 3 ? 3 : total;
                   return ListView.separated(
                     padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
                     physics: const ClampingScrollPhysics(),
-                    itemCount: controller.savedCaptions.length,
+                    itemCount: total + 1,
                     separatorBuilder: (_, _) => SizedBox(height: 12.h),
                     itemBuilder: (context, index) {
+                      if (index == adInsertIndex) {
+                        return const DynamicAdWidget(
+                          adLabel: ADLabelKey.captionSavedBottomAd,
+                        );
+                      }
+                      final itemIndex = index > adInsertIndex ? index - 1 : index;
                       return CaptionCardWidget(
-                        item: controller.savedCaptions[index],
+                        item: controller.savedCaptions[itemIndex],
                         controller: controller,
                       );
                     },
@@ -465,8 +490,11 @@ class CaptionScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final cat = controller.categories[index];
                     return GestureDetector(
-                      onTap: () =>
-                          _showPersonalizeSheet(context, controller, cat),
+                      onTap: () => ADService.showInterstitialOnCondition(
+                        adLabel: ADLabelKey.captionToolTap,
+                        onProceed: () =>
+                            _showPersonalizeSheet(context, controller, cat),
+                      ),
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 6.w,

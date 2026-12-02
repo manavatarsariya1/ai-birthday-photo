@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/reminders/reminders_controller.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -24,6 +26,7 @@ class AddReminderScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // ── AppBar ────────────────────────────────────────────────
@@ -550,10 +553,16 @@ class AddReminderScreen extends StatelessWidget {
 
             // ── Fixed Bottom Save Reminder CTA ────────────────────────
             Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 16.h),
+              padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 12.h),
               child: CommonButton.primary(
                 onTap: controller.saveReminder,
                 title: 'Save Reminder',
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+              child: const DynamicAdWidget(
+                adLabel: ADLabelKey.reminderSaveBottomAd,
               ),
             ),
           ],

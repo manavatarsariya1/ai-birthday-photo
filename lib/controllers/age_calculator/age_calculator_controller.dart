@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:get/get.dart';
 
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
 
 class AgeCalculatorController extends GetxController {
@@ -96,7 +98,10 @@ class AgeCalculatorController extends GetxController {
     _updateLivedTotals();
     startLiveTicker();
 
-    Get.toNamed(AppRoutes.ageResult);
+    ADService.showInterstitialOnCondition(
+      adLabel: ADLabelKey.ageCalculateButtonTap,
+      onProceed: () => Get.toNamed(AppRoutes.ageResult),
+    );
   }
 
   void _updateLivedTotals() {

@@ -2,8 +2,8 @@ class ADLabelKey {
   ADLabelKey._();
 
   // ── Global Core Placements ────────────────────────────────────────────────
-  static const String openApp = "open_app";
-  static const String splashOpenApp = "open_app";
+  static const String openApp = "splash_start";
+  static const String splashOpenApp = "splash_start";
   static const String splashFlow = "splash_flow";
   static const String backgroundOpenApp = "background_open_app";
   static const String appResume = "background_open_app";

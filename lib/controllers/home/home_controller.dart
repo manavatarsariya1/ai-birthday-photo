@@ -13,6 +13,8 @@ import '../../data/models/guest_login_model.dart';
 import '../../data/models/home_models.dart';
 import '../../data/models/home_sections_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/shortcut_service.dart';
@@ -152,7 +154,12 @@ class HomeController extends GetxController {
     if (status.isGranted) return;
     await PrefService.setValue(PrefService.hasAskedNotification, true);
     await Future.delayed(const Duration(milliseconds: 800));
-    await CommonAppSheets.showNotificationPermission();
+    CommonAppSheets.showNotificationPermission();
+    await Future.delayed(const Duration(milliseconds: 350));
+    final result = await Permission.notification.request();
+    if (result.isGranted && (Get.isBottomSheetOpen ?? false)) {
+      Get.back();
+    }
   }
 
   Future<void> refreshHomeSections() async {
@@ -325,15 +332,21 @@ class HomeController extends GetxController {
   }
 
   void onTabChanged(int index) {
-    if (index == 1 && selectedTabIndex.value != 1) {
-      if (Get.isRegistered<TemplatesController>()) {
-        final templatesCtrl = Get.find<TemplatesController>();
-        templatesCtrl.onTypeChanged(0);
-        templatesCtrl.resetToFirstCategory();
-      }
-    }
-    selectedTabIndex.value = index;
+    if (selectedTabIndex.value == index) return;
     LogEventManager.logEvent('home_bottom_tab_click', {'index': index});
+    ADService.showInterstitialOnCondition(
+      adLabel: ADLabelKey.homeBottomNavTap,
+      onProceed: () {
+        if (index == 1 && selectedTabIndex.value != 1) {
+          if (Get.isRegistered<TemplatesController>()) {
+            final templatesCtrl = Get.find<TemplatesController>();
+            templatesCtrl.onTypeChanged(0);
+            templatesCtrl.resetToFirstCategory();
+          }
+        }
+        selectedTabIndex.value = index;
+      },
+    );
   }
 
   void onPremiumTap() {
@@ -365,23 +378,28 @@ class HomeController extends GetxController {
 
   void onToolTap(String toolId) {
     LogEventManager.logEvent('home_tool_click', {'tool': toolId});
-    if (toolId == 'caption') {
-      Get.to(() => const CaptionScreen());
-    } else if (toolId == 'reminder') {
-      selectedTabIndex.value = 2;
-    } else if (toolId == 'age_calc') {
-      Get.toNamed(AppRoutes.ageCalculator);
-    } else if (toolId == 'anniversary') {
-      Get.to(() => const AnniversaryScreen());
-    } else if (toolId == 'creations') {
-      Get.toNamed(AppRoutes.creation);
-    } else if (toolId == 'card_maker') {
-      final templatesCtrl = Get.isRegistered<TemplatesController>()
-          ? Get.find<TemplatesController>()
-          : Get.put(TemplatesController());
-      templatesCtrl.onTypeChanged(2);
-      selectedTabIndex.value = 1;
-    }
+    ADService.showInterstitialOnCondition(
+      adLabel: ADLabelKey.homeToolTap,
+      onProceed: () {
+        if (toolId == 'caption') {
+          Get.to(() => const CaptionScreen());
+        } else if (toolId == 'reminder') {
+          selectedTabIndex.value = 2;
+        } else if (toolId == 'age_calc') {
+          Get.toNamed(AppRoutes.ageCalculator);
+        } else if (toolId == 'anniversary') {
+          Get.to(() => const AnniversaryScreen());
+        } else if (toolId == 'creations') {
+          Get.toNamed(AppRoutes.creation);
+        } else if (toolId == 'card_maker') {
+          final templatesCtrl = Get.isRegistered<TemplatesController>()
+              ? Get.find<TemplatesController>()
+              : Get.put(TemplatesController());
+          templatesCtrl.onTypeChanged(2);
+          selectedTabIndex.value = 1;
+        }
+      },
+    );
   }
 
   void onTemplateTap(String templateId, {String type = 'photo'}) {

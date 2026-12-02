@@ -51,8 +51,11 @@ flutter {
 
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
-}
 
-dependencies {
+    // AndroidX dependencies required by Firebase Performance
+    implementation("androidx.activity:activity:1.10.1")
+    implementation("androidx.core:core:1.16.0")
+
+    // Core library desugaring
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -22,9 +22,26 @@ import 'utils/pref_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Silence logs in release mode
+  // Silence logs in release mode; in debug mode only allow API & Ads logs
   if (kReleaseMode) {
     debugPrint = (String? message, {int? wrapWidth}) {};
+  } else {
+    final defaultDebugPrint = debugPrint;
+    debugPrint = (String? message, {int? wrapWidth}) {
+      if (message == null) return;
+      final isAllowed = message.contains('[AD]') ||
+          message.contains('[ADService]') ||
+          message.contains('[DynamicAdWidget]') ||
+          message.contains('[AD LOADED]') ||
+          message.contains('[RevenueThresholdManager]') ||
+          message.contains('[API') ||
+          message.startsWith('┌──') ||
+          message.startsWith('│') ||
+          message.startsWith('└──');
+      if (isAllowed) {
+        defaultDebugPrint(message, wrapWidth: wrapWidth);
+      }
+    };
   }
 
   // 1. Lock app orientation to Portrait
