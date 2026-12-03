@@ -93,4 +93,5 @@ class AppAssets {
   static const String imgNoInternet = 'assets/images/setting/no internet.webp';
   static const String imgThankYou = 'assets/images/img_thank_you.webp';
   static const String icOfferWatermark = 'assets/icons/Offer Watermark.svg';
+  static const String handTapLottie = 'assets/Hand tap.json';
 }

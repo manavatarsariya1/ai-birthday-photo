@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
 
+import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/language/language_controller.dart';
 import '../../data/models/language_model.dart';
@@ -33,82 +35,142 @@ class LanguageScreen extends StatelessWidget {
               // ── Header: Choose Your Language + Done Pill ────────
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.blackColor,
-                          ),
-                          children: [
-                            TextSpan(text: AppStrings.chooseYour),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.baseline,
-                              baseline: TextBaseline.alphabetic,
-                              child: ShaderMask(
-                                shaderCallback: (bounds) =>
-                                    AppColors.primaryGradient.createShader(
-                                      Rect.fromLTWH(
-                                        0,
-                                        0,
-                                        bounds.width,
-                                        bounds.height,
+                child: SizedBox(
+                  height: 38.h,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.blackColor,
+                            ),
+                            children: [
+                              TextSpan(text: AppStrings.chooseYour),
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.baseline,
+                                baseline: TextBaseline.alphabetic,
+                                child: ShaderMask(
+                                  shaderCallback: (bounds) =>
+                                      AppColors.primaryGradient.createShader(
+                                        Rect.fromLTWH(
+                                          0,
+                                          0,
+                                          bounds.width,
+                                          bounds.height,
+                                        ),
                                       ),
-                                    ),
-                                child: CommonText.text(
-                                  title: AppStrings.language,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  textColor: AppColors.whiteColor,
+                                  child: CommonText.text(
+                                    title: AppStrings.language,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    textColor: AppColors.whiteColor,
+                                  ),
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Obx(() {
+                        if (!controller.showConfirmButton) {
+                          return const SizedBox.shrink();
+                        }
+                        final isEnabled = controller.isConfirmEnabled;
+                        final isIcon = controller.confirmButtonType == 'icon';
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: isEnabled ? controller.onDoneTap : null,
+                              child: isIcon
+                                  ? Container(
+                                      width: 36.r,
+                                      height: 36.r,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: isEnabled
+                                            ? AppColors.primaryGradient
+                                            : null,
+                                        color: isEnabled
+                                            ? null
+                                            : AppColors.borderColor.withValues(
+                                                alpha: 0.55,
+                                              ),
+                                      ),
+                                      child: Icon(
+                                        Icons.check_rounded,
+                                        size: 20.r,
+                                        color: isEnabled
+                                            ? AppColors.whiteColor
+                                            : AppColors.blackColor.withValues(
+                                                alpha: 0.38,
+                                              ),
+                                      ),
+                                    )
+                                  : Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 18.w,
+                                        vertical: 8.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: isEnabled
+                                            ? AppColors.primaryGradient
+                                            : null,
+                                        color: isEnabled
+                                            ? null
+                                            : AppColors.borderColor.withValues(
+                                                alpha: 0.55,
+                                              ),
+                                        borderRadius: BorderRadius.circular(
+                                          24.r,
+                                        ),
+                                      ),
+                                      child: CommonText.text(
+                                        title: AppStrings.done,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        textColor: isEnabled
+                                            ? AppColors.whiteColor
+                                            : AppColors.blackColor.withValues(
+                                                alpha: 0.38,
+                                              ),
+                                      ),
+                                    ),
                             ),
+                            if (controller.showConfirmHand)
+                              Positioned(
+                                right: -12.w,
+                                bottom: -24.h,
+                                child: IgnorePointer(
+                                  child: ColorFiltered(
+                                    colorFilter: const ColorFilter.mode(
+                                      AppColors.blackColor,
+                                      BlendMode.srcIn,
+                                    ),
+                                    child: Lottie.asset(
+                                      AppAssets.handTapLottie,
+                                      width: 56.r,
+                                      height: 56.r,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    GestureDetector(
-                      onTap: controller.onDoneTap,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 18.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(24.r),
-                        ),
-                        child: CommonText.text(
-                          title: AppStrings.done,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          textColor: AppColors.whiteColor,
-                        ),
-                      ),
-                    ),
-                  ],
+                        );
+                      }),
+                    ],
+                  ),
                 ),
               ),
 
-              SizedBox(height: 6.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: CommonText.text(
-                  title: AppStrings.languageSubtitle,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                  maxLines: 2,
-                ),
-              ),
-
-              SizedBox(height: 16.h),
+              SizedBox(height: 12.h),
 
               // ── Language List (10 languages) ────────────────────
               Expanded(
@@ -125,6 +187,7 @@ class LanguageScreen extends StatelessWidget {
                       return _LanguageTile(
                         item: item,
                         isSelected: isSelected,
+                        showHand: index == 0 && controller.showItemHand,
                         onTap: () => controller.selectLanguage(item.code),
                       );
                     });
@@ -150,11 +213,13 @@ class LanguageScreen extends StatelessWidget {
 class _LanguageTile extends StatelessWidget {
   final LanguageModel item;
   final bool isSelected;
+  final bool showHand;
   final VoidCallback onTap;
 
   const _LanguageTile({
     required this.item,
     required this.isSelected,
+    this.showHand = false,
     required this.onTap,
   });
 
@@ -223,19 +288,50 @@ class _LanguageTile extends StatelessWidget {
               SizedBox(width: 10.w),
 
               // Radio indicator
-              Container(
-                width: 22.r,
-                height: 22.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: isSelected ? AppColors.primaryGradient : null,
-                  border: isSelected
-                      ? null
-                      : Border.all(color: AppColors.borderColor, width: 1.5.r),
-                ),
-                child: isSelected
-                    ? Icon(Icons.check, size: 14.r, color: AppColors.whiteColor)
-                    : null,
+              Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 22.r,
+                    height: 22.r,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: isSelected ? AppColors.primaryGradient : null,
+                      border: isSelected
+                          ? null
+                          : Border.all(
+                              color: AppColors.borderColor,
+                              width: 1.5.r,
+                            ),
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check,
+                            size: 14.r,
+                            color: AppColors.whiteColor,
+                          )
+                        : null,
+                  ),
+                  if (showHand)
+                    Positioned(
+                      right: -22.r,
+                      bottom: -24.r,
+                      child: IgnorePointer(
+                        child: ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            AppColors.blackColor,
+                            BlendMode.srcIn,
+                          ),
+                          child: Lottie.asset(
+                            AppAssets.handTapLottie,
+                            width: 48.r,
+                            height: 48.r,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),

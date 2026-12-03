@@ -156,6 +156,15 @@ class MyApp extends StatelessWidget {
               navigatorObservers: [
                 if (LogEventManager.observer != null) LogEventManager.observer!,
               ],
+              // App-wide safe area: notch / status bar / home indicator /
+              // display cutouts. Nested SafeAreas become no-ops for edges
+              // already consumed (no double padding).
+              builder: (context, child) {
+                return SafeArea(
+                  maintainBottomViewPadding: true,
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
             ),
           ),
         );

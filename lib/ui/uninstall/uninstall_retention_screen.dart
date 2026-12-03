@@ -23,7 +23,10 @@ class UninstallRetentionScreen extends StatelessWidget {
       backgroundColor: AppColors.whiteColor,
       bottomNavigationBar: SafeArea(
         top: false,
-        child: DynamicAdWidget(adLabel: ADLabelKey.uninstallRetentionNative),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 8.h),
+          child: DynamicAdWidget(adLabel: ADLabelKey.uninstallRetentionNative),
+        ),
       ),
       body: SafeArea(
         child: Padding(
@@ -44,22 +47,13 @@ class UninstallRetentionScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Container(
-                width: 82.r,
-                height: 82.r,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryPink.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.sentiment_dissatisfied_rounded,
-                  size: 44.r,
-                  color: AppColors.primaryPink,
-                ),
-              ),
-              SizedBox(height: 18.h),
-              CommonText.text(
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Column(
+                    children: [
+                      SizedBox(height: 12.h),
+                      CommonText.text(
                 title: 'Wait! Before You Go...',
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -145,12 +139,15 @@ class UninstallRetentionScreen extends StatelessWidget {
                       icon: Icons.calculate_rounded,
                       title: 'Age Calculator',
                       subtitle: 'Exact age, next birthday & live stats',
-                      onTap: () => Get.toNamed(AppRoutes.ageCalculator),
+                      onTap: () {
+                        Get.offAllNamed(AppRoutes.home);
+                        Get.toNamed(AppRoutes.ageCalculator);
+                      },
                     ),
                   ],
                 ),
               ),
-              const Spacer(),
+              SizedBox(height: 20.h),
 
               CommonButton.primary(
                 onTap: () {
@@ -172,6 +169,10 @@ class UninstallRetentionScreen extends StatelessWidget {
                     fontSize: 13.5,
                     fontWeight: FontWeight.w500,
                     textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                  ),
+                ),
+              ),
+                    ],
                   ),
                 ),
               ),

@@ -124,6 +124,7 @@ flutter:
     - assets/images/setting/
     - assets/icons/
     - assets/animations/
+    - assets/Hand tap.json
     - assets/images/special splash/
     - remote_config_jsons/
 

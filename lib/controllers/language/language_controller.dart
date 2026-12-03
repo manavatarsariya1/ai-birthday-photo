@@ -104,11 +104,40 @@ class LanguageController extends GetxController {
     return [...ordered, ...remaining];
   }
 
+  bool get isFromSettings =>
+      Get.arguments is Map && Get.arguments['fromSettings'] == true;
+  bool get isFirstTimeFlow => !isFromSettings;
+
+  Map<String, dynamic> get _screenConfig =>
+      RemoteConfigService.getLanguageScreenConfig();
+
+  String get confirmButtonType =>
+      _screenConfig['confirm_button_type']?.toString() ?? 'done_button';
+  bool get alwaysShowConfirmButton =>
+      _screenConfig['always_show_confirm_button'] == true;
+  bool get autoSelectDefault => _screenConfig['auto_select_default'] == true;
+  String get defaultLanguageCode =>
+      _screenConfig['default_language_code']?.toString() ?? 'en';
+  bool get confirmButtonHandAnimation =>
+      isFirstTimeFlow && _screenConfig['confirm_button_hand_animation'] == true;
+  bool get languageItemHandAnimation =>
+      isFirstTimeFlow && _screenConfig['language_item_hand_animation'] == true;
+
+  bool get isConfirmEnabled => selectedCode.value.isNotEmpty;
+  bool get showConfirmButton =>
+      !isFirstTimeFlow || alwaysShowConfirmButton || isConfirmEnabled;
+  bool get showItemHand => languageItemHandAnimation && !isConfirmEnabled;
+  bool get showConfirmHand => confirmButtonHandAnimation && isConfirmEnabled;
+
   @override
   void onInit() {
     super.onInit();
     LogEventManager.logEvent('language_view');
-    _loadSavedLanguage();
+    if (isFirstTimeFlow) {
+      selectedCode.value = autoSelectDefault ? defaultLanguageCode : '';
+    } else {
+      _loadSavedLanguage();
+    }
   }
 
   Future<void> _loadSavedLanguage() async {
@@ -125,6 +154,7 @@ class LanguageController extends GetxController {
   }
 
   Future<void> onDoneTap() async {
+    if (!isConfirmEnabled) return;
     LogEventManager.logEvent(
       'language_done_click',
       {'language': selectedCode.value},

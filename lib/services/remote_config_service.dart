@@ -317,6 +317,8 @@ class RemoteConfigService {
     keyFirebaseAdConfig: defaultFirebaseAdConfigJson,
     keyRepeatableLifetimeRevenueValues: '0.11',
     'list_language': 'en, hi, es, fr, de, ar, ru, ko, vi, fil',
+    'language_screen_config':
+        '{"confirm_button_type":"done_button","always_show_confirm_button":true,"auto_select_default":false,"default_language_code":"en","confirm_button_hand_animation":true,"language_item_hand_animation":true}',
   };
 
   // ── Initialization ─────────────────────────────────────────────────────────
@@ -881,6 +883,28 @@ class RemoteConfigService {
       return _remoteConfig.getDouble(key);
     } catch (_) {
       return defaultValue;
+    }
+  }
+
+  static Map<String, dynamic> getLanguageScreenConfig() {
+    const fallback = <String, dynamic>{
+      'confirm_button_type': 'done_button',
+      'always_show_confirm_button': true,
+      'auto_select_default': false,
+      'default_language_code': 'en',
+      'confirm_button_hand_animation': true,
+      'language_item_hand_animation': true,
+    };
+    try {
+      final raw = _remoteConfig.getString('language_screen_config').trim();
+      if (raw.isEmpty) return fallback;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return {...fallback, ...decoded};
+      }
+      return fallback;
+    } catch (_) {
+      return fallback;
     }
   }
 }
