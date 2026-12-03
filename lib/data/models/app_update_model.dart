@@ -23,6 +23,14 @@ class AppUpdateConfig {
     this.message = '',
   });
 
+  /// RC / JSON may send bool, 1/0, or "true"/"false".
+  static bool parseBoolFlag(dynamic value) {
+    if (value == true || value == 1) return true;
+    if (value == false || value == 0 || value == null) return false;
+    final raw = value.toString().trim().toLowerCase();
+    return raw == 'true' || raw == '1' || raw == 'yes';
+  }
+
   factory AppUpdateConfig.fromJson(Map<String, dynamic> json) {
     // Supports both schemas:
     //   update_config → { force_update_required, min_app_version }
@@ -33,10 +41,10 @@ class AppUpdateConfig {
     final latestVersion = json['latest_version']?.toString() ??
         json['latest_app_version']?.toString() ??
         minVersion;
-    final force = json['force_update_required'] == true ||
-        json['is_force_update'] == true;
-    final soft = json['is_soft_update'] == true ||
-        json['soft_update_required'] == true;
+    final force = parseBoolFlag(json['force_update_required']) ||
+        parseBoolFlag(json['is_force_update']);
+    final soft = parseBoolFlag(json['is_soft_update']) ||
+        parseBoolFlag(json['soft_update_required']);
 
     return AppUpdateConfig(
       minVersion: minVersion,

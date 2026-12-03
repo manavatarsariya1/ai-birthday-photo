@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:mobile_device_identifier/mobile_device_identifier.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -30,23 +31,33 @@ class SplashController extends GetxController {
     _startInitFlow();
   }
 
+  Future<void> _waitForFirstFrame() async {
+    final completer = Completer<void>();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!completer.isCompleted) completer.complete();
+    });
+    await completer.future;
+  }
+
   Future<void> _startInitFlow() async {
     progress.value = 0.2;
     await RemoteConfigService.init();
     await RemoteConfigService.fetchLatestConfig();
     progress.value = 0.4;
 
-    // Remote Config `update_config`:
+    // Dialog needs a mounted navigator overlay (first splash frame).
+    await _waitForFirstFrame();
+
+    // Remote Config `update_config` / platform update config:
     // force_update_required=true  → block until store update
-    // false + newer min version   → same dialog with Later, then continue
-    final updateInfo = await RemoteConfigService.checkAppUpdate();
-    if (updateInfo.isForceUpdate) {
+    // false + newer min/latest    → same dialog with Later, then continue
+    final canContinue = await ForceUpdateDialog.checkAndPrompt();
+    if (!canContinue) {
       progress.value = 1.0;
-      await ForceUpdateDialog.show(info: updateInfo);
+      if (kDebugMode) {
+        debugPrint('🛑 [Splash] Blocked by force update');
+      }
       return;
-    }
-    if (updateInfo.isSoftUpdate) {
-      await ForceUpdateDialog.show(info: updateInfo);
     }
 
     progress.value = 0.6;
@@ -54,30 +65,54 @@ class SplashController extends GetxController {
     progress.value = 1.0;
 
     await SplashAdWaterfall.run(
-      onComplete: () async {
-        final isLanguageDone = PrefService.getBool(PrefService.isLanguageDone);
-        final isIntroDone = PrefService.getBool(PrefService.isIntroDone);
-
-        if (!isLanguageDone) {
-          Get.offAllNamed(AppRoutes.language);
-        } else if (!isIntroDone) {
-          Get.offAllNamed(AppRoutes.onboarding);
-        } else {
-          final shortcut = await ShortcutService.getInitialShortcut();
-          if (shortcut == 'uninstall_app') {
-            Get.offAllNamed(AppRoutes.uninstallRetention);
-          } else {
-            Get.offAllNamed(AppRoutes.home);
-            if (shortcut == 'templates' && Get.isRegistered<HomeController>()) {
-              Get.find<HomeController>().selectedTabIndex.value = 1;
-            } else if (shortcut == 'reminders' &&
-                Get.isRegistered<HomeController>()) {
-              Get.find<HomeController>().selectedTabIndex.value = 2;
-            }
-          }
-        }
+      onComplete: () {
+        // Waterfall does not await async callbacks — schedule explicitly.
+        unawaited(_navigateAfterSplash());
       },
     );
+  }
+
+  Future<void> _navigateAfterSplash() async {
+    // Hard gate again right before leaving splash (ads may have covered UI;
+    // uninstall shortcut must still honor force update).
+    final canContinue =
+        await ForceUpdateDialog.checkAndPrompt(forceOnly: true);
+    if (!canContinue) {
+      if (kDebugMode) {
+        debugPrint('🛑 [Splash] Blocked by force update before navigate');
+      }
+      return;
+    }
+
+    final isLanguageDone = PrefService.getBool(PrefService.isLanguageDone);
+    final isIntroDone = PrefService.getBool(PrefService.isIntroDone);
+
+    if (!isLanguageDone) {
+      Get.offAllNamed(AppRoutes.language);
+      return;
+    }
+    if (!isIntroDone) {
+      Get.offAllNamed(AppRoutes.onboarding);
+      return;
+    }
+
+    final shortcut = await ShortcutService.getInitialShortcut();
+    if (kDebugMode) {
+      debugPrint('➡️ [Splash] Navigate after splash, shortcut=$shortcut');
+    }
+
+    if (shortcut == 'uninstall_app') {
+      Get.offAllNamed(AppRoutes.uninstallRetention);
+      return;
+    }
+
+    Get.offAllNamed(AppRoutes.home);
+    if (shortcut == 'templates' && Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().selectedTabIndex.value = 1;
+    } else if (shortcut == 'reminders' &&
+        Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().selectedTabIndex.value = 2;
+    }
   }
 
   Future<String> _getRealDeviceId() async {

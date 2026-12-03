@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../controllers/home/home_controller.dart';
 import '../routes/app_routes.dart';
+import '../utils/force_update_dialog.dart';
 
 class ShortcutService {
   ShortcutService._();
@@ -10,6 +11,7 @@ class ShortcutService {
   static const MethodChannel _channel =
       MethodChannel('com.aibirthdayphoto/shortcuts');
   static bool _initialized = false;
+  static bool _handlingShortcut = false;
 
   static Future<String?> getInitialShortcut() async {
     try {
@@ -26,7 +28,7 @@ class ShortcutService {
         if (call.method == 'onShortcutTapped') {
           final type = call.arguments as String?;
           if (type != null && type.isNotEmpty) {
-            _handleShortcut(type);
+            await _handleShortcut(type);
           }
         }
       });
@@ -35,26 +37,38 @@ class ShortcutService {
     try {
       final initial = await _channel.invokeMethod<String>('getInitialShortcut');
       if (initial != null && initial.isNotEmpty) {
-        _handleShortcut(initial);
+        await _handleShortcut(initial);
       }
     } catch (_) {}
   }
 
-  static void _handleShortcut(String type) {
-    switch (type) {
-      case 'uninstall_app':
-        Get.toNamed(AppRoutes.uninstallRetention);
-        break;
-      case 'templates':
-        if (Get.isRegistered<HomeController>()) {
-          Get.find<HomeController>().selectedTabIndex.value = 1;
-        }
-        break;
-      case 'reminders':
-        if (Get.isRegistered<HomeController>()) {
-          Get.find<HomeController>().selectedTabIndex.value = 2;
-        }
-        break;
+  static Future<void> _handleShortcut(String type) async {
+    if (_handlingShortcut) return;
+    _handlingShortcut = true;
+    try {
+      // Warm-start shortcuts skip splash, so enforce update gate here too.
+      final canContinue = await ForceUpdateDialog.checkAndPrompt();
+      if (!canContinue) return;
+
+      switch (type) {
+        case 'uninstall_app':
+          if (Get.currentRoute != AppRoutes.uninstallRetention) {
+            Get.toNamed(AppRoutes.uninstallRetention);
+          }
+          break;
+        case 'templates':
+          if (Get.isRegistered<HomeController>()) {
+            Get.find<HomeController>().selectedTabIndex.value = 1;
+          }
+          break;
+        case 'reminders':
+          if (Get.isRegistered<HomeController>()) {
+            Get.find<HomeController>().selectedTabIndex.value = 2;
+          }
+          break;
+      }
+    } finally {
+      _handlingShortcut = false;
     }
   }
 }

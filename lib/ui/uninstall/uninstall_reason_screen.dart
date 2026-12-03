@@ -50,7 +50,10 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
       backgroundColor: AppColors.whiteColor,
       bottomNavigationBar: SafeArea(
         top: false,
-        child: DynamicAdWidget(adLabel: ADLabelKey.uninstallReasonNative),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(5.w, 4.h, 5.w, 8.h),
+          child: DynamicAdWidget(adLabel: ADLabelKey.uninstallReasonNative),
+        ),
       ),
       body: SafeArea(
         child: Column(

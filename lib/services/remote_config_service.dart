@@ -740,6 +740,53 @@ class RemoteConfigService {
     }
   }
 
+  /// Reads update JSON preferring Firebase remote values over in-app defaults.
+  ///
+  /// Important: `setDefaults` always fills `update_config`, so a naive
+  /// `getString` loop would ignore remote `android/ios_update_config`.
+  static Map<String, dynamic>? _readUpdateConfigJson() {
+    final isIos = !kIsWeb && Platform.isIOS;
+    final platformKey = isIos ? keyIosUpdateConfig : keyAndroidUpdateConfig;
+
+    Map<String, dynamic>? remoteJson;
+    Map<String, dynamic>? defaultJson;
+    String? usedKey;
+    var usedRemote = false;
+
+    for (final key in [platformKey, keyUpdateConfig]) {
+      try {
+        final value = _remoteConfig.getValue(key);
+        final jsonString = value.asString().trim();
+        if (jsonString.isEmpty) continue;
+        final decoded = jsonDecode(jsonString);
+        if (decoded is! Map<String, dynamic>) continue;
+
+        if (value.source == ValueSource.valueRemote) {
+          remoteJson = decoded;
+          usedKey = key;
+          usedRemote = true;
+          break;
+        }
+        defaultJson ??= decoded;
+        usedKey ??= key;
+      } catch (parseErr) {
+        if (kDebugMode) {
+          debugPrint(
+            '⚠️ [RemoteConfigService] JSON parse error for $key: $parseErr',
+          );
+        }
+      }
+    }
+
+    if (kDebugMode) {
+      debugPrint(
+        '✅ [RemoteConfigService] Using update key: ${usedKey ?? "none"} '
+        '(source: ${usedRemote ? "remote" : "default"})',
+      );
+    }
+    return remoteJson ?? defaultJson;
+  }
+
   // ── App Update Check ───────────────────────────────────────────────────────
   static Future<AppUpdateInfo> checkAppUpdate() async {
     try {
@@ -748,30 +795,7 @@ class RemoteConfigService {
       final currentVersion = packageInfo.version.trim();
 
       final isIos = !kIsWeb && Platform.isIOS;
-      final platformKey = isIos ? keyIosUpdateConfig : keyAndroidUpdateConfig;
-
-      // Prefer shared `update_config`, then platform-specific fallback.
-      Map<String, dynamic>? rawJson;
-      for (final key in [keyUpdateConfig, platformKey]) {
-        final jsonString = _remoteConfig.getString(key).trim();
-        if (jsonString.isEmpty) continue;
-        try {
-          final decoded = jsonDecode(jsonString);
-          if (decoded is Map<String, dynamic>) {
-            rawJson = decoded;
-            if (kDebugMode) {
-              debugPrint('✅ [RemoteConfigService] Using update key: $key');
-            }
-            break;
-          }
-        } catch (parseErr) {
-          if (kDebugMode) {
-            debugPrint(
-              '⚠️ [RemoteConfigService] JSON parse error for $key: $parseErr',
-            );
-          }
-        }
-      }
+      final rawJson = _readUpdateConfigJson();
 
       final config = rawJson != null
           ? AppUpdateConfig.fromJson(rawJson)
@@ -798,6 +822,12 @@ class RemoteConfigService {
 
       // Force ONLY when Remote Config explicitly sets force_update_required=true.
       if (forceUpdateFlag) {
+        if (kDebugMode) {
+          debugPrint(
+            '🚨 [AppUpdate] FORCE | current=$currentVersion min=$minVersion '
+            'latest=$latestVersion',
+          );
+        }
         return AppUpdateInfo(
           updateType: UpdateType.force,
           currentVersion: currentVersion,
@@ -814,6 +844,13 @@ class RemoteConfigService {
       final cmpLatest = compareVersions(currentVersion, latestVersion);
       final hasNewerLatest = latestVersion.isNotEmpty && cmpLatest < 0;
       if (belowMin || softUpdateFlag || hasNewerLatest) {
+        if (kDebugMode) {
+          debugPrint(
+            '🔔 [AppUpdate] SOFT | current=$currentVersion min=$minVersion '
+            'latest=$latestVersion belowMin=$belowMin softFlag=$softUpdateFlag '
+            'newerLatest=$hasNewerLatest',
+          );
+        }
         return AppUpdateInfo(
           updateType: UpdateType.soft,
           currentVersion: currentVersion,
@@ -826,6 +863,12 @@ class RemoteConfigService {
         );
       }
 
+      if (kDebugMode) {
+        debugPrint(
+          '✅ [AppUpdate] NONE | current=$currentVersion min=$minVersion '
+          'latest=$latestVersion',
+        );
+      }
       return AppUpdateInfo.noUpdate(
         currentVersion: currentVersion,
         minVersion: minVersion,

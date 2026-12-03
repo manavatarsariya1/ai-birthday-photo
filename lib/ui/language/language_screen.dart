@@ -196,10 +196,15 @@ class LanguageScreen extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 3.h),
-                child: DynamicAdWidget(
-                  adLabel: fromSettings
-                      ? ADLabelKey.settingLanguage
-                      : ADLabelKey.languageScreen,
+                child: Obx(
+                  () => DynamicAdWidget(
+                    key: ValueKey(
+                      'lang_ad_${fromSettings}_${controller.adRefreshTick.value}',
+                    ),
+                    adLabel: fromSettings
+                        ? ADLabelKey.settingLanguage
+                        : ADLabelKey.languageScreen,
+                  ),
                 ),
               ),
             ],

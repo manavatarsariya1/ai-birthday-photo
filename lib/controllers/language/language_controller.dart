@@ -15,6 +15,7 @@ class LanguageController extends GetxController {
   static const String _prefSelectedLanguage = 'selected_language_code';
 
   final RxString selectedCode = 'en'.obs;
+  final RxInt adRefreshTick = 0.obs;
 
   static const String _defaultListLanguage =
       'en, hi, es, fr, de, ar, ru, ko, vi, fil';
@@ -150,7 +151,10 @@ class LanguageController extends GetxController {
   }
 
   void selectLanguage(String code) {
-    selectedCode.value = code;
+    if (selectedCode.value != code) {
+      selectedCode.value = code;
+      adRefreshTick.value++;
+    }
     LogEventManager.logEvent('language_select_click', {'language': code});
   }
 

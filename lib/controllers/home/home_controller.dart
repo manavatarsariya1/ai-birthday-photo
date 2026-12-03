@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -26,6 +27,31 @@ import '../../utils/pref_service.dart';
 import '../../ui/reminders/reminder_detail_screen.dart';
 import '../reminders/reminders_controller.dart';
 import '../templates/templates_controller.dart';
+
+/// Pending home destination used when navigating via [Get.offAllNamed].
+/// HomeController is recreated on that navigation, so tab/type must be
+/// applied in [HomeController.onInit] from this intent.
+class HomeLaunchIntent {
+  static int? tabIndex;
+  static int? templateTypeIndex;
+  static bool openAgeCalculator = false;
+
+  static void set({
+    int? tab,
+    int? templateType,
+    bool ageCalculator = false,
+  }) {
+    tabIndex = tab;
+    templateTypeIndex = templateType;
+    openAgeCalculator = ageCalculator;
+  }
+
+  static void clear() {
+    tabIndex = null;
+    templateTypeIndex = null;
+    openAgeCalculator = false;
+  }
+}
 
 class HomeController extends GetxController {
   final RxInt selectedTabIndex = 0.obs;
@@ -143,9 +169,40 @@ class HomeController extends GetxController {
     super.onInit();
     coinsCount.value = PrefService.getInt(PrefService.userCredits);
     LogEventManager.logEvent('home_view');
+    _applyLaunchIntent();
     _fetchHomeSections();
     Future.microtask(ShortcutService.init);
     _checkNotificationPermission();
+  }
+
+  void _applyLaunchIntent() {
+    final tab = HomeLaunchIntent.tabIndex;
+    final type = HomeLaunchIntent.templateTypeIndex;
+    final openAge = HomeLaunchIntent.openAgeCalculator;
+    HomeLaunchIntent.clear();
+
+    if (type != null) {
+      if (Get.isRegistered<TemplatesController>()) {
+        final templates = Get.find<TemplatesController>();
+        if (templates.selectedTypeIndex.value != type) {
+          templates.onTypeChanged(type);
+        }
+      } else {
+        final templates = TemplatesController();
+        templates.selectedTypeIndex.value = type;
+        Get.put(templates);
+      }
+    }
+
+    if (tab != null) {
+      selectedTabIndex.value = tab;
+    }
+
+    if (openAge) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.toNamed(AppRoutes.ageCalculator);
+      });
+    }
   }
 
   Future<void> _checkNotificationPermission() async {

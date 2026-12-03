@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../constant/app_constant.dart';
 import '../data/models/app_update_model.dart';
 import '../services/log_event_manager.dart';
+import '../services/remote_config_service.dart';
 import '../theme/app_colors.dart';
 
 /// Birthday-theme update dialog — visual match of the HTML envelope + rocket SVG.
@@ -18,9 +20,46 @@ class ForceUpdateDialog extends StatefulWidget {
   final AppUpdateInfo info;
 
   static bool _isShowing = false;
+  static bool _softPromptedThisSession = false;
+
+  /// Shared gate for splash, shortcuts, and deep entry points.
+  /// Returns `false` when a force-update blocks further navigation.
+  static Future<bool> checkAndPrompt({bool forceOnly = false}) async {
+    final info = await RemoteConfigService.checkAppUpdate();
+    if (!info.hasUpdate) return true;
+    if (forceOnly && !info.isForceUpdate) return true;
+    // Soft once per cold start; force always prompts.
+    if (info.isSoftUpdate && _softPromptedThisSession) return true;
+    if (kDebugMode) {
+      debugPrint(
+        '📣 [ForceUpdateDialog] checkAndPrompt '
+        'type=${info.updateType.name} forceOnly=$forceOnly '
+        'overlay=${Get.overlayContext != null}',
+      );
+    }
+    await show(info: info);
+    if (info.isSoftUpdate) _softPromptedThisSession = true;
+    return !info.isForceUpdate;
+  }
+
+  static Future<void> _waitForOverlay({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    final started = DateTime.now();
+    while (Get.overlayContext == null) {
+      if (DateTime.now().difference(started) >= timeout) break;
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
+  }
 
   static Future<void> show({required AppUpdateInfo info}) async {
-    if (_isShowing) return;
+    if (_isShowing) {
+      if (kDebugMode) {
+        debugPrint('⚠️ [ForceUpdateDialog] show skipped — already showing');
+      }
+      return;
+    }
     _isShowing = true;
     final isForce = info.isForceUpdate;
     if (isForce) {
@@ -35,6 +74,15 @@ class ForceUpdateDialog extends StatefulWidget {
       );
     }
     try {
+      await _waitForOverlay();
+      if (Get.overlayContext == null) {
+        if (kDebugMode) {
+          debugPrint(
+            '❌ [ForceUpdateDialog] No overlay context — dialog not shown',
+          );
+        }
+        return;
+      }
       await Get.generalDialog<void>(
         barrierDismissible: !isForce,
         barrierLabel: 'ForceUpdateDialog',
@@ -50,6 +98,10 @@ class ForceUpdateDialog extends StatefulWidget {
           );
         },
       );
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('❌ [ForceUpdateDialog] show failed: $e\n$st');
+      }
     } finally {
       _isShowing = false;
     }
