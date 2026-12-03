@@ -34,7 +34,8 @@ class RemoteConfigService {
   static int _appBuildNumber = 1;
 
   // ── Remote Config Keys ─────────────────────────────────────────────────────
-  // App Update
+  // App Update — primary key (shared). Platform keys kept as fallback.
+  static const String keyUpdateConfig = 'update_config';
   static const String keyAndroidUpdateConfig = 'android_update_config';
   static const String keyIosUpdateConfig = 'ios_update_config';
 
@@ -285,12 +286,16 @@ class RemoteConfigService {
 
   // In-app default configs
   static final Map<String, dynamic> _defaults = {
+    keyUpdateConfig: jsonEncode({
+      'force_update_required': false,
+      'min_app_version': '1.0.0',
+    }),
     keyAndroidUpdateConfig: jsonEncode({
       'min_version': '1.0.0',
       'latest_version': '1.0.0',
       'is_force_update': false,
       'is_soft_update': false,
-      'update_url': AppConstant.playStoreUrl,
+      'update_url': appShareLink,
       'title': '',
       'message': '',
     }),
@@ -743,41 +748,56 @@ class RemoteConfigService {
       final currentVersion = packageInfo.version.trim();
 
       final isIos = !kIsWeb && Platform.isIOS;
-      final configKey = isIos ? keyIosUpdateConfig : keyAndroidUpdateConfig;
+      final platformKey = isIos ? keyIosUpdateConfig : keyAndroidUpdateConfig;
 
-      final jsonString = _remoteConfig.getString(configKey).trim();
-      AppUpdateConfig config = const AppUpdateConfig();
-
-      if (jsonString.isNotEmpty) {
+      // Prefer shared `update_config`, then platform-specific fallback.
+      Map<String, dynamic>? rawJson;
+      for (final key in [keyUpdateConfig, platformKey]) {
+        final jsonString = _remoteConfig.getString(key).trim();
+        if (jsonString.isEmpty) continue;
         try {
           final decoded = jsonDecode(jsonString);
           if (decoded is Map<String, dynamic>) {
-            config = AppUpdateConfig.fromJson(decoded);
+            rawJson = decoded;
+            if (kDebugMode) {
+              debugPrint('✅ [RemoteConfigService] Using update key: $key');
+            }
+            break;
           }
         } catch (parseErr) {
           if (kDebugMode) {
             debugPrint(
-              '⚠️ [RemoteConfigService] JSON parse error for $configKey: $parseErr',
+              '⚠️ [RemoteConfigService] JSON parse error for $key: $parseErr',
             );
           }
         }
       }
 
+      final config = rawJson != null
+          ? AppUpdateConfig.fromJson(rawJson)
+          : const AppUpdateConfig();
+      final whatsNew = AppUpdateConfig.whatsNewFromJson(rawJson);
+
       final minVersion = config.minVersion.trim();
-      final latestVersion = config.latestVersion.trim();
+      final latestVersion = config.latestVersion.trim().isNotEmpty
+          ? config.latestVersion.trim()
+          : minVersion;
       final forceUpdateFlag = config.isForceUpdate;
       final softUpdateFlag = config.isSoftUpdate;
 
       final updateUrl = config.updateUrl.trim();
       final resolvedUrl = updateUrl.isNotEmpty
           ? updateUrl
-          : (isIos ? AppConstant.appStoreUrl : AppConstant.playStoreUrl);
+          : (isIos ? AppConstant.appStoreUrl : appShareLink);
 
       final customTitle = config.title.trim();
       final customMessage = config.message.trim();
 
       final cmpMin = compareVersions(currentVersion, minVersion);
-      if (forceUpdateFlag || (minVersion.isNotEmpty && cmpMin < 0)) {
+      final belowMin = minVersion.isNotEmpty && cmpMin < 0;
+
+      // Force ONLY when Remote Config explicitly sets force_update_required=true.
+      if (forceUpdateFlag) {
         return AppUpdateInfo(
           updateType: UpdateType.force,
           currentVersion: currentVersion,
@@ -786,11 +806,14 @@ class RemoteConfigService {
           updateUrl: resolvedUrl,
           customTitle: customTitle.isNotEmpty ? customTitle : null,
           customMessage: customMessage.isNotEmpty ? customMessage : null,
+          whatsNew: whatsNew,
         );
       }
 
+      // Soft (Later allowed): below min version, or soft flag / newer latest.
       final cmpLatest = compareVersions(currentVersion, latestVersion);
-      if (softUpdateFlag || (latestVersion.isNotEmpty && cmpLatest < 0)) {
+      final hasNewerLatest = latestVersion.isNotEmpty && cmpLatest < 0;
+      if (belowMin || softUpdateFlag || hasNewerLatest) {
         return AppUpdateInfo(
           updateType: UpdateType.soft,
           currentVersion: currentVersion,
@@ -799,6 +822,7 @@ class RemoteConfigService {
           updateUrl: resolvedUrl,
           customTitle: customTitle.isNotEmpty ? customTitle : null,
           customMessage: customMessage.isNotEmpty ? customMessage : null,
+          whatsNew: whatsNew,
         );
       }
 

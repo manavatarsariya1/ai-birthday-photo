@@ -24,15 +24,40 @@ class AppUpdateConfig {
   });
 
   factory AppUpdateConfig.fromJson(Map<String, dynamic> json) {
+    // Supports both schemas:
+    //   update_config → { force_update_required, min_app_version }
+    //   android/ios_update_config → { is_force_update, min_version, ... }
+    final minVersion = json['min_app_version']?.toString() ??
+        json['min_version']?.toString() ??
+        '1.0.0';
+    final latestVersion = json['latest_version']?.toString() ??
+        json['latest_app_version']?.toString() ??
+        minVersion;
+    final force = json['force_update_required'] == true ||
+        json['is_force_update'] == true;
+    final soft = json['is_soft_update'] == true ||
+        json['soft_update_required'] == true;
+
     return AppUpdateConfig(
-      minVersion: json['min_version']?.toString() ?? '1.0.0',
-      latestVersion: json['latest_version']?.toString() ?? '1.0.0',
-      isForceUpdate: json['is_force_update'] as bool? ?? false,
-      isSoftUpdate: json['is_soft_update'] as bool? ?? false,
+      minVersion: minVersion,
+      latestVersion: latestVersion,
+      isForceUpdate: force,
+      isSoftUpdate: soft,
       updateUrl: json['update_url']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       message: json['message']?.toString() ?? '',
     );
+  }
+
+  /// Optional changelog lines from Remote Config (`whats_new` / `whatsNew`).
+  static List<String> whatsNewFromJson(Map<String, dynamic>? json) {
+    if (json == null) return const [];
+    final raw = json['whats_new'] ?? json['whatsNew'];
+    if (raw is! List) return const [];
+    return raw
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
   }
 
   Map<String, dynamic> toJson() => {
@@ -54,6 +79,7 @@ class AppUpdateInfo {
   final String updateUrl;
   final String? customTitle;
   final String? customMessage;
+  final List<String> whatsNew;
 
   const AppUpdateInfo({
     required this.updateType,
@@ -63,11 +89,19 @@ class AppUpdateInfo {
     required this.updateUrl,
     this.customTitle,
     this.customMessage,
+    this.whatsNew = const [],
   });
 
   bool get isForceUpdate => updateType == UpdateType.force;
   bool get isSoftUpdate => updateType == UpdateType.soft;
   bool get hasUpdate => updateType != UpdateType.none;
+
+  /// Badge / highlight version shown in the force-update dialog.
+  String get displayVersion {
+    final v = latestVersion.trim().isNotEmpty ? latestVersion : minVersion;
+    if (v.isEmpty) return '1.0.0';
+    return v.startsWith('v') || v.startsWith('V') ? v.substring(1) : v;
+  }
 
   factory AppUpdateInfo.noUpdate({
     String currentVersion = '1.0.0',

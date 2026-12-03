@@ -16,6 +16,7 @@ import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/shortcut_service.dart';
+import '../../utils/force_update_dialog.dart';
 import '../../utils/pref_service.dart';
 import '../home/home_controller.dart';
 
@@ -33,6 +34,21 @@ class SplashController extends GetxController {
     progress.value = 0.2;
     await RemoteConfigService.init();
     await RemoteConfigService.fetchLatestConfig();
+    progress.value = 0.4;
+
+    // Remote Config `update_config`:
+    // force_update_required=true  → block until store update
+    // false + newer min version   → same dialog with Later, then continue
+    final updateInfo = await RemoteConfigService.checkAppUpdate();
+    if (updateInfo.isForceUpdate) {
+      progress.value = 1.0;
+      await ForceUpdateDialog.show(info: updateInfo);
+      return;
+    }
+    if (updateInfo.isSoftUpdate) {
+      await ForceUpdateDialog.show(info: updateInfo);
+    }
+
     progress.value = 0.6;
     await _performGuestLogin();
     progress.value = 1.0;

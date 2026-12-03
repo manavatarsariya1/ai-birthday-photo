@@ -136,6 +136,7 @@ class LanguageController extends GetxController {
     if (isFirstTimeFlow) {
       selectedCode.value = autoSelectDefault ? defaultLanguageCode : '';
     } else {
+      selectedCode.value = Get.locale?.languageCode ?? 'en';
       _loadSavedLanguage();
     }
   }
