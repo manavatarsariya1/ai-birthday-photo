@@ -147,6 +147,7 @@ class OfferDialogConfig {
   }
 
   /// Replaces `{price}`, `{intro_price}`, `{trial_text}` tokens.
+  /// Prices must come from RevenueCat — no RC JSON price fallback.
   String applyTokens(
     String raw, {
     String? price,
@@ -154,8 +155,8 @@ class OfferDialogConfig {
     String? trialText,
   }) {
     return raw
-        .replaceAll('{price}', price ?? originalPriceText)
-        .replaceAll('{intro_price}', introPrice ?? discountPriceText)
+        .replaceAll('{price}', price ?? '')
+        .replaceAll('{intro_price}', introPrice ?? '')
         .replaceAll('{trial_text}', trialText ?? 'Free Trial');
   }
 

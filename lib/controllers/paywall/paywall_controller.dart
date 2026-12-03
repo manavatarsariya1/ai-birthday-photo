@@ -308,12 +308,11 @@ class PaywallController extends GetxController {
                     SizedBox(height: 16.h),
                     ...sheetPlans.map((plan) {
                       final isSelected = sheetSelected == plan.planId;
-                      final price = plan.displayPrice.isNotEmpty
-                          ? plan.displayPrice
-                          : (config.value
-                                  .planById(plan.planId)
-                                  ?.displayPrice ??
-                              '');
+                      // Prices only from RevenueCat — never RC display_price.
+                      final price = PaywallOfferText.planPrice(
+                        plan,
+                        offerFor(plan.planId),
+                      );
                       final hasBadge = plan.showBadge &&
                           plan.badgeText.trim().isNotEmpty;
                       return Padding(

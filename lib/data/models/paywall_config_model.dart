@@ -55,10 +55,11 @@ class PaywallPlanConfig {
   }
 
   PaywallPlanModel toUiPlan({String fallbackPrice = ''}) {
+    // Price must come from RevenueCat via PaywallOfferText — keep empty here.
     return PaywallPlanModel(
       id: planId,
       title: planTitle,
-      price: displayPrice.isNotEmpty ? displayPrice : fallbackPrice,
+      price: '',
       period: pricingSubtext,
       credits: planSubtitle,
       discountBadge: showBadge && badgeText.trim().isNotEmpty ? badgeText : null,
@@ -366,19 +367,8 @@ class PaywallConfig {
     });
   }
 
-  static const Map<String, String> _fallbackPrices = {
-    'yearly': '\$29.99',
-    'monthly': '\$9.99',
-    'weekly': '\$4.99',
-  };
-
   List<PaywallPlanModel> toUiPlans() {
-    return orderedPlans
-        .map(
-          (p) => p.toUiPlan(
-            fallbackPrice: _fallbackPrices[p.planId] ?? '',
-          ),
-        )
-        .toList();
+    // Prices are filled by PaywallController from RevenueCat only.
+    return orderedPlans.map((p) => p.toUiPlan()).toList();
   }
 }

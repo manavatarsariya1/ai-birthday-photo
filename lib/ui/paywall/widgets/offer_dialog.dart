@@ -605,7 +605,6 @@ class _OfferDialogState extends State<OfferDialog>
                                 title: PaywallOfferText.applyTokens(
                                   _config.termsSubtext,
                                   offer: _offer,
-                                  fallbackPrice: _config.originalPriceText,
                                 ),
                                 fontSize: 11 * s / 1.sp,
                                 fontWeight: FontWeight.w400,

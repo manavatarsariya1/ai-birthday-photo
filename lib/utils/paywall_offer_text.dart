@@ -3,17 +3,17 @@ import '../data/models/paywall_config_model.dart';
 import '../data/models/subscription_offer_info.dart';
 
 /// Resolves paywall / offer copy from Remote Config using store offer state.
+///
+/// Prices always come from RevenueCat only — never from RC JSON fallbacks.
+/// If RevenueCat has no product yet, price fields stay empty.
 class PaywallOfferText {
   PaywallOfferText._();
 
   static String applyTokens(
     String raw, {
     required SubscriptionOfferInfo offer,
-    String fallbackPrice = '',
   }) {
-    final price = offer.price.trim().isNotEmpty
-        ? offer.price.trim()
-        : fallbackPrice.trim();
+    final price = offer.price.trim();
     final intro = offer.introPrice.trim().isNotEmpty
         ? offer.introPrice.trim()
         : price;
@@ -38,16 +38,12 @@ class PaywallOfferText {
       return applyTokens(plan.trialPlanSubtitle, offer: offer);
     }
     if (offer.hasIntro && plan.introPlanSubtitle.trim().isNotEmpty) {
-      return applyTokens(
-        plan.introPlanSubtitle,
-        offer: offer,
-        fallbackPrice: plan.displayPrice,
-      );
+      return applyTokens(plan.introPlanSubtitle, offer: offer);
     }
     return plan.planSubtitle;
   }
 
-  /// Visible price on plan card.
+  /// Visible price on plan card — RevenueCat only.
   static String planPrice(
     PaywallPlanConfig plan,
     SubscriptionOfferInfo offer,
@@ -55,8 +51,7 @@ class PaywallOfferText {
     if (offer.hasIntro && offer.introPrice.trim().isNotEmpty) {
       return offer.introPrice.trim();
     }
-    if (offer.price.trim().isNotEmpty) return offer.price.trim();
-    return plan.displayPrice;
+    return offer.price.trim();
   }
 
   /// Period / pricing subtext next to price.
@@ -64,11 +59,7 @@ class PaywallOfferText {
     PaywallPlanConfig plan,
     SubscriptionOfferInfo offer,
   ) {
-    return applyTokens(
-      plan.pricingSubtext,
-      offer: offer,
-      fallbackPrice: plan.displayPrice,
-    );
+    return applyTokens(plan.pricingSubtext, offer: offer);
   }
 
   static String planCta(
@@ -82,17 +73,9 @@ class PaywallOfferText {
       return applyTokens(plan.trialCtaButtonText, offer: offer);
     }
     if (offer.hasIntro && plan.introCtaButtonText.trim().isNotEmpty) {
-      return applyTokens(
-        plan.introCtaButtonText,
-        offer: offer,
-        fallbackPrice: plan.displayPrice,
-      );
+      return applyTokens(plan.introCtaButtonText, offer: offer);
     }
-    return applyTokens(
-      fallback,
-      offer: offer,
-      fallbackPrice: plan.displayPrice,
-    );
+    return applyTokens(fallback, offer: offer);
   }
 
   static String planFooter(
@@ -103,11 +86,7 @@ class PaywallOfferText {
     final raw = plan.footerText.trim().isNotEmpty
         ? plan.footerText
         : screenFooter;
-    return applyTokens(
-      raw,
-      offer: offer,
-      fallbackPrice: plan.displayPrice,
-    );
+    return applyTokens(raw, offer: offer);
   }
 
   // ── Offer dialog ───────────────────────────────────────────
@@ -153,6 +132,7 @@ class PaywallOfferText {
     return applyTokens(config.priceSubtext, offer: offer);
   }
 
+  /// Discount / intro / trial price — RevenueCat only (never RC JSON).
   static String offerDiscountPrice(
     OfferDialogConfig config,
     SubscriptionOfferInfo offer,
@@ -160,17 +140,17 @@ class PaywallOfferText {
     if (offer.hasIntro && offer.introPrice.trim().isNotEmpty) {
       return offer.introPrice.trim();
     }
-    if (offer.price.trim().isNotEmpty && config.discountPriceText.trim().isEmpty) {
-      return offer.price.trim();
+    if (offer.hasTrial && offer.introPrice.trim().isNotEmpty) {
+      return offer.introPrice.trim();
     }
-    return config.discountPriceText;
+    return offer.price.trim();
   }
 
+  /// Old / strikethrough price — from Remote Config only.
   static String offerOriginalPrice(
     OfferDialogConfig config,
     SubscriptionOfferInfo offer,
   ) {
-    if (offer.price.trim().isNotEmpty) return offer.price.trim();
-    return config.originalPriceText;
+    return config.originalPriceText.trim();
   }
 }
