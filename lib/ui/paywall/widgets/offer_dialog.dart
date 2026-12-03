@@ -384,6 +384,7 @@ class _OfferDialogState extends State<OfferDialog>
                                       fontWeight: FontWeight.w600,
                                       textColor: const Color(0xFF111111),
                                     ),
+                                    SizedBox(width: 4 * s),
                                     CommonText.text(
                                       title: _formattedTime,
                                       fontSize: 14 * s / 1.sp,
