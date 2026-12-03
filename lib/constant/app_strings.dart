@@ -154,4 +154,8 @@ class AppStrings {
   static String get generateCaption => 'generateCaption'.tr;
   static String get forMoreUniqueCaption => 'forMoreUniqueCaption'.tr;
   static String get noSavedCaptions => 'noSavedCaptions'.tr;
+
+  // ── Watermark ─────────────────────────────────────────────
+  static String get removeWatermark => 'removeWatermark'.tr;
+  static String get removeWatermarkDesc => 'removeWatermarkDesc'.tr;
 }

@@ -32,20 +32,24 @@ class PaywallFlowService {
     );
   }
 
-  /// Returning user cold start (splash → home), once per process.
-  static Future<void> openOnReopenIfNeeded() async {
-    if (_reopenShownThisSession) return;
-    if (ADService.isSubscribed()) return;
+  /// Returning-user cold start reopen paywall (RC `reopen_flow`).
+  /// Returns true when paywall was opened (caller should not navigate to home).
+  static Future<bool> openOnReopenIfNeeded({
+    bool replaceStack = true,
+  }) async {
+    if (_reopenShownThisSession) return false;
+    if (ADService.isSubscribed()) return false;
 
     final ctx = _flow.reopen;
-    if (!ctx.enabled) return;
+    if (!ctx.enabled) return false;
 
     _reopenShownThisSession = true;
     await _open(
       source: PaywallFlowSource.reopen,
       flow: ctx,
-      replaceStack: false,
+      replaceStack: replaceStack,
     );
+    return true;
   }
 
   /// In-app entry (coins, premium, unlock CTAs, etc.).

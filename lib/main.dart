@@ -19,6 +19,7 @@ import 'routes/app_pages.dart';
 import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
 import 'theme/app_theme.dart';
+import 'utils/app_route_observer.dart';
 import 'utils/pref_service.dart';
 
 Future<void> main() async {
@@ -156,6 +157,7 @@ class MyApp extends StatelessWidget {
               initialRoute: AppPages.initial,
               getPages: AppPages.pages,
               navigatorObservers: [
+                AppRouteObserver.instance,
                 if (LogEventManager.observer != null) LogEventManager.observer!,
               ],
               // App-wide safe area: notch / status bar / home indicator /

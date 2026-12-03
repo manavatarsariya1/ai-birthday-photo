@@ -12,6 +12,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
 import '../templates/widgets/template_sheets.dart';
+import '../templates/widgets/template_tag_badge.dart';
 
 class AnniversaryScreen extends StatefulWidget {
   const AnniversaryScreen({super.key});
@@ -255,6 +256,8 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                       final imageUrl = items.isNotEmpty
                           ? items[index].image
                           : '';
+                      final tag =
+                          items.isNotEmpty ? items[index].tagText : '';
                       return GestureDetector(
                         onTap: () {
                           if (items.isNotEmpty && index < items.length) {
@@ -267,42 +270,48 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16.r),
-                          child: imageUrl.startsWith('http')
-                              ? CachedNetworkImage(
-                                  key: ValueKey(imageUrl),
-                                  imageUrl: imageUrl,
-                                  fit: BoxFit.cover,
-                                  memCacheWidth: 500,
-                                  fadeInDuration: Duration.zero,
-                                  fadeOutDuration: Duration.zero,
-                                  placeholder: (_, _) => Shimmer.fromColors(
-                                    baseColor: const Color(0xFFE6E6EC),
-                                    highlightColor: const Color(0xFFF7F7FA),
-                                    child: Container(
-                                      color: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  errorWidget: (_, _, _) => Container(
-                                    color: AppColors.reminderCardBg,
-                                    child: Icon(
-                                      Icons.image_outlined,
-                                      size: 28.r,
-                                      color: AppColors.blackColor.withValues(
-                                        alpha: 0.2,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              imageUrl.startsWith('http')
+                                  ? CachedNetworkImage(
+                                      key: ValueKey(imageUrl),
+                                      imageUrl: imageUrl,
+                                      fit: BoxFit.cover,
+                                      memCacheWidth: 500,
+                                      fadeInDuration: Duration.zero,
+                                      fadeOutDuration: Duration.zero,
+                                      placeholder: (_, _) =>
+                                          Shimmer.fromColors(
+                                        baseColor: const Color(0xFFE6E6EC),
+                                        highlightColor:
+                                            const Color(0xFFF7F7FA),
+                                        child: Container(
+                                          color: AppColors.whiteColor,
+                                        ),
+                                      ),
+                                      errorWidget: (_, _, _) => Container(
+                                        color: AppColors.reminderCardBg,
+                                        child: Icon(
+                                          Icons.image_outlined,
+                                          size: 28.r,
+                                          color: AppColors.blackColor
+                                              .withValues(alpha: 0.2),
+                                        ),
+                                      ),
+                                    )
+                                  : Container(
+                                      color: AppColors.reminderCardBg,
+                                      child: Icon(
+                                        Icons.image_outlined,
+                                        size: 28.r,
+                                        color: AppColors.blackColor
+                                            .withValues(alpha: 0.2),
                                       ),
                                     ),
-                                  ),
-                                )
-                              : Container(
-                                  color: AppColors.reminderCardBg,
-                                  child: Icon(
-                                    Icons.image_outlined,
-                                    size: 28.r,
-                                    color: AppColors.blackColor.withValues(
-                                      alpha: 0.2,
-                                    ),
-                                  ),
-                                ),
+                              TemplateTagBadge(tag: tag),
+                            ],
+                          ),
                         ),
                       );
                     },

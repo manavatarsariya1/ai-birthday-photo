@@ -17,11 +17,11 @@ import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../controllers/home/home_controller.dart';
+import '../../controllers/settings/settings_controller.dart';
 import '../../controllers/templates/templates_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../routes/app_routes.dart';
-import '../../services/paywall_flow_service.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -29,8 +29,9 @@ import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_text.dart';
-import '../../utils/common_unlock_dialog.dart';
+import '../../services/rate_us_service.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/watermark_remove_helper.dart';
 import '../generation/generation_screen.dart';
 import 'report_problem_screen.dart';
 import 'result_preview_screen.dart';
@@ -107,16 +108,32 @@ class _ResultScreenState extends State<ResultScreen>
     if (_reaction != null) return;
     setState(() => _reaction = reaction);
     LogEventManager.logEvent('result_${reaction}_click');
+
     final jobId = widget.jobId ?? '';
-    if (jobId.isEmpty) return;
-    final response = await ApiService.post(
-      url: '${baseUrl}generations/job/$jobId/reaction',
-      body: {'reaction': reaction},
-    );
-    if (response != null &&
-        (response.statusCode == 200 || response.statusCode == 201)) {
-      AppToast.showSuccess('Reaction saved');
+    if (jobId.isNotEmpty) {
+      final response = await ApiService.post(
+        url: '${baseUrl}generations/job/$jobId/reaction',
+        body: {'reaction': reaction},
+      );
+      if (response != null &&
+          (response.statusCode == 200 || response.statusCode == 201)) {
+        AppToast.showSuccess('Reaction saved');
+      }
     }
+
+    if (!mounted) return;
+    if (reaction == 'like') {
+      await RateUsService.maybeShowForLike();
+    } else if (reaction == 'dislike') {
+      _openFeedbackFromResult();
+    }
+  }
+
+  void _openFeedbackFromResult() {
+    final controller = Get.isRegistered<SettingsController>()
+        ? Get.find<SettingsController>()
+        : Get.put(SettingsController());
+    controller.openFeedback(fromResult: true);
   }
 
   @override
@@ -187,6 +204,8 @@ class _ResultScreenState extends State<ResultScreen>
             ? 'Video'
             : (widget.isCard ? 'Card' : 'Photo');
         AppToast.showSuccess('$label saved to Gallery & Creations!');
+        await RateUsService.maybeShowForSave();
+        if (!mounted) return;
         final tabIndex = mediaType == 'video'
             ? 1
             : (mediaType == 'card' ? 2 : 0);
@@ -441,22 +460,14 @@ class _ResultScreenState extends State<ResultScreen>
                                               resultUrl: widget.resultUrl,
                                               showWatermark: _showWatermark,
                                               onRemoveWatermark: () {
-                                                CommonUnlockDialog.show(
-                                                  title: 'Remove Watermark',
-                                                  subtitle:
-                                                      'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
-                                                  buttonTitle:
-                                                      'Remove Watermark (Ad)',
-                                                  onPrimaryTap: () {
+                                                WatermarkRemoveHelper.handleTap(
+                                                  onRemoved: () {
                                                     setState(
                                                       () => _showWatermark =
                                                           false,
                                                     );
                                                     Get.back();
                                                   },
-                                                  onUpgradeTap: () =>
-                                                      PaywallFlowService
-                                                          .openInApp(),
                                                 );
                                               },
                                             ),
@@ -534,18 +545,12 @@ class _ResultScreenState extends State<ResultScreen>
                                     child: GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () {
-                                        CommonUnlockDialog.show(
-                                          title: 'Remove Watermark',
-                                          subtitle:
-                                              'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
-                                          buttonTitle: 'Remove Watermark (Ad)',
-                                          onPrimaryTap: () {
+                                        WatermarkRemoveHelper.handleTap(
+                                          onRemoved: () {
                                             setState(
                                               () => _showWatermark = false,
                                             );
                                           },
-                                          onUpgradeTap: () =>
-                                              PaywallFlowService.openInApp(),
                                         );
                                       },
                                       child: Padding(
@@ -735,6 +740,9 @@ class _ResultScreenState extends State<ResultScreen>
                                     url: widget.resultUrl ?? '',
                                     isVideo: widget.isVideo,
                                     fallbackText: appShareMessage,
+                                    processBytes: _showWatermark
+                                        ? CreationController.burnWatermark
+                                        : null,
                                   );
                                 },
                               ),

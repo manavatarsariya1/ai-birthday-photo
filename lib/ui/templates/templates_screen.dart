@@ -11,6 +11,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
+import 'widgets/template_tag_badge.dart';
 
 class TemplatesScreen extends StatelessWidget {
   const TemplatesScreen({super.key});
@@ -406,6 +407,8 @@ class TemplatesScreen extends StatelessWidget {
                         pathLower.endsWith('.mkv') ||
                         pathLower.endsWith('.avi');
 
+                    final tag =
+                        items.isNotEmpty ? items[index].tagText : '';
                     return GestureDetector(
                       onTap: () => controller.onTemplateTap(index),
                       child: ClipRRect(
@@ -451,6 +454,7 @@ class TemplatesScreen extends StatelessWidget {
                                           .withValues(alpha: 0.2),
                                     ),
                                   ),
+                            TemplateTagBadge(tag: tag),
                           ],
                         ),
                       ),

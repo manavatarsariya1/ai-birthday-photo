@@ -72,6 +72,8 @@ class TemplateItemModel {
   final int imageCount;
   final List<String> imageGenders;
   final bool singleFace;
+  /// Nullable for hot-reload / older cached instances safety.
+  final String? tag;
 
   const TemplateItemModel({
     required this.id,
@@ -82,9 +84,13 @@ class TemplateItemModel {
     this.imageCount = 1,
     this.imageGenders = const ['any'],
     this.singleFace = true,
+    this.tag,
   });
 
+  String get tagText => tag?.trim() ?? '';
+
   factory TemplateItemModel.fromJson(Map<String, dynamic> json) {
+    final rawTag = json['tag'];
     return TemplateItemModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
@@ -98,6 +104,7 @@ class TemplateItemModel {
               .toList()
           : const ['any'],
       singleFace: json['singleFace'] != false,
+      tag: rawTag == null ? '' : rawTag.toString().trim(),
     );
   }
 }

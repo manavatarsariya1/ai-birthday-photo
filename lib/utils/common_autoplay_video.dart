@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:video_player/video_player.dart';
 
+import 'app_route_observer.dart';
 import 'config_packages.dart';
 import 'video_cache_manager.dart';
 import 'video_frame_cache.dart';
@@ -10,6 +11,9 @@ import 'video_frame_cache.dart';
 /// Reusable muted, looping, auto-playing video widget.
 /// Plays from disk cache when available so category revisits stay fast.
 /// Shows a cached last frame (not shimmer) while re-initializing on revisit.
+///
+/// Also pauses when another route covers this one (e.g. Home → Paywall) and
+/// resumes when that route is popped — same idea as [TickerMode] offstage.
 class CommonAutoPlayVideo extends StatefulWidget {
   final String videoUrl;
   final bool enableTapToToggle;
@@ -24,7 +28,8 @@ class CommonAutoPlayVideo extends StatefulWidget {
   State<CommonAutoPlayVideo> createState() => _CommonAutoPlayVideoState();
 }
 
-class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
+class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo>
+    with RouteAware {
   final GlobalKey _repaintKey = GlobalKey();
   VideoPlayerController? _controller;
   bool _hasError = false;
@@ -32,6 +37,8 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
   Uint8List? _placeholderFrame;
   Timer? _frameCaptureTimer;
   bool _capturingFrame = false;
+  ModalRoute<void>? _subscribedRoute;
+  bool _routeVisible = true;
 
   @override
   void initState() {
@@ -43,15 +50,47 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<void> && !identical(route, _subscribedRoute)) {
+      if (_subscribedRoute != null) {
+        AppRouteObserver.instance.unsubscribe(this);
+      }
+      AppRouteObserver.instance.subscribe(this, route);
+      _subscribedRoute = route;
+      _routeVisible = route.isCurrent;
+    }
+    _syncPlayback();
+  }
+
+  @override
+  void didPushNext() {
+    _routeVisible = false;
+    _syncPlayback();
+  }
+
+  @override
+  void didPopNext() {
+    _routeVisible = true;
+    _syncPlayback();
+  }
+
+  void _syncPlayback() {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
-    if (TickerMode.valuesOf(context).enabled) {
-      controller.play();
+    if (!mounted) return;
+
+    final shouldPlay =
+        _routeVisible && TickerMode.valuesOf(context).enabled;
+    if (shouldPlay) {
+      if (!controller.value.isPlaying) {
+        controller.play();
+      }
       _startFrameCaptureTimer();
     } else {
-      controller.pause();
+      if (controller.value.isPlaying) {
+        controller.pause();
+      }
       _stopFrameCaptureTimer();
-      // Category going offstage — refresh last frame before players die.
       unawaited(_captureCurrentFrame());
     }
   }
@@ -156,11 +195,8 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
         await controller.dispose();
         return;
       }
-      if (TickerMode.valuesOf(context).enabled) {
-        await controller.play();
-        _startFrameCaptureTimer();
-      }
       if (mounted && token == _initToken) {
+        _syncPlayback();
         setState(() {});
         // Cache first painted frame shortly after play starts.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -199,6 +235,10 @@ class _CommonAutoPlayVideoState extends State<CommonAutoPlayVideo> {
 
   @override
   void dispose() {
+    if (_subscribedRoute != null) {
+      AppRouteObserver.instance.unsubscribe(this);
+      _subscribedRoute = null;
+    }
     _stopFrameCaptureTimer();
     // Persist whatever frame we already hold (last successful capture).
     final frame = _placeholderFrame;

@@ -12,10 +12,12 @@ import '../data/models/app_update_model.dart';
 import '../data/models/default_offer_dialog_config.dart';
 import '../data/models/default_paywall_config.dart';
 import '../data/models/default_paywall_flow.dart';
+import '../data/models/default_rate_us_config.dart';
 import '../data/models/firebase_ad_config_model.dart';
 import '../data/models/offer_dialog_config_model.dart';
 import '../data/models/paywall_config_model.dart';
 import '../data/models/paywall_flow_model.dart';
+import '../data/models/rate_us_config_model.dart';
 import '../utils/pref_service.dart';
 import 'ad_service/ad_label_key.dart';
 import 'ad_service/ad_services.dart';
@@ -81,6 +83,9 @@ class RemoteConfigService {
   static const String keyTestAds = 'test_ads';
   static const String keyRepeatableLifetimeRevenueValues =
       'repeatable_lifetime_revenue_values';
+
+  /// Rate Us prompt rules (root RC key).
+  static const String keyRateUsConfig = 'rate_us_config';
 
   // ── Default In-App Ads Fallbacks (100% Test Ad Unit IDs) ───────────────────
   static const String defaultFirebaseAdConfigJson =
@@ -201,6 +206,14 @@ class RemoteConfigService {
       "ads_type": "interstitial",
       "enable_ads_first_time": true,
       "enable_ads_returning": true
+    },
+    "remove_watermark": {
+      "adsName": "remove_watermark",
+      "adsType": "rewarded",
+      "secondaryAdsType": "banner",
+      "enable_ads_first_time": true,
+      "enable_ads_returning": true,
+      "show_unlock_dialog": true
     }
   }
 }
@@ -306,6 +319,14 @@ class RemoteConfigService {
       "ads_type": "interstitial",
       "enable_ads_first_time": false,
       "enable_ads_returning": false
+    },
+    "remove_watermark": {
+      "adsName": "remove_watermark",
+      "adsType": "rewarded",
+      "secondaryAdsType": "banner",
+      "enable_ads_first_time": false,
+      "enable_ads_returning": false,
+      "show_unlock_dialog": true
     }
   }
 }
@@ -360,6 +381,7 @@ class RemoteConfigService {
     keyOrganicOfferDialogConfig: defaultOfferDialogConfigJson,
     keyMetaOfferDialogConfig: defaultOfferDialogConfigJson,
     keyMarketingOfferDialogConfig: defaultOfferDialogConfigJson,
+    keyRateUsConfig: defaultRateUsConfigJson,
   };
 
   // ── Initialization ─────────────────────────────────────────────────────────
@@ -512,6 +534,7 @@ class RemoteConfigService {
     _cachedPaywallFlowKey = null;
     _cachedOfferDialogConfig = null;
     _cachedOfferDialogConfigKey = null;
+    _cachedRateUsConfig = null;
   }
 
   /// Debug → always organic paywall config (ads stay on their own test flow).
@@ -602,6 +625,7 @@ class RemoteConfigService {
 
   static OfferDialogConfig? _cachedOfferDialogConfig;
   static String? _cachedOfferDialogConfigKey;
+  static RateUsConfig? _cachedRateUsConfig;
 
   static OfferDialogConfig getOfferDialogConfig({bool forceRefresh = false}) {
     final key = resolveOfferDialogConfigKey();
@@ -655,6 +679,62 @@ class RemoteConfigService {
       debugPrint(
         '🎁 [OfferDialog] key=$key source=$sourceLabel '
         'plan=${config.planId} timer=${config.timerDurationSeconds}s',
+      );
+    }
+    return config;
+  }
+
+  static RateUsConfig getRateUsConfig({bool forceRefresh = false}) {
+    if (!forceRefresh && _cachedRateUsConfig != null) {
+      return _cachedRateUsConfig!;
+    }
+
+    Map<String, dynamic>? decoded;
+    var sourceLabel = 'default';
+    try {
+      final value = _remoteConfig.getValue(keyRateUsConfig);
+      final raw = value.asString().trim();
+      if (raw.isNotEmpty) {
+        final parsed = jsonDecode(raw);
+        final dynamic unwrapped =
+            parsed is String ? jsonDecode(parsed) : parsed;
+        if (unwrapped is Map<String, dynamic>) {
+          decoded = unwrapped;
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        } else if (unwrapped is Map) {
+          decoded = Map<String, dynamic>.from(unwrapped);
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ [RateUs] parse error: $e');
+      }
+    }
+
+    if (decoded == null) {
+      try {
+        decoded =
+            jsonDecode(defaultRateUsConfigJson) as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+      }
+    }
+
+    final config = RateUsConfig.fromJson(decoded);
+    _cachedRateUsConfig = config;
+    if (kDebugMode) {
+      debugPrint(
+        '⭐ [RateUs] key=$keyRateUsConfig source=$sourceLabel '
+        'enabled=${config.enabled} '
+        'sessionShow=${config.sessionTriggerCountsShow} '
+        'saveShow=${config.saveTriggerCountsShow} '
+        'likeShow=${config.likePhotoShow}',
       );
     }
     return config;

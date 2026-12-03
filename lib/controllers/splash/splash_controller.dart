@@ -111,17 +111,20 @@ class SplashController extends GetxController {
       return;
     }
 
-    Get.offAllNamed(AppRoutes.home);
-    if (shortcut == 'templates' && Get.isRegistered<HomeController>()) {
-      Get.find<HomeController>().selectedTabIndex.value = 1;
-    } else if (shortcut == 'reminders' &&
-        Get.isRegistered<HomeController>()) {
-      Get.find<HomeController>().selectedTabIndex.value = 2;
+    // Shortcut destination applied when home is finally created (after paywall).
+    if (shortcut == 'templates') {
+      HomeLaunchIntent.set(tab: 1);
+    } else if (shortcut == 'reminders') {
+      HomeLaunchIntent.set(tab: 2);
     }
 
-    // Returning-user reopen paywall (RC reopen_flow), once per cold start.
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    await PaywallFlowService.openOnReopenIfNeeded();
+    // Reopen paywall from splash directly — no home flash underneath.
+    final openedReopen = await PaywallFlowService.openOnReopenIfNeeded(
+      replaceStack: true,
+    );
+    if (openedReopen) return;
+
+    Get.offAllNamed(AppRoutes.home);
   }
 
   Future<String> _getRealDeviceId() async {

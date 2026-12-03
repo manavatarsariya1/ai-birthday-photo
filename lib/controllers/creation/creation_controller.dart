@@ -67,7 +67,7 @@ class CreationController extends GetxController {
     await PrefService.setValue(_storageKey, encoded);
   }
 
-  static Future<Uint8List> _burnWatermark(Uint8List imageBytes) async {
+  static Future<Uint8List> burnWatermark(Uint8List imageBytes) async {
     try {
       final codec = await ui.instantiateImageCodec(imageBytes);
       final frame = await codec.getNextFrame();
@@ -153,7 +153,7 @@ class CreationController extends GetxController {
       final filePath =
           '${creationsDir.path}/${safeId}_${DateTime.now().millisecondsSinceEpoch}.$ext';
       final bytesToSave = (type != 'video' && includeWatermark)
-          ? await _burnWatermark(response.bodyBytes)
+          ? await burnWatermark(response.bodyBytes)
           : response.bodyBytes;
       final file = File(filePath);
       await file.writeAsBytes(bytesToSave);

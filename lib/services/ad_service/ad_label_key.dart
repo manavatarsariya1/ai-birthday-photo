@@ -28,6 +28,7 @@ class ADLabelKey {
   static const String homeBanner = "home_bottom";
   static const String homeSectionNative = "home_above_tools_ad";
   static const String commonPaywallClose = "common_paywall_close";
+  static const String removeWatermark = "remove_watermark";
 
   // ── Templates & Anniversary ───────────────────────────────────────────────
   static const String templateCategoryTap = "template_category_tap";

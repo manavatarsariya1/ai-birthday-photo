@@ -248,6 +248,9 @@ class AdsDatum {
   List<String>? adUnitList;
   bool? ctaForceAd;
   String? ctaForceAdType;
+  /// When true (default), watermark flow shows unlock dialog if ads allowed.
+  /// When false, watermark tap opens paywall directly.
+  bool? showUnlockDialog;
 
   AdsDatum({
     this.adsName,
@@ -274,6 +277,7 @@ class AdsDatum {
     this.useClickCounter,
     this.ctaForceAd,
     this.ctaForceAdType,
+    this.showUnlockDialog,
     this.supportedTypes,
     this.adUnitId,
     this.adUnitList,
@@ -389,6 +393,11 @@ class AdsDatum {
         useClickCounter: json["use_click_counter"] ?? json["useClickCounter"],
         ctaForceAd: json["cta_force_ad"] ?? json["ctaForceAd"],
         ctaForceAdType: json["cta_force_ad_type"] ?? json["ctaForceAdType"],
+        showUnlockDialog: _parseOptionalBool(
+          json["show_unlock_dialog"] ??
+              json["showUnlockDialog"] ??
+              json["show unlock dialog"],
+        ),
         supportedTypes: json["supported_types"] != null
             ? List<String>.from(
                 json["supported_types"].map((x) => x.toString()))
@@ -427,10 +436,24 @@ class AdsDatum {
     "click_after_refresh_enable": clickAfterRefreshEnable,
     "banner_type": bannerType,
     "use_click_counter": useClickCounter,
+    "cta_force_ad": ctaForceAd,
+    "cta_force_ad_type": ctaForceAdType,
+    "show_unlock_dialog": showUnlockDialog,
     "supported_types": supportedTypes,
     "ad_unit_id": adUnitId,
     "ad_unit_list": adUnitList,
   };
+}
+
+bool? _parseOptionalBool(dynamic value) {
+  if (value == null) return null;
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  final raw = value.toString().trim().toLowerCase();
+  if (raw.isEmpty) return null;
+  if (raw == 'true' || raw == '1' || raw == 'yes') return true;
+  if (raw == 'false' || raw == '0' || raw == 'no') return false;
+  return null;
 }
 
 class FallbackAdItem {

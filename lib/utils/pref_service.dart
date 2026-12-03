@@ -25,6 +25,11 @@ class PrefService {
   static const String isPremium = 'is_premium';
   static const String appOpenCount = 'app_open_count';
 
+  // Rate Us prompts
+  static const String rateUsSaveCount = 'rate_us_save_count';
+  static const String rateUsHasHighRated = 'rate_us_has_high_rated';
+  static const String rateUsHasLowRated = 'rate_us_has_low_rated';
+
   // Background generation job polling
   static const String pendingGenerationJobId = 'pending_generation_job_id';
   static const String pendingGenerationIsVideo = 'pending_generation_is_video';

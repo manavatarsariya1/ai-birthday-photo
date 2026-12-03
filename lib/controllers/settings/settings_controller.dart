@@ -74,8 +74,10 @@ class SettingsController extends GetxController {
     Get.toNamed(AppRoutes.language, arguments: {'fromSettings': true});
   }
 
-  void openFeedback() {
-    LogEventManager.logEvent('settings_feedback_click');
+  void openFeedback({bool fromResult = false}) {
+    LogEventManager.logEvent(
+      fromResult ? 'result_feedback_open' : 'settings_feedback_click',
+    );
     feedbackController.clear();
     selectedMoodIndex.value = 3;
     selectedTopic.value = 'New Style / Template';

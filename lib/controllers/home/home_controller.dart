@@ -19,6 +19,7 @@ import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/paywall_flow_service.dart';
+import '../../services/rate_us_service.dart';
 import '../../services/shortcut_service.dart';
 import '../../theme/app_colors.dart';
 import '../../ui/anniversary/anniversary_screen.dart';
@@ -174,6 +175,7 @@ class HomeController extends GetxController {
     _fetchHomeSections();
     Future.microtask(ShortcutService.init);
     _checkNotificationPermission();
+    RateUsService.scheduleHomeSessionPrompt();
   }
 
   void _applyLaunchIntent() {

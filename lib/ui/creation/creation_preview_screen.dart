@@ -9,7 +9,6 @@ import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
-import '../../services/paywall_flow_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
@@ -18,8 +17,8 @@ import '../../utils/app_toast.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
-import '../../utils/common_unlock_dialog.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/watermark_remove_helper.dart';
 
 class CreationPreviewScreen extends StatefulWidget {
   const CreationPreviewScreen({super.key});
@@ -158,16 +157,10 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
-                              CommonUnlockDialog.show(
-                                title: 'Remove Watermark',
-                                subtitle:
-                                    'Watch an ad to remove the watermark, or Go premium for watermark free downloads',
-                                buttonTitle: 'Remove Watermark (Ad)',
-                                onPrimaryTap: () {
+                              WatermarkRemoveHelper.handleTap(
+                                onRemoved: () {
                                   setState(() => _showWatermark = false);
                                 },
-                                onUpgradeTap: () =>
-                                    PaywallFlowService.openInApp(),
                               );
                             },
                             child: Padding(

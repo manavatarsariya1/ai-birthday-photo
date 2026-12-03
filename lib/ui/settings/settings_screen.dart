@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,6 +17,8 @@ import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_switch.dart';
 import '../../utils/common_text.dart';
+import '../../services/rate_us_service.dart';
+import '../../utils/rate_us_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -198,7 +199,9 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.star_outline_rounded,
                   title: 'Rate App',
                   subtitle: 'Share love on the App Store',
-                  onTap: () => _showRateAppSheet(context),
+                  onTap: () => RateUsService.show(
+                    source: RateUsSheetSource.settings,
+                  ),
                 ),
               ],
             ),
@@ -267,157 +270,6 @@ class SettingsScreen extends StatelessWidget {
         height: 1,
         color: AppColors.blackColor.withValues(alpha: 0.06),
       );
-
-  Future<void> _showRateAppSheet(BuildContext context) async {
-    LogEventManager.logEvent('rate_app_sheet_view');
-    final rating = 5.obs;
-
-    String ratingLabel(int r) {
-      switch (r) {
-        case 1:
-          return '1.0 • Needs Work';
-        case 2:
-          return '2.0 • Could Be Better';
-        case 3:
-          return '3.0 • Good';
-        case 4:
-          return '4.0 • Really Like It!';
-        default:
-          return '5.0 • Absolutely Love It!';
-      }
-    }
-
-    await Get.bottomSheet(
-      BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          ),
-          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.blackColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(2.r),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () => Get.back(),
-                  child: Container(
-                    width: 28.r,
-                    height: 28.r,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryPink.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.close,
-                      size: 16.r,
-                      color: AppColors.primaryPink,
-                    ),
-                  ),
-                ),
-              ),
-              const _RateUsCelebrationBadge(),
-              SizedBox(height: 15.h),
-              CommonText.text(
-                title: 'Enjoying This App?',
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-                textColor: AppColors.blackColor,
-              ),
-              SizedBox(height: 6.h),
-              CommonText.text(
-                title:
-                    'Tap a star to your experience. Your love\nfuels magical celebration styles!',
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 16.h),
-              Obx(
-                () => Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(5, (i) {
-                    final filled = i < rating.value;
-                    return GestureDetector(
-                      onTap: () => rating.value = i + 1,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 5.w),
-                        child: Icon(
-                          Icons.star_rounded,
-                          size: 34.r,
-                          color: filled
-                              ? const Color(0xFFF5A623)
-                              : AppColors.blackColor.withValues(alpha: 0.15),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Obx(
-                () => Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 5.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryPink.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(9999.r),
-                  ),
-                  child: CommonText.text(
-                    title: ratingLabel(rating.value),
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    textColor: AppColors.primaryPink,
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              CommonButton.primary(
-                onTap: () {
-                  LogEventManager.logEvent(
-                    'rate_app_submit_click',
-                    {'rating': rating.value},
-                  );
-                  Get.back();
-                  AppToast.showSuccess('Thanks for rating us ${rating.value}★!');
-                },
-                title: 'Rate App',
-              ),
-              SizedBox(height: 10.h),
-              GestureDetector(
-                onTap: () => Get.back(),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
-                  child: CommonText.text(
-                    title: 'Cancel',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    textColor: AppColors.blackColor.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      isScrollControlled: true,
-      backgroundColor: AppColors.transparentColor,
-      barrierColor: AppColors.blackColor.withValues(alpha: 0.25),
-    );
-  }
 
   void _showTestLoginSheet(BuildContext context) {
     LogEventManager.logEvent('settings_test_login_click');
@@ -800,121 +652,6 @@ class _SettingsTile extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _RateUsCelebrationBadge extends StatelessWidget {
-  const _RateUsCelebrationBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 108.r,
-      height: 92.r,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          // Outer soft ring + ambient glow
-          Container(
-            width: 70.r,
-            height: 70.r,
-            padding: EdgeInsets.all(6.r),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFF0EDFF),
-                  Color(0xFFFFFFFF),
-                  Color(0xFFFFF0F8),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryPink.withValues(alpha: 0.22),
-                  blurRadius: 18.r,
-                  spreadRadius: 1.r,
-                  offset: Offset(0, 4.h),
-                ),
-                BoxShadow(
-                  color: const Color(0xFF9B6EB9).withValues(alpha: 0.14),
-                  blurRadius: 10.r,
-                  offset: Offset(0, 3.h),
-                ),
-              ],
-            ),
-            child: Container(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: AppColors.primaryGradient,
-              ),
-              child: Icon(
-                Icons.cake_rounded,
-                size: 28.r,
-                color: AppColors.whiteColor,
-              ),
-            ),
-          ),
-
-          // Top-left pink sparkles
-          Positioned(
-            left: 6.r,
-            top: 4.r,
-            child: Icon(
-              Icons.auto_awesome,
-              size: 17.r,
-              color: AppColors.primaryPink,
-            ),
-          ),
-
-          // Bottom overlapping 3-star white pill
-          Positioned(
-            bottom: 4.r,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.h),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(9999.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primaryPink.withValues(alpha: 0.18),
-                    blurRadius: 10.r,
-                    offset: Offset(0, 3.h),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(
-                  3,
-                  (_) => Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 1.5.w),
-                    child: Icon(
-                      Icons.star_rounded,
-                      size: 11.r,
-                      color: const Color(0xFFFFA000),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // Bottom-right pink party popper
-          Positioned(
-            right: 6.r,
-            bottom: 4.r,
-            child: Icon(
-              Icons.celebration_rounded,
-              size: 18.r,
-              color: const Color(0xFFF6449E),
-            ),
-          ),
-        ],
       ),
     );
   }
