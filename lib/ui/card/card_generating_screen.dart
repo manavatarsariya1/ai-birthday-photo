@@ -50,7 +50,7 @@ class CardGeneratingScreen extends StatelessWidget {
                   child: CommonText.text(
                     title: '${controller.progress.value}%',
                     fontSize: 38,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     textColor: AppColors.whiteColor,
                   ),
                 ),

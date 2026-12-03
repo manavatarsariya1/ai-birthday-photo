@@ -18,6 +18,7 @@ import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../services/shortcut_service.dart';
 import '../../theme/app_colors.dart';
 import '../../ui/anniversary/anniversary_screen.dart';
@@ -408,11 +409,12 @@ class HomeController extends GetxController {
 
   void onPremiumTap() {
     LogEventManager.logEvent('home_premium_click');
-    Get.toNamed(AppRoutes.paywall);
+    PaywallFlowService.openInApp();
   }
 
   void onCoinsTap() {
     LogEventManager.logEvent('home_coins_click');
+    PaywallFlowService.openInApp();
   }
 
   void onBirthdayPhotoTap() {

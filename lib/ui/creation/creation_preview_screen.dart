@@ -9,6 +9,7 @@ import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/log_event_manager.dart';
@@ -166,7 +167,7 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                                   setState(() => _showWatermark = false);
                                 },
                                 onUpgradeTap: () =>
-                                    Get.toNamed(AppRoutes.paywall),
+                                    PaywallFlowService.openInApp(),
                               );
                             },
                             child: Padding(

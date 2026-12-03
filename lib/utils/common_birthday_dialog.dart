@@ -396,7 +396,7 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                   CommonText.text(
                                     title: widget.title,
                                     fontSize: 20,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                     textColor: const Color(0xFF1A151A),
                                     textAlign: TextAlign.center,
                                     maxLines: 2,

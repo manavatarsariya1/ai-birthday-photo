@@ -33,6 +33,8 @@ Future<void> main() async {
       if (message == null) return;
       final isAllowed = message.contains('[AD]') ||
           message.contains('[ADService]') ||
+          message.contains('[PaywallFlow]') ||
+          message.contains('[OfferDialog]') ||
           message.contains('[DynamicAdWidget]') ||
           message.contains('[AD LOADED]') ||
           message.contains('[RevenueThresholdManager]') ||

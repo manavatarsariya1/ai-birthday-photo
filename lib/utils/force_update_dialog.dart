@@ -503,7 +503,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                               style: TextStyle(
                                                 fontFamily: appFontFamily,
                                                 fontSize: 20 * s,
-                                                fontWeight: FontWeight.w800,
+                                                fontWeight: FontWeight.w600,
                                                 color: const Color(0xFF1A151A),
                                                 decoration:
                                                     TextDecoration.none,

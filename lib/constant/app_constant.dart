@@ -26,6 +26,12 @@ class AppConstant {
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.example.flutter_getx_project_structure';
   static const String appStoreUrl = 'https://apps.apple.com/app/id0000000000';
+
+  /// RevenueCat public SDK keys — fill later (leave empty until ready).
+  /// Android: Google Play app public API key from RevenueCat dashboard.
+  /// iOS: App Store app public API key from RevenueCat dashboard.
+  static const String revenueCatAndroidApiKey = '';
+  static const String revenueCatIosApiKey = '';
 }
 
 const String appShareLink =

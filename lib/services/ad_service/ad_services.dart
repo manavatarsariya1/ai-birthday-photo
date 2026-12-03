@@ -619,10 +619,15 @@ class ADService {
     return true;
   }
 
+  /// When true, interstitial load ignores per-placement enable flags
+  /// (used by paywall_flow ads_on_close — gated only by that RC key).
+  static bool _interLoadBypassPlacement = false;
+
   static Future<void> loadInterstitialAd({
     String adLabel = ADLabelKey.homeSectionNative,
     VoidCallback? onLoaded,
     VoidCallback? onFailed,
+    bool bypassPlacementEnable = false,
   }) async {
     if (GetPlatform.isIOS) {
       onFailed?.call();
@@ -632,7 +637,7 @@ class ADService {
     if (isSubscribed() ||
         !connected ||
         !getAdShowStatus() ||
-        !ADHelper.isAdEnable(adLabel)) {
+        (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel))) {
       onFailed?.call();
       return;
     }
@@ -643,6 +648,9 @@ class ADService {
     // A load is already running (e.g. the auto-reload after the previous
     // dismissal); join it instead of firing a second ad request.
     if (_isInterLoading) {
+      if (bypassPlacementEnable) {
+        _interLoadBypassPlacement = true;
+      }
       if (onLoaded != null || onFailed != null) {
         _interLoadWaiters.add(_LoadWaiter(onLoaded, onFailed));
       }
@@ -661,6 +669,7 @@ class ADService {
     }
 
     _isInterLoading = true;
+    _interLoadBypassPlacement = bypassPlacementEnable;
     if (onLoaded != null || onFailed != null) {
       _interLoadWaiters.add(_LoadWaiter(onLoaded, onFailed));
     }
@@ -669,8 +678,10 @@ class ADService {
 
   /// Waterfall over inter_ad_list: ID 1 fails -> ID 2 -> ... -> give up.
   static void _loadInterstitialAt(String adLabel, List<String> ids, int index) {
-    if (index >= ids.length || !ADHelper.isAdEnable(adLabel)) {
+    if (index >= ids.length ||
+        (!_interLoadBypassPlacement && !ADHelper.isAdEnable(adLabel))) {
       _isInterLoading = false;
+      _interLoadBypassPlacement = false;
       interstitialAd = null;
       isInterLoaded = false;
       _notifyWaiters(_interLoadWaiters, false);
@@ -689,6 +700,7 @@ class ADService {
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _isInterLoading = false;
+          _interLoadBypassPlacement = false;
           if (isSubscribed()) {
             ad.dispose();
             _notifyWaiters(_interLoadWaiters, false);
@@ -786,6 +798,7 @@ class ADService {
     String adLabel = ADLabelKey.homeSectionNative,
     VoidCallback? onDismissed,
     VoidCallback? onAdDismissed,
+    bool bypassPlacementEnable = false,
   }) {
     final callback = onDismissed ?? onAdDismissed ?? () {};
     if (GetPlatform.isIOS) {
@@ -795,7 +808,7 @@ class ADService {
     }
     if (isSubscribed() ||
         !getAdShowStatus() ||
-        !ADHelper.isAdEnable(adLabel) ||
+        (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel)) ||
         !isInterLoaded ||
         interstitialAd == null ||
         isInterShowing) {
@@ -966,10 +979,15 @@ class ADService {
   // ─────────────────────────────────────────────────────────────
   // Rewarded Ads
   // ─────────────────────────────────────────────────────────────
+  /// When true, rewarded load ignores per-placement enable flags
+  /// (used by paywall_flow ads_on_close).
+  static bool _rewardLoadBypassPlacement = false;
+
   static Future<void> loadRewardedAd({
     String adLabel = 'rewarded',
     VoidCallback? onLoaded,
     VoidCallback? onFailed,
+    bool bypassPlacementEnable = false,
   }) async {
     if (GetPlatform.isIOS) {
       onFailed?.call();
@@ -979,7 +997,7 @@ class ADService {
     if (isSubscribed() ||
         !connected ||
         !getAdShowStatus() ||
-        !ADHelper.isAdEnable(adLabel)) {
+        (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel))) {
       onFailed?.call();
       return;
     }
@@ -1006,6 +1024,7 @@ class ADService {
     }
 
     _isRewardedLoading = true;
+    _rewardLoadBypassPlacement = bypassPlacementEnable;
     if (onLoaded != null || onFailed != null) {
       _rewardLoadWaiters.add(_LoadWaiter(onLoaded, onFailed));
     }
@@ -1014,10 +1033,12 @@ class ADService {
 
   /// Waterfall over rewarded_ad_list: ID 1 fails -> ID 2 -> ... -> give up.
   static void _loadRewardedAt(String adLabel, List<String> ids, int index) {
-    if (index >= ids.length || !ADHelper.isAdEnable(adLabel)) {
+    if (index >= ids.length ||
+        (!_rewardLoadBypassPlacement && !ADHelper.isAdEnable(adLabel))) {
       rewardedAd = null;
       isRewardedLoaded = false;
       _isRewardedLoading = false;
+      _rewardLoadBypassPlacement = false;
       _notifyWaiters(_rewardLoadWaiters, false);
       return;
     }
@@ -1034,6 +1055,7 @@ class ADService {
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _isRewardedLoading = false;
+          _rewardLoadBypassPlacement = false;
           if (isSubscribed()) {
             ad.dispose();
             _notifyWaiters(_rewardLoadWaiters, false);
@@ -1168,14 +1190,25 @@ class ADService {
 
   /// Show Action Ad with full Remote Config Fallback support:
   /// Primary Ad -> (if failed) -> Fallback 1 -> (if failed) -> Fallback 2 -> ... -> Continue Application (onProceed)
+  ///
+  /// [ignoreInterstitialGap] — like measure_tape unlock/paywall-close ads:
+  /// frequency caps do not apply when the user explicitly closed / unlocked.
   static void showActionAd({
     required String adLabel,
     required VoidCallback onProceed,
+    bool ignoreInterstitialGap = false,
   }) {
     if (GetPlatform.isIOS ||
         isSubscribed() ||
         !getAdShowStatus() ||
         !ADHelper.isAdEnable(adLabel)) {
+      if (kDebugMode) {
+        debugPrint(
+          '⏭️ [ADService] $adLabel skipped early: '
+          'ios=${GetPlatform.isIOS} sub=${isSubscribed()} '
+          'showAds=${getAdShowStatus()} enable=${ADHelper.isAdEnable(adLabel)}',
+        );
+      }
       onProceed();
       return;
     }
@@ -1192,8 +1225,10 @@ class ADService {
     final fallbackList = ADHelper.getFallbackAds(adLabel);
 
     // Interstitial actions (result save/share...) respect interstitial_gap;
-    // rewarded actions are user-initiated and always allowed.
-    if (!primaryType.contains('reward') && isInterstitialTimerActive()) {
+    // rewarded / paywall-close unlock paths can bypass when requested.
+    if (!ignoreInterstitialGap &&
+        !primaryType.contains('reward') &&
+        isInterstitialTimerActive()) {
       if (kDebugMode) {
         debugPrint(
           '⏱️ [ADService] $adLabel skipped: interstitial_gap (${RemoteConfigService.interstitialGapSeconds}s) not elapsed',
@@ -1254,8 +1289,9 @@ class ADService {
           );
         }
       } else if (fbType.contains('inter')) {
-        // An interstitial fallback still has to respect interstitial_gap.
-        if (isInterstitialTimerActive()) {
+        // An interstitial fallback still has to respect interstitial_gap
+        // unless this action explicitly opted out (paywall close / unlock).
+        if (!ignoreInterstitialGap && isInterstitialTimerActive()) {
           executeFallback(index + 1);
         } else if (_hasFreshInterstitial()) {
           showInterstitialAd(
@@ -1365,5 +1401,102 @@ class ADService {
       adLabel: ADLabelKey.commonPaywallClose,
       onProceed: onProceed,
     );
+  }
+
+  /// Paywall close ad — gated ONLY by `*_paywall_flow_v1_0_1` (`ads_on_close` /
+  /// `ad_type`). Does NOT require `common_paywall_close` in ads JSON.
+  /// Still respects global show_ads / subscribed / iOS. Skips interstitial_gap.
+  static Future<void> showPaywallCloseAd({
+    required String adType,
+  }) async {
+    final done = Completer<void>();
+    void proceed() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    if (GetPlatform.isIOS || isSubscribed() || !getAdShowStatus()) {
+      if (kDebugMode) {
+        debugPrint(
+          '⏭️ [ADService] paywall_close skipped: '
+          'ios=${GetPlatform.isIOS} sub=${isSubscribed()} '
+          'showAds=${getAdShowStatus()}',
+        );
+      }
+      proceed();
+      return done.future;
+    }
+
+    const label = 'paywall_close';
+    final type = adType.trim().toLowerCase();
+    final resolvedType =
+        type.contains('reward') ? 'rewarded' : 'interstitial';
+
+    AdsLogger.config(
+      placement: label,
+      remoteKey: 'paywall_flow',
+      found: true,
+      adType: resolvedType,
+    );
+
+    if (kDebugMode) {
+      debugPrint(
+        '💳 [ADService] paywall_close showing type=$resolvedType '
+        '(from flow ad_type=$adType)',
+      );
+    }
+
+    showLoadingDialog();
+
+    if (resolvedType == 'rewarded') {
+      if (isRewardedLoaded && rewardedAd != null) {
+        showRewardedAd(
+          adLabel: label,
+          onUserEarnedReward: (_, _) {},
+          onDismissed: proceed,
+        );
+      } else {
+        await loadRewardedAd(
+          adLabel: label,
+          bypassPlacementEnable: true,
+          onLoaded: () {
+            showRewardedAd(
+              adLabel: label,
+              onUserEarnedReward: (_, _) {},
+              onDismissed: proceed,
+            );
+          },
+          onFailed: () {
+            dismissLoadingDialog();
+            proceed();
+          },
+        );
+      }
+      return done.future;
+    }
+
+    if (_hasFreshInterstitial()) {
+      showInterstitialAd(
+        adLabel: label,
+        bypassPlacementEnable: true,
+        onDismissed: proceed,
+      );
+    } else {
+      await loadInterstitialAd(
+        adLabel: label,
+        bypassPlacementEnable: true,
+        onLoaded: () {
+          showInterstitialAd(
+            adLabel: label,
+            bypassPlacementEnable: true,
+            onDismissed: proceed,
+          );
+        },
+        onFailed: () {
+          dismissLoadingDialog();
+          proceed();
+        },
+      );
+    }
+    return done.future;
   }
 }

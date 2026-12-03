@@ -315,7 +315,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: CommonText.text(
                                       title: AppStrings.splashTitle,
                                       fontSize: 44 * s / 1.sp,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w600,
                                       textColor: AppColors.whiteColor,
                                     ),
                                   ),

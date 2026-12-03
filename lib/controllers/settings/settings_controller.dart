@@ -9,6 +9,7 @@ import '../../controllers/home/home_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../utils/app_toast.dart';
 
 class SettingsController extends GetxController {
@@ -58,7 +59,7 @@ class SettingsController extends GetxController {
 
   void openPaywall() {
     LogEventManager.logEvent('settings_upgrade_click');
-    Get.toNamed(AppRoutes.paywall);
+    PaywallFlowService.openInApp();
   }
 
   void openReminders() {

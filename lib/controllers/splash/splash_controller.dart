@@ -16,6 +16,8 @@ import '../../services/ad_service/ad_managers/splash_ad_waterfall.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
+import '../../services/paywall_flow_service.dart';
+import '../../services/revenue_cat_service.dart';
 import '../../services/shortcut_service.dart';
 import '../../utils/force_update_dialog.dart';
 import '../../utils/pref_service.dart';
@@ -40,9 +42,12 @@ class SplashController extends GetxController {
   }
 
   Future<void> _startInitFlow() async {
+    await PrefService.recordAppOpen();
     progress.value = 0.2;
     await RemoteConfigService.init();
     await RemoteConfigService.fetchLatestConfig();
+    // RevenueCat keys can be empty until you add them — safe no-op then.
+    await RevenueCatService.init();
     progress.value = 0.4;
 
     // Dialog needs a mounted navigator overlay (first splash frame).
@@ -113,6 +118,10 @@ class SplashController extends GetxController {
         Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().selectedTabIndex.value = 2;
     }
+
+    // Returning-user reopen paywall (RC reopen_flow), once per cold start.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    await PaywallFlowService.openOnReopenIfNeeded();
   }
 
   Future<String> _getRealDeviceId() async {

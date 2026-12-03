@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../constant/app_assets.dart';
 import '../routes/app_routes.dart';
 import '../services/log_event_manager.dart';
+import '../services/paywall_flow_service.dart';
 import '../theme/app_colors.dart';
 import 'common_button.dart';
 import 'common_text.dart';
@@ -24,7 +25,7 @@ class CommonAppSheets {
       secondaryTitle: 'Cancel',
       onPrimaryTap: () {
         Get.back();
-        Get.toNamed(AppRoutes.paywall);
+        PaywallFlowService.openInApp();
       },
     );
   }

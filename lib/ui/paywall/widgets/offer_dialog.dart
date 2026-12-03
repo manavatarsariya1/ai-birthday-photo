@@ -6,33 +6,46 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../constant/app_assets.dart';
+import '../../../data/models/offer_dialog_config_model.dart';
+import '../../../data/models/subscription_offer_info.dart';
 import '../../../services/log_event_manager.dart';
+import '../../../services/remote_config_service.dart';
+import '../../../services/revenue_cat_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../utils/common_button.dart';
 import '../../../utils/common_text.dart';
+import '../../../utils/paywall_offer_text.dart';
 
 class OfferDialog extends StatefulWidget {
-  final VoidCallback onClaim;
-  final VoidCallback onDismiss;
+  final bool showCloseButton;
+  final int closeButtonDelaySeconds;
+  final OfferDialogConfig config;
 
   const OfferDialog({
     super.key,
-    required this.onClaim,
-    required this.onDismiss,
+    required this.config,
+    this.showCloseButton = true,
+    this.closeButtonDelaySeconds = 0,
   });
 
-  static void show({
-    required VoidCallback onClaim,
-    required VoidCallback onDismiss,
-  }) {
+  /// Returns `true` if user claimed the offer, `false` if dismissed.
+  static Future<bool> show({
+    bool showCloseButton = true,
+    int closeButtonDelaySeconds = 0,
+  }) async {
     LogEventManager.logEvent('offer_dialog_view');
-    Get.generalDialog(
+    final config = RemoteConfigService.getOfferDialogConfig();
+    final result = await Get.generalDialog<bool>(
       barrierDismissible: false,
       barrierLabel: 'OfferDialog',
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 380),
       pageBuilder: (context, animation, secondaryAnimation) {
-        return OfferDialog(onClaim: onClaim, onDismiss: onDismiss);
+        return OfferDialog(
+          config: config,
+          showCloseButton: showCloseButton,
+          closeButtonDelaySeconds: closeButtonDelaySeconds,
+        );
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         final slideAnimation = Tween<Offset>(
@@ -51,6 +64,7 @@ class OfferDialog extends StatefulWidget {
         );
       },
     );
+    return result ?? false;
   }
 
   @override
@@ -59,15 +73,28 @@ class OfferDialog extends StatefulWidget {
 
 class _OfferDialogState extends State<OfferDialog>
     with SingleTickerProviderStateMixin {
-  int _remainingSeconds = 29 * 3600 + 59 * 60 + 59; // 29:59:59
+  late int _remainingSeconds;
   Timer? _timer;
+  Timer? _closeTimer;
   late final AnimationController _animController;
   late final Animation<double> _letterSlide;
   bool _isClosing = false;
+  bool _showClose = false;
+
+  OfferDialogConfig get _config => widget.config;
+
+  SubscriptionOfferInfo get _offer =>
+      RevenueCatService.offerInfoForPlan(_config.planId);
 
   @override
   void initState() {
     super.initState();
+    _remainingSeconds = _config.timerDurationSeconds;
+    unawaited(
+      RevenueCatService.refreshOfferings().then((_) {
+        if (mounted) setState(() {});
+      }),
+    );
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
@@ -83,6 +110,17 @@ class _OfferDialogState extends State<OfferDialog>
 
     _animController.forward();
 
+    if (widget.showCloseButton) {
+      final delay = widget.closeButtonDelaySeconds;
+      if (delay <= 0) {
+        _showClose = true;
+      } else {
+        _closeTimer = Timer(Duration(seconds: delay), () {
+          if (mounted) setState(() => _showClose = true);
+        });
+      }
+    }
+
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_remainingSeconds > 0 && mounted) {
         setState(() => _remainingSeconds--);
@@ -90,22 +128,29 @@ class _OfferDialogState extends State<OfferDialog>
     });
   }
 
-  Future<void> _closeWithAnimation(VoidCallback afterClose) async {
+  Future<void> _closeWithAnimation({required bool claimed}) async {
     if (_isClosing) return;
     _isClosing = true;
     await _animController.reverse();
     if (mounted) {
-      Get.back();
-      afterClose();
+      Get.back(result: claimed);
     }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _closeTimer?.cancel();
     _animController.dispose();
     super.dispose();
   }
+
+  static const List<String> _featureIcons = [
+    AppAssets.icOfferMeta,
+    AppAssets.icOfferVideos,
+    AppAssets.icOfferTemplates,
+    AppAssets.icOfferWatermark,
+  ];
 
   String get _formattedTime {
     final h = (_remainingSeconds ~/ 3600).toString().padLeft(2, '0');
@@ -154,7 +199,7 @@ class _OfferDialogState extends State<OfferDialog>
 
                 // ── LAYER 2: Centered Narrower Offer Letter Card (86%) ──
                 Positioned(
-                  top: 0,
+                  top: -18 * s,
                   left: modalW * 0.07,
                   width: modalW * 0.86,
                   height: 292 * s,
@@ -169,7 +214,7 @@ class _OfferDialogState extends State<OfferDialog>
                     child: Container(
                     padding: EdgeInsets.fromLTRB(
                       16 * s,
-                      14 * s,
+                      8 * s,
                       14 * s,
                       24 * s,
                     ),
@@ -198,137 +243,158 @@ class _OfferDialogState extends State<OfferDialog>
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        // Close (×) button (inside bounds for instant 1st-tap)
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              LogEventManager.logEvent(
-                                'offer_dialog_close_click',
-                              );
-                              _closeWithAnimation(widget.onDismiss);
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.all(4 * s),
-                              child: Container(
-                                width: 30 * s,
-                                height: 30 * s,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFF6D6EA),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 15 * s,
-                                  color: const Color(0xFF1A1A1A),
+                        if (_showClose)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                LogEventManager.logEvent(
+                                  'offer_dialog_close_click',
+                                );
+                                _closeWithAnimation(claimed: false);
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.all(4 * s),
+                                child: Container(
+                                  width: 30 * s,
+                                  height: 30 * s,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFF6D6EA),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.close,
+                                    size: 15 * s,
+                                    color: const Color(0xFF1A1A1A),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
                         SizedBox(
                           width: double.infinity,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               SizedBox(height: 36 * s),
-                            RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 23 * s,
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF111111),
-                                  letterSpacing: -0.3,
+                              if (_config.headerBadgeText.trim().isNotEmpty) ...[
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10 * s,
+                                    vertical: 4 * s,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFE5F4),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: CommonText.text(
+                                    title: _config.headerBadgeText.trim(),
+                                    fontSize: 10 * s / 1.sp,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: const Color(0xFFE6228F),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                  ),
                                 ),
-                                children: [
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.baseline,
-                                    baseline: TextBaseline.alphabetic,
-                                    child: ShaderMask(
-                                      shaderCallback: (bounds) =>
-                                          const LinearGradient(
-                                        colors: [
-                                          Color(0xFFE01CB8),
-                                          Color(0xFFFF3378),
-                                          Color(0xFFFF8800),
-                                        ],
-                                        stops: [0.0, 0.52, 1.0],
-                                      ).createShader(
-                                        Rect.fromLTWH(
-                                          0,
-                                          0,
-                                          bounds.width,
-                                          bounds.height,
+                                SizedBox(height: 8 * s),
+                              ],
+                              RichText(
+                                textAlign: TextAlign.center,
+                                text: TextSpan(
+                                  style: TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 23 * s,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF111111),
+                                    letterSpacing: -0.3,
+                                  ),
+                                  children: [
+                                    WidgetSpan(
+                                      alignment:
+                                          PlaceholderAlignment.baseline,
+                                      baseline: TextBaseline.alphabetic,
+                                      child: ShaderMask(
+                                        shaderCallback: (bounds) =>
+                                            const LinearGradient(
+                                          colors: [
+                                            Color(0xFFE01CB8),
+                                            Color(0xFFFF3378),
+                                            Color(0xFFFF8800),
+                                          ],
+                                          stops: [0.0, 0.52, 1.0],
+                                        ).createShader(
+                                          Rect.fromLTWH(
+                                            0,
+                                            0,
+                                            bounds.width,
+                                            bounds.height,
+                                          ),
+                                        ),
+                                        child: CommonText.text(
+                                          title: _config.titleHighlight,
+                                          fontSize: 23 * s / 1.sp,
+                                          fontWeight: FontWeight.w600,
+                                          textColor: AppColors.whiteColor,
                                         ),
                                       ),
-                                      child: CommonText.text(
-                                        title: 'Limited',
-                                        fontSize: 23 * s / 1.sp,
-                                        fontWeight: FontWeight.w800,
-                                        textColor: AppColors.whiteColor,
-                                      ),
                                     ),
-                                  ),
-                                  const TextSpan(text: ' Time Offer'),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 9 * s),
-                            CommonText.text(
-                              title:
-                                  'Unlock premium birthday image & video\nat a special discount',
-                              fontSize: 13 * s / 1.sp,
-                              fontWeight: FontWeight.w500,
-                              textColor: const Color(0xFF5C5C5C),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                            ),
-                            SizedBox(height: 14 * s),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 18 * s,
-                                vertical: 7 * s,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.whiteColor,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: const Color(0xFFF6D6EA)
-                                      .withValues(alpha: 0.72),
+                                    TextSpan(text: _config.titleSuffix),
+                                  ],
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFEB6EB9)
-                                        .withValues(alpha: 0.12),
-                                    blurRadius: 12 * s,
-                                    offset: Offset(0, 3 * s),
-                                  ),
-                                ],
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  CommonText.text(
-                                    title: 'Offer ends in ',
-                                    fontSize: 14 * s / 1.sp,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: const Color(0xFF111111),
-                                  ),
-                                  CommonText.text(
-                                    title: _formattedTime,
-                                    fontSize: 14 * s / 1.sp,
-                                    fontWeight: FontWeight.w700,
-                                    textColor: const Color(0xFFEB2F96),
-                                  ),
-                                ],
+                              SizedBox(height: 6 * s),
+                              CommonText.text(
+                                title: _config.subtitle,
+                                fontSize: 13 * s / 1.sp,
+                                fontWeight: FontWeight.w500,
+                                textColor: const Color(0xFF5C5C5C),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
                               ),
-                            ),
-                          ],
-                        ),
+                              SizedBox(height: 8 * s),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 18 * s,
+                                  vertical: 7 * s,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.whiteColor,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: const Color(0xFFF6D6EA)
+                                        .withValues(alpha: 0.72),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFEB6EB9)
+                                          .withValues(alpha: 0.12),
+                                      blurRadius: 12 * s,
+                                      offset: Offset(0, 3 * s),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CommonText.text(
+                                      title: _config.timerPrefixText,
+                                      fontSize: 14 * s / 1.sp,
+                                      fontWeight: FontWeight.w600,
+                                      textColor: const Color(0xFF111111),
+                                    ),
+                                    CommonText.text(
+                                      title: _formattedTime,
+                                      fontSize: 14 * s / 1.sp,
+                                      fontWeight: FontWeight.w700,
+                                      textColor: const Color(0xFFEB2F96),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -415,7 +481,7 @@ class _OfferDialogState extends State<OfferDialog>
                                         child: Column(
                                           children: [
                                             CommonText.text(
-                                              title: 'Old Price',
+                                              title: _config.oldPriceLabel,
                                               fontSize: 12.5 * s / 1.sp,
                                               fontWeight: FontWeight.w600,
                                               textColor:
@@ -423,7 +489,12 @@ class _OfferDialogState extends State<OfferDialog>
                                             ),
                                             SizedBox(height: 4 * s),
                                             CommonText.text(
-                                              title: '\$49.99',
+                                              title:
+                                                  PaywallOfferText
+                                                      .offerOriginalPrice(
+                                                _config,
+                                                _offer,
+                                              ),
                                               fontSize: 21 * s / 1.sp,
                                               fontWeight: FontWeight.w700,
                                               textColor:
@@ -447,7 +518,8 @@ class _OfferDialogState extends State<OfferDialog>
                                         child: Column(
                                           children: [
                                             CommonText.text(
-                                              title: 'Discount Price',
+                                              title:
+                                                  _config.discountPriceLabel,
                                               fontSize: 12.5 * s / 1.sp,
                                               fontWeight: FontWeight.w600,
                                               textColor:
@@ -455,9 +527,13 @@ class _OfferDialogState extends State<OfferDialog>
                                             ),
                                             SizedBox(height: 4 * s),
                                             CommonText.text(
-                                              title: '\$19.99',
+                                              title: PaywallOfferText
+                                                  .offerDiscountPrice(
+                                                _config,
+                                                _offer,
+                                              ),
                                               fontSize: 21 * s / 1.sp,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w600,
                                               textColor:
                                                   const Color(0xFF111111),
                                             ),
@@ -470,7 +546,9 @@ class _OfferDialogState extends State<OfferDialog>
                                 Positioned(
                                   right: -10 * s,
                                   child: SvgPicture.string(
-                                    _discountBadgeSvg,
+                                    _discountBadgeSvg(
+                                      _config.discountBadgeLines,
+                                    ),
                                     width: 86 * s,
                                     height: 96 * s,
                                   ),
@@ -480,71 +558,70 @@ class _OfferDialogState extends State<OfferDialog>
 
                             SizedBox(height: 20 * s),
 
-                            // 4-Column Features Grid
                             IntrinsicHeight(
                               child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
                                 children: [
-                                  Expanded(
-                                    child: _OfferFeatureItem(
-                                      iconPath: AppAssets.icOfferMeta,
-                                      label: 'More AI\nGenerations',
-                                      scale: s,
+                                  for (var i = 0;
+                                      i < _config.features.length && i < 4;
+                                      i++) ...[
+                                    if (i > 0) _VerticalDivider(scale: s),
+                                    Expanded(
+                                      child: _OfferFeatureItem(
+                                        iconPath: _featureIcons[
+                                            i % _featureIcons.length],
+                                        label: _config.features[i],
+                                        scale: s,
+                                      ),
                                     ),
-                                  ),
-                                  _VerticalDivider(scale: s),
-                                  Expanded(
-                                    child: _OfferFeatureItem(
-                                      iconPath: AppAssets.icOfferVideos,
-                                      label: 'Birthday\nVideos',
-                                      scale: s,
-                                    ),
-                                  ),
-                                  _VerticalDivider(scale: s),
-                                  Expanded(
-                                    child: _OfferFeatureItem(
-                                      iconPath: AppAssets.icOfferTemplates,
-                                      label: 'Premium\nTemplates',
-                                      scale: s,
-                                    ),
-                                  ),
-                                  _VerticalDivider(scale: s),
-                                  Expanded(
-                                    child: _OfferFeatureItem(
-                                      iconPath: AppAssets.icOfferWatermark,
-                                      label: 'No\nWatermark',
-                                      scale: s,
-                                    ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),
 
                             SizedBox(height: 20 * s),
 
-                            // Primary Gradient CTA Button
                             CommonButton.primary(
-                              title: 'Claim Discount Now',
+                              title: PaywallOfferText.offerCta(
+                                _config,
+                                _offer,
+                              ),
                               height: 44 * s,
                               fontSize: 14 * s / 1.sp,
                               onTap: () {
                                 LogEventManager.logEvent(
                                   'offer_dialog_claim_click',
+                                  {'plan_id': _config.planId},
                                 );
-                                Get.back();
-                                widget.onClaim();
+                                _closeWithAnimation(claimed: true);
                               },
                             ),
 
+                            if (_config.termsSubtext.trim().isNotEmpty) ...[
+                              SizedBox(height: 8 * s),
+                              CommonText.text(
+                                title: PaywallOfferText.applyTokens(
+                                  _config.termsSubtext,
+                                  offer: _offer,
+                                  fallbackPrice: _config.originalPriceText,
+                                ),
+                                fontSize: 11 * s / 1.sp,
+                                fontWeight: FontWeight.w400,
+                                textColor: const Color(0xFF8A8A8A),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                              ),
+                            ],
+
                             SizedBox(height: 12 * s),
 
-                            // Secondary Dismiss Link
                             GestureDetector(
                               onTap: () {
                                 LogEventManager.logEvent(
                                   'offer_dialog_later_click',
                                 );
-                                _closeWithAnimation(widget.onDismiss);
+                                _closeWithAnimation(claimed: false);
                               },
                               behavior: HitTestBehavior.opaque,
                               child: Padding(
@@ -553,7 +630,7 @@ class _OfferDialogState extends State<OfferDialog>
                                   vertical: 6 * s,
                                 ),
                                 child: CommonText.text(
-                                  title: 'Maybe Later',
+                                  title: _config.dismissText,
                                   fontSize: 14.5 * s / 1.sp,
                                   fontWeight: FontWeight.w500,
                                   textColor: const Color(0xFF5C5C5C),
@@ -660,7 +737,14 @@ const String _layer4PeakSvg = '''
 </svg>
 ''';
 
-const String _discountBadgeSvg = '''
+String _discountBadgeSvg((String line1, String line2) lines) {
+  final line1 = _escapeXml(lines.$1);
+  final line2 = _escapeXml(lines.$2);
+  final line2Block = line2.isEmpty
+      ? ''
+      : '<text x="55" y="75" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="19" font-weight="700" letter-spacing="0.4">$line2</text>';
+  final line1Y = line2.isEmpty ? '60' : '52';
+  return '''
 <svg viewBox="0 0 110 122" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="goldRimGrad" x1="12" y1="8" x2="98" y2="94" gradientUnits="userSpaceOnUse">
@@ -691,8 +775,18 @@ const String _discountBadgeSvg = '''
   <path d="M55 12 C61 12 64.5 16.2 70 18 C75.8 19.8 81.8 19 85.4 24.2 C89 29.4 88 35.4 90.6 40.8 C93.2 46 97.6 49.6 97.6 56 C97.6 62.4 93.2 66 90.6 71.2 C88 76.6 89 82.6 84.8 86.8 C80.6 91 74.6 90 69.2 91.8 C64 93.6 60.4 98 55 98 C49.6 98 46 93.6 40.8 91.8 C35.4 90 29.4 91 25.2 86.8 C21 82.6 22 76.6 19.4 71.2 C16.8 66 12.4 62.4 12.4 56 C12.4 49.6 16.8 46 19.4 40.8 C22 35.4 21 29.4 24.6 24.2 C28.2 19 34.2 19.8 40 18 C45.5 16.2 49 12 55 12 Z" fill="url(#pinkCenterGrad)" stroke="url(#goldInnerGrad)" stroke-width="2" />
   <ellipse cx="51" cy="27" rx="22" ry="9" transform="rotate(-10 51 27)" fill="rgba(255, 255, 255, 0.22)" />
   <g transform="rotate(-6 55 56)">
-    <text x="55" y="52" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5">50%</text>
-    <text x="55" y="75" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="19" font-weight="800" letter-spacing="0.4">OFF</text>
+    <text x="55" y="$line1Y" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.5">$line1</text>
+    $line2Block
   </g>
 </svg>
 ''';
+}
+
+String _escapeXml(String value) {
+  return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&apos;');
+}

@@ -402,7 +402,7 @@ class _GenerationScreenState extends State<GenerationScreen> {
                         child: CommonText.text(
                           title: '$_percent%',
                           fontSize: 44,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           textColor: AppColors.whiteColor,
                         ),
                       ),

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../constant/app_strings.dart';
 import '../../controllers/paywall/paywall_controller.dart';
+import '../../services/revenue_cat_service.dart';
 import '../../data/models/paywall_plan_model.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -23,9 +23,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
   Timer? _autoScrollTimer;
   bool _isCarouselPaused = false;
 
+  late final PaywallController _controller;
+
   @override
   void initState() {
     super.initState();
+    if (Get.isRegistered<PaywallController>()) {
+      Get.delete<PaywallController>(force: true);
+    }
+    _controller = Get.put(PaywallController());
+    // Pull latest RC in case console was updated after app start.
+    unawaited(_controller.reloadFromRemote());
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
         if (!_isCarouselPaused && _carouselController.hasClients) {
@@ -39,269 +48,278 @@ class _PaywallScreenState extends State<PaywallScreen> {
   void dispose() {
     _autoScrollTimer?.cancel();
     _carouselController.dispose();
+    if (Get.isRegistered<PaywallController>()) {
+      Get.delete<PaywallController>(force: true);
+    }
     super.dispose();
+  }
+
+  List<Widget> _buildBenefitRows(List<String> benefits) {
+    final rows = <Widget>[];
+    for (var i = 0; i < benefits.length; i += 2) {
+      if (i > 0) rows.add(SizedBox(height: 16.h));
+      final left = benefits[i];
+      final right = i + 1 < benefits.length ? benefits[i + 1] : null;
+      rows.add(
+        Row(
+          children: [
+            Expanded(child: _FeatureItem(text: left)),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: right != null
+                  ? _FeatureItem(text: right)
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      );
+    }
+    return rows;
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(PaywallController());
+    final controller = _controller;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: Column(
-            children: [
-              SizedBox(height: 8.h),
+    return PopScope(
+      canPop: controller.canSystemBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        controller.onSystemBack();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: SafeArea(
+          child: Obx(() {
+            // Rebuild when RevenueCat offerings / selection / close visibility change.
+            final _ = RevenueCatService.packagesByPlanId.length;
+            final cfg = controller.config.value;
+            final plans = controller.plans;
+            final carousel = controller.carouselItems;
+            final benefits = controller.features;
+            final showClose = controller.isCloseVisible.value;
 
-              // ── Top Bar: Close (X) & Restore ──────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: controller.onCloseTap,
-                      child: Container(
-                        width: 28.r,
-                        height: 28.r,
-                        decoration: BoxDecoration(
-                          color: AppColors.blackColor.withValues(alpha: 0.06),
-                          shape: BoxShape.circle,
+            return Column(
+              children: [
+                // ── Scrollable top only (header / carousel / benefits)
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.only(bottom: 8.h),
+                    child: Column(
+                      children: [
+                        SizedBox(height: 8.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              if (showClose)
+                                GestureDetector(
+                                  onTap: controller.onCloseTap,
+                                  child: Container(
+                                    width: 28.r,
+                                    height: 28.r,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.blackColor
+                                          .withValues(alpha: 0.06),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.close,
+                                      size: 16.r,
+                                      color: AppColors.blackColor
+                                          .withValues(alpha: 0.7),
+                                    ),
+                                  ),
+                                )
+                              else
+                                SizedBox(width: 28.r, height: 28.r),
+                              GestureDetector(
+                                onTap: controller.onRestoreTap,
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 4.w,
+                                    vertical: 4.h,
+                                  ),
+                                  child: CommonText.text(
+                                    title: cfg.restoreText,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Icon(
-                          Icons.close,
-                          size: 16.r,
-                          color: AppColors.blackColor.withValues(alpha: 0.7),
+                      SizedBox(height: 8.h),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24.w),
+                        child: CommonText.text(
+                          title: cfg.screenTitle,
+                          fontSize: 23,
+                          fontWeight: FontWeight.w700,
+                          textColor: AppColors.blackColor,
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
                         ),
                       ),
-                    ),
-                    GestureDetector(
-                      onTap: controller.onRestoreTap,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 4.w,
-                          vertical: 4.h,
-                        ),
+                      SizedBox(height: 4.h),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 36.w),
                         child: CommonText.text(
-                          title: AppStrings.restore,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          textColor: AppColors.blackColor.withValues(
-                            alpha: 0.55,
+                          title: cfg.screenSubtitle,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          textColor:
+                              AppColors.blackColor.withValues(alpha: 0.55),
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      if (carousel.isNotEmpty)
+                        Listener(
+                          onPointerDown: (_) => _isCarouselPaused = true,
+                          onPointerUp: (_) => _isCarouselPaused = false,
+                          onPointerCancel: (_) => _isCarouselPaused = false,
+                          child: SizedBox(
+                            height: 142.h,
+                            child: ListView.separated(
+                              controller: _carouselController,
+                              scrollDirection: Axis.horizontal,
+                              padding:
+                                  EdgeInsets.symmetric(horizontal: 16.w),
+                              physics: const ClampingScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                return _CarouselCard(
+                                  item: carousel[index % carousel.length],
+                                );
+                              },
+                              separatorBuilder: (_, _) =>
+                                  SizedBox(width: 10.w),
+                              itemCount: 100000,
+                            ),
+                          ),
+                        ),
+                      SizedBox(height: 12.h),
+                      if (benefits.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 14.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.whiteColor,
+                              borderRadius: BorderRadius.circular(16.r),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.blackColor
+                                      .withValues(alpha: 0.04),
+                                  blurRadius: 10.r,
+                                  offset: Offset(0, 3.h),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: _buildBenefitRows(benefits),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // ── Fixed: plans + footer + CTA + view all + links ─
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 8.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ...plans.map((plan) {
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 8.h),
+                        child: Obx(() {
+                          final isSelected =
+                              controller.selectedPlanId.value == plan.id;
+                          return _PlanCard(
+                            plan: plan,
+                            isSelected: isSelected,
+                            onTap: () => controller.selectPlan(plan.id),
+                          );
+                        }),
+                      );
+                    }),
+                    SizedBox(height: 2.h),
+                    Obx(
+                      () => CommonText.text(
+                        title: controller.selectedFooterText,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        textColor:
+                            AppColors.blackColor.withValues(alpha: 0.55),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Obx(
+                      () => CommonButton.primary(
+                        onTap: controller.onContinueTap,
+                        title: controller.selectedCtaText,
+                        height: 48.h,
+                      ),
+                    ),
+                    if (cfg.viewAll.enabled) ...[
+                      SizedBox(height: 6.h),
+                      GestureDetector(
+                        onTap: controller.onViewAllTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2.h),
+                          child: CommonText.text(
+                            title: cfg.viewAll.buttonText,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            textColor: AppColors.primaryPink,
+                            decoration: TextDecoration.underline,
                           ),
                         ),
                       ),
+                    ],
+                    SizedBox(height: 12.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _FooterLink(
+                          title: cfg.restoreText,
+                          onTap: controller.onRestoreTap,
+                        ),
+                        _FooterDivider(),
+                        _FooterLink(
+                          title: cfg.termsText,
+                          onTap: controller.onTermsTap,
+                        ),
+                        _FooterDivider(),
+                        _FooterLink(
+                          title: cfg.privacyText,
+                          onTap: controller.onPrivacyTap,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-
-              SizedBox(height: 8.h),
-
-              // ── Title: Unlock Your Birthday Magic ─────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 23.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.blackColor,
-                    ),
-                    children: [
-                      TextSpan(text: AppStrings.unlockYour),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: ShaderMask(
-                          shaderCallback: (bounds) =>
-                              AppColors.primaryGradient.createShader(
-                                Rect.fromLTWH(
-                                  0,
-                                  0,
-                                  bounds.width,
-                                  bounds.height,
-                                ),
-                              ),
-                          child: CommonText.text(
-                            title: AppStrings.birthdayWord,
-                            fontSize: 23,
-                            fontWeight: FontWeight.w700,
-                            textColor: AppColors.whiteColor,
-                          ),
-                        ),
-                      ),
-                      TextSpan(text: AppStrings.magic),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 4.h),
-
-              // ── Subtitle ──────────────────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 36.w),
-                child: CommonText.text(
-                  title: AppStrings.paywallSubtitle,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                ),
-              ),
-
-              SizedBox(height: 14.h),
-
-              // ── Horizontal Auto-Scrolling Carousel ────────────
-              Listener(
-                onPointerDown: (_) => _isCarouselPaused = true,
-                onPointerUp: (_) => _isCarouselPaused = false,
-                onPointerCancel: (_) => _isCarouselPaused = false,
-                child: SizedBox(
-                  height: 142.h,
-                  child: ListView.separated(
-                    controller: _carouselController,
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    physics: const ClampingScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final items = controller.carouselItems;
-                      return _CarouselCard(item: items[index % items.length]);
-                    },
-                    separatorBuilder: (_, _) => SizedBox(width: 10.w),
-                    itemCount: 100000,
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 14.h),
-
-              // ── Features Card (2x2 Grid) ──────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 18.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
-                    borderRadius: BorderRadius.circular(16.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.blackColor.withValues(alpha: 0.04),
-                        blurRadius: 10.r,
-                        offset: Offset(0, 3.h),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _FeatureItem(text: controller.features[0]),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: _FeatureItem(text: controller.features[1]),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 16.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _FeatureItem(text: controller.features[2]),
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: _FeatureItem(text: controller.features[3]),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 14.h),
-
-              // ── Subscription Plans ────────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  children: controller.plans.map((plan) {
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 10.h),
-                      child: Obx(() {
-                        final isSelected =
-                            controller.selectedPlanId.value == plan.id;
-                        return _PlanCard(
-                          plan: plan,
-                          isSelected: isSelected,
-                          onTap: () => controller.selectPlan(plan.id),
-                        );
-                      }),
-                    );
-                  }).toList(),
-                ),
-              ),
-
-              SizedBox(height: 4.h),
-
-              // ── Auto Renewable Text ───────────────────────────
-              CommonText.text(
-                title: AppStrings.autoRenewable,
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-              ),
-
-              SizedBox(height: 10.h),
-
-              // ── Continue CTA Button ───────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: CommonButton.primary(
-                  onTap: controller.onContinueTap,
-                  title: AppStrings.continueText,
-                ),
-              ),
-
-              SizedBox(height: 12.h),
-
-              // ── Footer Links ──────────────────────────────────
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _FooterLink(
-                    title: AppStrings.restorePurchase,
-                    onTap: controller.onRestoreTap,
-                  ),
-                  _FooterDivider(),
-                  _FooterLink(
-                    title: AppStrings.termsOfUse,
-                    onTap: controller.onTermsTap,
-                  ),
-                  _FooterDivider(),
-                  _FooterLink(
-                    title: AppStrings.privacyPolicy,
-                    onTap: controller.onPrivacyTap,
-                  ),
-                ],
-              ),
-
-              SizedBox(height: 16.h),
             ],
-          ),
+          );
+          }),
         ),
       ),
     );
@@ -450,7 +468,6 @@ class _PlanCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              // Left: Plan title + price
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,32 +490,33 @@ class _PlanCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           textColor: AppColors.blackColor,
                         ),
-                        SizedBox(width: 4.w),
-                        CommonText.text(
-                          title: plan.period,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          textColor: AppColors.blackColor.withValues(
-                            alpha: 0.5,
+                        if (plan.period.isNotEmpty) ...[
+                          SizedBox(width: 4.w),
+                          CommonText.text(
+                            title: plan.period,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ],
                 ),
               ),
-
-              // Middle: Credits + Discount badge
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CommonText.text(
-                    title: plan.credits,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    textColor: AppColors.blackColor,
-                  ),
+                  if (plan.credits.isNotEmpty)
+                    CommonText.text(
+                      title: plan.credits,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor,
+                    ),
                   if (plan.discountBadge != null) ...[
                     SizedBox(height: 4.h),
                     Container(
@@ -520,10 +538,7 @@ class _PlanCard extends StatelessWidget {
                   ],
                 ],
               ),
-
               SizedBox(width: 12.w),
-
-              // Right: Radio circle
               Container(
                 width: 20.r,
                 height: 20.r,

@@ -4,10 +4,10 @@ import 'package:get/get.dart';
 import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../data/models/onboarding_page_model.dart';
-import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../utils/pref_service.dart';
 
 class OnboardingController extends GetxController {
@@ -85,7 +85,7 @@ class OnboardingController extends GetxController {
         adLabel: ADLabelKey.onboarding3,
         onProceed: () async {
           await PrefService.setValue(PrefService.isIntroDone, true);
-          Get.offAllNamed(AppRoutes.paywall);
+          await PaywallFlowService.openAfterOnboarding();
         },
       );
     }
@@ -106,7 +106,7 @@ class OnboardingController extends GetxController {
     final idx = currentIndex.value;
     LogEventManager.logEvent('onboarding_${idx + 1}_skip_click');
     await PrefService.setValue(PrefService.isIntroDone, true);
-    Get.offAllNamed(AppRoutes.paywall);
+    await PaywallFlowService.openAfterOnboarding();
   }
 
   @override

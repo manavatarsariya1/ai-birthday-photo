@@ -1,72 +1,159 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
-import '../../constant/app_assets.dart';
-import '../../constant/app_strings.dart';
+import '../../data/models/paywall_config_model.dart';
+import '../../data/models/paywall_flow_model.dart';
 import '../../data/models/paywall_plan_model.dart';
+import '../../data/models/subscription_offer_info.dart';
 import '../../routes/app_routes.dart';
 import '../../services/log_event_manager.dart';
-import '../../ui/paywall/widgets/offer_dialog.dart';
+import '../../services/paywall_flow_service.dart';
+import '../../services/remote_config_service.dart';
+import '../../services/revenue_cat_service.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/common_button.dart';
+import '../../utils/common_text.dart';
+import '../../utils/paywall_offer_text.dart';
 
 class PaywallController extends GetxController {
-  final RxString selectedPlanId = 'yearly'.obs;
+  final RxString selectedPlanId = ''.obs;
+  final Rx<PaywallConfig> config = PaywallConfig().obs;
+  final RxBool isCloseVisible = false.obs;
+  final RxBool isPurchasing = false.obs;
 
-  List<PaywallCarouselModel> get carouselItems => [
-        PaywallCarouselModel(
-          imagePath: AppAssets.paywallCarousel1,
-          title: AppStrings.birthdayImage,
-        ),
-        PaywallCarouselModel(
-          imagePath: AppAssets.paywallCarousel2,
-          title: AppStrings.birthdayVideo,
-          isVideo: true,
-        ),
-        PaywallCarouselModel(
-          imagePath: AppAssets.paywallCarousel3,
-          title: AppStrings.birthdayCaption,
-        ),
-        PaywallCarouselModel(
-          imagePath: AppAssets.paywallCarousel4,
-          title: AppStrings.anniversaryMoment,
-        ),
-      ];
+  late final PaywallRouteArgs routeArgs;
+  PaywallFlowContext get flow => routeArgs.flow;
 
-  List<String> get features => [
-        AppStrings.paywallFeature1,
-        AppStrings.paywallFeature2,
-        AppStrings.paywallFeature3,
-        AppStrings.paywallFeature4,
-      ];
+  List<PaywallCarouselModel> get carouselItems =>
+      config.value.toCarouselUiModels();
 
-  List<PaywallPlanModel> get plans => [
-        PaywallPlanModel(
-          id: 'yearly',
-          title: AppStrings.yearly,
-          price: '\$29.99',
-          period: AppStrings.perYear,
-          credits: AppStrings.credits1200,
-          discountBadge: AppStrings.off50,
-        ),
-        PaywallPlanModel(
-          id: 'monthly',
-          title: AppStrings.monthly,
-          price: '\$9.99',
-          period: AppStrings.perMonth,
-          credits: AppStrings.credits600,
-          discountBadge: AppStrings.off30,
-        ),
-        PaywallPlanModel(
-          id: 'weekly',
-          title: AppStrings.weekly,
-          price: '\$4.99',
-          period: AppStrings.perWeek,
-          credits: AppStrings.credits200,
-        ),
-      ];
+  List<String> get features => config.value.benefits;
+
+  /// Plans with RevenueCat trial/intro-aware RC text.
+  List<PaywallPlanModel> get plans {
+    // Depend on packages map so UI rebuilds when offerings load.
+    final _ = RevenueCatService.packagesByPlanId.length;
+    return config.value.orderedPlans.map(_toUiPlan).toList();
+  }
+
+  PaywallPlanConfig? get selectedPlanConfig =>
+      config.value.planById(selectedPlanId.value);
+
+  SubscriptionOfferInfo offerFor(String planId) =>
+      RevenueCatService.offerInfoForPlan(planId);
+
+  /// Per-selected-plan footer (falls back to screen-level footer_text).
+  String get selectedFooterText {
+    final plan = selectedPlanConfig;
+    if (plan == null) return config.value.footerText;
+    return PaywallOfferText.planFooter(
+      plan,
+      offerFor(plan.planId),
+      screenFooter: config.value.footerText,
+    );
+  }
+
+  /// Per-selected-plan CTA (trial/intro templates from RC when applicable).
+  String get selectedCtaText {
+    final plan = selectedPlanConfig;
+    if (plan == null) return config.value.ctaButtonText;
+    return PaywallOfferText.planCta(
+      plan,
+      offerFor(plan.planId),
+      screenCta: config.value.ctaButtonText,
+    );
+  }
+
+  PaywallPlanModel _toUiPlan(PaywallPlanConfig plan) {
+    final offer = offerFor(plan.planId);
+    return PaywallPlanModel(
+      id: plan.planId,
+      title: plan.planTitle,
+      price: PaywallOfferText.planPrice(plan, offer),
+      period: PaywallOfferText.planPeriod(plan, offer),
+      credits: PaywallOfferText.planSubtitle(plan, offer),
+      discountBadge:
+          plan.showBadge && plan.badgeText.trim().isNotEmpty
+              ? plan.badgeText
+              : null,
+    );
+  }
 
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logEvent('paywall_view');
+    routeArgs = _resolveRouteArgs();
+    _loadConfig(forceRefresh: true);
+    _scheduleCloseButton();
+    unawaited(_refreshStore());
+    LogEventManager.logEvent('paywall_view', {
+      'paywall_id': config.value.paywallId,
+      'rc_key': RemoteConfigService.resolvePaywallConfigKey(),
+      'flow_source': routeArgs.source.name,
+    });
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // Re-read after first frame in case RC finished activating late.
+    _loadConfig(forceRefresh: true);
+    unawaited(_refreshStore());
+  }
+
+  Future<void> _refreshStore() async {
+    await RevenueCatService.init();
+    await RevenueCatService.refreshOfferings();
+    if (!isClosed) update();
+  }
+
+  PaywallRouteArgs _resolveRouteArgs() {
+    final args = Get.arguments;
+    if (args is PaywallRouteArgs) return args;
+    // Fallback = inapp soft flow from RC.
+    final flow = RemoteConfigService.getPaywallFlowConfig().inapp;
+    return PaywallRouteArgs(source: PaywallFlowSource.inapp, flow: flow);
+  }
+
+  void _scheduleCloseButton() {
+    if (flow.isHardPaywall || !flow.showCloseButton) {
+      isCloseVisible.value = false;
+      return;
+    }
+    final delay = flow.closeButtonDelaySeconds;
+    if (delay <= 0) {
+      isCloseVisible.value = true;
+      return;
+    }
+    isCloseVisible.value = false;
+    Future<void>.delayed(Duration(seconds: delay), () {
+      if (!isClosed) isCloseVisible.value = true;
+    });
+  }
+
+  Future<void> reloadFromRemote() async {
+    await RemoteConfigService.fetchLatestConfig();
+    _loadConfig(forceRefresh: true);
+  }
+
+  void _loadConfig({bool forceRefresh = false}) {
+    final loaded =
+        RemoteConfigService.getPaywallConfig(forceRefresh: forceRefresh);
+    config.value = loaded;
+
+    final preferred = loaded.defaultSelectedPlan.trim();
+    final ordered = loaded.orderedPlans;
+    if (preferred.isNotEmpty &&
+        ordered.any((p) => p.planId == preferred)) {
+      selectedPlanId.value = preferred;
+    } else if (ordered.isNotEmpty) {
+      selectedPlanId.value = ordered.first.planId;
+    } else {
+      selectedPlanId.value = 'yearly';
+    }
   }
 
   void selectPlan(String planId) {
@@ -74,22 +161,36 @@ class PaywallController extends GetxController {
     LogEventManager.logEvent('paywall_plan_select_click', {'plan': planId});
   }
 
+  bool get canSystemBack =>
+      !flow.isHardPaywall && !flow.blockSystemBack;
+
   void onCloseTap() {
+    if (flow.isHardPaywall || !isCloseVisible.value) return;
     LogEventManager.logEvent('paywall_back_click');
-    OfferDialog.show(
-      onClaim: onContinueTap,
-      onDismiss: () {
-        if (Get.key.currentState?.canPop() ?? false) {
-          Get.back();
-        } else {
-          Get.offAllNamed(AppRoutes.home);
-        }
-      },
+    unawaited(
+      PaywallFlowService.handleClose(
+        args: routeArgs,
+        onPurchaseContinue: onContinueTap,
+      ),
     );
+  }
+
+  void onSystemBack() {
+    if (!canSystemBack) return;
+    onCloseTap();
   }
 
   void onRestoreTap() {
     LogEventManager.logEvent('paywall_restore_click');
+    unawaited(_restore());
+  }
+
+  Future<void> _restore() async {
+    final ok = await RevenueCatService.restorePurchases();
+    if (ok) {
+      LogEventManager.logPaywallRestoreSuccess();
+      _leaveAfterPurchase();
+    }
   }
 
   void onContinueTap() {
@@ -97,6 +198,28 @@ class PaywallController extends GetxController {
       'paywall_subscribe_click',
       {'plan': selectedPlanId.value},
     );
+    unawaited(_purchaseSelected());
+  }
+
+  Future<void> _purchaseSelected() async {
+    if (isPurchasing.value) return;
+    isPurchasing.value = true;
+    try {
+      final ok = await RevenueCatService.purchasePlan(selectedPlanId.value);
+      if (ok) {
+        _leaveAfterPurchase();
+      }
+    } finally {
+      if (!isClosed) isPurchasing.value = false;
+    }
+  }
+
+  void _leaveAfterPurchase() {
+    if (routeArgs.source == PaywallFlowSource.inapp &&
+        (Get.key.currentState?.canPop() ?? false)) {
+      Get.back();
+      return;
+    }
     Get.offAllNamed(AppRoutes.home);
   }
 
@@ -106,5 +229,304 @@ class PaywallController extends GetxController {
 
   void onPrivacyTap() {
     LogEventManager.logEvent('paywall_privacy_click');
+  }
+
+  void onViewAllTap() {
+    LogEventManager.logEvent('paywall_view_all_plans_click');
+    final viewAll = config.value.viewAll;
+    if (!viewAll.enabled) return;
+
+    final sheetPlans = viewAll.orderedPlans;
+    var sheetSelected = viewAll.defaultSelectedPlan.trim().isNotEmpty
+        ? viewAll.defaultSelectedPlan
+        : (sheetPlans.isNotEmpty ? sheetPlans.first.planId : selectedPlanId.value);
+
+    Get.bottomSheet(
+      SafeArea(
+        child: StatefulBuilder(
+          builder: (context, setModalState) {
+            PaywallPlanConfig? selected;
+            for (final p in sheetPlans) {
+              if (p.planId == sheetSelected) selected = p;
+            }
+            final footer = (selected?.footerText.trim().isNotEmpty ?? false)
+                ? selected!.footerText
+                : config.value.footerText;
+            final cta = (selected?.ctaButtonText.trim().isNotEmpty ?? false)
+                ? selected!.ctaButtonText
+                : config.value.ctaButtonText;
+
+            return Container(
+              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CommonText.text(
+                            title: viewAll.sheetTitle.isNotEmpty
+                                ? viewAll.sheetTitle
+                                : config.value.screenTitle,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            textColor:
+                                AppColors.blackColor.withValues(alpha: 0.85),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => Get.back(),
+                          child: CommonText.text(
+                            title: viewAll.closeText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.55,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (viewAll.sheetSubtitle.isNotEmpty) ...[
+                      SizedBox(height: 6.h),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: CommonText.text(
+                          title: viewAll.sheetSubtitle,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          textColor:
+                              AppColors.blackColor.withValues(alpha: 0.55),
+                        ),
+                      ),
+                    ],
+                    SizedBox(height: 16.h),
+                    ...sheetPlans.map((plan) {
+                      final isSelected = sheetSelected == plan.planId;
+                      final price = plan.displayPrice.isNotEmpty
+                          ? plan.displayPrice
+                          : (config.value
+                                  .planById(plan.planId)
+                                  ?.displayPrice ??
+                              '');
+                      final hasBadge = plan.showBadge &&
+                          plan.badgeText.trim().isNotEmpty;
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          top: hasBadge ? 8.h : 0,
+                          bottom: 10.h,
+                        ),
+                        child: GestureDetector(
+                          onTap: () {
+                            setModalState(() => sheetSelected = plan.planId);
+                          },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding:
+                                    EdgeInsets.all(isSelected ? 1.5 : 1),
+                                decoration: BoxDecoration(
+                                  gradient: isSelected
+                                      ? AppColors.primaryGradient
+                                      : null,
+                                  color: isSelected
+                                      ? null
+                                      : AppColors.borderColor,
+                                  borderRadius: BorderRadius.circular(16.r),
+                                ),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.fromLTRB(
+                                    14.w,
+                                    hasBadge ? 16.h : 12.h,
+                                    14.w,
+                                    12.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? const Color(0xFFFFF5FC)
+                                        : AppColors.whiteColor,
+                                    borderRadius:
+                                        BorderRadius.circular(14.5.r),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            CommonText.text(
+                                              title: plan.planTitle,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: AppColors.blackColor,
+                                            ),
+                                            if (plan.planSubtitle
+                                                .isNotEmpty) ...[
+                                              SizedBox(height: 2.h),
+                                              CommonText.text(
+                                                title: plan.planSubtitle,
+                                                fontSize: 12,
+                                                textColor: AppColors
+                                                    .blackColor
+                                                    .withValues(alpha: 0.55),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          CommonText.text(
+                                            title: price,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w700,
+                                            textColor: AppColors.blackColor,
+                                          ),
+                                          if (plan.pricingSubtext
+                                              .isNotEmpty) ...[
+                                            SizedBox(width: 2.w),
+                                            CommonText.text(
+                                              title: plan.pricingSubtext,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              textColor: AppColors.blackColor
+                                                  .withValues(alpha: 0.5),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (hasBadge)
+                                Positioned(
+                                  top: -10.h,
+                                  left: 14.w,
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                      vertical: 3.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: AppColors.primaryGradient,
+                                      borderRadius:
+                                          BorderRadius.circular(999),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.primaryPink
+                                              .withValues(alpha: 0.28),
+                                          blurRadius: 6.r,
+                                          offset: Offset(0, 2.h),
+                                        ),
+                                      ],
+                                    ),
+                                    child: CommonText.text(
+                                      title: plan.badgeText,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      textColor: AppColors.whiteColor,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    SizedBox(height: 4.h),
+                    CommonText.text(
+                      title: selected?.footerText.isNotEmpty == true
+                          ? selected!.footerText
+                          : footer,
+                      fontSize: 11,
+                      textColor:
+                          AppColors.blackColor.withValues(alpha: 0.55),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(height: 12.h),
+                    CommonButton.primary(
+                      title: cta,
+                      onTap: () {
+                        selectPlan(sheetSelected);
+                        Get.back();
+                        onContinueTap();
+                      },
+                    ),
+                    SizedBox(height: 10.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: onRestoreTap,
+                          child: CommonText.text(
+                            title: viewAll.restoreText,
+                            fontSize: 11,
+                            textColor: AppColors.primaryPink,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          child: CommonText.text(
+                            title: '|',
+                            fontSize: 11,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: onTermsTap,
+                          child: CommonText.text(
+                            title: viewAll.termsText,
+                            fontSize: 11,
+                            textColor: AppColors.primaryPink,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          child: CommonText.text(
+                            title: '|',
+                            fontSize: 11,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.35,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: onPrivacyTap,
+                          child: CommonText.text(
+                            title: viewAll.privacyText,
+                            fontSize: 11,
+                            textColor: AppColors.primaryPink,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+    );
   }
 }

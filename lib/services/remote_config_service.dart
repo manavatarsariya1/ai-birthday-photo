@@ -9,7 +9,13 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../constant/app_constant.dart';
 import '../data/models/app_update_model.dart';
+import '../data/models/default_offer_dialog_config.dart';
+import '../data/models/default_paywall_config.dart';
+import '../data/models/default_paywall_flow.dart';
 import '../data/models/firebase_ad_config_model.dart';
+import '../data/models/offer_dialog_config_model.dart';
+import '../data/models/paywall_config_model.dart';
+import '../data/models/paywall_flow_model.dart';
 import '../utils/pref_service.dart';
 import 'ad_service/ad_label_key.dart';
 import 'ad_service/ad_services.dart';
@@ -38,6 +44,27 @@ class RemoteConfigService {
   static const String keyUpdateConfig = 'update_config';
   static const String keyAndroidUpdateConfig = 'android_update_config';
   static const String keyIosUpdateConfig = 'ios_update_config';
+
+  // Paywall1 — attribution-based Remote Config keys
+  static const String keyOrganicPaywallConfig =
+      'organic_paywall_config_v1_0_1';
+  static const String keyMetaPaywallConfig = 'meta_paywall_config_v1_0_1';
+  static const String keyMarketingPaywallConfig =
+      'marketing_paywall_config_v1_0_1';
+
+  // Paywall flow — when/how paywall opens + close behavior
+  static const String keyOrganicPaywallFlow = 'organic_paywall_flow_v1_0_1';
+  static const String keyMetaPaywallFlow = 'meta_paywall_flow_v1_0_1';
+  static const String keyMarketingPaywallFlow =
+      'marketing_paywall_flow_v1_0_1';
+
+  // Special offer dialog — attribution-based root RC keys
+  static const String keyOrganicOfferDialogConfig =
+      'organic_offer_dialog_config_v1_0_1';
+  static const String keyMetaOfferDialogConfig =
+      'meta_offer_dialog_config_v1_0_1';
+  static const String keyMarketingOfferDialogConfig =
+      'marketing_offer_dialog_config_v1_0_1';
 
   // Core Ads Engine Keys
   static const String keyShowAds = 'show_ads';
@@ -324,6 +351,15 @@ class RemoteConfigService {
     'list_language': 'en, hi, es, fr, de, ar, ru, ko, vi, fil',
     'language_screen_config':
         '{"confirm_button_type":"done_button","always_show_confirm_button":true,"auto_select_default":false,"default_language_code":"en","confirm_button_hand_animation":true,"language_item_hand_animation":true}',
+    keyOrganicPaywallConfig: defaultPaywallConfigJson,
+    keyMetaPaywallConfig: defaultPaywallConfigJson,
+    keyMarketingPaywallConfig: defaultPaywallConfigJson,
+    keyOrganicPaywallFlow: defaultPaywallFlowJson,
+    keyMetaPaywallFlow: defaultPaywallFlowJson,
+    keyMarketingPaywallFlow: defaultPaywallFlowJson,
+    keyOrganicOfferDialogConfig: defaultOfferDialogConfigJson,
+    keyMetaOfferDialogConfig: defaultOfferDialogConfigJson,
+    keyMarketingOfferDialogConfig: defaultOfferDialogConfigJson,
   };
 
   // ── Initialization ─────────────────────────────────────────────────────────
@@ -422,6 +458,7 @@ class RemoteConfigService {
       final updated = await _remoteConfig.fetchAndActivate();
       if (updated) {
         _invalidateAdConfigCache();
+        _invalidatePaywallConfigCache();
       }
       if (kDebugMode) {
         debugPrint(
@@ -463,6 +500,226 @@ class RemoteConfigService {
   }
 
   static bool get isMarketingUser => checkIsMarketingUser();
+
+  // ── Paywall Config (paywall1) ───────────────────────────────────────────────
+  static PaywallConfig? _cachedPaywallConfig;
+  static String? _cachedPaywallConfigKey;
+
+  static void _invalidatePaywallConfigCache() {
+    _cachedPaywallConfig = null;
+    _cachedPaywallConfigKey = null;
+    _cachedPaywallFlow = null;
+    _cachedPaywallFlowKey = null;
+    _cachedOfferDialogConfig = null;
+    _cachedOfferDialogConfigKey = null;
+  }
+
+  /// Debug → always organic paywall config (ads stay on their own test flow).
+  /// Release → organic / meta / marketing by install attribution.
+  static String resolvePaywallConfigKey() {
+    if (kDebugMode) return keyOrganicPaywallConfig;
+    final attribution = getAttributionType();
+    if (attribution == 'meta') return keyMetaPaywallConfig;
+    if (attribution == 'marketing') return keyMarketingPaywallConfig;
+    return keyOrganicPaywallConfig;
+  }
+
+  static String resolvePaywallFlowKey() {
+    if (kDebugMode) return keyOrganicPaywallFlow;
+    final attribution = getAttributionType();
+    if (attribution == 'meta') return keyMetaPaywallFlow;
+    if (attribution == 'marketing') return keyMarketingPaywallFlow;
+    return keyOrganicPaywallFlow;
+  }
+
+  static String resolveOfferDialogConfigKey() {
+    if (kDebugMode) return keyOrganicOfferDialogConfig;
+    final attribution = getAttributionType();
+    if (attribution == 'meta') return keyMetaOfferDialogConfig;
+    if (attribution == 'marketing') return keyMarketingOfferDialogConfig;
+    return keyOrganicOfferDialogConfig;
+  }
+
+  static PaywallFlowConfig? _cachedPaywallFlow;
+  static String? _cachedPaywallFlowKey;
+
+  static PaywallFlowConfig getPaywallFlowConfig({bool forceRefresh = false}) {
+    final key = resolvePaywallFlowKey();
+    if (!forceRefresh &&
+        _cachedPaywallFlow != null &&
+        _cachedPaywallFlowKey == key) {
+      return _cachedPaywallFlow!;
+    }
+
+    Map<String, dynamic>? decoded;
+    var sourceLabel = 'default';
+    try {
+      final value = _remoteConfig.getValue(key);
+      final raw = value.asString().trim();
+      if (raw.isNotEmpty) {
+        final parsed = jsonDecode(raw);
+        final dynamic unwrapped =
+            parsed is String ? jsonDecode(parsed) : parsed;
+        if (unwrapped is Map<String, dynamic>) {
+          decoded = unwrapped;
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        } else if (unwrapped is Map) {
+          decoded = Map<String, dynamic>.from(unwrapped);
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ [PaywallFlow] parse error for $key: $e');
+      }
+    }
+
+    if (decoded == null) {
+      try {
+        decoded = jsonDecode(defaultPaywallFlowJson) as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+      }
+    }
+
+    final config = PaywallFlowConfig.fromJson(decoded);
+    _cachedPaywallFlow = config;
+    _cachedPaywallFlowKey = key;
+    if (kDebugMode) {
+      debugPrint(
+        '💳 [PaywallFlow] key=$key source=$sourceLabel '
+        'onboarding=${config.onboarding.enabled} '
+        'reopen=${config.reopen.enabled}',
+      );
+    }
+    return config;
+  }
+
+  static OfferDialogConfig? _cachedOfferDialogConfig;
+  static String? _cachedOfferDialogConfigKey;
+
+  static OfferDialogConfig getOfferDialogConfig({bool forceRefresh = false}) {
+    final key = resolveOfferDialogConfigKey();
+    if (!forceRefresh &&
+        _cachedOfferDialogConfig != null &&
+        _cachedOfferDialogConfigKey == key) {
+      return _cachedOfferDialogConfig!;
+    }
+
+    Map<String, dynamic>? decoded;
+    var sourceLabel = 'default';
+    try {
+      final value = _remoteConfig.getValue(key);
+      final raw = value.asString().trim();
+      if (raw.isNotEmpty) {
+        final parsed = jsonDecode(raw);
+        final dynamic unwrapped =
+            parsed is String ? jsonDecode(parsed) : parsed;
+        if (unwrapped is Map<String, dynamic>) {
+          decoded = unwrapped;
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        } else if (unwrapped is Map) {
+          decoded = Map<String, dynamic>.from(unwrapped);
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ [OfferDialog] parse error for $key: $e');
+      }
+    }
+
+    if (decoded == null) {
+      try {
+        decoded =
+            jsonDecode(defaultOfferDialogConfigJson) as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+      }
+    }
+
+    final config = OfferDialogConfig.fromJson(decoded);
+    _cachedOfferDialogConfig = config;
+    _cachedOfferDialogConfigKey = key;
+    if (kDebugMode) {
+      debugPrint(
+        '🎁 [OfferDialog] key=$key source=$sourceLabel '
+        'plan=${config.planId} timer=${config.timerDurationSeconds}s',
+      );
+    }
+    return config;
+  }
+
+  static PaywallConfig getPaywallConfig({bool forceRefresh = false}) {
+    final key = resolvePaywallConfigKey();
+    if (!forceRefresh &&
+        _cachedPaywallConfig != null &&
+        _cachedPaywallConfigKey == key) {
+      return _cachedPaywallConfig!;
+    }
+
+    Map<String, dynamic>? decoded;
+    var sourceLabel = 'default';
+    var rawLen = 0;
+    try {
+      final value = _remoteConfig.getValue(key);
+      final raw = value.asString().trim();
+      rawLen = raw.length;
+      if (raw.isNotEmpty) {
+        final parsed = jsonDecode(raw);
+        // Double-encoded JSON string support.
+        final dynamic unwrapped =
+            parsed is String ? jsonDecode(parsed) : parsed;
+        if (unwrapped is Map<String, dynamic>) {
+          decoded = unwrapped;
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        } else if (unwrapped is Map) {
+          decoded = Map<String, dynamic>.from(unwrapped);
+          sourceLabel = value.source == ValueSource.valueRemote
+              ? 'remote'
+              : 'default';
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('⚠️ [PaywallConfig] parse error for $key: $e');
+      }
+    }
+
+    if (decoded == null) {
+      try {
+        decoded = jsonDecode(defaultPaywallConfigJson) as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+      }
+    }
+
+    final config = PaywallConfig.fromJson(decoded);
+    _cachedPaywallConfig = config;
+    _cachedPaywallConfigKey = key;
+    if (kDebugMode) {
+      final plansRaw = decoded['plans'];
+      debugPrint(
+        '💳 [PaywallConfig] key=$key source=$sourceLabel '
+        'rawLen=$rawLen plansRaw=${plansRaw is List ? plansRaw.length : plansRaw} '
+        'id=${config.paywallId} plans=${config.orderedPlans.length}',
+      );
+    }
+    return config;
+  }
 
   // ── Ads Config Getters ─────────────────────────────────────────────────────
   static String? _cachedAdConfigRaw;

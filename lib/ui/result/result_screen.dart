@@ -21,6 +21,7 @@ import '../../controllers/templates/templates_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../routes/app_routes.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -454,9 +455,8 @@ class _ResultScreenState extends State<ResultScreen>
                                                     Get.back();
                                                   },
                                                   onUpgradeTap: () =>
-                                                      Get.toNamed(
-                                                        AppRoutes.paywall,
-                                                      ),
+                                                      PaywallFlowService
+                                                          .openInApp(),
                                                 );
                                               },
                                             ),
@@ -545,7 +545,7 @@ class _ResultScreenState extends State<ResultScreen>
                                             );
                                           },
                                           onUpgradeTap: () =>
-                                              Get.toNamed(AppRoutes.paywall),
+                                              PaywallFlowService.openInApp(),
                                         );
                                       },
                                       child: Padding(

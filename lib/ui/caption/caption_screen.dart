@@ -11,6 +11,7 @@ import '../../constant/app_strings.dart';
 import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/paywall_flow_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
@@ -181,7 +182,7 @@ class CaptionScreen extends StatelessWidget {
             GestureDetector(
               onTap: () {
                 Get.back();
-                Get.toNamed(AppRoutes.paywall);
+                PaywallFlowService.openInApp();
               },
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
