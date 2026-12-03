@@ -209,6 +209,14 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
     Get.back();
   }
 
+  void _onCloseTap() {
+    if (_isForce) {
+      _nudge();
+      return;
+    }
+    Get.back();
+  }
+
   Future<void> _onUpdateNow() async {
     if (_openingStore) return;
     setState(() => _openingStore = true);
@@ -576,6 +584,30 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                 ],
                               ),
                             ),
+
+                            // Close — top-right corner of dialog card (soft only)
+                            if (!_isForce)
+                              Positioned(
+                                top: 8 * s,
+                                right: 35 * s,
+                                child: GestureDetector(
+                                  onTap: _onCloseTap,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Container(
+                                    width: 32 * s,
+                                    height: 32 * s,
+                                    decoration: const BoxDecoration(
+                                      color: Color.fromARGB(255, 243, 151, 209),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 20 * s,
+                                      color: const Color.fromARGB(255, 0, 0, 0),
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       );

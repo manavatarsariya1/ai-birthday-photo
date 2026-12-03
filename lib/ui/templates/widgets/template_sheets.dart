@@ -380,6 +380,9 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
             }
             if (mounted) {
               onPicked(cropped);
+              if (Get.isRegistered<HomeController>()) {
+                Get.find<HomeController>().fetchCredits();
+              }
             }
           },
         );
@@ -774,14 +777,8 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                     setState(() => _isGenerating = false);
                   }
                 }
-                final requiredCredits = widget.template?.credits ?? 1;
-                final balance = Get.isRegistered<HomeController>()
-                    ? Get.find<HomeController>().coinsCount.value
-                    : PrefService.getInt(PrefService.userCredits);
-                if (balance < requiredCredits) {
-                  CommonAppSheets.showInsufficientCredits();
-                  return;
-                }
+                // Insufficient credits: backend returns INSUFFICIENT_CREDITS
+                // (handled in GenerationScreen.startGenerationJob).
                 LogEventManager.logEvent('upload_photo_generate_click');
                 final secondImage = _imageCount == 2 ? _selectedImage2 : null;
                 final generateAdLabel =

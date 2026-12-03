@@ -10,9 +10,7 @@ import '../../services/ad_service/ad_label_key.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
-import '../../utils/common_app_sheets.dart';
 import '../../utils/common_photo_picker_sheet.dart';
-import '../../utils/pref_service.dart';
 import '../home/home_controller.dart';
 
 class CardCreationController extends GetxController {
@@ -100,6 +98,9 @@ class CardCreationController extends GetxController {
       }
       selectedPhotoPath.value = path;
       photoErrorText.value = '';
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchCredits();
+      }
     }
   }
 
@@ -115,14 +116,8 @@ class CardCreationController extends GetxController {
       nameFocusNode.requestFocus();
       return false;
     }
-    final requiredCredits = selectedTemplate?.credits ?? 1;
-    final balance = Get.isRegistered<HomeController>()
-        ? Get.find<HomeController>().coinsCount.value
-        : PrefService.getInt(PrefService.userCredits);
-    if (balance < requiredCredits) {
-      CommonAppSheets.showInsufficientCredits();
-      return false;
-    }
+    // Insufficient credits: backend returns INSUFFICIENT_CREDITS
+    // (handled in GenerationScreen.startGenerationJob).
     return true;
   }
 

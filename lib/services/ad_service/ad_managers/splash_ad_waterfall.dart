@@ -50,9 +50,18 @@ class SplashAdWaterfall {
         return;
       }
 
-      // Ensure ATT (iOS) and GDPR consent are resolved and MobileAds is initialized before ad requests
+      // Consent already gathered on splash; keep as safety + Mobile Ads init.
       await ConsentService.handleGDPR();
       await ConsentService.initializeMobileAds();
+      if (!ConsentService.canRequestAds()) {
+        AdsLogger.failed(
+          placement: ADHelper.splashOpenApp,
+          format: 'splash_waterfall',
+          reason: 'skipped: UMP canRequestAds=false',
+        );
+        finish();
+        return;
+      }
 
       final primaryType = ADHelper.getSplashPrimaryType();
       final rcDatum = RemoteConfigService.getFirebaseAdConfig()

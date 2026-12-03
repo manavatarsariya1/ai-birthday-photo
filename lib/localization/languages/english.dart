@@ -479,4 +479,414 @@ const Map<String, String> en = {
   'savePhotoBeforeProceedDesc':
       'Do you want to save this photo before moving to the next creation?',
   'dontSave': 'Don\'t Save',
+
+  // Age Calculator & Result
+  'ageCalculator': 'Age Calculator',
+  'currentDate': 'Current Date',
+  'dateOfBirth': 'Date of Birth',
+  'change': 'Change',
+  'calculateAge': 'Calculate Age',
+  'selectDate': 'Select Date',
+  'yourAgeIs': 'YOUR AGE IS',
+  'nextBirthday': 'NEXT BIRTHDAY',
+  'youAlreadyLived': 'YOU ALREADY LIVED',
+
+  // Card & Generation
+  'addDetails': 'Add Details',
+  'usedForCelebrationCards': 'Used for celebration cards & avatars',
+  'fullName': 'Full Name',
+  'celebrationDate': 'Celebration Date',
+  'venue': 'Venue',
+  'generateCard': 'Generate Card',
+  'creatingYourBirthdayCard': 'Creating Your Birthday Card',
+  'yourBirthdayCardIsReady': 'Your Birthday Card is Ready!',
+  'yourBirthdayCreationIsReady': 'Your Birthday Creation is Ready!',
+  'saveCard': 'Save Card',
+  'savePhoto': 'Save Photo',
+  'saveVideo': 'Save Video',
+  'saving': 'Saving...',
+  'generating': 'Generating...',
+  'moreImages': 'MORE IMAGES',
+  'moreVideos': 'MORE VIDEOS',
+  'moreCards': 'MORE CARDS',
+  'goToCollection': 'Go to Collection',
+  'generateMore': 'Generate More',
+  'leaveWithoutSaving': 'Leave without saving?',
+  'leaveWithoutSavingDesc':
+      'Your generated creation has not been saved yet. Would you like to save it before leaving?',
+  'saveAndContinue': 'Save & Continue',
+
+  // Creation & Anniversary
+  'deleteCreation': 'Delete Creation?',
+  'anniversary': 'Anniversary',
+  'noTemplatesAvailable': 'No templates available',
+
+  // Uninstall Flow
+  'waitBeforeYouGo': 'Wait! Before You Go...',
+  'weHateToSeeYouLeave':
+      "We'd hate to see you leave. Here's what\nyou'll miss out on:",
+  'stayAndKeepCreating': 'Stay & Keep Creating',
+  'continueToUninstall': 'Continue to Uninstall',
+  'thankYouForTrying': 'Thank You for Trying\nAI Birthday!',
+  'appreciateFeedback':
+      'We truly appreciate your feedback and\nhope to see you again soon.',
+
+  // ── Force / Soft Update Dialog ────────────────────────────
+  'timeForNewUpdate': 'Time for a New Update!',
+  'forceUpdateDefaultMessage':
+      "We've packed fresh birthday magic and important improvements. Please update to keep celebrating!",
+  'updateRequiredBadge': 'UPDATE REQUIRED',
+  'updateAvailableBadge': 'UPDATE AVAILABLE',
+  'updateLater': 'Later',
+  'openingStore': 'Opening Store…',
+  'updateNow': 'Update Now',
+  'newBadge': 'NEW',
+
+  // ── Rate Us Sheet ─────────────────────────────────────────
+  'enjoyingThisApp': 'Enjoying This App?',
+  'rateUsSheetSubtitle':
+      'Tap a star to your experience. Your love\nfuels magical celebration styles!',
+  'rateNeedsWork': '1.0 • Needs Work',
+  'rateCouldBeBetter': '2.0 • Could Be Better',
+  'rateGood': '3.0 • Good',
+  'rateReallyLikeIt': '4.0 • Really Like It!',
+  'rateAbsolutelyLoveIt': '5.0 • Absolutely Love It!',
+  'thanksForRating': 'Thanks for rating us {stars}★!',
+  'rateApp': 'Rate App',
+
+  // ── Result / Save / Share ─────────────────────────────────
+  'reactionSaved': 'Reaction saved',
+  'nothingToSave': 'Nothing to save',
+  'photoSavedToGallery': 'Photo saved to Gallery & Creations!',
+  'videoSavedToGallery': 'Video saved to Gallery & Creations!',
+  'cardSavedToGallery': 'Card saved to Gallery & Creations!',
+  'photoSavedTitle': 'Photo Saved!',
+  'videoSavedTitle': 'Video Saved!',
+  'cardSavedTitle': 'Card Saved!',
+  'hdPhotoSavedMessage':
+      'Your HD photo is saved to your gallery and ready to share.',
+  'hdVideoSavedMessage':
+      'Your HD video is saved to your gallery and ready to share.',
+  'hdCardSavedMessage':
+      'Your HD card is saved to your gallery and ready to share.',
+  'failedToSavePhoto': 'Failed to save photo',
+  'failedToSaveVideo': 'Failed to save video',
+  'failedToSaveCard': 'Failed to save card',
+  'shareCreationText': 'Check out my creation made with AI Birthday!',
+  'removeWatermarkAd': 'Remove Watermark (Ad)',
+
+  // ── Report Problem ────────────────────────────────────────
+  'reportProblemTitle': 'Report Problem',
+  'reportIssueInappropriate': 'Inappropriate or Sexual Content',
+  'reportIssueChildSafety': 'Child Safety Concern',
+  'reportIssueHarmful': 'Harmful or Offensive Content',
+  'reportIssueNonConsensual': 'Non Consensual Intimate Content',
+  'reportIssuePrivacy': 'Privacy or Consent Violation',
+  'reportIssueMisleading': 'Misleading or Deceptive Content',
+  'reportIssueCopyright': 'Copyright or Ownership Violation',
+  'reportIssueDistortedAi': 'Incorrect or Distorted AI Image',
+  'reportIssueOther': 'Other Issue',
+  'describeTheIssueHint': 'Describe the issue...',
+  'pleaseDescribeTheIssue': 'Please describe the issue',
+  'reportSubmittedSuccessfully': 'Report submitted successfully',
+  'failedToSubmitReportTryAgain': 'Failed to submit report. Try again.',
+
+  // ── Settings Screen ───────────────────────────────────────
+  'birthdayPhotoVideoMakerPro': 'Birthday Photo & Video Maker PRO',
+  'proBannerSubtitle':
+      'Unlimited 4K HD Video Exports & all VIP\ncelebration templates unlocked',
+  'upgradePlan': 'Upgrade Plan',
+  'myContentAndData': 'MY CONTENT AND DATA',
+  'creationSubtitle': 'Stored AI videos & portrait sets',
+  'birthdayReminder': 'Birthday Reminder',
+  'birthdayReminderSubtitle': 'Family, friends & colleagues',
+  'preferencesSection': 'PREFERENCES',
+  'languageSubtitleSettings': 'Interface & AI prompts',
+  'englishUs': 'English (US)',
+  'notificationPreferences': 'Notification Preferences',
+  'birthdayRemindersAlerts': 'Birthday reminders alerts',
+  'sendFeedback': 'Send Feedback',
+  'sendFeedbackSubtitle': 'Suggest Your ideas to improve',
+  'rateAppSubtitle': 'Share love on the App Store',
+  'premiumAndCredits': 'PREMIUM & CREDITS',
+  'restorePurchases': 'Restore Purchases',
+  'restorePurchasesSubtitle': 'Sync existing App Store purchases',
+  'testLogin': 'Test Login',
+  'testLoginSubtitle': 'Sign in with reviewer test account',
+  'legalContent': 'LEGAL CONTENT',
+  'termsOfUse': 'Terms of Use',
+  'versionLabel': 'Version {version} (Build {buildNumber})',
+  'checkingExistingPurchases': 'Checking for existing purchases...',
+
+  // ── Settings Test Login ───────────────────────────────────
+  'enterReviewerCredentials':
+      'Enter reviewer credentials to unlock test credits',
+  'reviewerEmailHint': 'reviewer.google@aibirthday.com',
+  'enterPasswordHint': 'Enter password',
+  'pleaseEnterPassword': 'Please enter password',
+  'testLoginSuccessful': 'Test login successful',
+  'invalidCredentials': 'Invalid credentials',
+
+  // ── Feedback Screen (moods / topics) ──────────────────────
+  'howIsYourJourney': 'HOW IS YOUR JOURNEY FEELINGS WITH US?',
+  'moodTiring': 'Tiring',
+  'moodNeutral': 'Neutral',
+  'moodSupported': 'Supported',
+  'moodLovingIt': 'Loving it',
+  'moodLifesaver': 'Lifesaver',
+  'whatIsThisAbout': 'WHAT IS THIS ABOUT?',
+  'topicNewStyleTemplate': 'New Style / Template',
+  'topicAiPhotoQuality': 'AI Photo Quality',
+  'topicVideoGeneration': 'Video Generation',
+  'topicBirthdayReminders': 'Birthday Reminders',
+  'topicBugOrGlitch': 'Bug or Glitch',
+  'topicOtherIdeas': 'Other Ideas',
+  'detailedFeedback': 'Detailed Feedback',
+  'feedbackDetailsHint':
+      'Tell us more details... What kind of themes, cake designs, or features would you like to see next?',
+  'sendFeedbackButton': 'Send Feedback',
+  'pleaseEnterYourFeedback': 'Please enter your feedback',
+  'feedbackSubmittedSuccessfully': 'Feedback submitted successfully',
+  'failedToSubmitFeedback': 'Failed to submit feedback',
+  'somethingWentWrongTryAgain': 'Something went wrong. Please try again.',
+
+  // ── Reminders ─────────────────────────────────────────────
+  'remindersTitle': 'Reminders',
+  'remindersSubtitle': 'Set reminder for birthday & anniversary',
+  'thisWeek': 'THIS WEEK',
+  'thisMonth': 'THIS MONTH',
+  'laterSection': 'LATER',
+  'noRemindersYet': 'No Reminders Yet',
+  'createReminder': '+  Create Reminder',
+  'upcomingCount': '{count} upcoming',
+  'addReminder': 'Add Reminder',
+  'editReminder': 'Edit Reminder',
+  'optionalSuffix': ' (Optional)',
+  'nameHintSophia': 'Sophia Martinez',
+  'occasion': 'Occasion',
+  'relationship': 'Relationship',
+  'birthdayDate': 'Birthday Date',
+  'changeArrow': 'Change ›',
+  'includeBirthYear': 'Include birth year',
+  'turningAgeThisYear': 'Turning {age} this year',
+  'editYear': 'Edit Year',
+  'repeatAnnually': 'Repeat Annually',
+  'repeatAnnuallyOn': 'Automatic reminder recurring every {date}',
+  'repeatAnnuallyOff': 'One-time reminder for {date} only',
+  'notificationTiming': 'Notification Timing',
+  'multiSelect': 'Multi-select',
+  'onTheDay': 'On the Day',
+  'oneDayBefore': '1 Day Before',
+  'oneDayBeforeSub': 'Prep AI Gift/Card',
+  'threeDaysBefore': '3 Days Before',
+  'threeDaysBeforeSub': 'Gift Shipping window',
+  'oneWeekBefore': '1 Week Before',
+  'oneWeekBeforeSub': 'Party planning',
+  'reminderTime': 'Reminder Time',
+  'saveReminder': 'Save Reminder',
+  'selectYear': 'Select Year',
+  'deleteReminder': 'Delete Reminder',
+  'deleteReminderConfirmPrefix':
+      'Are you sure you want to remove the\ncelebration reminder for ',
+  'detailsSection': 'DETAILS',
+  'notificationTimingSection': 'NOTIFICATION TIMING',
+  'todayExclaim': 'Today!',
+  'daysToGo': '{days} days to go',
+  'detailsTitle': '{name} Details',
+  'enableRepeatOrFutureDate':
+      'Enable Repeat Annually or choose a future date for this timing',
+  'pleaseEnterFullName': 'Please enter full name',
+  'selectAtLeastOneTiming': 'Please select at least one notification timing',
+  'reminderTimePassed':
+      'Reminder time has already passed. Pick a future time or turn on Repeat Annually.',
+  'reminderUpdatedSuccess': 'Reminder updated successfully!',
+  'reminderSavedSuccess': 'Reminder saved successfully!',
+  'failedToSaveReminder': 'Failed to save reminder',
+  'occasionBirthday': 'Birthday',
+  'occasionAnniversary': 'Anniversary',
+  'occasionWedding': 'Wedding',
+  'occasionGraduation': 'Graduation',
+  'relationshipBestFriend': 'Best Friend',
+  'relationshipSister': 'Sister',
+  'relationshipMom': 'Mom',
+  'relationshipPartner': 'Partner',
+  'relationshipBrother': 'Brother',
+  'monthJanuary': 'January',
+  'monthFebruary': 'February',
+  'monthMarch': 'March',
+  'monthApril': 'April',
+  'monthMay': 'May',
+  'monthJune': 'June',
+  'monthJuly': 'July',
+  'monthAugust': 'August',
+  'monthSeptember': 'September',
+  'monthOctober': 'October',
+  'monthNovember': 'November',
+  'monthDecember': 'December',
+  'monthJan': 'Jan',
+  'monthFeb': 'Feb',
+  'monthMar': 'Mar',
+  'monthApr': 'Apr',
+  'monthMayShort': 'May',
+  'monthJun': 'Jun',
+  'monthJul': 'Jul',
+  'monthAug': 'Aug',
+  'monthSep': 'Sep',
+  'monthOct': 'Oct',
+  'monthNov': 'Nov',
+  'monthDec': 'Dec',
+  'weekdayMon': 'Mon',
+  'weekdayTue': 'Tue',
+  'weekdayWed': 'Wed',
+  'weekdayThu': 'Thu',
+  'weekdayFri': 'Fri',
+  'weekdaySat': 'Sat',
+  'weekdaySun': 'Sun',
+
+  // ── Home Exit / Empty ─────────────────────────────────────
+  'leavingSoSoon': 'Leaving So Soon?',
+  'leavingSoSoonDesc':
+      'Your birthday cakes, videos, and drafts are safely saved. Come back anytime to continue celebrating!',
+  'yesExit': 'Yes, Exit',
+  'stayHere': 'Stay Here',
+  'birthdayPhoto': 'Birthday Photo',
+  'noUpcomingBirthdaysThisMonth': 'No upcoming birthdays this month',
+  'glamBirthday': 'Glam Birthday',
+  'kidsBirthday': "Kid's Birthday",
+  'floralBirthday': 'Floral Birthday',
+
+  // ── Common Sheets (credits / permissions) ─────────────────
+  'insufficientCredits': 'Insufficient Credits',
+  'insufficientCreditsSubtitle':
+      'You need more credits to continue\ncreating your birthday photos & videos',
+  'getMoreCredits': 'Get More Credits',
+  'allowPhotoAccess': 'Allow Photo Access',
+  'allowPhotoAccessSubtitle':
+      'We need access to your photos to create\nstunning birthday photo & Videos with AI',
+  'allowAccess': 'Allow Access',
+  'notNow': 'Not Now',
+  'stayUpdated': 'Stay Updated',
+  'stayUpdatedSubtitle':
+      'Get birthday reminders, special templates\nand updates on your creations',
+  'allowNotification': 'Allow Notification',
+  'permissionAccessNeeded': 'Permission Access Needed',
+  'permissionDeniedMessage':
+      'The app has been denied {type} permission. Please enable it from settings.',
+  'setUpDeviceSecurity': 'Set Up Device Security',
+  'setUpDeviceSecurityDesc':
+      "To enable App Lock, set up Fingerprint/Facelock on your device. Go to your phone's Security settings to set it up.",
+
+  // ── Birthday Dialog Badges ────────────────────────────────
+  'deleteItemBadge': 'DELETE ITEM',
+  'areYouSureBadge': 'ARE YOU SURE?',
+  'exitAppBadge': 'EXIT APP',
+  'allDoneBadge': 'ALL DONE!',
+
+  // ── Creation ──────────────────────────────────────────────
+  'noCreationYet': 'No Creation Yet',
+  'deleteSelected': 'Delete Selected?',
+  'deleteSelectedDesc':
+      'Are you sure you want to permanently delete {count} selected item(s)? This action cannot be undone.',
+  'yesDelete': 'Yes, Delete',
+  'deletePhoto': 'Delete Photo',
+  'removeThisImageConfirm': 'Are you sure you want to remove\nthis image?',
+  'deleteCreationPermanentDesc':
+      'Are you sure you want to permanently delete this creation? This action cannot be undone.',
+  'deletedSuccessfully': 'Deleted successfully',
+  'failedToShare': 'Failed to share',
+  'fileNotFound': 'File not found',
+  'watermarkLabel': 'AI Birthday Photo',
+
+  // ── Card ──────────────────────────────────────────────────
+  'venueHint':
+      'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
+  'pleaseAddAPhoto': 'Please add a photo',
+  'cardSavedToast': 'Card saved!',
+  'shareBirthdayCardText':
+      'Check out my Birthday Card created with AI Birthday!',
+  'noFaceDetectedUpload':
+      'No face detected. Please upload a clear face photo.',
+  'multipleFacesDetectedUpload':
+      'Multiple faces detected. Please upload a single face photo.',
+
+  // ── Caption ───────────────────────────────────────────────
+  'forCategory': 'For {category}',
+  'nameHintAlice': 'Alice',
+  'pleaseEnterAName': 'Please enter a name',
+
+  // ── Generation ────────────────────────────────────────────
+  'generationFailedTryAgain': 'Generation failed. Please try again.',
+
+  // ── Crop Editor ───────────────────────────────────────────
+  'cropOriginal': 'Original',
+  'crop': 'Crop',
+  'rotate': 'Rotate',
+  'flip': 'Flip',
+  'reset': 'Reset',
+
+  // ── Age Calculator Extra ──────────────────────────────────
+  'years': 'Years',
+  'months': 'Months',
+  'days': 'Days',
+  'birthdayLabel': 'Birthday',
+  'dayOfTheWeek': 'Day of the week',
+  'inYears': 'In Years',
+  'inMonths': 'In Months',
+  'inWeeks': 'In Weeks',
+  'inDays': 'In Days',
+  'inHours': 'In Hours',
+  'inMinutes': 'In Minutes',
+  'inSeconds': 'In Seconds',
+  'dateOfBirthTitleCase': 'Date Of Birth',
+
+  // ── Paywall Static Fallback ───────────────────────────────
+  'freeTrialFallback': 'Free Trial',
+  'weekly': 'Weekly',
+
+  // ── Connectivity Toasts ───────────────────────────────────
+  'toastSuccess': 'Success',
+  'toastError': 'Error',
+  'toastInfo': 'Info',
+  'offline': 'Offline',
+  'stillNoInternet': 'Still no internet connection. Please try again.',
+  'pleaseCheckConnectionTryAgain':
+      'Please check your connection and try again.',
+  'internetConnectionRestored': 'Internet connection restored!',
+  'noInternetTitleShort': 'No Internet',
+  'stillNoInternetVerify':
+      'Still no internet connection. Please verify your connection and try again.',
+  'unableToVerifyInternet':
+      'Unable to verify internet connection. Please try again.',
+  'noInternetOfflineDesc':
+      'You are currently offline. Please check your network connection and click try again to proceed.',
+
+  // ── Templates Extra ───────────────────────────────────────
+  'genderAny': 'Any',
+
+  // ── Uninstall Perks / Reasons (current UI) ────────────────
+  'aiBirthdayPhotos': 'AI Birthday Photos',
+  'aiBirthdayPhotosSub': 'Create studio-quality memories in seconds',
+  'aiBirthdayVideos': 'AI Birthday Videos',
+  'aiBirthdayVideosSub': 'Cinematic 4K celebration reels',
+  'smartBirthdayReminders': 'Smart Birthday Reminders',
+  'smartBirthdayRemindersSub': 'Never miss a loved one’s special day',
+  'personalizedGreetingCards': 'Personalized Greeting Cards',
+  'personalizedGreetingCardsSub':
+      'Custom cards, wishes & captions ready to share',
+  'ageCalculatorPerkSub': 'Exact age, next birthday & live stats',
+  'tellUsWhy': 'Tell Us Why',
+  'whatMadeYouUninstall': 'What made you decide to uninstall?',
+  'uninstallFeedbackHelps': 'Your feedback helps us improve the experience',
+  'reasonTooManyAds': 'Too many ads',
+  'reasonSlowOrCrashing': 'App is slow or crashing',
+  'reasonResultsNotProper': 'Results are not proper',
+  'reasonMissingTemplates': 'Missing templates or styles',
+  'reasonTooExpensive': 'Too expensive / Credits issue',
+  'reasonFoundAnotherApp': 'Found another app',
+  'reasonOther': 'Other reason',
+  'pleaseTellUsYourReasonRequired': 'Please tell us your reason (Required)...',
+  'additionalFeedbackOptional': 'Additional feedback (Optional)...',
+  'submitAndUninstall': 'Submit & Uninstall',
+  'backToHome': 'Back to Home',
+  'pleaseEnterYourReason': 'Please enter your reason',
 };

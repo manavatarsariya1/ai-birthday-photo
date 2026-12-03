@@ -207,6 +207,8 @@ class ADService {
   static bool getAdShowStatus() {
     if (GetPlatform.isIOS) return false;
     if (isSubscribed()) return false;
+    // measure_tape: adsAllowed requires UMP canRequestAds.
+    if (!ConsentService.canRequestAds()) return false;
     try {
       final showAdsVal = RemoteConfigService.remoteConfig
           .getValue(RemoteConfigService.keyShowAds);

@@ -158,4 +158,59 @@ class AppStrings {
   // ── Watermark ─────────────────────────────────────────────
   static String get removeWatermark => 'removeWatermark'.tr;
   static String get removeWatermarkDesc => 'removeWatermarkDesc'.tr;
+
+  // ── Age Calculator & Result ───────────────────────────────
+  static String get ageCalculator => 'ageCalculator'.tr;
+  static String get currentDate => 'currentDate'.tr;
+  static String get dateOfBirth => 'dateOfBirth'.tr;
+  static String get change => 'change'.tr;
+  static String get calculateAge => 'calculateAge'.tr;
+  static String get selectDate => 'selectDate'.tr;
+  static String get result => 'result'.tr;
+  static String get yourAgeIs => 'yourAgeIs'.tr;
+  static String get nextBirthday => 'nextBirthday'.tr;
+  static String get youAlreadyLived => 'youAlreadyLived'.tr;
+
+  // ── Card & Generation ─────────────────────────────────────
+  static String get addDetails => 'addDetails'.tr;
+  static String get addPhoto => 'addPhoto'.tr;
+  static String get usedForCelebrationCards => 'usedForCelebrationCards'.tr;
+  static String get fullName => 'fullName'.tr;
+  static String get celebrationDate => 'celebrationDate'.tr;
+  static String get venue => 'venue'.tr;
+  static String get generateCard => 'generateCard'.tr;
+  static String get creatingYourBirthdayCard => 'creatingYourBirthdayCard'.tr;
+  static String get yourBirthdayCardIsReady => 'yourBirthdayCardIsReady'.tr;
+  static String get yourBirthdayCreationIsReady =>
+      'yourBirthdayCreationIsReady'.tr;
+  static String get doYouWantToChangeAnything => 'doYouWantToChangeAnything'.tr;
+  static String get saveCard => 'saveCard'.tr;
+  static String get savePhoto => 'savePhoto'.tr;
+  static String get saveVideo => 'saveVideo'.tr;
+  static String get saving => 'saving'.tr;
+  static String get generating => 'generating'.tr;
+  static String get regenerate => 'regenerate'.tr;
+  static String get share => 'share'.tr;
+  static String get moreImages => 'moreImages'.tr;
+  static String get moreVideos => 'moreVideos'.tr;
+  static String get moreCards => 'moreCards'.tr;
+  static String get goToCollection => 'goToCollection'.tr;
+  static String get generateMore => 'generateMore'.tr;
+  static String get leaveWithoutSaving => 'leaveWithoutSaving'.tr;
+  static String get leaveWithoutSavingDesc => 'leaveWithoutSavingDesc'.tr;
+  static String get saveAndContinue => 'saveAndContinue'.tr;
+
+  // ── Creation & Anniversary ────────────────────────────────
+  static String get creation => 'creation'.tr;
+  static String get deleteCreation => 'deleteCreation'.tr;
+  static String get anniversary => 'anniversary'.tr;
+  static String get noTemplatesAvailable => 'noTemplatesAvailable'.tr;
+
+  // ── Uninstall Flow ────────────────────────────────────────
+  static String get waitBeforeYouGo => 'waitBeforeYouGo'.tr;
+  static String get weHateToSeeYouLeave => 'weHateToSeeYouLeave'.tr;
+  static String get stayAndKeepCreating => 'stayAndKeepCreating'.tr;
+  static String get continueToUninstall => 'continueToUninstall'.tr;
+  static String get thankYouForTrying => 'thankYouForTrying'.tr;
+  static String get appreciateFeedback => 'appreciateFeedback'.tr;
 }

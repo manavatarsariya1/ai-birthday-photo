@@ -48,31 +48,6 @@ class CommonUnlockDialog extends StatefulWidget {
                 onUpgradeTap: onUpgradeTap,
               ),
             ),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: EdgeInsets.only(top: 12.h, right: 16.w),
-                  child: GestureDetector(
-                    onTap: () => dialogKey.currentState?.closeWithAnimation(),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: 34.r,
-                      height: 34.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.whiteColor.withValues(alpha: 0.25),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: 18.r,
-                        color: AppColors.whiteColor,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -284,6 +259,38 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                         width: modalW,
                         height: 188 * s,
                         fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: 44 * s,
+                  right: modalW * 0.08 + 10 * s,
+                  child: AnimatedBuilder(
+                    animation: _entranceController,
+                    builder: (context, child) {
+                      final opacity = _illustrationPop.value.clamp(0.0, 1.0);
+                      return IgnorePointer(
+                        ignoring: opacity < 0.8,
+                        child: Opacity(opacity: opacity, child: child),
+                      );
+                    },
+                    child: GestureDetector(
+                      onTap: closeWithAnimation,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 28 * s,
+                        height: 28 * s,
+                        decoration: BoxDecoration(
+                          color: AppColors.blackColor.withValues(alpha: 0.45),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.close,
+                          size: 16 * s,
+                          color: AppColors.whiteColor,
+                        ),
                       ),
                     ),
                   ),

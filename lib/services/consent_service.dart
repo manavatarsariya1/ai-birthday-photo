@@ -1,39 +1,42 @@
 import 'dart:async';
+
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'remote_config_service.dart';
-import 'ad_service/ad_services.dart';
 
+import 'ad_service/ad_services.dart';
 import 'app_tracking_service.dart';
 
+/// Google UMP consent — same flow as measure_tape [UserConsentService].
+/// No ad may load until [handleGDPR] / [gather] finishes.
 class ConsentService {
+  ConsentService._();
+
   static bool _canRequestAds = false;
   static bool _isConsentHandled = false;
   static bool _useNonPersonalizedAds = false;
-  static ConsentStatus? _currentConsentStatus;
+  static bool _privacyOptionsRequired = false;
   static Future<void>? _gdprInFlight;
 
   static bool _isMobileAdsInitialized = false;
   static Future<void>? _mobileAdsInitFuture;
 
-  /// Request App Tracking Transparency (ATT) authorization on iOS before ads initialization
+  /// Request App Tracking Transparency (ATT) authorization on iOS.
   static Future<TrackingStatus> requestATT() async {
     return await AppTrackingService.requestTrackingPermission();
   }
 
-  /// Check if ads can be requested based on consent status
+  /// True after consent gather when UMP allows ad requests.
   static bool canRequestAds() {
     return _canRequestAds && _isConsentHandled;
   }
 
-  /// Check if non-personalized ads should be used
-  static bool shouldUseNonPersonalizedAds() {
-    return _useNonPersonalizedAds;
-  }
+  static bool shouldUseNonPersonalizedAds() => _useNonPersonalizedAds;
 
-  /// Explicitly initialize Mobile Ads SDK and await its completion
+  static bool get privacyOptionsRequired => _privacyOptionsRequired;
+
+  /// Initialize Mobile Ads SDK (call AFTER [handleGDPR]).
   static Future<void> initializeMobileAds() async {
     if (GetPlatform.isIOS) return;
     if (_isMobileAdsInitialized) return;
@@ -65,10 +68,17 @@ class ConsentService {
     }
   }
 
-  /// Handle GDPR / UMP consent flow
-  /// Should be called before any ad initialization
+  /// Alias matching measure_tape naming.
+  static Future<void> gather() => handleGDPR();
+
+  /// Splash: consent form when required (EEA / related), then record ad permission.
+  /// Does NOT initialize Mobile Ads — call [initializeMobileAds] after this.
   static Future<void> handleGDPR() async {
-    if (GetPlatform.isIOS) return;
+    if (GetPlatform.isIOS) {
+      _canRequestAds = false;
+      _isConsentHandled = true;
+      return;
+    }
     if (_isConsentHandled) {
       if (kDebugMode) {
         debugPrint('[ConsentService] Consent already handled, skipping');
@@ -80,7 +90,7 @@ class ConsentService {
       return;
     }
 
-    _gdprInFlight = _handleGDPRInternal();
+    _gdprInFlight = _gatherInternal();
     try {
       await _gdprInFlight;
     } finally {
@@ -88,148 +98,108 @@ class ConsentService {
     }
   }
 
-  static Future<void> _handleGDPRInternal() async {
-    final config = RemoteConfigService.getFirebaseAdConfig();
-    if (config.appLiveStatus == false ||
-        config.showAds == false ||
-        ADService.isSubscribed()) {
+  /// measure_tape-style gather: update → show form if required → canRequestAds().
+  static Future<void> _gatherInternal() async {
+    try {
+      await _requestUpdate().timeout(const Duration(seconds: 12));
+
+      final dismissed = Completer<void>();
+      await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null && kDebugMode) {
+          debugPrint(
+            '[ConsentService] form error ${error.errorCode}: ${error.message}',
+          );
+        }
+        if (!dismissed.isCompleted) dismissed.complete();
+      });
+      if (!dismissed.isCompleted) dismissed.complete();
+      await dismissed.future.timeout(
+        const Duration(seconds: 60),
+        onTimeout: () {
+          if (kDebugMode) {
+            debugPrint(
+              '[ConsentService] form wait timeout — unblocking splash',
+            );
+          }
+        },
+      );
+    } catch (e) {
       if (kDebugMode) {
-        debugPrint(
-          '[ConsentService] Ads disabled (show_ads: false) or user subscribed, skipping GDPR consent form',
-        );
+        debugPrint('[ConsentService] gather failed: $e');
       }
-      _canRequestAds = false;
-      _isConsentHandled = true;
-      await initializeMobileAds();
-      return;
     }
 
     try {
-      await _requestConsentInfoUpdate();
-      await initializeMobileAds();
+      _canRequestAds = await ConsentInformation.instance.canRequestAds();
+      final privacy = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus();
+      _privacyOptionsRequired =
+          privacy == PrivacyOptionsRequirementStatus.required;
+
+      final status = await ConsentInformation.instance.getConsentStatus();
+      // Personalized when obtained or not required; otherwise NPA if ads allowed.
+      _useNonPersonalizedAds = _canRequestAds &&
+          status != ConsentStatus.obtained &&
+          status != ConsentStatus.notRequired;
+
+      if (kDebugMode) {
+        debugPrint(
+          '[ConsentService] canRequestAds=$_canRequestAds '
+          'status=$status npa=$_useNonPersonalizedAds '
+          'privacyOptions=$_privacyOptionsRequired',
+        );
+      }
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('[ConsentService] Error handling consent: $e');
+        debugPrint('[ConsentService] status failed: $e');
       }
-      _canRequestAds = true;
+      _canRequestAds = false;
       _useNonPersonalizedAds = false;
-      _isConsentHandled = true;
-      await initializeMobileAds();
     }
+
+    _isConsentHandled = true;
   }
 
-  static Future<void> _requestConsentInfoUpdate() async {
-    final completer = Completer<void>();
-    final params = ConsentRequestParameters();
-
+  static Future<void> _requestUpdate() {
+    final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
-      params,
-      () async {
+      ConsentRequestParameters(),
+      () {
         if (kDebugMode) {
           debugPrint('[ConsentService] Consent info update successful');
         }
-        _currentConsentStatus =
-            await ConsentInformation.instance.getConsentStatus();
-        if (kDebugMode) {
-          debugPrint('[ConsentService] Consent status: $_currentConsentStatus');
-        }
-
-        final bool isFormAvailable =
-            await ConsentInformation.instance.isConsentFormAvailable();
-        if (!isFormAvailable) {
-          if (kDebugMode) {
-            debugPrint(
-              '[ConsentService] Consent form not available for this AdMob App ID, skipping',
-            );
-          }
-          _canRequestAds = true;
-          _useNonPersonalizedAds = false;
-          _isConsentHandled = true;
-          if (!completer.isCompleted) completer.complete();
-          return;
-        }
-
-        await _showConsentFormIfNeeded();
-        if (!completer.isCompleted) completer.complete();
+        if (!done.isCompleted) done.complete();
       },
       (FormError error) {
         if (kDebugMode) {
           debugPrint(
-              '[ConsentService] Consent info update failed: ${error.message}');
-        }
-        _canRequestAds = true;
-        _useNonPersonalizedAds = false;
-        _isConsentHandled = true;
-        if (!completer.isCompleted) completer.complete();
-      },
-    );
-
-    // Safety timeout: Never let the app hang on a white screen if UMP freezes
-    await completer.future.timeout(
-      const Duration(seconds: 10),
-      onTimeout: () {
-        if (kDebugMode) {
-          debugPrint(
-            '[ConsentService] Consent update timeout (10s), proceeding gracefully',
+            '[ConsentService] update failed ${error.errorCode}: ${error.message}',
           );
         }
-        _canRequestAds = true;
-        _useNonPersonalizedAds = false;
-        _isConsentHandled = true;
+        if (!done.isCompleted) done.complete();
       },
     );
+    return done.future;
   }
 
-  static Future<void> _showConsentFormIfNeeded() async {
-    if (_isConsentHandled) return;
-
-    final completer = Completer<void>();
-    _isConsentHandled = true;
-
-    ConsentForm.loadAndShowConsentFormIfRequired((formError) {
-      if (formError == null) {
-        if (kDebugMode) {
-          debugPrint('[ConsentService] Consent form choice recorded');
-        }
-      } else {
-        if (kDebugMode) {
-          debugPrint(
-              '[ConsentService] Consent form error/not required: ${formError.message}');
-        }
+  /// Settings: reopen privacy options form when required.
+  static Future<void> showPrivacyOptions() {
+    final done = Completer<void>();
+    ConsentForm.showPrivacyOptionsForm((error) {
+      if (error != null && kDebugMode) {
+        debugPrint(
+          '[ConsentService] privacy options ${error.errorCode}: ${error.message}',
+        );
       }
-      _canRequestAds = true;
-      _useNonPersonalizedAds = !_canShowPersonalizedAds();
-      if (!completer.isCompleted) completer.complete();
+      if (!done.isCompleted) done.complete();
     });
-
-    // Safety timeout: If consent form presentation hangs or loads a blank webview
-    await completer.future.timeout(
-      const Duration(seconds: 8),
-      onTimeout: () {
-        if (kDebugMode) {
-          debugPrint(
-            '[ConsentService] Consent form presentation timeout (8s), unblocking UI',
-          );
-        }
-        _canRequestAds = true;
-        _useNonPersonalizedAds = false;
-      },
-    );
-  }
-
-  static bool _canShowPersonalizedAds() {
-    try {
-      return _currentConsentStatus == ConsentStatus.obtained;
-    } catch (e) {
-      return false;
-    }
+    return done.future;
   }
 
   static AdRequest getAdRequest() {
     if (_useNonPersonalizedAds) {
       return const AdRequest(extras: {'npa': '1'});
-    } else {
-      return const AdRequest();
     }
+    return const AdRequest();
   }
 }

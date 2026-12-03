@@ -14,6 +14,7 @@ import '../../data/models/guest_login_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_managers/splash_ad_waterfall.dart';
 import '../../services/api_service.dart';
+import '../../services/consent_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/paywall_flow_service.dart';
@@ -64,6 +65,14 @@ class SplashController extends GetxController {
       }
       return;
     }
+
+    // measure_tape order: consent first → Mobile Ads → then splash ads.
+    progress.value = 0.55;
+    if (kDebugMode) {
+      debugPrint('🛡️ [Splash] GDPR/UMP gather before Mobile Ads / splash ads');
+    }
+    await ConsentService.handleGDPR();
+    await ConsentService.initializeMobileAds();
 
     progress.value = 0.6;
     await _performGuestLogin();
