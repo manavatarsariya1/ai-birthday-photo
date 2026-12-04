@@ -23,6 +23,8 @@ class CaptionController extends GetxController {
   int _totalPages = 1;
   String _currentCategoryId = '';
   String _currentName = '';
+  bool _isSharing = false;
+  bool _isWhatsAppOpening = false;
 
   bool get hasMoreCaptions => _currentPage < _totalPages;
 
@@ -181,21 +183,33 @@ class CaptionController extends GetxController {
   }
 
   Future<void> shareCaption(String text) async {
-    await SharePlus.instance.share(
-      ShareParams(text: '$text\n\n$appShareLink'),
-    );
-    LogEventManager.logEvent('caption_share_click');
+    if (_isSharing) return;
+    _isSharing = true;
+    try {
+      LogEventManager.logEvent('caption_share_click');
+      await SharePlus.instance.share(
+        ShareParams(text: shareTextWithLink(text)),
+      );
+    } finally {
+      _isSharing = false;
+    }
   }
 
   Future<void> shareToWhatsApp(String text) async {
-    LogEventManager.logEvent('caption_whatsapp_click');
-    final uri = Uri.parse(
-      'whatsapp://send?text=${Uri.encodeComponent(text)}',
-    );
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      await shareCaption(text);
+    if (_isWhatsAppOpening || _isSharing) return;
+    _isWhatsAppOpening = true;
+    try {
+      LogEventManager.logEvent('caption_whatsapp_click');
+      final uri = Uri.parse(
+        'whatsapp://send?text=${Uri.encodeComponent(shareTextWithLink(text))}',
+      );
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        await shareCaption(text);
+      }
+    } finally {
+      _isWhatsAppOpening = false;
     }
   }
 }

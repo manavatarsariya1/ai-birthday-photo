@@ -11,6 +11,7 @@ const Map<String, String> ar = {
   'save': 'حفظ',
   'share': 'مشاركة',
   'download': 'تنزيل',
+  'appNotInstalled': '{app} غير مثبت',
   'select': 'اختيار',
   'skip': 'تخطي',
   'next': 'التالي',
@@ -318,8 +319,7 @@ const Map<String, String> ar = {
   'goToCollection': 'الذهاب إلى المجموعة',
   'generateMore': 'إنشاء المزيد',
   'leaveWithoutSaving': 'المغادرة بدون حفظ؟',
-  'leaveWithoutSavingDesc':
-      'لم يتم حفظ تصميمك بعد. هل ترغب في حفظه قبل المغادرة؟',
+  'leaveWithoutSavingDesc': 'هل تريد حقاً المغادرة بدون حفظ؟',
   'saveAndContinue': 'حفظ ومتابعة',
 
   // Creation & Anniversary
@@ -464,12 +464,9 @@ const Map<String, String> ar = {
   'photoSavedTitle': 'تم حفظ الصورة!',
   'videoSavedTitle': 'تم حفظ الفيديو!',
   'cardSavedTitle': 'تم حفظ البطاقة!',
-  'hdPhotoSavedMessage':
-      'تم حفظ صورتك عالية الدقة في المعرض وهي جاهزة للمشاركة.',
-  'hdVideoSavedMessage':
-      'تم حفظ فيديوك عالي الدقة في المعرض وهو جاهز للمشاركة.',
-  'hdCardSavedMessage':
-      'تم حفظ بطاقتك عالية الدقة في المعرض وهي جاهزة للمشاركة.',
+  'hdPhotoSavedMessage': 'تم حفظ صورتك في المعرض.',
+  'hdVideoSavedMessage': 'تم حفظ الفيديو في المعرض.',
+  'hdCardSavedMessage': 'تم حفظ البطاقة في المعرض.',
   'failedToSavePhoto': 'فشل حفظ الصورة',
   'failedToSaveVideo': 'فشل حفظ الفيديو',
   'failedToSaveCard': 'فشل حفظ البطاقة',
@@ -512,7 +509,7 @@ const Map<String, String> ar = {
   'testLoginSubtitle': 'تسجيل الدخول بحساب اختبار المراجع',
   'legalContent': 'المحتوى القانوني',
   'termsOfUse': 'شروط الاستخدام',
-  'versionLabel': 'الإصدار {version} (البناء {buildNumber})',
+  'versionLabel': 'الإصدار {version}',
   'checkingExistingPurchases': 'جارٍ التحقق من المشتريات الحالية...',
   'enterReviewerCredentials':
       'أدخل بيانات المراجع لفتح أرصدة الاختبار',
@@ -638,14 +635,17 @@ const Map<String, String> ar = {
   'nextWeekWithDate': 'الأسبوع القادم ({date})',
   'personsBirthday': 'عيد ميلاد {name}',
   'personsOrdinalBirthday': 'عيد ميلاد {name} الـ {ordinal}',
+  'reminderNotifInDays': '{occasion} {name} بعد {days} أيام!',
+  'reminderNotifTomorrow': '{occasion} {name} غداً!',
+  'reminderNotifToday': 'اليوم {occasion} {name}!',
+  'reminderNotifTitle': 'تذكير {occasion}',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': 'تذكير الساعة {time}',
   'periodAm': 'ص',
   'periodPm': 'م',
   'leavingSoSoon': 'هل تغادر بهذه السرعة؟',
-  'leavingSoSoonDesc':
-      'كعكات عيد ميلادك وفيديوهاتك ومسوداتك محفوظة بأمان. عد في أي وقت لمواصلة الاحتفال!',
+  'leavingSoSoonDesc': 'هل تريد حقاً الخروج من التطبيق؟',
   'yesExit': 'نعم، خروج',
   'stayHere': 'البقاء هنا',
   'birthdayPhoto': 'صورة عيد ميلاد',
@@ -666,6 +666,20 @@ const Map<String, String> ar = {
   'stayUpdatedSubtitle':
       'احصل على تذكيرات أعياد الميلاد والقوالب الخاصة\nوتحديثات حول إبداعاتك',
   'allowNotification': 'السماح بالإشعارات',
+  'dlgExitTitle': 'الخروج من التطبيق؟',
+  'dlgExitDesc': 'هل أنت متأكد أنك تريد الخروج؟',
+  'dlgExitBtn': 'خروج',
+  'dlgLeaveTitle': 'المغادرة دون حفظ؟',
+  'dlgLeaveDesc': 'ستفقد التغييرات غير المحفوظة',
+  'dlgKeepEditing': 'متابعة التعديل',
+  'dlgLeaveBtn': 'مغادرة دون حفظ',
+  'dlgDeleteDesc': 'لا يمكن التراجع عن هذا',
+
+  'remindersOnTime': 'احصل على التذكيرات في وقتها',
+
+  'remindersOnTimeSubtitle':
+
+      'اسمح بالمنبهات والتذكيرات لتصلك تذكيرات أعياد الميلاد في الوقت الذي حددته بالضبط.',
   'permissionAccessNeeded': 'يلزم إذن الوصول',
   'permissionDeniedMessage':
       'تم رفض إذن {type} للتطبيق. يرجى تفعيله من الإعدادات.',
@@ -678,13 +692,11 @@ const Map<String, String> ar = {
   'allDoneBadge': 'تم بنجاح!',
   'noCreationYet': 'لا توجد إبداعات بعد',
   'deleteSelected': 'حذف المحدد؟',
-  'deleteSelectedDesc':
-      'هل أنت متأكد أنك تريد حذف {count} عنصر (عناصر) محدد نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+  'deleteSelectedDesc': 'هل تريد حقاً حذف {count} من العناصر المحددة؟',
   'yesDelete': 'نعم، احذف',
   'deletePhoto': 'حذف الصورة',
   'removeThisImageConfirm': 'هل أنت متأكد أنك تريد إزالة\nهذه الصورة؟',
-  'deleteCreationPermanentDesc':
-      'هل أنت متأكد أنك تريد حذف هذا الإبداع نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+  'deleteCreationPermanentDesc': 'هل تريد حقاً حذف هذا التصميم؟',
   'deletedSuccessfully': 'تم الحذف بنجاح',
   'failedToShare': 'فشلت المشاركة',
   'fileNotFound': 'الملف غير موجود',

@@ -32,10 +32,13 @@ class RateUsSheet {
         break;
     }
 
-    final rating = 5.obs;
+    // Starts with no stars; the user must pick one before submitting.
+    final rating = 0.obs;
 
     String ratingLabel(int r) {
       switch (r) {
+        case 0:
+          return 'Tap a star to rate';
         case 1:
           return '1.0 • Needs Work';
         case 2:
@@ -153,15 +156,20 @@ class RateUsSheet {
                 ),
               ),
               SizedBox(height: 20.h),
-              CommonButton.primary(
-                onTap: () async {
-                  final stars = rating.value;
-                  _logSubmit(source, stars);
-                  Get.back();
-                  AppToast.showSuccess('Thanks for rating us $stars★!');
-                  await onSubmitted?.call(stars);
-                },
-                title: 'Rate App',
+              Obx(
+                () => CommonButton.primary(
+                  // Disabled until at least one star is selected.
+                  isEnabled: rating.value > 0,
+                  onTap: () async {
+                    final stars = rating.value;
+                    if (stars == 0) return;
+                    _logSubmit(source, stars);
+                    Get.back();
+                    AppToast.showSuccess('Thanks for rating us $stars★!');
+                    await onSubmitted?.call(stars);
+                  },
+                  title: 'Rate App',
+                ),
               ),
               SizedBox(height: 10.h),
               GestureDetector(
@@ -170,7 +178,10 @@ class RateUsSheet {
                   Get.back();
                 },
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 6.h,
+                    horizontal: 16.w,
+                  ),
                   child: CommonText.text(
                     title: 'Cancel',
                     fontSize: 14,

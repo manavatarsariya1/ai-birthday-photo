@@ -10,6 +10,8 @@
 // ============================================================
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -17,6 +19,9 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../data/models/reminder_model.dart';
+import '../localization/tr_args.dart';
+import '../utils/pref_service.dart';
+import '../utils/reminder_l10n.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -36,8 +41,9 @@ class NotificationService {
     tz.initializeTimeZones();
     _configureLocalTimeZone();
 
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
       requestBadgePermission: false,
@@ -54,18 +60,69 @@ class NotificationService {
   }
 
   Future<void> requestPermissions() async {
-    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.requestNotificationsPermission();
     await androidPlugin?.requestExactAlarmsPermission();
 
-    final iosPlugin = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
-    await iosPlugin?.requestPermissions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    final iosPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+    await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
+  }
+
+  // ── Exact alarms ("Alarms & reminders") ──────────────────────
+  // Android 14+ turns this off by default for new installs. Without it
+  // reminders fall back to inexact alarms and can arrive minutes late.
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
+  /// True when reminders can fire at the exact minute (always true off
+  /// Android, and on Android below 12).
+  Future<bool> canScheduleExactAlarms() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      await initialize();
+      return await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Opens the system "Alarms & reminders" page and waits for the user to
+  /// come back. Returns whether exact alarms are now allowed.
+  Future<bool> requestExactAlarmPermission() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      await initialize();
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      if (kDebugMode) debugPrint('Exact alarm request error: $e');
+    }
+    return canScheduleExactAlarms();
+  }
+
+  /// Re-schedules every saved reminder, e.g. after exact alarms were
+  /// allowed, so ones scheduled as inexact become exact.
+  Future<void> rescheduleSavedReminders() async {
+    final raw = PrefService.getString(PrefService.savedReminders);
+    if (raw.isEmpty) return;
+    try {
+      final list = jsonDecode(raw) as List;
+      for (final e in list) {
+        await scheduleReminderNotifications(
+          ReminderModel.fromJson(e as Map<String, dynamic>),
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Reschedule reminders error: $e');
+    }
   }
 
   void _configureLocalTimeZone() {
@@ -100,10 +157,41 @@ class NotificationService {
     }
   }
 
+  /// The app's own on/off switch (Settings → Notification Preferences).
+  static bool get isEnabledInApp =>
+      PrefService.getBool(PrefService.notificationsEnabled, defaultValue: true);
+
+  /// Settings toggle: on → re-schedule every saved reminder; off → cancel
+  /// all of them (nothing new is scheduled while it stays off).
+  Future<void> setEnabledInApp(bool enabled) async {
+    await PrefService.setValue(PrefService.notificationsEnabled, enabled);
+    if (enabled) {
+      await rescheduleSavedReminders();
+    } else {
+      await _cancelSavedReminders();
+    }
+  }
+
+  Future<void> _cancelSavedReminders() async {
+    final raw = PrefService.getString(PrefService.savedReminders);
+    if (raw.isEmpty) return;
+    try {
+      final list = jsonDecode(raw) as List;
+      for (final e in list) {
+        final id = (e as Map<String, dynamic>)['id']?.toString() ?? '';
+        if (id.isNotEmpty) await cancelReminderNotifications(id);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Cancel saved reminders error: $e');
+    }
+  }
+
   Future<void> scheduleReminderNotifications(ReminderModel item) async {
     try {
       await initialize();
       await cancelReminderNotifications(item.id);
+      // Turned off in Settings: keep it cancelled.
+      if (!isEnabledInApp) return;
 
       final hour24 = (item.reminderHour % 12) + (item.isAm ? 0 : 12);
       final targetDate = item.nextOccurrence;
@@ -125,8 +213,11 @@ class NotificationService {
         var scheduled = baseDateTime.subtract(Duration(days: offsetDays));
         if (!scheduled.isAfter(now)) {
           if (item.repeatAnnually) {
-            final maxDayNextYear =
-                DateTime(targetDate.year + 1, targetDate.month + 1, 0).day;
+            final maxDayNextYear = DateTime(
+              targetDate.year + 1,
+              targetDate.month + 1,
+              0,
+            ).day;
             final nextYearDate = DateTime(
               targetDate.year + 1,
               targetDate.month,
@@ -140,9 +231,16 @@ class NotificationService {
           }
         }
 
+        final occasionLabel = ReminderL10n.occasion(item.occasion);
+        final params = {'name': item.fullName, 'occasion': occasionLabel};
         final bodyText = offsetDays == 0
-            ? "Today is ${item.fullName}'s ${item.occasion}!"
-            : "${item.fullName}'s ${item.occasion} is in $offsetDays day${offsetDays > 1 ? 's' : ''}!";
+            ? 'reminderNotifToday'.trFill(params)
+            : offsetDays == 1
+            ? 'reminderNotifTomorrow'.trFill(params)
+            : 'reminderNotifInDays'.trFill({...params, 'days': '$offsetDays'});
+        final titleText = 'reminderNotifTitle'.trFill({
+          'occasion': occasionLabel,
+        });
 
         const details = NotificationDetails(
           android: AndroidNotificationDetails(
@@ -162,19 +260,21 @@ class NotificationService {
         try {
           await _plugin.zonedSchedule(
             _notificationIdFor(item.id, i),
-            '${item.occasion} Reminder',
+            titleText,
             bodyText,
             tz.TZDateTime.from(scheduled, tz.local),
             details,
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
             uiLocalNotificationDateInterpretation:
                 UILocalNotificationDateInterpretation.absoluteTime,
-            matchDateTimeComponents:
-                item.repeatAnnually ? DateTimeComponents.dateAndTime : null,
+            matchDateTimeComponents: item.repeatAnnually
+                ? DateTimeComponents.dateAndTime
+                : null,
           );
           if (kDebugMode) {
             debugPrint(
-                'Scheduled exact notification for ${item.fullName} at $scheduled (tz: ${tz.local.name}, repeatAnnually: ${item.repeatAnnually})');
+              'Scheduled exact notification for ${item.fullName} at $scheduled (tz: ${tz.local.name}, repeatAnnually: ${item.repeatAnnually})',
+            );
           }
         } catch (e) {
           if (kDebugMode) {
@@ -182,15 +282,16 @@ class NotificationService {
           }
           await _plugin.zonedSchedule(
             _notificationIdFor(item.id, i),
-            '${item.occasion} Reminder',
+            titleText,
             bodyText,
             tz.TZDateTime.from(scheduled, tz.local),
             details,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
             uiLocalNotificationDateInterpretation:
                 UILocalNotificationDateInterpretation.absoluteTime,
-            matchDateTimeComponents:
-                item.repeatAnnually ? DateTimeComponents.dateAndTime : null,
+            matchDateTimeComponents: item.repeatAnnually
+                ? DateTimeComponents.dateAndTime
+                : null,
           );
         }
       }
@@ -213,20 +314,19 @@ class NotificationService {
       }
     }
   }
-    //
-    // // Handle foreground messages
-    // FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
-    //
-    // // Handle background/terminated taps
-    // FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
-  }
 
-  // void _handleForegroundMessage(RemoteMessage message) {
-  //   // Show local notification or in-app banner
-  // }
+  //
+  // // Handle foreground messages
+  // FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+  //
+  // // Handle background/terminated taps
+  // FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
+}
 
-  // void _handleNotificationTap(RemoteMessage message) {
-  //   // Navigate based on message data
-  // }
+// void _handleForegroundMessage(RemoteMessage message) {
+//   // Show local notification or in-app banner
+// }
 
-
+// void _handleNotificationTap(RemoteMessage message) {
+//   // Navigate based on message data
+// }

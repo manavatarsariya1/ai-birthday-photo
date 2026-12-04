@@ -134,8 +134,9 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.translate_rounded,
                   title: AppStrings.language,
-                  subtitle: AppStrings.languageSubtitleSettings,
-                  trailingText: controller.currentLanguageDisplayName,
+                  // Selected language's full name under the title (e.g.
+                  // "हिन्दी"), never a short code like "hi".
+                  subtitle: controller.currentLanguageDisplayName,
                   onTap: controller.openLanguage,
                 ),
                 _divider(),
@@ -160,8 +161,9 @@ class SettingsScreen extends StatelessWidget {
                               title: AppStrings.birthdayRemindersAlerts,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w400,
-                              textColor:
-                                  AppColors.blackColor.withValues(alpha: 0.55),
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
                             ),
                           ],
                         ),
@@ -169,8 +171,7 @@ class SettingsScreen extends StatelessWidget {
                       Obx(
                         () => CommonSwitch(
                           value: controller.notificationsEnabled.value,
-                          onChanged: (v) =>
-                              controller.notificationsEnabled.value = v,
+                          onChanged: controller.toggleNotifications,
                         ),
                       ),
                     ],
@@ -199,9 +200,8 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.star_outline_rounded,
                   title: AppStrings.rateApp,
                   subtitle: AppStrings.rateAppSubtitle,
-                  onTap: () => RateUsService.show(
-                    source: RateUsSheetSource.settings,
-                  ),
+                  onTap: () =>
+                      RateUsService.show(source: RateUsSheetSource.settings),
                 ),
               ],
             ),
@@ -253,10 +253,9 @@ class SettingsScreen extends StatelessWidget {
             Center(
               child: Obx(
                 () => CommonText.text(
-                  title: AppStrings.versionLabel(
-                    controller.appVersion.value,
-                    controller.appBuildNumber.value,
-                  ),
+                  // Only the version name, e.g. "Version 1.0.0" (from
+                  // pubspec `version: 1.0.0+1`, the part before "+").
+                  title: AppStrings.versionLabel(controller.appVersion.value),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                   textColor: AppColors.blackColor.withValues(alpha: 0.45),
@@ -269,10 +268,8 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _divider() => Divider(
-        height: 1,
-        color: AppColors.blackColor.withValues(alpha: 0.06),
-      );
+  Widget _divider() =>
+      Divider(height: 1, color: AppColors.blackColor.withValues(alpha: 0.06));
 
   void _showTestLoginSheet(BuildContext context) {
     LogEventManager.logEvent('settings_test_login_click');
@@ -296,235 +293,238 @@ class SettingsScreen extends StatelessWidget {
             ),
             child: SingleChildScrollView(
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.blackColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(2.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 14.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CommonText.text(
-                    title: AppStrings.testLogin,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
-                  ),
-                  GestureDetector(
-                    onTap: () => Get.back(),
+                  Center(
                     child: Container(
-                      width: 28.r,
-                      height: 28.r,
+                      width: 36.w,
+                      height: 4.h,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryPink.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: 16.r,
-                        color: AppColors.primaryPink,
+                        color: AppColors.blackColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(2.r),
                       ),
                     ),
+                  ),
+                  SizedBox(height: 14.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      CommonText.text(
+                        title: AppStrings.testLogin,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                      ),
+                      GestureDetector(
+                        onTap: () => Get.back(),
+                        child: Container(
+                          width: 28.r,
+                          height: 28.r,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryPink.withValues(
+                              alpha: 0.12,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            size: 16.r,
+                            color: AppColors.primaryPink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  CommonText.text(
+                    title: AppStrings.enterReviewerCredentials,
+                    fontSize: 12,
+                    textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                  ),
+                  SizedBox(height: 16.h),
+                  CommonText.text(
+                    title: AppStrings.email,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    textColor: AppColors.blackColor,
+                  ),
+                  SizedBox(height: 6.h),
+                  TextField(
+                    controller: emailController,
+                    focusNode: emailFocus,
+                    keyboardType: TextInputType.emailAddress,
+                    onChanged: (_) {
+                      if (emailError != null) {
+                        setModalState(() => emailError = null);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      hintText: AppStrings.reviewerEmailHint,
+                      filled: true,
+                      fillColor: AppColors.captionCardBg,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 12.h,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  if (emailError != null) ...[
+                    SizedBox(height: 6.h),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 14.r,
+                          color: AppColors.errorColor,
+                        ),
+                        SizedBox(width: 4.w),
+                        CommonText.text(
+                          title: emailError!,
+                          fontSize: 11.5,
+                          textColor: AppColors.errorColor,
+                        ),
+                      ],
+                    ),
+                  ],
+                  SizedBox(height: 12.h),
+                  CommonText.text(
+                    title: AppStrings.password,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    textColor: AppColors.blackColor,
+                  ),
+                  SizedBox(height: 6.h),
+                  TextField(
+                    controller: passwordController,
+                    focusNode: passwordFocus,
+                    obscureText: obscurePassword,
+                    onChanged: (_) {
+                      if (passwordError != null) {
+                        setModalState(() => passwordError = null);
+                      }
+                    },
+                    decoration: InputDecoration(
+                      hintText: AppStrings.enterPasswordHint,
+                      filled: true,
+                      fillColor: AppColors.captionCardBg,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 12.h,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 18.r,
+                          color: AppColors.blackColor.withValues(alpha: 0.5),
+                        ),
+                        onPressed: () => setModalState(
+                          () => obscurePassword = !obscurePassword,
+                        ),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  if (passwordError != null) ...[
+                    SizedBox(height: 6.h),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 14.r,
+                          color: AppColors.errorColor,
+                        ),
+                        SizedBox(width: 4.w),
+                        CommonText.text(
+                          title: passwordError!,
+                          fontSize: 11.5,
+                          textColor: AppColors.errorColor,
+                        ),
+                      ],
+                    ),
+                  ],
+                  SizedBox(height: 18.h),
+                  CommonButton.primary(
+                    title: AppStrings.login,
+                    isLoading: isLoading,
+                    onTap: () async {
+                      if (isLoading) return;
+                      final email = emailController.text.trim();
+                      final password = passwordController.text.trim();
+                      if (email.isEmpty) {
+                        setModalState(
+                          () => emailError = AppStrings.pleaseEnterEmail,
+                        );
+                        emailFocus.requestFocus();
+                        return;
+                      }
+                      if (!GetUtils.isEmail(email)) {
+                        setModalState(
+                          () => emailError = AppStrings.pleaseEnterValidEmail,
+                        );
+                        emailFocus.requestFocus();
+                        return;
+                      }
+                      if (password.isEmpty) {
+                        setModalState(
+                          () => passwordError = AppStrings.pleaseEnterPassword,
+                        );
+                        passwordFocus.requestFocus();
+                        return;
+                      }
+                      setModalState(() => isLoading = true);
+                      try {
+                        final response = await ApiService.post(
+                          url: '${baseUrl}auth/test-login',
+                          body: {'email': email, 'password': password},
+                        );
+                        if (response != null &&
+                            (response.statusCode == 200 ||
+                                response.statusCode == 201)) {
+                          String msg = AppStrings.testLoginSuccessful;
+                          try {
+                            final decoded =
+                                jsonDecode(response.body)
+                                    as Map<String, dynamic>;
+                            if (decoded['message'] != null) {
+                              msg = decoded['message'].toString();
+                            }
+                          } catch (_) {}
+                          if (Get.isRegistered<HomeController>()) {
+                            final homeCtrl = Get.find<HomeController>();
+                            homeCtrl.fetchCredits();
+                            homeCtrl.selectedTabIndex.value = 0;
+                          }
+                          Get.back();
+                          Get.until(
+                            (route) =>
+                                route.settings.name == AppRoutes.home ||
+                                route.isFirst,
+                          );
+                          AppToast.showSuccess(msg);
+                        } else {
+                          AppToast.showError(AppStrings.invalidCredentials);
+                        }
+                      } finally {
+                        if (context.mounted) {
+                          setModalState(() => isLoading = false);
+                        }
+                      }
+                    },
                   ),
                 ],
               ),
-              SizedBox(height: 4.h),
-              CommonText.text(
-                title: AppStrings.enterReviewerCredentials,
-                fontSize: 12,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-              ),
-              SizedBox(height: 16.h),
-              CommonText.text(
-                title: AppStrings.email,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor,
-              ),
-              SizedBox(height: 6.h),
-              TextField(
-                controller: emailController,
-                focusNode: emailFocus,
-                keyboardType: TextInputType.emailAddress,
-                onChanged: (_) {
-                  if (emailError != null) {
-                    setModalState(() => emailError = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: AppStrings.reviewerEmailHint,
-                  filled: true,
-                  fillColor: AppColors.captionCardBg,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 12.h,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              if (emailError != null) ...[
-                SizedBox(height: 6.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 14.r,
-                      color: AppColors.errorColor,
-                    ),
-                    SizedBox(width: 4.w),
-                    CommonText.text(
-                      title: emailError!,
-                      fontSize: 11.5,
-                      textColor: AppColors.errorColor,
-                    ),
-                  ],
-                ),
-              ],
-              SizedBox(height: 12.h),
-              CommonText.text(
-                title: AppStrings.password,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor,
-              ),
-              SizedBox(height: 6.h),
-              TextField(
-                controller: passwordController,
-                focusNode: passwordFocus,
-                obscureText: obscurePassword,
-                onChanged: (_) {
-                  if (passwordError != null) {
-                    setModalState(() => passwordError = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: AppStrings.enterPasswordHint,
-                  filled: true,
-                  fillColor: AppColors.captionCardBg,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 12.h,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscurePassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 18.r,
-                      color: AppColors.blackColor.withValues(alpha: 0.5),
-                    ),
-                    onPressed: () => setModalState(
-                      () => obscurePassword = !obscurePassword,
-                    ),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              if (passwordError != null) ...[
-                SizedBox(height: 6.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 14.r,
-                      color: AppColors.errorColor,
-                    ),
-                    SizedBox(width: 4.w),
-                    CommonText.text(
-                      title: passwordError!,
-                      fontSize: 11.5,
-                      textColor: AppColors.errorColor,
-                    ),
-                  ],
-                ),
-              ],
-              SizedBox(height: 18.h),
-              CommonButton.primary(
-                title: AppStrings.login,
-                isLoading: isLoading,
-                onTap: () async {
-                  if (isLoading) return;
-                  final email = emailController.text.trim();
-                  final password = passwordController.text.trim();
-                  if (email.isEmpty) {
-                    setModalState(
-                      () => emailError = AppStrings.pleaseEnterEmail,
-                    );
-                    emailFocus.requestFocus();
-                    return;
-                  }
-                  if (!GetUtils.isEmail(email)) {
-                    setModalState(
-                      () => emailError = AppStrings.pleaseEnterValidEmail,
-                    );
-                    emailFocus.requestFocus();
-                    return;
-                  }
-                  if (password.isEmpty) {
-                    setModalState(
-                      () => passwordError = AppStrings.pleaseEnterPassword,
-                    );
-                    passwordFocus.requestFocus();
-                    return;
-                  }
-                  setModalState(() => isLoading = true);
-                  try {
-                    final response = await ApiService.post(
-                      url: '${baseUrl}auth/test-login',
-                      body: {'email': email, 'password': password},
-                    );
-                    if (response != null &&
-                        (response.statusCode == 200 ||
-                            response.statusCode == 201)) {
-                      String msg = AppStrings.testLoginSuccessful;
-                      try {
-                        final decoded =
-                            jsonDecode(response.body) as Map<String, dynamic>;
-                        if (decoded['message'] != null) {
-                          msg = decoded['message'].toString();
-                        }
-                      } catch (_) {}
-                      if (Get.isRegistered<HomeController>()) {
-                        final homeCtrl = Get.find<HomeController>();
-                        homeCtrl.fetchCredits();
-                        homeCtrl.selectedTabIndex.value = 0;
-                      }
-                      Get.back();
-                      Get.until(
-                        (route) =>
-                            route.settings.name == AppRoutes.home ||
-                            route.isFirst,
-                      );
-                      AppToast.showSuccess(msg);
-                    } else {
-                      AppToast.showError(AppStrings.invalidCredentials);
-                    }
-                  } finally {
-                    if (context.mounted) {
-                      setModalState(() => isLoading = false);
-                    }
-                  }
-                },
-              ),
-            ],
+            ),
           ),
-          ),
-        ),
         ),
       ),
       isScrollControlled: true,
@@ -584,11 +584,7 @@ class _IconBadge extends StatelessWidget {
         color: AppColors.whiteColor,
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        icon,
-        size: 18.r,
-        color: AppColors.primaryPink,
-      ),
+      child: Icon(icon, size: 18.r, color: AppColors.primaryPink),
     );
   }
 }
@@ -597,14 +593,12 @@ class _SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
-  final String? trailingText;
   final VoidCallback onTap;
 
   const _SettingsTile({
     required this.icon,
     required this.title,
     this.subtitle,
-    this.trailingText,
     required this.onTap,
   });
 
@@ -641,15 +635,6 @@ class _SettingsTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailingText != null) ...[
-              CommonText.text(
-                title: trailingText!,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w400,
-                textColor: AppColors.blackColor.withValues(alpha: 0.65),
-              ),
-              SizedBox(width: 4.w),
-            ],
             Icon(
               Icons.chevron_right_rounded,
               size: 20.r,

@@ -28,6 +28,9 @@ class ReminderDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
+      // No text fields here; avoids an overflow flash when returning from
+      // Edit Reminder while the keyboard is still closing.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         bottom: false,
         child: Obx(() {
@@ -261,8 +264,11 @@ class ReminderDetailScreen extends StatelessWidget {
                                         CommonText.text(
                                           title: ReminderL10n.timingSubtitle(
                                             key,
-                                            onDayTime:
-                                                '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${ReminderL10n.period(item.isAm)}',
+                                            onDayTime: ReminderL10n.formatTime(
+                                              item.reminderHour,
+                                              item.reminderMinute,
+                                              item.isAm,
+                                            ),
                                           ),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
@@ -292,8 +298,11 @@ class ReminderDetailScreen extends StatelessWidget {
                                   textColor: AppColors.blackColor,
                                 ),
                                 CommonText.text(
-                                  title:
-                                      '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${ReminderL10n.period(item.isAm)}',
+                                  title: ReminderL10n.formatTime(
+                                    item.reminderHour,
+                                    item.reminderMinute,
+                                    item.isAm,
+                                  ),
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
                                   textColor: AppColors.blackColor

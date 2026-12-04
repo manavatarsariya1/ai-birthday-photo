@@ -14,6 +14,7 @@ const Map<String, String> hi = {
   'save': 'सेव करें',
   'share': 'शेयर करें',
   'download': 'डाउनलोड',
+  'appNotInstalled': '{app} इंस्टॉल नहीं है',
   'select': 'चुनें',
   'skip': 'छोड़ें',
   'next': 'अगला',
@@ -365,8 +366,7 @@ const Map<String, String> hi = {
   'goToCollection': 'कलेक्शन पर जाएं',
   'generateMore': 'और बनाएं',
   'leaveWithoutSaving': 'बिना सेव किए छोड़ें?',
-  'leaveWithoutSavingDesc':
-      'आपकी बनाई गई क्रिएशन अभी सेव नहीं हुई है। क्या आप जाने से पहले इसे सेव करना चाहेंगे?',
+  'leaveWithoutSavingDesc': 'क्या आप सच में बिना सेव किए छोड़ना चाहते हैं?',
   'saveAndContinue': 'सेव करें और जारी रखें',
 
   // Creation & Anniversary
@@ -517,12 +517,9 @@ const Map<String, String> hi = {
   'photoSavedTitle': 'फ़ोटो सहेजी गई!',
   'videoSavedTitle': 'वीडियो सहेजा गया!',
   'cardSavedTitle': 'कार्ड सहेजा गया!',
-  'hdPhotoSavedMessage':
-      'आपकी HD फ़ोटो गैलरी में सहेजी गई है और शेयर करने के लिए तैयार है।',
-  'hdVideoSavedMessage':
-      'आपका HD वीडियो गैलरी में सहेजा गया है और शेयर करने के लिए तैयार है।',
-  'hdCardSavedMessage':
-      'आपका HD कार्ड गैलरी में सहेजा गया है और शेयर करने के लिए तैयार है।',
+  'hdPhotoSavedMessage': 'आपकी फ़ोटो गैलरी में सेव हो गई है।',
+  'hdVideoSavedMessage': 'आपका वीडियो गैलरी में सेव हो गया है।',
+  'hdCardSavedMessage': 'आपका कार्ड गैलरी में सेव हो गया है।',
   'failedToSavePhoto': 'फ़ोटो सहेजने में विफल',
   'failedToSaveVideo': 'वीडियो सहेजने में विफल',
   'failedToSaveCard': 'कार्ड सहेजने में विफल',
@@ -570,7 +567,7 @@ const Map<String, String> hi = {
   'testLoginSubtitle': 'रिव्यूअर टेस्ट अकाउंट से साइन इन करें',
   'legalContent': 'कानूनी जानकारी',
   'termsOfUse': 'उपयोग की शर्तें',
-  'versionLabel': 'संस्करण {version} (बिल्ड {buildNumber})',
+  'versionLabel': 'संस्करण {version}',
   'checkingExistingPurchases': 'मौजूदा खरीदारी की जांच हो रही है...',
 
   // ── Settings Test Login ───────────────────────────────────
@@ -702,6 +699,10 @@ const Map<String, String> hi = {
   'nextWeekWithDate': 'अगला सप्ताह ({date})',
   'personsBirthday': '{name} का जन्मदिन',
   'personsOrdinalBirthday': '{name} का {ordinal}वाँ जन्मदिन',
+  'reminderNotifInDays': '{name} का {occasion} {days} दिनों में है!',
+  'reminderNotifTomorrow': 'कल {name} का {occasion} है!',
+  'reminderNotifToday': 'आज {name} का {occasion} है!',
+  'reminderNotifTitle': '{occasion} रिमाइंडर',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': '{time} सूचना',
@@ -710,8 +711,7 @@ const Map<String, String> hi = {
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': 'इतनी जल्दी जा रहे हैं?',
-  'leavingSoSoonDesc':
-      'आपके जन्मदिन केक, वीडियो और ड्राफ्ट सुरक्षित रूप से सहेजे गए हैं। जश्न जारी रखने के लिए कभी भी वापस आएं!',
+  'leavingSoSoonDesc': 'क्या आप सच में ऐप से बाहर निकलना चाहते हैं?',
   'yesExit': 'हाँ, बाहर निकलें',
   'stayHere': 'यहीं रहें',
   'birthdayPhoto': 'जन्मदिन फ़ोटो',
@@ -734,6 +734,20 @@ const Map<String, String> hi = {
   'stayUpdatedSubtitle':
       'जन्मदिन रिमाइंडर, विशेष टेम्पलेट्स और\nअपने क्रिएशन्स के अपडेट प्राप्त करें',
   'allowNotification': 'सूचना की अनुमति दें',
+  'dlgExitTitle': 'ऐप से बाहर निकलें?',
+  'dlgExitDesc': 'क्या आप सच में बाहर निकलना चाहते हैं?',
+  'dlgExitBtn': 'बाहर निकलें',
+  'dlgLeaveTitle': 'बिना सेव किए जाएं?',
+  'dlgLeaveDesc': 'बिना सेव किए बदलाव खो जाएंगे',
+  'dlgKeepEditing': 'एडिट जारी रखें',
+  'dlgLeaveBtn': 'बिना सेव किए जाएं',
+  'dlgDeleteDesc': 'इसे वापस नहीं किया जा सकता',
+
+  'remindersOnTime': 'रिमाइंडर समय पर पाएं',
+
+  'remindersOnTimeSubtitle':
+
+      'अलार्म और रिमाइंडर की अनुमति दें ताकि जन्मदिन के रिमाइंडर ठीक आपके चुने समय पर आएं।',
   'permissionAccessNeeded': 'अनुमति आवश्यक है',
   'permissionDeniedMessage':
       'ऐप को {type} अनुमति अस्वीकार कर दी गई है। कृपया सेटिंग्स से इसे सक्षम करें।',
@@ -750,13 +764,11 @@ const Map<String, String> hi = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'अभी कोई क्रिएशन नहीं',
   'deleteSelected': 'चयनित हटाएं?',
-  'deleteSelectedDesc':
-      'क्या आप वाकई {count} चयनित आइटम स्थायी रूप से हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।',
+  'deleteSelectedDesc': 'क्या आप सच में {count} चयनित आइटम हटाना चाहते हैं?',
   'yesDelete': 'हाँ, हटाएं',
   'deletePhoto': 'फ़ोटो हटाएं',
   'removeThisImageConfirm': 'क्या आप वाकई इस छवि को\nहटाना चाहते हैं?',
-  'deleteCreationPermanentDesc':
-      'क्या आप वाकई इस क्रिएशन को स्थायी रूप से हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।',
+  'deleteCreationPermanentDesc': 'क्या आप सच में इस क्रिएशन को हटाना चाहते हैं?',
   'deletedSuccessfully': 'सफलतापूर्वक हटाया गया',
   'failedToShare': 'शेयर करने में विफल',
   'fileNotFound': 'फ़ाइल नहीं मिली',

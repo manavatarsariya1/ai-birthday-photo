@@ -251,6 +251,8 @@ class GenerationJobPollTaskHandler extends TaskHandler {
     _busy = true;
     try {
       await PrefService.init();
+      // Background isolate: main()'s values aren't here, load the version.
+      await loadAppVersion();
       final jobId = await _resolveJobId();
       if (jobId == null || jobId.isEmpty) {
         _finished = true;

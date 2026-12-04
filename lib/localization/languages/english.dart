@@ -26,6 +26,7 @@ const Map<String, String> en = {
   'save': 'Save',
   'share': 'Share',
   'download': 'Download',
+  'appNotInstalled': '{app} is not installed',
   'select': 'Select',
   'skip': 'Skip',
   'next': 'Next',
@@ -512,8 +513,7 @@ const Map<String, String> en = {
   'goToCollection': 'Go to Collection',
   'generateMore': 'Generate More',
   'leaveWithoutSaving': 'Leave without saving?',
-  'leaveWithoutSavingDesc':
-      'Your generated creation has not been saved yet. Would you like to save it before leaving?',
+  'leaveWithoutSavingDesc': 'Do you really want to leave without saving?',
   'saveAndContinue': 'Save & Continue',
 
   // Creation & Anniversary
@@ -563,12 +563,9 @@ const Map<String, String> en = {
   'photoSavedTitle': 'Photo Saved!',
   'videoSavedTitle': 'Video Saved!',
   'cardSavedTitle': 'Card Saved!',
-  'hdPhotoSavedMessage':
-      'Your HD photo is saved to your gallery and ready to share.',
-  'hdVideoSavedMessage':
-      'Your HD video is saved to your gallery and ready to share.',
-  'hdCardSavedMessage':
-      'Your HD card is saved to your gallery and ready to share.',
+  'hdPhotoSavedMessage': 'Your photo is saved to your gallery.',
+  'hdVideoSavedMessage': 'Your video is saved to your gallery.',
+  'hdCardSavedMessage': 'Your card is saved to your gallery.',
   'failedToSavePhoto': 'Failed to save photo',
   'failedToSaveVideo': 'Failed to save video',
   'failedToSaveCard': 'Failed to save card',
@@ -615,7 +612,7 @@ const Map<String, String> en = {
   'testLoginSubtitle': 'Sign in with reviewer test account',
   'legalContent': 'LEGAL CONTENT',
   'termsOfUse': 'Terms of Use',
-  'versionLabel': 'Version {version} (Build {buildNumber})',
+  'versionLabel': 'Version {version}',
   'checkingExistingPurchases': 'Checking for existing purchases...',
 
   // ── Settings Test Login ───────────────────────────────────
@@ -747,6 +744,10 @@ const Map<String, String> en = {
   'nextWeekWithDate': 'Next Week ({date})',
   'personsBirthday': "{name}'s Birthday",
   'personsOrdinalBirthday': "{name}'s {ordinal} Birthday",
+  'reminderNotifInDays': '{name}\'s {occasion} is in {days} days!',
+  'reminderNotifTomorrow': '{name}\'s {occasion} is tomorrow!',
+  'reminderNotifToday': 'Today is {name}\'s {occasion}!',
+  'reminderNotifTitle': '{occasion} Reminder',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': '{time} Prompt',
@@ -755,8 +756,7 @@ const Map<String, String> en = {
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': 'Leaving So Soon?',
-  'leavingSoSoonDesc':
-      'Your birthday cakes, videos, and drafts are safely saved. Come back anytime to continue celebrating!',
+  'leavingSoSoonDesc': 'Do you really want to exit the app?',
   'yesExit': 'Yes, Exit',
   'stayHere': 'Stay Here',
   'birthdayPhoto': 'Birthday Photo',
@@ -779,6 +779,17 @@ const Map<String, String> en = {
   'stayUpdatedSubtitle':
       'Get birthday reminders, special templates\nand updates on your creations',
   'allowNotification': 'Allow Notification',
+  'dlgExitTitle': 'Exit App?',
+  'dlgExitDesc': 'Are you sure you want to exit?',
+  'dlgExitBtn': 'Exit App',
+  'dlgLeaveTitle': 'Leave Without Saving?',
+  'dlgLeaveDesc': 'Your unsaved changes will be lost',
+  'dlgKeepEditing': 'Keep Editing',
+  'dlgLeaveBtn': 'Leave Without Saving',
+  'dlgDeleteDesc': 'This action can\'t be undone',
+  'remindersOnTime': 'Get Reminders On Time',
+  'remindersOnTimeSubtitle':
+      'Allow Alarms & reminders so birthday reminders arrive at the exact time you set.',
   'permissionAccessNeeded': 'Permission Access Needed',
   'permissionDeniedMessage':
       'The app has been denied {type} permission. Please enable it from settings.',
@@ -795,13 +806,11 @@ const Map<String, String> en = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'No Creation Yet',
   'deleteSelected': 'Delete Selected?',
-  'deleteSelectedDesc':
-      'Are you sure you want to permanently delete {count} selected item(s)? This action cannot be undone.',
+  'deleteSelectedDesc': 'Do you really want to delete {count} selected items?',
   'yesDelete': 'Yes, Delete',
   'deletePhoto': 'Delete Photo',
   'removeThisImageConfirm': 'Are you sure you want to remove\nthis image?',
-  'deleteCreationPermanentDesc':
-      'Are you sure you want to permanently delete this creation? This action cannot be undone.',
+  'deleteCreationPermanentDesc': 'Do you really want to delete this creation?',
   'deletedSuccessfully': 'Deleted successfully',
   'failedToShare': 'Failed to share',
   'fileNotFound': 'File not found',

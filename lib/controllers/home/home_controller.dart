@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,6 +19,7 @@ import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/notification_service.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../services/rate_us_service.dart';
 import '../../services/shortcut_service.dart';
@@ -38,11 +40,7 @@ class HomeLaunchIntent {
   static int? templateTypeIndex;
   static bool openAgeCalculator = false;
 
-  static void set({
-    int? tab,
-    int? templateType,
-    bool ageCalculator = false,
-  }) {
+  static void set({int? tab, int? templateType, bool ageCalculator = false}) {
     tabIndex = tab;
     templateTypeIndex = templateType;
     openAgeCalculator = ageCalculator;
@@ -174,7 +172,7 @@ class HomeController extends GetxController {
     _applyLaunchIntent();
     _fetchHomeSections();
     Future.microtask(ShortcutService.init);
-    _checkNotificationPermission();
+    _checkReminderPermissions();
     RateUsService.scheduleHomeSessionPrompt();
   }
 
@@ -206,6 +204,47 @@ class HomeController extends GetxController {
         Get.toNamed(AppRoutes.ageCalculator);
       });
     }
+  }
+
+  /// Notifications first, then "Alarms & reminders" (exact time).
+  Future<void> _checkReminderPermissions() async {
+    await _checkNotificationPermission();
+    await _checkExactAlarmPermission();
+  }
+
+  /// Exact alarms are off by default on Android 14+, which makes reminders
+  /// arrive late. Ask on Home (at most once every 3 days while it is off),
+  /// and re-schedule saved reminders once it is allowed.
+  Future<void> _checkExactAlarmPermission() async {
+    if (!Platform.isAndroid) return;
+    final service = NotificationService();
+    if (await service.canScheduleExactAlarms()) {
+      // Allowed (maybe from Settings): make sure every reminder is exact.
+      unawaited(service.rescheduleSavedReminders());
+      return;
+    }
+    // Only useful once notifications themselves are allowed.
+    if (!(await Permission.notification.status).isGranted) return;
+
+    const askEvery = Duration(days: 3);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final lastAsk = PrefService.getInt(PrefService.lastExactAlarmAskMs);
+    if (now - lastAsk < askEvery.inMilliseconds) return;
+
+    await Future.delayed(const Duration(milliseconds: 800));
+    // Don't stack on top of another sheet (e.g. the notification one).
+    if (Get.isBottomSheetOpen ?? false) return;
+    await PrefService.setValue(PrefService.lastExactAlarmAskMs, now);
+
+    CommonAppSheets.showExactAlarmPermission(
+      onAllow: () async {
+        final granted = await service.requestExactAlarmPermission();
+        LogEventManager.logEvent(
+          granted ? 'exact_alarm_granted' : 'exact_alarm_denied',
+        );
+        if (granted) await service.rescheduleSavedReminders();
+      },
+    );
   }
 
   Future<void> _checkNotificationPermission() async {
@@ -319,8 +358,7 @@ class HomeController extends GetxController {
         if (meta != null) {
           final page = (meta['page'] as num?)?.toInt() ?? _homePage;
           final totalPages = (meta['totalPages'] as num?)?.toInt() ?? 1;
-          _hasNextHomePage =
-              meta['hasNextPage'] == true || page < totalPages;
+          _hasNextHomePage = meta['hasNextPage'] == true || page < totalPages;
         } else {
           _hasNextHomePage = false;
         }
@@ -496,10 +534,7 @@ class HomeController extends GetxController {
       final remindersCtrl = Get.find<RemindersController>();
       final idx = remindersCtrl.reminders.indexWhere((r) => r.id == id);
       if (idx != -1) {
-        Get.to(
-          () => const ReminderDetailScreen(),
-          arguments: id,
-        );
+        Get.to(() => const ReminderDetailScreen(), arguments: id);
         return;
       }
     }

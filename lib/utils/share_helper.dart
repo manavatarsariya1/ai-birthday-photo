@@ -1,9 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+
+import '../constant/app_constant.dart';
 
 /// Single entry-point for shares. Blocks repeat taps until the sheet flow
 /// finishes (+ short cooldown), so one tap = one share sheet.
@@ -28,17 +31,20 @@ class ShareHelper {
 
   static Future<void> shareText(String text) {
     return _runGuarded(() async {
-      await SharePlus.instance.share(ShareParams(text: text));
+      await SharePlus.instance.share(
+        ShareParams(text: shareTextWithLink(text)),
+      );
     });
   }
 
-  static Future<void> shareFiles({
-    required List<XFile> files,
-    String? text,
-  }) {
+  static Future<void> shareFiles({required List<XFile> files, String? text}) {
     return _runGuarded(() async {
       await SharePlus.instance.share(
-        ShareParams(files: files, text: text),
+        ShareParams(
+          files: files,
+          // Every share carries a short message + the app link.
+          text: shareTextWithLink(text),
+        ),
       );
     });
   }
@@ -55,14 +61,19 @@ class ShareHelper {
   }) {
     return _runGuarded(() async {
       if (url.isEmpty) {
-        await SharePlus.instance.share(ShareParams(text: fallbackText));
+        await SharePlus.instance.share(
+          ShareParams(text: shareTextWithLink(fallbackText)),
+        );
         return;
       }
       try {
-        final res = await http.get(Uri.parse(url));
-        if (res.statusCode == 200) {
+        final res = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 60));
+        if (res.statusCode == 200 && res.bodyBytes.isNotEmpty) {
           final tempDir = await getTemporaryDirectory();
           final ext = isVideo ? 'mp4' : 'png';
+          final mime = isVideo ? 'video/mp4' : 'image/png';
           final file = File(
             '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
           );
@@ -70,17 +81,30 @@ class ShareHelper {
           if (!isVideo && processBytes != null) {
             bytes = await processBytes(bytes);
           }
-          await file.writeAsBytes(bytes);
+          await file.writeAsBytes(bytes, flush: true);
           await SharePlus.instance.share(
             ShareParams(
-              files: [XFile(file.path)],
-              text: fallbackText,
+              files: [
+                XFile(file.path, mimeType: mime, name: 'ai_birthday.$ext'),
+              ],
+              text: shareTextWithLink(),
             ),
           );
           return;
         }
-      } catch (_) {}
-      await SharePlus.instance.share(ShareParams(text: fallbackText));
+        if (kDebugMode) {
+          debugPrint(
+            'ShareHelper: download failed status=${res.statusCode} url=$url',
+          );
+        }
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('ShareHelper: shareNetworkMedia error: $e');
+        }
+      }
+      await SharePlus.instance.share(
+        ShareParams(text: shareTextWithLink(fallbackText)),
+      );
     });
   }
 }

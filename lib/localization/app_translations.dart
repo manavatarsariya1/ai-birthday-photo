@@ -13,16 +13,32 @@ import 'languages/filipino.dart' as filipino;
 
 class AppTranslations extends Translations {
   @override
-  Map<String, Map<String, String>> get keys => {
-        'en': english.en,
-        'hi': hindi.hi,
-        'es': spanish.es,
-        'fr': french.fr,
-        'de': german.de,
-        'ar': arabic.ar,
-        'ru': russian.ru,
-        'ko': korean.ko,
-        'vi': vietnamese.vi,
-        'fil': filipino.fil,
-      };
+  Map<String, Map<String, String>> get keys => _keys;
+
+  static final Map<String, Map<String, String>> _keys = {
+    'en': _withGetxPlaceholders(english.en),
+    'hi': _withGetxPlaceholders(hindi.hi),
+    'es': _withGetxPlaceholders(spanish.es),
+    'fr': _withGetxPlaceholders(french.fr),
+    'de': _withGetxPlaceholders(german.de),
+    'ar': _withGetxPlaceholders(arabic.ar),
+    'ru': _withGetxPlaceholders(russian.ru),
+    'ko': _withGetxPlaceholders(korean.ko),
+    'vi': _withGetxPlaceholders(vietnamese.vi),
+    'fil': _withGetxPlaceholders(filipino.fil),
+  };
+
+  static final RegExp _bracePlaceholder = RegExp(r'\{(\w+)\}');
+
+  /// The language files write placeholders as `{name}`, but GetX's
+  /// `trParams` only replaces `@name`. Convert them once here so every
+  /// `'key'.trParams({'name': value})` call fills in the value.
+  static Map<String, String> _withGetxPlaceholders(Map<String, String> map) {
+    return map.map(
+      (key, value) => MapEntry(
+        key,
+        value.replaceAllMapped(_bracePlaceholder, (m) => '@${m[1]}'),
+      ),
+    );
+  }
 }

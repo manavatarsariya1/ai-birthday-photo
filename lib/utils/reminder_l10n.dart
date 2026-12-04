@@ -91,6 +91,31 @@ class ReminderL10n {
 
   static String period(bool isAm) => isAm ? 'periodAm'.tr : 'periodPm'.tr;
 
+  /// Reminder time as shown everywhere in the flow, e.g. "09:00 AM".
+  static String formatTime(int hour, int minute, bool isAm) {
+    final h = hour.toString().padLeft(2, '0');
+    final m = minute.toString().padLeft(2, '0');
+    return '$h:$m ${period(isAm)}';
+  }
+
+  /// Age for `personsOrdinalBirthday`. Only English adds a suffix here
+  /// ("25th"); the other languages carry their own suffix in the string
+  /// itself (e.g. Hindi "{ordinal}वाँ", German "{ordinal}.").
+  static String ordinal(int n) {
+    if ((Get.locale?.languageCode ?? 'en') != 'en') return '$n';
+    if (n % 100 >= 11 && n % 100 <= 13) return '${n}th';
+    switch (n % 10) {
+      case 1:
+        return '${n}st';
+      case 2:
+        return '${n}nd';
+      case 3:
+        return '${n}rd';
+      default:
+        return '${n}th';
+    }
+  }
+
   static String timingTitle(String key) {
     switch (key) {
       case 'on_day':

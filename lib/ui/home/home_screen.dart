@@ -29,10 +29,10 @@ class HomeScreen extends StatelessWidget {
   void _showExitDialog() {
     CommonBirthdayDialog.show(
       type: BirthdayDialogType.logout,
-      title: AppStrings.leavingSoSoon,
-      message: AppStrings.leavingSoSoonDesc,
-      confirmText: AppStrings.yesExit,
-      cancelText: AppStrings.stayHere,
+      title: AppStrings.dlgExitTitle,
+      message: AppStrings.dlgExitDesc,
+      confirmText: AppStrings.dlgExitBtn,
+      cancelText: AppStrings.cancel,
       onConfirm: () => SystemNavigator.pop(),
     );
   }
@@ -53,6 +53,10 @@ class HomeScreen extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: AppColors.whiteColor,
+        // Home tabs have no text fields. Without this, coming back from a
+        // screen with the keyboard open (e.g. Add Reminder) squeezes the tab
+        // while the keyboard closes and flashes an overflow error.
+        resizeToAvoidBottomInset: false,
         body: Obx(() {
           if (controller.selectedTabIndex.value == 1) {
             return const TemplatesScreen();

@@ -10,6 +10,10 @@ class PrefService {
   static const String userCredits = 'user_credits';
   static const String hasSeenTipsSheet = 'has_seen_tips_sheet';
   static const String hasAskedNotification = 'has_asked_notification';
+  static const String lastExactAlarmAskMs = 'last_exact_alarm_ask_ms';
+  static const String savedReminders = 'saved_reminders_v1';
+  static const String selectedLanguageCode = 'selected_language_code';
+  static const String notificationsEnabled = 'notifications_enabled';
   static const String userName = 'user_name';
   static const String isAppLock = 'is_app_lock';
   static const String deviceId = 'device_id';
@@ -36,8 +40,7 @@ class PrefService {
   static const String pendingGenerationIsCard = 'pending_generation_is_card';
   static const String pendingGenerationImagePath =
       'pending_generation_image_path';
-  static const String pendingGenerationEndpoint =
-      'pending_generation_endpoint';
+  static const String pendingGenerationEndpoint = 'pending_generation_endpoint';
   static const String lastGenerationStatus = 'last_generation_status';
   static const String lastGenerationResultUrl = 'last_generation_result_url';
   static const String lastGenerationJobId = 'last_generation_job_id';

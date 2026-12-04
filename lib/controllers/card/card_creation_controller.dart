@@ -82,11 +82,11 @@ class CardCreationController extends GetxController {
           final inputImage = InputImage.fromFile(File(path));
           final faces = await detector.processImage(inputImage);
           if (faces.isEmpty) {
-            AppToast.showError(AppStrings.noFaceDetectedUpload);
+            AppToast.showInfo(AppStrings.noFaceDetectedUpload);
             return;
           }
           if (faces.length > 1) {
-            AppToast.showError(AppStrings.multipleFacesDetectedUpload);
+            AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
             return;
           }
         } finally {

@@ -31,10 +31,7 @@ class GenerationStartResult {
   final String jobId;
   final int initialProgress;
 
-  const GenerationStartResult({
-    required this.jobId,
-    this.initialProgress = 0,
-  });
+  const GenerationStartResult({required this.jobId, this.initialProgress = 0});
 }
 
 class GenerationScreen extends StatefulWidget {
@@ -99,10 +96,7 @@ class GenerationScreen extends StatefulWidget {
 
       final response = await ApiService.multipartPost(
         url: '$baseUrl$customEndpoint',
-        fields: {
-          'prompt_id': template?.id ?? '',
-          ...?extraFields,
-        },
+        fields: {'prompt_id': template?.id ?? '', ...?extraFields},
         files: files,
         headers: {
           'Idempotency-Key': _generateUuidV4(),
@@ -164,11 +158,18 @@ class GenerationScreen extends StatefulWidget {
   State<GenerationScreen> createState() => _GenerationScreenState();
 }
 
-class _GenerationScreenState extends State<GenerationScreen> {
+class _GenerationScreenState extends State<GenerationScreen>
+    with SingleTickerProviderStateMixin {
   int _percent = 0;
   int _targetPercent = 18;
   Timer? _timer;
   Timer? _creepTimer;
+
+  /// Drives the light sweep on the border, same speed as the photo shimmer.
+  late final AnimationController _borderShimmer = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat();
 
   @override
   void initState() {
@@ -275,7 +276,8 @@ class _GenerationScreenState extends State<GenerationScreen> {
                 beforeImage: widget.imageFile,
                 imageFile2: widget.imageFile2,
                 isVideo: widget.isVideo || mediaType == 'video',
-                isCard: widget.customEndpoint == 'generations/card' ||
+                isCard:
+                    widget.customEndpoint == 'generations/card' ||
                     mediaType == 'card',
                 template: widget.template,
                 resultUrl: resultUrl,
@@ -290,7 +292,8 @@ class _GenerationScreenState extends State<GenerationScreen> {
               jobId: jobId,
               status: status,
             );
-            final errMsg = data['error']?.toString() ??
+            final errMsg =
+                data['error']?.toString() ??
                 'Generation failed. Please try again.';
             AppToast.showError(errMsg);
             Get.back();
@@ -307,6 +310,7 @@ class _GenerationScreenState extends State<GenerationScreen> {
 
   @override
   void dispose() {
+    _borderShimmer.dispose();
     _timer?.cancel();
     _creepTimer?.cancel();
     super.dispose();
@@ -314,7 +318,8 @@ class _GenerationScreenState extends State<GenerationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final adLabel = widget.adLabel ??
+    final adLabel =
+        widget.adLabel ??
         (widget.isVideo
             ? ADLabelKey.videoGenerationScreen
             : ADLabelKey.photoGenerationScreen);
@@ -335,57 +340,81 @@ class _GenerationScreenState extends State<GenerationScreen> {
                       SizedBox(height: 16.h),
 
                       // ── Blurred Preview Card ──────────────────
+                      // The border fills clockwise from the top centre with the
+                      // percentage, changing colour along the way (theme colours).
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24.r),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                ImageFiltered(
-                                  imageFilter: ImageFilter.blur(
-                                    sigmaX: 12,
-                                    sigmaY: 12,
-                                  ),
-                                  child: widget.imageFile2 != null
-                                      ? Row(
-                                          children: [
-                                            Expanded(
-                                              child: Image.file(
-                                                widget.imageFile,
-                                                height: double.infinity,
-                                                fit: BoxFit.cover,
-                                              ),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(end: _percent / 100),
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                          builder: (context, progress, child) => CustomPaint(
+                            foregroundPainter: _ProgressBorderPainter(
+                              progress: progress,
+                              shimmer: _borderShimmer,
+                              strokeWidth: 3.5.r,
+                              radius: 24.r,
+                            ),
+                            child: child,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(6.r),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(18.r),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    ImageFiltered(
+                                      imageFilter: ImageFilter.blur(
+                                        sigmaX: 12,
+                                        sigmaY: 12,
+                                      ),
+                                      child: widget.imageFile2 != null
+                                          ? Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Image.file(
+                                                    widget.imageFile,
+                                                    height: double.infinity,
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 2.w),
+                                                Expanded(
+                                                  child: Image.file(
+                                                    widget.imageFile2!,
+                                                    height: double.infinity,
+                                                    fit: BoxFit.cover,
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : Image.file(
+                                              widget.imageFile,
+                                              fit: BoxFit.cover,
                                             ),
-                                            SizedBox(width: 2.w),
-                                            Expanded(
-                                              child: Image.file(
-                                                widget.imageFile2!,
-                                                height: double.infinity,
-                                                fit: BoxFit.cover,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : Image.file(
-                                          widget.imageFile,
-                                          fit: BoxFit.cover,
-                                        ),
+                                    ),
+                                    Container(
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                    ),
+                                    Shimmer.fromColors(
+                                      baseColor: AppColors.blackColor
+                                          .withValues(alpha: 0.08),
+                                      highlightColor: AppColors.whiteColor
+                                          .withValues(alpha: 0.34),
+                                      period: const Duration(
+                                        milliseconds: 1400,
+                                      ),
+                                      child: Container(
+                                        color: AppColors.whiteColor,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Container(
-                                  color: AppColors.blackColor
-                                      .withValues(alpha: 0.16),
-                                ),
-                                Shimmer.fromColors(
-                                  baseColor: AppColors.blackColor
-                                      .withValues(alpha: 0.08),
-                                  highlightColor: AppColors.whiteColor
-                                      .withValues(alpha: 0.34),
-                                  period: const Duration(milliseconds: 1400),
-                                  child: Container(color: AppColors.whiteColor),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -397,8 +426,8 @@ class _GenerationScreenState extends State<GenerationScreen> {
                       ShaderMask(
                         shaderCallback: (bounds) =>
                             AppColors.primaryGradient.createShader(
-                          Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                        ),
+                              Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+                            ),
                         child: CommonText.text(
                           title: '$_percent%',
                           fontSize: 44,
@@ -423,8 +452,7 @@ class _GenerationScreenState extends State<GenerationScreen> {
                         title: AppStrings.creatingBirthdayMagicSub,
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
-                        textColor:
-                            AppColors.blackColor.withValues(alpha: 0.55),
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
                         textAlign: TextAlign.center,
                       ),
 
@@ -445,4 +473,135 @@ class _GenerationScreenState extends State<GenerationScreen> {
       ),
     );
   }
+}
+
+/// Theme progress border: soft pink track + pink→orange fill that grows
+/// clockwise from the top centre. Matches [AppColors.primaryGradient].
+class _ProgressBorderPainter extends CustomPainter {
+  final double progress; // 0..1
+  final double strokeWidth;
+  final double radius;
+  final Animation<double> shimmer;
+
+  _ProgressBorderPainter({
+    required this.shimmer,
+    required this.progress,
+    required this.strokeWidth,
+    required this.radius,
+  }) : super(repaint: shimmer);
+
+  static Color _themeColorAt(double t) {
+    return Color.lerp(
+      AppColors.primaryPink,
+      AppColors.primaryOrange,
+      t.clamp(0.0, 1.0),
+    )!;
+  }
+
+  Path _borderPath(Rect rect, double r) {
+    final cx = rect.center.dx;
+    return Path()
+      ..moveTo(cx, rect.top)
+      ..lineTo(rect.right - r, rect.top)
+      ..arcToPoint(Offset(rect.right, rect.top + r), radius: Radius.circular(r))
+      ..lineTo(rect.right, rect.bottom - r)
+      ..arcToPoint(
+        Offset(rect.right - r, rect.bottom),
+        radius: Radius.circular(r),
+      )
+      ..lineTo(rect.left + r, rect.bottom)
+      ..arcToPoint(
+        Offset(rect.left, rect.bottom - r),
+        radius: Radius.circular(r),
+      )
+      ..lineTo(rect.left, rect.top + r)
+      ..arcToPoint(Offset(rect.left + r, rect.top), radius: Radius.circular(r))
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(strokeWidth / 2);
+    final r = radius.clamp(0.0, rect.shortestSide / 2);
+    final path = _borderPath(rect, r);
+
+    // Soft theme track (unfilled).
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = AppColors.primaryPink.withValues(alpha: 0.18),
+    );
+
+    final value = progress.clamp(0.0, 1.0);
+    if (value <= 0) return;
+
+    final metric = path.computeMetrics().first;
+    final total = metric.length;
+    final filled = total * value;
+
+    // Smooth theme gradient along the filled arc.
+    const step = 2.0;
+    final segPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..isAntiAlias = true;
+    for (double start = 0; start < filled; start += step) {
+      final end = min(start + step + 0.8, filled);
+      final midT = ((start + end) / 2) / total;
+      segPaint.color = _themeColorAt(midT);
+      canvas.drawPath(metric.extractPath(start, end), segPaint);
+    }
+
+    // Soft caps so corners look continuous.
+    final capPaint = Paint()..isAntiAlias = true;
+    final head = metric.getTangentForOffset(0);
+    final tail = metric.getTangentForOffset(filled);
+    if (head != null) {
+      canvas.drawCircle(
+        head.position,
+        strokeWidth / 2,
+        capPaint..color = _themeColorAt(0),
+      );
+    }
+    if (tail != null && value < 1) {
+      canvas.drawCircle(
+        tail.position,
+        strokeWidth / 2,
+        capPaint..color = _themeColorAt(value),
+      );
+    }
+
+    // Soft highlight sweep over filled border (theme-tinted).
+    final t = shimmer.value;
+    final sweepWidth = size.width * 0.55;
+    final sweepLeft = -sweepWidth + (size.width + sweepWidth * 2) * t;
+    canvas.drawPath(
+      metric.extractPath(0, filled),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.white.withValues(alpha: 0),
+            Colors.white.withValues(alpha: 0.45),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromLTWH(sweepLeft, 0, sweepWidth, size.height)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ProgressBorderPainter old) =>
+      old.progress != progress ||
+      old.strokeWidth != strokeWidth ||
+      old.radius != radius;
 }

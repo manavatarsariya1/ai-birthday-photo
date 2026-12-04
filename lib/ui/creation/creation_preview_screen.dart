@@ -16,9 +16,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
-import '../../utils/common_text.dart';
 import '../../utils/share_helper.dart';
-import '../../utils/watermark_remove_helper.dart';
 
 class CreationPreviewScreen extends StatefulWidget {
   const CreationPreviewScreen({super.key});
@@ -28,7 +26,8 @@ class CreationPreviewScreen extends StatefulWidget {
 }
 
 class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
-  bool _showWatermark = true;
+  // No watermark remove option here: the watermark can only be removed
+  // on the result screen (before saving). Saved photos keep theirs.
 
   @override
   Widget build(BuildContext context) {
@@ -79,8 +78,8 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                       CommonBirthdayDialog.show(
                         type: BirthdayDialogType.delete,
                         title: AppStrings.deleteCreation,
-                        message: AppStrings.deleteCreationPermanentDesc,
-                        confirmText: AppStrings.yesDelete,
+                        message: AppStrings.dlgDeleteDesc,
+                        confirmText: AppStrings.delete,
                         cancelText: AppStrings.cancel,
                         onConfirm: () {
                           controller.deleteSingle(item.id);
@@ -115,11 +114,8 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                         (item.path.startsWith('http')
                             ? Image.network(item.path, fit: BoxFit.cover)
                             : File(item.path).existsSync()
-                                ? Image.file(
-                                    File(item.path),
-                                    fit: BoxFit.cover,
-                                  )
-                                : Container(color: AppColors.reminderCardBg))
+                            ? Image.file(File(item.path), fit: BoxFit.cover)
+                            : Container(color: AppColors.reminderCardBg))
                       else if (item != null && item.path.startsWith('http'))
                         InteractiveViewer(
                           minScale: 1,
@@ -148,69 +144,6 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                         )
                       else
                         Container(color: AppColors.reminderCardBg),
-
-                      if (_showWatermark)
-                        Positioned(
-                          right: 6.w,
-                          bottom: 6.h,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              WatermarkRemoveHelper.handleTap(
-                                onRemoved: () {
-                                  setState(() => _showWatermark = false);
-                                },
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: 8.r,
-                                right: 8.r,
-                                left: 4.w,
-                                bottom: 4.h,
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 5.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.blackColor
-                                          .withValues(alpha: 0.45),
-                                      borderRadius: BorderRadius.circular(8.r),
-                                    ),
-                                    child: CommonText.text(
-                                      title: AppStrings.appName,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: -6.r,
-                                    right: -6.r,
-                                    child: Container(
-                                      width: 18.r,
-                                      height: 18.r,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.close,
-                                        size: 12.r,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

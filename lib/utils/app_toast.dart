@@ -52,7 +52,8 @@ class AppToast {
       msg: message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
-      backgroundColor: AppColors.errorColor,
+      // Same black toast as the rest of the app (no red).
+      backgroundColor: AppColors.blackColor.withValues(alpha: 0.85),
       textColor: AppColors.whiteColor,
       fontSize: 14.sp,
     );

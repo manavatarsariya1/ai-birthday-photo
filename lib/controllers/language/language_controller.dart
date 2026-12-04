@@ -12,7 +12,7 @@ import '../../services/remote_config_service.dart';
 import '../../utils/pref_service.dart';
 
 class LanguageController extends GetxController {
-  static const String _prefSelectedLanguage = 'selected_language_code';
+  static const String _prefSelectedLanguage = PrefService.selectedLanguageCode;
 
   final RxString selectedCode = 'en'.obs;
   final RxInt adRefreshTick = 0.obs;
@@ -20,7 +20,8 @@ class LanguageController extends GetxController {
   static const String _defaultListLanguage =
       'en, hi, es, fr, de, ar, ru, ko, vi, fil';
 
-  static const List<LanguageModel> _allLanguages = [
+  /// All supported languages (also used by Settings to show the name).
+  static const List<LanguageModel> allLanguages = [
     LanguageModel(
       code: 'en',
       name: 'English',
@@ -93,15 +94,15 @@ class LanguageController extends GetxController {
         .map((c) => c.trim().toLowerCase())
         .where((c) => c.isNotEmpty)
         .toList();
-    if (codes.isEmpty) return _allLanguages;
+    if (codes.isEmpty) return allLanguages;
 
-    final byCode = {for (final item in _allLanguages) item.code: item};
+    final byCode = {for (final item in allLanguages) item.code: item};
     final ordered = codes
         .map((code) => byCode[code])
         .whereType<LanguageModel>()
         .toList();
     final remaining =
-        _allLanguages.where((item) => !codes.contains(item.code)).toList();
+        allLanguages.where((item) => !codes.contains(item.code)).toList();
     return [...ordered, ...remaining];
   }
 

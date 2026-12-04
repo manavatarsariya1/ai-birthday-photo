@@ -3,11 +3,17 @@ class AppAssets {
 
   static const String imgExit = 'assets/images/img_exit.png';
 
+  // ── Common dialog hero images ─────────────────────────────
+  static const String dialogAreYouSure = 'assets/images/are_you_sure.webp';
+  static const String dialogDelete = 'assets/images/delete_photo.webp';
+  static const String dialogExit = 'assets/images/exit_app.webp';
+
   // ── Splash Screen Assets ──────────────────────────────────
   static const String splashPhoto1 = 'assets/images/special splash/1.webp';
   static const String splashPhoto2 = 'assets/images/special splash/2.webp';
   static const String splashPhoto3 = 'assets/images/special splash/3.webp';
-  static const String splashBalloon = 'assets/images/special splash/balloon.webp';
+  static const String splashBalloon =
+      'assets/images/special splash/balloon.webp';
   static const String splashCap = 'assets/images/special splash/cap.webp';
   static const String splashGiftBox =
       'assets/images/special splash/Lavender Gift Box with Gold Bow 1.webp';
@@ -81,7 +87,8 @@ class AppAssets {
   static const String icRegenerate = 'assets/icons/regenerate.svg';
   static const String icReport = 'assets/icons/report.svg';
   static const String icHome = 'assets/icons/home.svg';
-  static const String imgNoReminders = 'assets/images/reminder/no reminder.webp';
+  static const String imgNoReminders =
+      'assets/images/reminder/no reminder.webp';
   static const String imgNoCreation = 'assets/images/setting/no creation.webp';
   static const String imgInsufficientCoins =
       'assets/images/setting/insufficient coin.webp';

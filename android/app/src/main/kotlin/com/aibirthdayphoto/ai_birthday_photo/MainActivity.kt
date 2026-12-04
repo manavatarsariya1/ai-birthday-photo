@@ -1,8 +1,11 @@
 package com.aibirthdayphoto.ai_birthday_photo
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.core.content.FileProvider
+import java.io.File
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -43,6 +46,22 @@ class MainActivity : FlutterActivity() {
             if (call.method == "getInitialShortcut") {
                 result.success(pendingShortcut)
                 pendingShortcut = null
+            } else {
+                result.notImplemented()
+            }
+        }
+
+        // Direct share of a saved file to a specific app (Instagram / Facebook / WhatsApp).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.aibirthdayphoto/social_share"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "shareToApp") {
+                val path = call.argument<String>("path")
+                val packages = call.argument<List<String>>("packages") ?: emptyList()
+                val mime = call.argument<String>("mime") ?: "image/*"
+                val text = call.argument<String>("text")
+                result.success(shareFileToApp(path, packages, mime, text))
             } else {
                 result.notImplemented()
             }
@@ -130,6 +149,50 @@ class MainActivity : FlutterActivity() {
             "nativeAdLanguageLargeMedia",
             NativeAdFactoryLanguageLargeMedia(context)
         )
+    }
+
+    /**
+     * Opens [packages] (first installed one wins) with the file attached.
+     * Returns "ok", "not_installed" or "error".
+     */
+    private fun shareFileToApp(
+        path: String?,
+        packages: List<String>,
+        mime: String,
+        text: String?
+    ): String {
+        if (path.isNullOrEmpty()) return "error"
+        val source = File(path)
+        if (!source.exists()) return "error"
+        val uri = try {
+            // Saved creations live in app_flutter/ (Flutter documents dir),
+            // which FileProvider can't expose. Copy into cache/ first.
+            val shareDir = File(cacheDir, "social_share").apply { mkdirs() }
+            shareDir.listFiles()?.forEach { it.delete() }
+            val file = File(shareDir, source.name)
+            source.copyTo(file, overwrite = true)
+            FileProvider.getUriForFile(this, "$packageName.social_share_provider", file)
+        } catch (e: Exception) {
+            return "error"
+        }
+        for (target in packages) {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = mime
+                setPackage(target)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                if (!text.isNullOrEmpty()) putExtra(Intent.EXTRA_TEXT, text)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            try {
+                startActivity(intent)
+                return "ok"
+            } catch (e: ActivityNotFoundException) {
+                // Try the next package (e.g. WhatsApp Business).
+            } catch (e: Exception) {
+                return "error"
+            }
+        }
+        return "not_installed"
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

@@ -14,6 +14,7 @@ const Map<String, String> fr = {
   'save': 'Enregistrer',
   'share': 'Partager',
   'download': 'Télécharger',
+  'appNotInstalled': '{app} n\'est pas installé',
   'select': 'Sélectionner',
   'skip': 'Passer',
   'next': 'Suivant',
@@ -391,8 +392,7 @@ const Map<String, String> fr = {
   'goToCollection': 'Aller à la Collection',
   'generateMore': 'Générer Plus',
   'leaveWithoutSaving': 'Quitter sans enregistrer ?',
-  'leaveWithoutSavingDesc':
-      'Votre création n\'a pas encore été enregistrée. Voulez-vous l\'enregistrer avant de quitter ?',
+  'leaveWithoutSavingDesc': 'Voulez-vous vraiment quitter sans enregistrer ?',
   'saveAndContinue': 'Enregistrer et Continuer',
 
   // Creation & Anniversary
@@ -543,12 +543,9 @@ const Map<String, String> fr = {
   'photoSavedTitle': 'Photo Enregistrée !',
   'videoSavedTitle': 'Vidéo Enregistrée !',
   'cardSavedTitle': 'Carte Enregistrée !',
-  'hdPhotoSavedMessage':
-      'Votre photo HD est enregistrée dans votre galerie et prête à être partagée.',
-  'hdVideoSavedMessage':
-      'Votre vidéo HD est enregistrée dans votre galerie et prête à être partagée.',
-  'hdCardSavedMessage':
-      'Votre carte HD est enregistrée dans votre galerie et prête à être partagée.',
+  'hdPhotoSavedMessage': 'Votre photo est enregistrée dans la galerie.',
+  'hdVideoSavedMessage': 'Votre vidéo est enregistrée dans la galerie.',
+  'hdCardSavedMessage': 'Votre carte est enregistrée dans la galerie.',
   'failedToSavePhoto': 'Échec de l\'enregistrement de la photo',
   'failedToSaveVideo': 'Échec de l\'enregistrement de la vidéo',
   'failedToSaveCard': 'Échec de l\'enregistrement de la carte',
@@ -596,7 +593,7 @@ const Map<String, String> fr = {
   'testLoginSubtitle': 'Se connecter avec un compte de test',
   'legalContent': 'MENTIONS LÉGALES',
   'termsOfUse': 'Conditions d\'Utilisation',
-  'versionLabel': 'Version {version} (Build {buildNumber})',
+  'versionLabel': 'Version {version}',
   'checkingExistingPurchases': 'Vérification des achats existants...',
 
   // ── Settings Test Login ───────────────────────────────────
@@ -729,6 +726,10 @@ const Map<String, String> fr = {
   'nextWeekWithDate': 'Semaine prochaine ({date})',
   'personsBirthday': 'Anniversaire de {name}',
   'personsOrdinalBirthday': '{ordinal}e anniversaire de {name}',
+  'reminderNotifInDays': '{occasion} de {name} dans {days} jours !',
+  'reminderNotifTomorrow': '{occasion} de {name}, c\'est demain !',
+  'reminderNotifToday': 'C\'est aujourd\'hui : {occasion} de {name} !',
+  'reminderNotifTitle': 'Rappel : {occasion}',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': 'Rappel a {time}',
@@ -737,8 +738,7 @@ const Map<String, String> fr = {
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': 'Vous Partez Déjà ?',
-  'leavingSoSoonDesc':
-      'Vos gâteaux d\'anniversaire, vidéos et brouillons sont sauvegardés. Revenez quand vous voulez pour continuer à célébrer !',
+  'leavingSoSoonDesc': 'Voulez-vous vraiment quitter l\'application ?',
   'yesExit': 'Oui, Quitter',
   'stayHere': 'Rester Ici',
   'birthdayPhoto': 'Photo d\'Anniversaire',
@@ -761,6 +761,20 @@ const Map<String, String> fr = {
   'stayUpdatedSubtitle':
       'Recevez des rappels d\'anniversaire, des modèles\nspéciaux et les nouveautés de vos créations',
   'allowNotification': 'Autoriser les Notifications',
+  'dlgExitTitle': 'Quitter l\'app ?',
+  'dlgExitDesc': 'Voulez-vous vraiment quitter ?',
+  'dlgExitBtn': 'Quitter',
+  'dlgLeaveTitle': 'Partir sans enregistrer ?',
+  'dlgLeaveDesc': 'Vos modifications seront perdues',
+  'dlgKeepEditing': 'Continuer',
+  'dlgLeaveBtn': 'Partir sans enregistrer',
+  'dlgDeleteDesc': 'Action irréversible',
+
+  'remindersOnTime': 'Rappels à l\'heure',
+
+  'remindersOnTimeSubtitle':
+
+      'Autorisez Alarmes et rappels pour recevoir vos rappels d\'anniversaire à l\'heure exacte choisie.',
   'permissionAccessNeeded': 'Autorisation Requise',
   'permissionDeniedMessage':
       'L\'autorisation {type} a été refusée à l\'application. Veuillez l\'activer dans les paramètres.',
@@ -777,14 +791,12 @@ const Map<String, String> fr = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'Aucune Création pour le Moment',
   'deleteSelected': 'Supprimer la Sélection ?',
-  'deleteSelectedDesc':
-      'Êtes-vous sûr de vouloir supprimer définitivement {count} élément(s) sélectionné(s) ? Cette action est irréversible.',
+  'deleteSelectedDesc': 'Voulez-vous vraiment supprimer {count} éléments sélectionnés ?',
   'yesDelete': 'Oui, Supprimer',
   'deletePhoto': 'Supprimer la Photo',
   'removeThisImageConfirm':
       'Êtes-vous sûr de vouloir retirer\ncette image ?',
-  'deleteCreationPermanentDesc':
-      'Êtes-vous sûr de vouloir supprimer définitivement cette création ? Cette action est irréversible.',
+  'deleteCreationPermanentDesc': 'Voulez-vous vraiment supprimer cette création ?',
   'deletedSuccessfully': 'Supprimé avec succès',
   'failedToShare': 'Échec du partage',
   'fileNotFound': 'Fichier introuvable',

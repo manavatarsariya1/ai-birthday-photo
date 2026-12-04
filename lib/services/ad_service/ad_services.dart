@@ -155,16 +155,18 @@ class ADService {
   }
 
   static Future<bool> isNetworkConnected() async {
-    final List<ConnectivityResult> results =
-        await Connectivity().checkConnectivity();
+    final List<ConnectivityResult> results = await Connectivity()
+        .checkConnectivity();
     return results.isNotEmpty && !results.contains(ConnectivityResult.none);
   }
 
   static final RxBool isPremiumRx = false.obs;
 
   static bool isSubscribed() {
-    final isPrefPremium =
-        PrefService.getBool(PrefService.isPremium, defaultValue: false);
+    final isPrefPremium = PrefService.getBool(
+      PrefService.isPremium,
+      defaultValue: false,
+    );
     return isPremiumRx.value || isPrefPremium;
   }
 
@@ -205,8 +207,10 @@ class ADService {
   }
 
   /// Build-time override: `--dart-define=SHOW_ADS=false` forces ads off (QA builds).
-  static const bool showAdsBuildFlag =
-      bool.fromEnvironment('SHOW_ADS', defaultValue: true);
+  static const bool showAdsBuildFlag = bool.fromEnvironment(
+    'SHOW_ADS',
+    defaultValue: true,
+  );
 
   static bool getAdShowStatus() {
     if (!showAdsBuildFlag) return false;
@@ -215,14 +219,18 @@ class ADService {
     // measure_tape: adsAllowed requires UMP canRequestAds.
     if (!ConsentService.canRequestAds()) return false;
     try {
-      final showAdsVal = RemoteConfigService.remoteConfig
-          .getValue(RemoteConfigService.keyShowAds);
-      if (showAdsVal.source == ValueSource.valueRemote && !showAdsVal.asBool()) {
+      final showAdsVal = RemoteConfigService.remoteConfig.getValue(
+        RemoteConfigService.keyShowAds,
+      );
+      if (showAdsVal.source == ValueSource.valueRemote &&
+          !showAdsVal.asBool()) {
         return false;
       }
-      final appLiveVal = RemoteConfigService.remoteConfig
-          .getValue(RemoteConfigService.keyAppLiveStatus);
-      if (appLiveVal.source == ValueSource.valueRemote && !appLiveVal.asBool()) {
+      final appLiveVal = RemoteConfigService.remoteConfig.getValue(
+        RemoteConfigService.keyAppLiveStatus,
+      );
+      if (appLiveVal.source == ValueSource.valueRemote &&
+          !appLiveVal.asBool()) {
         return false;
       }
     } catch (_) {}
@@ -369,7 +377,8 @@ class ADService {
     if (timerSeconds <= 0) {
       return false;
     }
-    final remaining = Duration(seconds: timerSeconds) -
+    final remaining =
+        Duration(seconds: timerSeconds) -
         DateTime.now().difference(_lastNativeShownTime!);
     if (remaining <= Duration.zero) {
       _lastNativeShownTime = null;
@@ -473,7 +482,13 @@ class ADService {
     }
 
     isOpenAdLoading = true;
-    _loadOpenAdAt(adLabel, adUnitIds, 0, onLoaded: onLoaded, onFailed: onFailed);
+    _loadOpenAdAt(
+      adLabel,
+      adUnitIds,
+      0,
+      onLoaded: onLoaded,
+      onFailed: onFailed,
+    );
   }
 
   /// Waterfall over open_app_ad_list: ID 1 fails -> ID 2 -> ... -> give up.
@@ -616,7 +631,8 @@ class ADService {
   static bool _hasFreshInterstitial() {
     if (!isInterLoaded || interstitialAd == null) return false;
     final loadedAt = _interLoadedAt;
-    if (loadedAt != null && DateTime.now().difference(loadedAt) > _interMaxAge) {
+    if (loadedAt != null &&
+        DateTime.now().difference(loadedAt) > _interMaxAge) {
       interstitialAd?.dispose();
       interstitialAd = null;
       isInterLoaded = false;
@@ -752,42 +768,7 @@ class ADService {
     if (_isAdLoadingDialogShown) return;
     _isAdLoadingDialogShown = true;
     Get.dialog(
-      PopScope(
-        canPop: false,
-        child: Center(
-          child: Material(
-            color: AppColors.whiteColor,
-            elevation: 8,
-            borderRadius: BorderRadius.circular(14.r),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: 14.h,
-                horizontal: 18.w,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 22.r,
-                    height: 22.r,
-                  child: const CircularProgressIndicator(
-                    color: AppColors.primaryColor,
-                    strokeWidth: 3,
-                  ),
-                ),
-                  SizedBox(width: 12.w),
-                  CommonText.text(
-                    title: AppStrings.loadingAd,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.blackColor,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      const PopScope(canPop: false, child: Center(child: AdLoadingCard())),
       barrierDismissible: false,
     );
   }
@@ -912,7 +893,8 @@ class ADService {
     // Increment click counter for interstitial ad trigger
     incrementUserClickCounter();
 
-    final bool useClickCounter = !RemoteConfigService.isInterTimerEnabled &&
+    final bool useClickCounter =
+        !RemoteConfigService.isInterTimerEnabled &&
         ADHelper.shouldUseClickCounter(adLabel);
     final int targetClicks = RemoteConfigService.userClickCounter;
 
@@ -945,18 +927,12 @@ class ADService {
     if (shouldShowAd) {
       showLoadingDialog();
       if (_hasFreshInterstitial()) {
-        showInterstitialAd(
-          adLabel: adLabel,
-          onDismissed: onProceed,
-        );
+        showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
       } else {
         loadInterstitialAd(
           adLabel: adLabel,
           onLoaded: () {
-            showInterstitialAd(
-              adLabel: adLabel,
-              onDismissed: onProceed,
-            );
+            showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
           },
           onFailed: () {
             dismissLoadingDialog();
@@ -1250,7 +1226,9 @@ class ADService {
     void executeFallback(int index) {
       if (index >= fallbackList.length) {
         if (kDebugMode) {
-          debugPrint('[$adLabel] All fallbacks exhausted. Continuing application.');
+          debugPrint(
+            '[$adLabel] All fallbacks exhausted. Continuing application.',
+          );
         }
         dismissLoadingDialog();
         onProceed();
@@ -1301,18 +1279,12 @@ class ADService {
         if (!ignoreInterstitialGap && isInterstitialTimerActive()) {
           executeFallback(index + 1);
         } else if (_hasFreshInterstitial()) {
-          showInterstitialAd(
-            adLabel: adLabel,
-            onDismissed: onProceed,
-          );
+          showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
         } else {
           loadInterstitialAd(
             adLabel: adLabel,
             onLoaded: () {
-              showInterstitialAd(
-                adLabel: adLabel,
-                onDismissed: onProceed,
-              );
+              showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
             },
             onFailed: () => executeFallback(index + 1),
           );
@@ -1337,10 +1309,7 @@ class ADService {
             ? ADHelper.onboardNativeList()
             : ADHelper.splashNativeAdList();
         Get.to(
-          () => SplashFullNativeAdScreen(
-            adUnitIds: unitIds,
-            adLabel: adLabel,
-          ),
+          () => SplashFullNativeAdScreen(adUnitIds: unitIds, adLabel: adLabel),
         )?.then((_) => onProceed());
       } else {
         executeFallback(index + 1);
@@ -1353,10 +1322,7 @@ class ADService {
           ? ADHelper.onboardNativeList()
           : ADHelper.splashNativeAdList();
       Get.to(
-        () => SplashFullNativeAdScreen(
-          adUnitIds: unitIds,
-          adLabel: adLabel,
-        ),
+        () => SplashFullNativeAdScreen(adUnitIds: unitIds, adLabel: adLabel),
       )?.then((_) => onProceed());
     } else if (primaryType.contains('reward')) {
       if (isRewardedLoaded && rewardedAd != null) {
@@ -1381,18 +1347,12 @@ class ADService {
     } else {
       // Interstitial Ad as Primary
       if (_hasFreshInterstitial()) {
-        showInterstitialAd(
-          adLabel: adLabel,
-          onDismissed: onProceed,
-        );
+        showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
       } else {
         loadInterstitialAd(
           adLabel: adLabel,
           onLoaded: () {
-            showInterstitialAd(
-              adLabel: adLabel,
-              onDismissed: onProceed,
-            );
+            showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
           },
           onFailed: () => executeFallback(0),
         );
@@ -1401,21 +1361,14 @@ class ADService {
   }
 
   /// Specialized helper to show ad for Action Dialog (controlled via Remote Config: reward vs interstitial)
-  static void showGenerateDialogAd({
-    required VoidCallback onProceed,
-  }) {
-    showActionAd(
-      adLabel: ADLabelKey.commonPaywallClose,
-      onProceed: onProceed,
-    );
+  static void showGenerateDialogAd({required VoidCallback onProceed}) {
+    showActionAd(adLabel: ADLabelKey.commonPaywallClose, onProceed: onProceed);
   }
 
   /// Paywall close ad — gated ONLY by `*_paywall_flow_v1_0_1` (`ads_on_close` /
   /// `ad_type`). Does NOT require `common_paywall_close` in ads JSON.
   /// Still respects global show_ads / subscribed / iOS. Skips interstitial_gap.
-  static Future<void> showPaywallCloseAd({
-    required String adType,
-  }) async {
+  static Future<void> showPaywallCloseAd({required String adType}) async {
     final done = Completer<void>();
     void proceed() {
       if (!done.isCompleted) done.complete();
@@ -1435,8 +1388,7 @@ class ADService {
 
     const label = 'paywall_close';
     final type = adType.trim().toLowerCase();
-    final resolvedType =
-        type.contains('reward') ? 'rewarded' : 'interstitial';
+    final resolvedType = type.contains('reward') ? 'rewarded' : 'interstitial';
 
     AdsLogger.config(
       placement: label,
@@ -1505,5 +1457,46 @@ class ADService {
       );
     }
     return done.future;
+  }
+}
+
+/// The "Loading ad..." card. Also used by screens that block taps while
+/// they work (e.g. saving / regenerating on the result screen), so every
+/// loader looks the same. [message] defaults to "Loading ad...".
+class AdLoadingCard extends StatelessWidget {
+  final String? message;
+
+  const AdLoadingCard({super.key, this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.whiteColor,
+      elevation: 8,
+      borderRadius: BorderRadius.circular(14.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 18.w),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 22.r,
+              height: 22.r,
+              child: const CircularProgressIndicator(
+                color: AppColors.primaryColor,
+                strokeWidth: 3,
+              ),
+            ),
+            SizedBox(width: 12.w),
+            CommonText.text(
+              title: message ?? AppStrings.loadingAd,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.blackColor,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

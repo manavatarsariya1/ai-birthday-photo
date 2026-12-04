@@ -244,12 +244,11 @@ class CreationScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        final count = controller.selectedIds.length;
                         CommonBirthdayDialog.show(
                           type: BirthdayDialogType.delete,
-                          title: AppStrings.deleteSelected,
-                          message: AppStrings.deleteSelectedDesc(count),
-                          confirmText: AppStrings.yesDelete,
+                          title: AppStrings.deleteCreation,
+                          message: AppStrings.dlgDeleteDesc,
+                          confirmText: AppStrings.delete,
                           cancelText: AppStrings.cancel,
                           onConfirm: controller.deleteSelected,
                         );

@@ -24,6 +24,13 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
   bool _isCapturing = false;
   String? _errorMessage;
 
+  bool get _isFrontCamera =>
+      _cameras.isNotEmpty &&
+      _cameras[_selectedCameraIndex].lensDirection ==
+          CameraLensDirection.front;
+
+  bool get _isFlashOn => _flashMode != FlashMode.off;
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +49,11 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
         }
         return;
       }
+      // Open the front (selfie) camera by default when there is one.
+      final frontIndex = _cameras.indexWhere(
+        (c) => c.lensDirection == CameraLensDirection.front,
+      );
+      _selectedCameraIndex = frontIndex >= 0 ? frontIndex : 0;
       await _startCameraController(_selectedCameraIndex);
     } catch (e) {
       if (mounted) {
@@ -67,7 +79,7 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
 
     try {
       await controller.initialize();
-      await controller.setFlashMode(_flashMode);
+      await _applyLedFlash(controller);
       if (mounted) {
         setState(() {
           _controller = controller;
@@ -92,12 +104,24 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
     await _startCameraController(_selectedCameraIndex);
   }
 
+  /// Back camera: LED torch on/off. Front camera: no flash (LED stays off).
+  Future<void> _applyLedFlash(CameraController controller) async {
+    try {
+      await controller.setFlashMode(
+        _isFrontCamera ? FlashMode.off : _flashMode,
+      );
+    } catch (_) {
+      // Device has no flash unit for this camera; ignore.
+    }
+  }
+
   Future<void> _toggleFlash() async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
-    final next = _flashMode == FlashMode.off ? FlashMode.torch : FlashMode.off;
-    await controller.setFlashMode(next);
-    setState(() => _flashMode = next);
+    setState(() {
+      _flashMode = _isFlashOn ? FlashMode.off : FlashMode.torch;
+    });
+    await _applyLedFlash(controller);
   }
 
   Future<void> _capturePhoto() async {
@@ -129,6 +153,10 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return _buildCameraScaffold();
+  }
+
+  Widget _buildCameraScaffold() {
     return Scaffold(
       backgroundColor: const Color(0xFF141118),
       body: SafeArea(
@@ -153,19 +181,22 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                   ),
                   Row(
                     children: [
-                      if (_cameras.length > 1) ...[
+                      if (_cameras.length > 1)
                         _CircleActionButton(
                           icon: Icons.cameraswitch_outlined,
                           onTap: _switchCamera,
                         ),
-                        SizedBox(width: 10.w),
+                      // Flash only for the back camera — hidden until the
+                      // cameras are loaded so it never flashes on screen.
+                      if (_cameras.isNotEmpty && !_isFrontCamera) ...[
+                        if (_cameras.length > 1) SizedBox(width: 10.w),
+                        _CircleActionButton(
+                          icon: _flashMode == FlashMode.off
+                              ? Icons.flash_off
+                              : Icons.flash_on,
+                          onTap: _toggleFlash,
+                        ),
                       ],
-                      _CircleActionButton(
-                        icon: _flashMode == FlashMode.off
-                            ? Icons.flash_off
-                            : Icons.flash_on,
-                        onTap: _toggleFlash,
-                      ),
                     ],
                   ),
                 ],

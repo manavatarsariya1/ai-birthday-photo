@@ -363,15 +363,11 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 final inputImage = InputImage.fromFile(cropped);
                 final faces = await detector.processImage(inputImage);
                 if (faces.isEmpty) {
-                  AppToast.showError(
-                    'No face detected. Please upload a clear face photo.',
-                  );
+                  AppToast.showInfo(AppStrings.noFaceDetectedUpload);
                   return;
                 }
                 if (faces.length > 1) {
-                  AppToast.showError(
-                    'Multiple faces detected. Please upload a single face photo.',
-                  );
+                  AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
                   return;
                 }
               } finally {
@@ -639,10 +635,14 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
 
             // Upgrade to PRO Banner
             GestureDetector(
-              onTap: () {
-                PaywallFlowService.openInApp();
-              },
-              child: Container(
+              onTap: _isGenerating
+                  ? null
+                  : () {
+                      PaywallFlowService.openInApp();
+                    },
+              child: Opacity(
+                opacity: _isGenerating ? 0.5 : 1,
+                child: Container(
                 height: 50.h,
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 decoration: BoxDecoration(
@@ -723,6 +723,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                   ],
                 ),
               ),
+              ),
             ),
 
             SizedBox(height: 16.h),
@@ -756,14 +757,12 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                         final inputImage = InputImage.fromFile(file);
                         final faces = await detector.processImage(inputImage);
                         if (faces.isEmpty) {
-                          AppToast.showError(
-                            'No face detected. Please upload a clear face photo.',
-                          );
+                          AppToast.showInfo(AppStrings.noFaceDetectedUpload);
                           return;
                         }
                         if (faces.length > 1) {
-                          AppToast.showError(
-                            'Multiple faces detected. Please upload a single face photo.',
+                          AppToast.showInfo(
+                            AppStrings.multipleFacesDetectedUpload,
                           );
                           return;
                         }

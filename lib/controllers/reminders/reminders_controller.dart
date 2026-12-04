@@ -17,7 +17,7 @@ import '../../utils/pref_service.dart';
 import '../../utils/reminder_l10n.dart';
 
 class RemindersController extends GetxController {
-  static const String _storageKey = 'saved_reminders_v1';
+  static const String _storageKey = PrefService.savedReminders;
 
   @override
   void onInit() {
@@ -167,14 +167,20 @@ class RemindersController extends GetxController {
 
   int get turningAge => DateTime.now().year - selectedYear.value;
 
-  String get formattedReminderTime {
-    final h = reminderHour.value.toString().padLeft(2, '0');
-    final m = reminderMinute.value.toString().padLeft(2, '0');
-    return '$h:$m ${ReminderL10n.period(isAm.value)}';
+  String get formattedReminderTime => ReminderL10n.formatTime(
+        reminderHour.value,
+        reminderMinute.value,
+        isAm.value,
+      );
+
+  /// Clears validation errors so a fresh / re-opened form starts clean.
+  void clearFormErrors() {
+    nameErrorText.value = '';
   }
 
   void resetForm() {
     final now = DateTime.now();
+    clearFormErrors();
     nameController.clear();
     selectedOccasion.value = 'Birthday';
     selectedRelationship.value = 'Best Friend';
@@ -204,6 +210,7 @@ class RemindersController extends GetxController {
   void openEditReminder(ReminderModel item) {
     LogEventManager.logEvent('reminder_detail_edit_click');
     _editingReminderId = item.id;
+    clearFormErrors();
     nameController.text = item.fullName;
     selectedOccasion.value = item.occasion;
     selectedRelationship.value = item.relationship;

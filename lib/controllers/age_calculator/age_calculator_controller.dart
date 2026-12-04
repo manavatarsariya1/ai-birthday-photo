@@ -29,18 +29,18 @@ class AgeCalculatorController extends GetxController {
   Timer? _liveTimer;
 
   static List<String> get shortMonths => [
-        for (var i = 1; i <= 12; i++) ReminderL10n.shortMonthName(i),
-      ];
+    for (var i = 1; i <= 12; i++) ReminderL10n.shortMonthName(i),
+  ];
 
   static List<String> get weekdays => [
-        AppStrings.weekdayMonday,
-        AppStrings.weekdayTuesday,
-        AppStrings.weekdayWednesday,
-        AppStrings.weekdayThursday,
-        AppStrings.weekdayFriday,
-        AppStrings.weekdaySaturday,
-        AppStrings.weekdaySunday,
-      ];
+    AppStrings.weekdayMonday,
+    AppStrings.weekdayTuesday,
+    AppStrings.weekdayWednesday,
+    AppStrings.weekdayThursday,
+    AppStrings.weekdayFriday,
+    AppStrings.weekdaySaturday,
+    AppStrings.weekdaySunday,
+  ];
 
   String formatDate(DateTime d, {bool withComma = true}) {
     final mon = ReminderL10n.shortMonthName(d.month);
@@ -50,7 +50,11 @@ class AgeCalculatorController extends GetxController {
   void updateDob(int day, int month, int year) {
     final maxDay = DateTime(year, month + 1, 0).day;
     final clampedDay = day.clamp(1, maxDay);
-    dob.value = DateTime(year, month, clampedDay);
+    final picked = DateTime(year, month, clampedDay);
+    // Date of birth can't be in the future: fall back to today.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    dob.value = picked.isAfter(today) ? today : picked;
   }
 
   void calculateAge() {

@@ -31,145 +31,158 @@ class AgeCalculatorScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18.w),
                 child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── AppBar ──────────────────────────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 10.h),
-                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        LogEventManager.logEvent('age_calculator_back_click');
-                        Get.back();
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.all(6.r),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 20.r,
-                          color: AppColors.blackColor,
-                        ),
+                    // ── AppBar ──────────────────────────────────────────────
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              LogEventManager.logEvent(
+                                'age_calculator_back_click',
+                              );
+                              Get.back();
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.all(6.r),
+                              child: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                size: 20.r,
+                                color: AppColors.blackColor,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          CommonText.text(
+                            title: AppStrings.ageCalculator,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            textColor: AppColors.blackColor,
+                          ),
+                        ],
                       ),
                     ),
-                    SizedBox(width: 8.w),
-                    CommonText.text(
-                      title: AppStrings.ageCalculator,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12.h),
+                    SizedBox(height: 12.h),
 
-              // ── Current Date ────────────────────────────────────────
-              CommonText.text(
-                title: AppStrings.currentDate,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor.withValues(alpha: 0.75),
-              ),
-              SizedBox(height: 8.h),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
-                decoration: BoxDecoration(
-                  color: AppColors.reminderCardBg,
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32.r,
-                      height: 32.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryPink.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: Icon(
-                        Icons.calendar_today_rounded,
-                        size: 16.r,
-                        color: AppColors.primaryPink,
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
+                    // ── Current Date ────────────────────────────────────────
                     CommonText.text(
-                      title: controller.formatDate(controller.currentDate),
-                      fontSize: 14.5,
+                      title: AppStrings.currentDate,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      textColor: AppColors.blackColor,
+                      textColor: AppColors.blackColor.withValues(alpha: 0.75),
                     ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 18.h),
-
-              // ── Date of Birth ───────────────────────────────────────
-              CommonText.text(
-                title: AppStrings.dateOfBirth,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                textColor: AppColors.blackColor.withValues(alpha: 0.75),
-              ),
-              SizedBox(height: 8.h),
-              GestureDetector(
-                onTap: () => _showDobPicker(controller),
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14.w,
-                    vertical: 13.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.reminderCardBg,
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 32.r,
-                        height: 32.r,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPink.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Icon(
-                          Icons.calendar_today_rounded,
-                          size: 16.r,
-                          color: AppColors.primaryPink,
-                        ),
+                    SizedBox(height: 8.h),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 13.h,
                       ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: Obx(
-                          () => CommonText.text(
-                            title: controller.formatDate(controller.dob.value),
+                      decoration: BoxDecoration(
+                        color: AppColors.reminderCardBg,
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 32.r,
+                            height: 32.r,
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryPink.withValues(
+                                alpha: 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Icon(
+                              Icons.calendar_today_rounded,
+                              size: 16.r,
+                              color: AppColors.primaryPink,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          CommonText.text(
+                            title: controller.formatDate(
+                              controller.currentDate,
+                            ),
                             fontSize: 14.5,
                             fontWeight: FontWeight.w600,
                             textColor: AppColors.blackColor,
                           ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 18.h),
+
+                    // ── Date of Birth ───────────────────────────────────────
+                    CommonText.text(
+                      title: AppStrings.dateOfBirth,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor.withValues(alpha: 0.75),
+                    ),
+                    SizedBox(height: 8.h),
+                    GestureDetector(
+                      onTap: () => _showDobPicker(controller),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 13.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.reminderCardBg,
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 32.r,
+                              height: 32.r,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryPink.withValues(
+                                  alpha: 0.12,
+                                ),
+                                borderRadius: BorderRadius.circular(8.r),
+                              ),
+                              child: Icon(
+                                Icons.calendar_today_rounded,
+                                size: 16.r,
+                                color: AppColors.primaryPink,
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Obx(
+                                () => CommonText.text(
+                                  title: controller.formatDate(
+                                    controller.dob.value,
+                                  ),
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                  textColor: AppColors.blackColor,
+                                ),
+                              ),
+                            ),
+                            CommonText.text(
+                              title: AppStrings.changeArrow,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              textColor: AppColors.primaryPink,
+                            ),
+                          ],
                         ),
                       ),
-                      CommonText.text(
-                        title: AppStrings.changeArrow,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        textColor: AppColors.primaryPink,
-                      ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: 28.h),
+
+                    // ── Calculate Age CTA ───────────────────────────────────
+                    CommonButton.primary(
+                      onTap: controller.calculateAge,
+                      title: AppStrings.calculateAge,
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 28.h),
-
-              // ── Calculate Age CTA ───────────────────────────────────
-              CommonButton.primary(
-                onTap: controller.calculateAge,
-                title: AppStrings.calculateAge,
-              ),
-                ],
-              ),
-            ),
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
@@ -193,8 +206,49 @@ class AgeCalculatorScreen extends StatelessWidget {
 
     final dayCtrl = FixedExtentScrollController(initialItem: tempDay - 1);
     final monthCtrl = FixedExtentScrollController(initialItem: tempMonth - 1);
-    final yearCtrl =
-        FixedExtentScrollController(initialItem: tempYear - startYear);
+    final yearCtrl = FixedExtentScrollController(
+      initialItem: tempYear - startYear,
+    );
+
+    // A birth date can never be in the future: future days / months of the
+    // current year are greyed out, and the wheels snap back to today.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final futureColor = AppColors.blackColor.withValues(alpha: 0.25);
+    // While the year wheel rests on a future year, everything is future.
+    bool isFutureMonth(int month) =>
+        tempYear > today.year ||
+        (tempYear == today.year && month > today.month);
+    bool isFutureDay(int day) =>
+        isFutureMonth(tempMonth) ||
+        (tempYear == today.year && tempMonth == today.month && day > today.day);
+    void snapToToday() {
+      if (tempYear > today.year) {
+        tempYear = today.year;
+        yearCtrl.animateToItem(
+          tempYear - startYear,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+      if (tempYear != today.year) return;
+      if (tempMonth > today.month) {
+        tempMonth = today.month;
+        monthCtrl.animateToItem(
+          tempMonth - 1,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+      if (tempMonth == today.month && tempDay > today.day) {
+        tempDay = today.day;
+        dayCtrl.animateToItem(
+          tempDay - 1,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    }
 
     await Get.bottomSheet(
       BackdropFilter(
@@ -265,70 +319,98 @@ class AgeCalculatorScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: dayCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) => tempDay = i + 1,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: 31,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: '${i + 1}',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                    StatefulBuilder(
+                      builder: (context, setSheetState) =>
+                          NotificationListener<ScrollEndNotification>(
+                            onNotification: (_) {
+                              // Snap back once the user lets go of a wheel.
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => snapToToday(),
+                              );
+                              return false;
+                            },
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: ListWheelScrollView.useDelegate(
+                                    controller: dayCtrl,
+                                    itemExtent: 44.h,
+                                    physics: const FixedExtentScrollPhysics(),
+                                    perspective: 0.003,
+                                    onSelectedItemChanged: (i) =>
+                                        setSheetState(() => tempDay = i + 1),
+                                    childDelegate:
+                                        ListWheelChildBuilderDelegate(
+                                          childCount: 31,
+                                          builder: (_, i) => Center(
+                                            child: CommonText.text(
+                                              title: '${i + 1}',
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: isFutureDay(i + 1)
+                                                  ? futureColor
+                                                  : AppColors.blackColor,
+                                            ),
+                                          ),
+                                        ),
+                                  ),
                                 ),
-                              ),
+                                Expanded(
+                                  child: ListWheelScrollView.useDelegate(
+                                    controller: monthCtrl,
+                                    itemExtent: 44.h,
+                                    physics: const FixedExtentScrollPhysics(),
+                                    perspective: 0.003,
+                                    onSelectedItemChanged: (i) =>
+                                        setSheetState(() => tempMonth = i + 1),
+                                    childDelegate:
+                                        ListWheelChildBuilderDelegate(
+                                          childCount: 12,
+                                          builder: (_, i) => Center(
+                                            child: CommonText.text(
+                                              title: AgeCalculatorController
+                                                  .shortMonths[i],
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: isFutureMonth(i + 1)
+                                                  ? futureColor
+                                                  : AppColors.blackColor,
+                                            ),
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: ListWheelScrollView.useDelegate(
+                                    controller: yearCtrl,
+                                    itemExtent: 44.h,
+                                    physics: const FixedExtentScrollPhysics(),
+                                    perspective: 0.003,
+                                    onSelectedItemChanged: (i) => setSheetState(
+                                      () => tempYear = startYear + i,
+                                    ),
+                                    childDelegate:
+                                        ListWheelChildBuilderDelegate(
+                                          // A few future years shown greyed
+                                          // below the current one.
+                                          childCount:
+                                              endYear - startYear + 1 + 5,
+                                          builder: (_, i) => Center(
+                                            child: CommonText.text(
+                                              title: '${startYear + i}',
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: startYear + i > endYear
+                                                  ? futureColor
+                                                  : AppColors.blackColor,
+                                            ),
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: monthCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) => tempMonth = i + 1,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: 12,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: AgeCalculatorController.shortMonths[i],
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: yearCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) =>
-                                tempYear = startYear + i,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: endYear - startYear + 1,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: '${startYear + i}',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),

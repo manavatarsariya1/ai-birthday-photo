@@ -11,8 +11,8 @@ class FontSizes {
   FontSizes._(); // prevent instantiation
 
   // ── Micro ─────────────────────────────────────────────────
-  static double get text8  => 8.sp;
-  static double get text9  => 9.sp;
+  static double get text8 => 8.sp;
+  static double get text9 => 9.sp;
   static double get text10 => 10.sp;
   static double get text11 => 11.sp;
 
@@ -43,13 +43,13 @@ class FontSizes {
   static double get text40 => 40.sp;
 
   // ── Semantic Aliases ──────────────────────────────────────
-  static double get caption    => text11;
-  static double get label      => text12;
-  static double get body       => text14;
-  static double get subtitle   => text13;
-  static double get title      => text18;
-  static double get h3         => text20;
-  static double get h2         => text24;
-  static double get h1         => text28;
-  static double get display    => text32;
+  static double get caption => text11;
+  static double get label => text12;
+  static double get body => text14;
+  static double get subtitle => text13;
+  static double get title => text18;
+  static double get h3 => text20;
+  static double get h2 => text24;
+  static double get h1 => text28;
+  static double get display => text32;
 }

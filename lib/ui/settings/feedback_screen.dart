@@ -98,8 +98,9 @@ class FeedbackScreen extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? AppColors.primaryPink
-                                              .withValues(alpha: 0.14)
+                                          ? AppColors.primaryPink.withValues(
+                                              alpha: 0.14,
+                                            )
                                           : AppColors.transparentColor,
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
@@ -118,8 +119,9 @@ class FeedbackScreen extends StatelessWidget {
                                               : FontWeight.w500,
                                           textColor: isSelected
                                               ? AppColors.blackColor
-                                              : AppColors.blackColor
-                                                  .withValues(alpha: 0.55),
+                                              : AppColors.blackColor.withValues(
+                                                  alpha: 0.55,
+                                                ),
                                         ),
                                       ],
                                     ),
@@ -159,8 +161,9 @@ class FeedbackScreen extends StatelessWidget {
                                 gradient: isSelected
                                     ? AppColors.primaryGradient
                                     : null,
-                                color:
-                                    isSelected ? null : AppColors.reminderCardBg,
+                                color: isSelected
+                                    ? null
+                                    : AppColors.reminderCardBg,
                                 borderRadius: BorderRadius.circular(9999.r),
                               ),
                               child: Row(
@@ -221,11 +224,13 @@ class FeedbackScreen extends StatelessWidget {
                               ),
                               Obx(
                                 () => CommonText.text(
-                                  title: '${controller.feedbackLength.value} / 500',
+                                  title:
+                                      '${controller.feedbackLength.value} / 500',
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w400,
-                                  textColor: AppColors.blackColor
-                                      .withValues(alpha: 0.45),
+                                  textColor: AppColors.blackColor.withValues(
+                                    alpha: 0.45,
+                                  ),
                                 ),
                               ),
                             ],
@@ -254,8 +259,9 @@ class FeedbackScreen extends StatelessWidget {
                                     'Tell us more details... What kind of themes, cake designs, or features would you like to see next?',
                                 hintStyle: TextStyle(
                                   fontSize: 12.5.sp,
-                                  color: AppColors.blackColor
-                                      .withValues(alpha: 0.35),
+                                  color: AppColors.blackColor.withValues(
+                                    alpha: 0.35,
+                                  ),
                                 ),
                                 counterText: '',
                                 border: InputBorder.none,

@@ -13,6 +13,7 @@ class AppStrings {
   static String get save => 'save'.tr;
   static String get submit => 'submit'.tr;
   static String get cancel => 'cancel'.tr;
+  static String get delete => 'delete'.tr;
   static String get retry => 'retry'.tr;
   static String get exitAppTitle => 'exitAppTitle'.tr;
   static String get exitAppDescription => 'exitAppDescription'.tr;
@@ -192,6 +193,9 @@ class AppStrings {
   static String get generating => 'generating'.tr;
   static String get regenerate => 'regenerate'.tr;
   static String get share => 'share'.tr;
+  static String get download => 'download'.tr;
+  static String appNotInstalled(String app) =>
+      'appNotInstalled'.trFill({'app': app});
   static String get moreImages => 'moreImages'.tr;
   static String get moreVideos => 'moreVideos'.tr;
   static String get moreCards => 'moreCards'.tr;
@@ -230,8 +234,7 @@ class AppStrings {
   static String get englishUs => 'englishUs'.tr;
   static String get notificationPreferences => 'notificationPreferences'.tr;
   static String get birthdayRemindersAlerts => 'birthdayRemindersAlerts'.tr;
-  static String get supportAndFeedbackSection =>
-      'supportAndFeedbackSection'.tr;
+  static String get supportAndFeedbackSection => 'supportAndFeedbackSection'.tr;
   static String get sendFeedback => 'sendFeedback'.tr;
   static String get sendFeedbackSubtitle => 'sendFeedbackSubtitle'.tr;
   static String get rateApp => 'rateApp'.tr;
@@ -253,11 +256,8 @@ class AppStrings {
   static String get login => 'login'.tr;
   static String get email => 'email'.tr;
   static String get password => 'password'.tr;
-  static String versionLabel(String version, String buildNumber) =>
-      'versionLabel'.trFill({
-        'version': version,
-        'buildNumber': buildNumber,
-      });
+  static String versionLabel(String version) =>
+      'versionLabel'.trFill({'version': version});
 
   // ── Reminders ─────────────────────────────────────────────
   static String get remindersTitle => 'remindersTitle'.tr;
@@ -302,15 +302,12 @@ class AppStrings {
   static String get deleteReminderConfirmPrefix =>
       'deleteReminderConfirmPrefix'.tr;
   static String get detailsSection => 'detailsSection'.tr;
-  static String get notificationTimingSection =>
-      'notificationTimingSection'.tr;
+  static String get notificationTimingSection => 'notificationTimingSection'.tr;
   static String get todayExclaim => 'todayExclaim'.tr;
-  static String daysToGo(int days) =>
-      'daysToGo'.trFill({'days': '$days'});
+  static String daysToGo(int days) => 'daysToGo'.trFill({'days': '$days'});
   static String detailsTitle(String name) =>
       'detailsTitle'.trFill({'name': name});
-  static String get enableRepeatOrFutureDate =>
-      'enableRepeatOrFutureDate'.tr;
+  static String get enableRepeatOrFutureDate => 'enableRepeatOrFutureDate'.tr;
   static String get pleaseEnterFullName => 'pleaseEnterFullName'.tr;
   static String get selectAtLeastOneTiming => 'selectAtLeastOneTiming'.tr;
   static String get reminderTimePassed => 'reminderTimePassed'.tr;
@@ -319,8 +316,7 @@ class AppStrings {
   static String get failedToSaveReminder => 'failedToSaveReminder'.tr;
   static String get periodAm => 'periodAm'.tr;
   static String get periodPm => 'periodPm'.tr;
-  static String timePrompt(String time) =>
-      'timePrompt'.trFill({'time': time});
+  static String timePrompt(String time) => 'timePrompt'.trFill({'time': time});
 
   // ── Creation extras ───────────────────────────────────────
   static String get noCreationYet => 'noCreationYet'.tr;
@@ -381,6 +377,8 @@ class AppStrings {
   static String get notNow => 'notNow'.tr;
   static String get stayUpdated => 'stayUpdated'.tr;
   static String get stayUpdatedSubtitle => 'stayUpdatedSubtitle'.tr;
+  static String get remindersOnTime => 'remindersOnTime'.tr;
+  static String get remindersOnTimeSubtitle => 'remindersOnTimeSubtitle'.tr;
   static String get allowNotification => 'allowNotification'.tr;
   static String get upgradeToPremium => 'upgradeToPremium'.tr;
   static String get removeWatermarkAd => 'removeWatermarkAd'.tr;
@@ -391,8 +389,7 @@ class AppStrings {
 
   // ── Force update ──────────────────────────────────────────
   static String get timeForNewUpdate => 'timeForNewUpdate'.tr;
-  static String get forceUpdateDefaultMessage =>
-      'forceUpdateDefaultMessage'.tr;
+  static String get forceUpdateDefaultMessage => 'forceUpdateDefaultMessage'.tr;
   static String get updateRequiredBadge => 'updateRequiredBadge'.tr;
   static String get updateAvailableBadge => 'updateAvailableBadge'.tr;
   static String get updateLater => 'updateLater'.tr;
@@ -403,6 +400,16 @@ class AppStrings {
   // ── Exit / save dialogs ───────────────────────────────────
   static String get leavingSoSoon => 'leavingSoSoon'.tr;
   static String get leavingSoSoonDesc => 'leavingSoSoonDesc'.tr;
+
+  // ── Common dialogs ──
+  static String get dlgExitTitle => 'dlgExitTitle'.tr;
+  static String get dlgExitDesc => 'dlgExitDesc'.tr;
+  static String get dlgExitBtn => 'dlgExitBtn'.tr;
+  static String get dlgLeaveTitle => 'dlgLeaveTitle'.tr;
+  static String get dlgLeaveDesc => 'dlgLeaveDesc'.tr;
+  static String get dlgKeepEditing => 'dlgKeepEditing'.tr;
+  static String get dlgLeaveBtn => 'dlgLeaveBtn'.tr;
+  static String get dlgDeleteDesc => 'dlgDeleteDesc'.tr;
   static String get yesExit => 'yesExit'.tr;
   static String get stayHere => 'stayHere'.tr;
   static String get discard => 'discard'.tr;

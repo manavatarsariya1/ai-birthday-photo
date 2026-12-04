@@ -34,241 +34,272 @@ class CaptionScreen extends StatelessWidget {
 
     Get.bottomSheet(
       StatefulBuilder(
-        builder: (context, setModalState) => Container(
-        padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.borderColor,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
+        builder: (context, setModalState) {
+          // Get.bottomSheet already lifts the sheet above the keyboard, so no
+          // extra keyboard padding here (adding it again pushed the sheet up
+          // by twice the keyboard height).
+          final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+          return SafeArea(
+            top: false,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(
+                20.w,
+                12.h,
+                20.w,
+                keyboardInset > 0 ? 12.h : 16.h,
               ),
-            ),
-            SizedBox(height: 14.h),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      CommonText.text(
-                        title: AppStrings.forCategory(category.shortName),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor,
-                      ),
-                      SizedBox(height: 2.h),
-                      CommonText.text(
-                        title: AppStrings.enterNameToPersonalize,
-                        fontSize: 11.5,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                      ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => Get.back(),
-                  child: Container(
-                    width: 28.r,
-                    height: 28.r,
-                    decoration: const BoxDecoration(
-                      color: AppColors.backgroundColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.close,
-                      size: 16.r,
-                      color: AppColors.blackColor.withValues(alpha: 0.7),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16.h),
-            CommonText.text(
-              title: AppStrings.enterName,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              textColor: AppColors.blackColor,
-            ),
-            SizedBox(height: 6.h),
-            TextField(
-              controller: nameController,
-              focusNode: nameFocusNode,
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(RegExp(r'^\s+')),
-              ],
-              onChanged: (_) {
-                if (errorText != null) {
-                  setModalState(() => errorText = null);
-                }
-              },
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14.sp,
-                color: AppColors.blackColor,
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
               ),
-              decoration: InputDecoration(
-                hintText: AppStrings.nameHintAlice,
-                hintStyle: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14.sp,
-                  color: AppColors.blackColor.withValues(alpha: 0.35),
-                ),
-                filled: true,
-                fillColor: AppColors.captionCardBg,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 14.w,
-                  vertical: 12.h,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            if (errorText != null) ...[
-              SizedBox(height: 6.h),
-              Row(
-                children: [
-                  Icon(
-                    Icons.error_outline,
-                    size: 14.r,
-                    color: AppColors.errorColor,
-                  ),
-                  SizedBox(width: 4.w),
-                  CommonText.text(
-                    title: errorText!,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    textColor: AppColors.errorColor,
-                  ),
-                ],
-              ),
-            ],
-            SizedBox(height: 16.h),
-            CommonButton.primary(
-              title: AppStrings.generateCaption,
-              onTap: () {
-                final trimmed = nameController.text.trim();
-                if (trimmed.isEmpty) {
-                  setModalState(() => errorText = AppStrings.pleaseEnterAName);
-                  nameFocusNode.requestFocus();
-                  return;
-                }
-                controller.fetchCaptions(
-                  categoryId: category.id,
-                  name: trimmed,
-                );
-                Get.back();
-                Get.to(
-                  () => CaptionDetailScreen(
-                    title: category.title,
-                  ),
-                );
-              },
-            ),
-            SizedBox(height: 12.h),
-            GestureDetector(
-              onTap: () {
-                Get.back();
-                PaywallFlowService.openInApp();
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor,
-                  borderRadius: BorderRadius.circular(30.r),
-                  border: Border.all(
-                    color: AppColors.sourceCardBorderPink,
-                    width: 1.r,
-                  ),
-                ),
-                child: Row(
+              // Scrolls instead of overflowing on short screens with the
+              // keyboard open.
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 28.r,
-                      height: 28.r,
-                      decoration: const BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        shape: BoxShape.circle,
-                      ),
-                      padding: EdgeInsets.all(6.r),
-                      child: SvgPicture.asset(
-                        AppAssets.icPremiumCrown,
-                        colorFilter: const ColorFilter.mode(
-                          AppColors.whiteColor,
-                          BlendMode.srcIn,
+                    Center(
+                      child: Container(
+                        width: 36.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.borderColor,
+                          borderRadius: BorderRadius.circular(10.r),
                         ),
                       ),
                     ),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                    SizedBox(height: 14.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               CommonText.text(
-                                title: AppStrings.upgradeToPro,
-                                fontSize: 12,
+                                title: AppStrings.forCategory(
+                                  category.shortName,
+                                ),
+                                fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 textColor: AppColors.blackColor,
                               ),
-                              SizedBox(width: 6.w),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 6.w,
-                                  vertical: 2.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFD60A),
-                                  borderRadius: BorderRadius.circular(10.r),
-                                ),
-                                child: CommonText.text(
-                                  title: AppStrings.off50,
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w700,
-                                  textColor: AppColors.blackColor,
+                              SizedBox(height: 2.h),
+                              CommonText.text(
+                                title: AppStrings.enterNameToPersonalize,
+                                fontSize: 11.5,
+                                textColor: AppColors.blackColor.withValues(
+                                  alpha: 0.55,
                                 ),
                               ),
                             ],
                           ),
-                          CommonText.text(
-                            title: AppStrings.forMoreUniqueCaption,
-                            fontSize: 10,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.55,
+                        ),
+                        GestureDetector(
+                          onTap: () => Get.back(),
+                          child: Container(
+                            width: 28.r,
+                            height: 28.r,
+                            decoration: const BoxDecoration(
+                              color: AppColors.backgroundColor,
+                              shape: BoxShape.circle,
                             ),
+                            child: Icon(
+                              Icons.close,
+                              size: 16.r,
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.7,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 16.h),
+                    CommonText.text(
+                      title: AppStrings.enterName,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor,
+                    ),
+                    SizedBox(height: 6.h),
+                    TextField(
+                      controller: nameController,
+                      focusNode: nameFocusNode,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.deny(RegExp(r'^\s+')),
+                      ],
+                      onChanged: (_) {
+                        if (errorText != null) {
+                          setModalState(() => errorText = null);
+                        }
+                      },
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14.sp,
+                        color: AppColors.blackColor,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: AppStrings.nameHintAlice,
+                        hintStyle: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14.sp,
+                          color: AppColors.blackColor.withValues(alpha: 0.35),
+                        ),
+                        filled: true,
+                        fillColor: AppColors.captionCardBg,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 12.h,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    if (errorText != null) ...[
+                      SizedBox(height: 6.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 14.r,
+                            color: AppColors.errorColor,
+                          ),
+                          SizedBox(width: 4.w),
+                          CommonText.text(
+                            title: errorText!,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            textColor: AppColors.errorColor,
                           ),
                         ],
                       ),
+                    ],
+                    SizedBox(height: 16.h),
+                    CommonButton.primary(
+                      title: AppStrings.generateCaption,
+                      onTap: () {
+                        final trimmed = nameController.text.trim();
+                        if (trimmed.isEmpty) {
+                          setModalState(
+                            () => errorText = AppStrings.pleaseEnterAName,
+                          );
+                          nameFocusNode.requestFocus();
+                          return;
+                        }
+                        controller.fetchCaptions(
+                          categoryId: category.id,
+                          name: trimmed,
+                        );
+                        Get.back();
+                        Get.to(
+                          () => CaptionDetailScreen(title: category.title),
+                        );
+                      },
                     ),
-                    CommonText.text(
-                      title: '${AppStrings.claim} >',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      textColor: AppColors.primaryPink,
+                    SizedBox(height: 12.h),
+                    GestureDetector(
+                      onTap: () {
+                        Get.back();
+                        PaywallFlowService.openInApp();
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 10.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundColor,
+                          borderRadius: BorderRadius.circular(30.r),
+                          border: Border.all(
+                            color: AppColors.sourceCardBorderPink,
+                            width: 1.r,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 28.r,
+                              height: 28.r,
+                              decoration: const BoxDecoration(
+                                gradient: AppColors.primaryGradient,
+                                shape: BoxShape.circle,
+                              ),
+                              padding: EdgeInsets.all(6.r),
+                              child: SvgPicture.asset(
+                                AppAssets.icPremiumCrown,
+                                colorFilter: const ColorFilter.mode(
+                                  AppColors.whiteColor,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      CommonText.text(
+                                        title: AppStrings.upgradeToPro,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        textColor: AppColors.blackColor,
+                                      ),
+                                      SizedBox(width: 6.w),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 6.w,
+                                          vertical: 2.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFD60A),
+                                          borderRadius: BorderRadius.circular(
+                                            10.r,
+                                          ),
+                                        ),
+                                        child: CommonText.text(
+                                          title: AppStrings.off50,
+                                          fontSize: 8.5,
+                                          fontWeight: FontWeight.w700,
+                                          textColor: AppColors.blackColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  CommonText.text(
+                                    title: AppStrings.forMoreUniqueCaption,
+                                    fontSize: 10,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            CommonText.text(
+                              title: '${AppStrings.claim} >',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              textColor: AppColors.primaryPink,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        },
       ),
       isScrollControlled: true,
+      ignoreSafeArea: false,
       backgroundColor: AppColors.transparentColor,
     );
   }
@@ -439,7 +470,9 @@ class CaptionScreen extends StatelessWidget {
                           adLabel: ADLabelKey.captionSavedBottomAd,
                         );
                       }
-                      final itemIndex = index > adInsertIndex ? index - 1 : index;
+                      final itemIndex = index > adInsertIndex
+                          ? index - 1
+                          : index;
                       return CaptionCardWidget(
                         item: controller.savedCaptions[itemIndex],
                         controller: controller,
@@ -482,71 +515,71 @@ class CaptionScreen extends StatelessWidget {
                       parent: ClampingScrollPhysics(),
                     ),
                     itemCount: controller.categories.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    crossAxisSpacing: 10.w,
-                    mainAxisSpacing: 10.h,
-                    childAspectRatio: 0.88,
-                  ),
-                  itemBuilder: (context, index) {
-                    final cat = controller.categories[index];
-                    return GestureDetector(
-                      onTap: () => ADService.showInterstitialOnCondition(
-                        adLabel: ADLabelKey.captionToolTap,
-                        onProceed: () =>
-                            _showPersonalizeSheet(context, controller, cat),
-                      ),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 6.w,
-                          vertical: 8.h,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 10.w,
+                      mainAxisSpacing: 10.h,
+                      childAspectRatio: 0.88,
+                    ),
+                    itemBuilder: (context, index) {
+                      final cat = controller.categories[index];
+                      return GestureDetector(
+                        onTap: () => ADService.showInterstitialOnCondition(
+                          adLabel: ADLabelKey.captionToolTap,
+                          onProceed: () =>
+                              _showPersonalizeSheet(context, controller, cat),
                         ),
-                        decoration: BoxDecoration(
-                          color: cat.bgColor,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (cat.icon.isNotEmpty)
-                              CachedNetworkImage(
-                                imageUrl: cat.icon,
-                                width: 72.r,
-                                height: 72.r,
-                                fit: BoxFit.contain,
-                                placeholder: (_, _) => Shimmer.fromColors(
-                                  baseColor: const Color(0xFFE6E6EC),
-                                  highlightColor: const Color(0xFFF7F7FA),
-                                  child: Container(
-                                    width: 72.r,
-                                    height: 72.r,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.whiteColor,
-                                      shape: BoxShape.circle,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cat.bgColor,
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (cat.icon.isNotEmpty)
+                                CachedNetworkImage(
+                                  imageUrl: cat.icon,
+                                  width: 72.r,
+                                  height: 72.r,
+                                  fit: BoxFit.contain,
+                                  placeholder: (_, _) => Shimmer.fromColors(
+                                    baseColor: const Color(0xFFE6E6EC),
+                                    highlightColor: const Color(0xFFF7F7FA),
+                                    child: Container(
+                                      width: 72.r,
+                                      height: 72.r,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.whiteColor,
+                                        shape: BoxShape.circle,
+                                      ),
                                     ),
                                   ),
+                                  errorWidget: (_, _, _) => Icon(
+                                    Icons.auto_awesome,
+                                    size: 28.r,
+                                    color: AppColors.primaryPink,
+                                  ),
                                 ),
-                                errorWidget: (_, _, _) => Icon(
-                                  Icons.auto_awesome,
-                                  size: 28.r,
-                                  color: AppColors.primaryPink,
-                                ),
+                              SizedBox(height: 3.h),
+                              CommonText.text(
+                                title: cat.title.replaceFirst(' ', '\n'),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                textColor: AppColors.blackColor,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            SizedBox(height: 3.h),
-                            CommonText.text(
-                              title: cat.title.replaceFirst(' ', '\n'),
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.blackColor,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
                   ),
                 );
               }),

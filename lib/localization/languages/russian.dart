@@ -11,6 +11,7 @@ const Map<String, String> ru = {
   'save': 'Сохранить',
   'share': 'Поделиться',
   'download': 'Скачать',
+  'appNotInstalled': '{app} не установлен',
   'select': 'Выбрать',
   'skip': 'Пропустить',
   'next': 'Далее',
@@ -318,8 +319,7 @@ const Map<String, String> ru = {
   'goToCollection': 'В Коллекцию',
   'generateMore': 'Создать Ещё',
   'leaveWithoutSaving': 'Выйти без сохранения?',
-  'leaveWithoutSavingDesc':
-      'Ваше творение еще не сохранено. Хотите сохранить его перед выходом?',
+  'leaveWithoutSavingDesc': 'Вы действительно хотите выйти без сохранения?',
   'saveAndContinue': 'Сохранить и Продолжить',
 
   // Creation & Anniversary
@@ -464,12 +464,9 @@ const Map<String, String> ru = {
   'photoSavedTitle': 'Фото сохранено!',
   'videoSavedTitle': 'Видео сохранено!',
   'cardSavedTitle': 'Открытка сохранена!',
-  'hdPhotoSavedMessage':
-      'Ваше HD-фото сохранено в галерею и готово к отправке.',
-  'hdVideoSavedMessage':
-      'Ваше HD-видео сохранено в галерею и готово к отправке.',
-  'hdCardSavedMessage':
-      'Ваша HD-открытка сохранена в галерею и готова к отправке.',
+  'hdPhotoSavedMessage': 'Фото сохранено в галерею.',
+  'hdVideoSavedMessage': 'Видео сохранено в галерею.',
+  'hdCardSavedMessage': 'Открытка сохранена в галерею.',
   'failedToSavePhoto': 'Не удалось сохранить фото',
   'failedToSaveVideo': 'Не удалось сохранить видео',
   'failedToSaveCard': 'Не удалось сохранить открытку',
@@ -513,7 +510,7 @@ const Map<String, String> ru = {
   'testLoginSubtitle': 'Войти с тестовым аккаунтом проверяющего',
   'legalContent': 'ПРАВОВАЯ ИНФОРМАЦИЯ',
   'termsOfUse': 'Условия использования',
-  'versionLabel': 'Версия {version} (Сборка {buildNumber})',
+  'versionLabel': 'Версия {version}',
   'checkingExistingPurchases': 'Проверка существующих покупок...',
   'enterReviewerCredentials':
       'Введите данные проверяющего для разблокировки тестовых кредитов',
@@ -641,14 +638,17 @@ const Map<String, String> ru = {
   'nextWeekWithDate': 'На следующей неделе ({date})',
   'personsBirthday': 'День рождения {name}',
   'personsOrdinalBirthday': '{ordinal}-й день рождения {name}',
+  'reminderNotifInDays': 'До события «{occasion}» у {name} осталось дней: {days}!',
+  'reminderNotifTomorrow': 'Завтра у {name}: {occasion}!',
+  'reminderNotifToday': 'Сегодня у {name}: {occasion}!',
+  'reminderNotifTitle': 'Напоминание: {occasion}',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': 'Напоминание в {time}',
   'periodAm': 'AM',
   'periodPm': 'PM',
   'leavingSoSoon': 'Уже уходите?',
-  'leavingSoSoonDesc':
-      'Ваши праздничные торты, видео и черновики надёжно сохранены. Возвращайтесь в любое время, чтобы продолжить праздник!',
+  'leavingSoSoonDesc': 'Вы действительно хотите выйти из приложения?',
   'yesExit': 'Да, выйти',
   'stayHere': 'Остаться',
   'birthdayPhoto': 'Фото ко дню рождения',
@@ -669,6 +669,20 @@ const Map<String, String> ru = {
   'stayUpdatedSubtitle':
       'Получайте напоминания о днях рождения, особые шаблоны\nи обновления о ваших творениях',
   'allowNotification': 'Разрешить уведомления',
+  'dlgExitTitle': 'Выйти из приложения?',
+  'dlgExitDesc': 'Вы уверены, что хотите выйти?',
+  'dlgExitBtn': 'Выйти',
+  'dlgLeaveTitle': 'Выйти без сохранения?',
+  'dlgLeaveDesc': 'Несохранённые изменения будут потеряны',
+  'dlgKeepEditing': 'Продолжить',
+  'dlgLeaveBtn': 'Выйти без сохранения',
+  'dlgDeleteDesc': 'Это действие нельзя отменить',
+
+  'remindersOnTime': 'Напоминания вовремя',
+
+  'remindersOnTimeSubtitle':
+
+      'Разрешите «Будильники и напоминания», чтобы напоминания о днях рождения приходили точно в заданное время.',
   'permissionAccessNeeded': 'Требуется разрешение',
   'permissionDeniedMessage':
       'Приложению отказано в разрешении: {type}. Пожалуйста, включите его в настройках.',
@@ -681,13 +695,11 @@ const Map<String, String> ru = {
   'allDoneBadge': 'ВСЁ ГОТОВО!',
   'noCreationYet': 'Пока нет творений',
   'deleteSelected': 'Удалить выбранные?',
-  'deleteSelectedDesc':
-      'Вы уверены, что хотите навсегда удалить выбранные элементы ({count})? Это действие нельзя отменить.',
+  'deleteSelectedDesc': 'Вы действительно хотите удалить выбранные элементы ({count})?',
   'yesDelete': 'Да, удалить',
   'deletePhoto': 'Удалить фото',
   'removeThisImageConfirm': 'Вы уверены, что хотите удалить\nэто изображение?',
-  'deleteCreationPermanentDesc':
-      'Вы уверены, что хотите навсегда удалить это творение? Это действие нельзя отменить.',
+  'deleteCreationPermanentDesc': 'Вы действительно хотите удалить это творение?',
   'deletedSuccessfully': 'Успешно удалено',
   'failedToShare': 'Не удалось поделиться',
   'fileNotFound': 'Файл не найден',

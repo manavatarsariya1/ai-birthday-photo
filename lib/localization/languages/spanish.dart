@@ -14,6 +14,7 @@ const Map<String, String> es = {
   'save': 'Guardar',
   'share': 'Compartir',
   'download': 'Descargar',
+  'appNotInstalled': '{app} no está instalado',
   'select': 'Seleccionar',
   'skip': 'Omitir',
   'next': 'Siguiente',
@@ -391,8 +392,7 @@ const Map<String, String> es = {
   'goToCollection': 'Ir a la Colección',
   'generateMore': 'Generar Más',
   'leaveWithoutSaving': '¿Salir sin guardar?',
-  'leaveWithoutSavingDesc':
-      'Tu creación generada aún no se ha guardado. ¿Deseas guardarla antes de salir?',
+  'leaveWithoutSavingDesc': '¿Seguro que quieres salir sin guardar?',
   'saveAndContinue': 'Guardar y Continuar',
 
   // Creation & Anniversary
@@ -543,12 +543,9 @@ const Map<String, String> es = {
   'photoSavedTitle': '¡Foto Guardada!',
   'videoSavedTitle': '¡Video Guardado!',
   'cardSavedTitle': '¡Tarjeta Guardada!',
-  'hdPhotoSavedMessage':
-      'Tu foto HD se guardó en tu galería y está lista para compartir.',
-  'hdVideoSavedMessage':
-      'Tu video HD se guardó en tu galería y está listo para compartir.',
-  'hdCardSavedMessage':
-      'Tu tarjeta HD se guardó en tu galería y está lista para compartir.',
+  'hdPhotoSavedMessage': 'Tu foto se guardó en la galería.',
+  'hdVideoSavedMessage': 'Tu video se guardó en la galería.',
+  'hdCardSavedMessage': 'Tu tarjeta se guardó en la galería.',
   'failedToSavePhoto': 'Error al guardar la foto',
   'failedToSaveVideo': 'Error al guardar el video',
   'failedToSaveCard': 'Error al guardar la tarjeta',
@@ -595,7 +592,7 @@ const Map<String, String> es = {
   'testLoginSubtitle': 'Iniciar sesión con cuenta de revisor',
   'legalContent': 'CONTENIDO LEGAL',
   'termsOfUse': 'Términos de Uso',
-  'versionLabel': 'Versión {version} (Compilación {buildNumber})',
+  'versionLabel': 'Versión {version}',
   'checkingExistingPurchases': 'Comprobando compras existentes...',
 
   // ── Settings Test Login ───────────────────────────────────
@@ -727,7 +724,11 @@ const Map<String, String> es = {
   'tomorrow': 'Manana',
   'nextWeekWithDate': 'La proxima semana ({date})',
   'personsBirthday': 'Cumpleanos de {name}',
-  'personsOrdinalBirthday': '{ordinal}.o cumpleanos de {name}',
+  'personsOrdinalBirthday': '{ordinal}.º cumpleaños de {name}',
+  'reminderNotifInDays': '¡{occasion} de {name} en {days} días!',
+  'reminderNotifTomorrow': '¡Mañana es {occasion} de {name}!',
+  'reminderNotifToday': '¡Hoy es {occasion} de {name}!',
+  'reminderNotifTitle': 'Recordatorio: {occasion}',
   'nameBulletOccasion': '{name} • {occasion}',
   'dateBulletOccasion': '{date} • {occasion}',
   'timePrompt': 'Aviso a las {time}',
@@ -736,8 +737,7 @@ const Map<String, String> es = {
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': '¿Te Vas Tan Pronto?',
-  'leavingSoSoonDesc':
-      'Tus pasteles de cumpleaños, videos y borradores están guardados de forma segura. ¡Vuelve cuando quieras para seguir celebrando!',
+  'leavingSoSoonDesc': '¿Seguro que quieres salir de la app?',
   'yesExit': 'Sí, Salir',
   'stayHere': 'Quedarse Aquí',
   'birthdayPhoto': 'Foto de Cumpleaños',
@@ -760,6 +760,20 @@ const Map<String, String> es = {
   'stayUpdatedSubtitle':
       'Recibe recordatorios de cumpleaños, plantillas\nespeciales y novedades de tus creaciones',
   'allowNotification': 'Permitir Notificaciones',
+  'dlgExitTitle': '¿Salir de la app?',
+  'dlgExitDesc': '¿Seguro que quieres salir?',
+  'dlgExitBtn': 'Salir',
+  'dlgLeaveTitle': '¿Salir sin guardar?',
+  'dlgLeaveDesc': 'Se perderán los cambios no guardados',
+  'dlgKeepEditing': 'Seguir editando',
+  'dlgLeaveBtn': 'Salir sin guardar',
+  'dlgDeleteDesc': 'No se puede deshacer',
+
+  'remindersOnTime': 'Recordatorios a tiempo',
+
+  'remindersOnTimeSubtitle':
+
+      'Permite Alarmas y recordatorios para que los recordatorios de cumpleaños lleguen a la hora exacta.',
   'permissionAccessNeeded': 'Se Necesita Permiso',
   'permissionDeniedMessage':
       'Se ha denegado el permiso de {type} a la aplicación. Por favor actívalo desde los ajustes.',
@@ -776,13 +790,11 @@ const Map<String, String> es = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'Aún No Hay Creaciones',
   'deleteSelected': '¿Eliminar Seleccionados?',
-  'deleteSelectedDesc':
-      '¿Estás seguro de que deseas eliminar permanentemente {count} elemento(s) seleccionado(s)? Esta acción no se puede deshacer.',
+  'deleteSelectedDesc': '¿Seguro que quieres eliminar {count} elementos seleccionados?',
   'yesDelete': 'Sí, Eliminar',
   'deletePhoto': 'Eliminar Foto',
   'removeThisImageConfirm': '¿Estás seguro de que deseas quitar\nesta imagen?',
-  'deleteCreationPermanentDesc':
-      '¿Estás seguro de que deseas eliminar permanentemente esta creación? Esta acción no se puede deshacer.',
+  'deleteCreationPermanentDesc': '¿Seguro que quieres eliminar esta creación?',
   'deletedSuccessfully': 'Eliminado con éxito',
   'failedToShare': 'Error al compartir',
   'fileNotFound': 'Archivo no encontrado',

@@ -71,6 +71,25 @@ class CommonAppSheets {
     );
   }
 
+  /// Asks for "Alarms & reminders" so reminders arrive at the exact time.
+  static Future<void> showExactAlarmPermission({
+    required VoidCallback onAllow,
+  }) {
+    LogEventManager.logEvent('exact_alarm_sheet_view');
+    return _showIllustrationSheet(
+      title: AppStrings.remindersOnTime,
+      subtitle: AppStrings.remindersOnTimeSubtitle,
+      imagePath: AppAssets.imgNotification,
+      primaryTitle: AppStrings.allowAccess,
+      secondaryTitle: AppStrings.notNow,
+      onPrimaryTap: () {
+        LogEventManager.logEvent('exact_alarm_allow_click');
+        Get.back();
+        onAllow();
+      },
+    );
+  }
+
   static Future<void> _showIllustrationSheet({
     required String title,
     required String subtitle,
@@ -146,10 +165,7 @@ class CommonAppSheets {
               fit: BoxFit.contain,
             ),
             SizedBox(height: 20.h),
-            CommonButton.primary(
-              onTap: onPrimaryTap,
-              title: primaryTitle,
-            ),
+            CommonButton.primary(onTap: onPrimaryTap, title: primaryTitle),
             SizedBox(height: 10.h),
             GestureDetector(
               onTap: () => Get.back(),

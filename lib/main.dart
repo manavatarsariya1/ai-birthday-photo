@@ -57,7 +57,7 @@ Future<void> main() async {
   ]);
 
   // Status bar styling
-  SystemChrome.setSystemUIOverlayStyle(_whiteStatusBarStyle);
+  SystemChrome.setSystemUIOverlayStyle(whiteStatusBarStyle);
 
   // 2. Initialize Firebase & SharedPreferences
   try {
@@ -104,6 +104,8 @@ Future<void> main() async {
     }
   }
   await PrefService.init();
+  // Real version from pubspec, before any API call uses it.
+  await loadAppVersion();
   await NotificationService().initialize();
   await GenerationJobPollService.init();
 
@@ -147,7 +149,9 @@ class MyApp extends StatelessWidget {
               defaultTransition: appDefaultTransition,
               transitionDuration: Duration.zero,
               translations: AppTranslations(),
-              locale: const Locale('en', 'US'),
+              // Language the user picked earlier, so the app opens in it
+              // after a restart (not back in English).
+              locale: _savedLocale(),
               fallbackLocale: const Locale('en', 'US'),
               initialRoute: AppPages.initial,
               getPages: AppPages.pages,
@@ -158,14 +162,17 @@ class MyApp extends StatelessWidget {
               // App-wide safe area: notch / status bar / home indicator /
               // display cutouts. Nested SafeAreas become no-ops for edges
               // already consumed (no double padding).
-              // White status bar background with dark (black) icons/text.
+              // White status bar background with black icons/text, app-wide.
               builder: (context, child) {
                 return AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: _whiteStatusBarStyle,
+                  value: whiteStatusBarStyle,
                   child: ColoredBox(
                     color: AppColors.whiteColor,
+                    // No maintainBottomViewPadding: while the keyboard is
+                    // open it already covers the nav bar, so keeping that
+                    // padding left an empty band above the keyboard (bottom
+                    // sheets and screens with text fields).
                     child: SafeArea(
-                      maintainBottomViewPadding: true,
                       child: child ?? const SizedBox.shrink(),
                     ),
                   ),
@@ -179,8 +186,18 @@ class MyApp extends StatelessWidget {
   }
 }
 
-/// App-wide system bars: white background, dark (black) icons and text.
-const SystemUiOverlayStyle _whiteStatusBarStyle = SystemUiOverlayStyle(
+/// The language saved on the Language screen, or English if none (or if
+/// it is no longer supported).
+Locale _savedLocale() {
+  final code = PrefService.getString(PrefService.selectedLanguageCode);
+  if (code.isNotEmpty && AppTranslations().keys.containsKey(code)) {
+    return Locale(code);
+  }
+  return const Locale('en', 'US');
+}
+
+/// App-wide system bars: white background, black icons and text.
+const SystemUiOverlayStyle whiteStatusBarStyle = SystemUiOverlayStyle(
   statusBarColor: AppColors.whiteColor,
   statusBarIconBrightness: Brightness.dark, // Android: black icons
   statusBarBrightness: Brightness.light, // iOS: black text

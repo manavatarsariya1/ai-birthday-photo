@@ -3,20 +3,24 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../constant/app_constant.dart';
+import '../../constant/app_constant.dart' as app_constant;
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/language/language_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../services/notification_service.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/pref_service.dart';
 
-class SettingsController extends GetxController {
+class SettingsController extends GetxController with WidgetsBindingObserver {
   final RxBool notificationsEnabled = true.obs;
-  final RxString appVersion = '1.0.0'.obs;
-  final RxString appBuildNumber = '1'.obs;
+  // Real version (loaded at start-up from pubspec), refreshed below.
+  final RxString appVersion = app_constant.appVersion.obs;
 
   // Feedback form state
   final RxInt selectedMoodIndex = 3.obs;
@@ -46,28 +50,71 @@ class SettingsController extends GetxController {
   void onInit() {
     super.onInit();
     _loadPackageInfo();
+    WidgetsBinding.instance.addObserver(this);
+    refreshNotificationToggle();
     feedbackController.addListener(() {
       feedbackLength.value = feedbackController.text.trim().length;
     });
+  }
+
+  // ── Notification toggle ─────────────────────────────────────
+  // On only when the app switch is on AND the phone allows notifications.
+
+  Future<void> refreshNotificationToggle() async {
+    final granted = (await Permission.notification.status).isGranted;
+    final on = granted && NotificationService.isEnabledInApp;
+    // Just allowed in the phone's Settings: schedule the reminders again.
+    if (on && !notificationsEnabled.value) {
+      NotificationService().rescheduleSavedReminders();
+    }
+    notificationsEnabled.value = on;
+  }
+
+  /// Back from the phone's Settings page: show the real state.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshNotificationToggle();
+  }
+
+  Future<void> toggleNotifications(bool turnOn) async {
+    LogEventManager.logEvent(
+      turnOn ? 'settings_notification_on' : 'settings_notification_off',
+    );
+    final service = NotificationService();
+    if (!turnOn) {
+      notificationsEnabled.value = false;
+      await service.setEnabledInApp(false);
+      return;
+    }
+    var status = await Permission.notification.status;
+    if (!status.isGranted) status = await Permission.notification.request();
+    if (status.isGranted) {
+      notificationsEnabled.value = true;
+      await service.setEnabledInApp(true);
+      return;
+    }
+    // Blocked by the phone: turn the app switch on and open Settings; the
+    // toggle updates when the user comes back.
+    await PrefService.setValue(PrefService.notificationsEnabled, true);
+    notificationsEnabled.value = false;
+    await openAppSettings();
   }
 
   Future<void> _loadPackageInfo() async {
     try {
       final info = await PackageInfo.fromPlatform();
       appVersion.value = info.version;
-      appBuildNumber.value = info.buildNumber;
     } catch (_) {}
   }
 
   String get currentLanguageDisplayName {
+    // Read from the static list: the Language screen's controller is gone
+    // once the user is back on Home, which used to show just "hi" / "es".
     final code = Get.locale?.languageCode ?? 'en';
-    if (Get.isRegistered<LanguageController>()) {
-      final match = Get.find<LanguageController>()
-          .languages
-          .where((l) => l.code == code);
-      if (match.isNotEmpty) return match.first.name;
+    for (final l in LanguageController.allLanguages) {
+      if (l.code == code) return l.name;
     }
-    return code == 'en' ? 'English' : code;
+    return 'English';
   }
 
   void openPaywall() {
@@ -130,11 +177,7 @@ class SettingsController extends GetxController {
       final response = await ApiService.post(
         url: '${baseUrl}feedback/submit',
         requiresAuth: true,
-        body: {
-          'rating': rating,
-          'message': message,
-          'category': category,
-        },
+        body: {'rating': rating, 'message': message, 'category': category},
       );
 
       if (response != null &&
@@ -167,6 +210,7 @@ class SettingsController extends GetxController {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     feedbackController.dispose();
     super.onClose();
   }
