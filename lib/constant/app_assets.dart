@@ -46,8 +46,6 @@ class AppAssets {
   // ── Home Screen Assets ────────────────────────────────────
   static const String coin = 'assets/images/coin.webp';
   static const String sampleTemplate = 'assets/images/sample.webp';
-  static const String samplePhoto = 'assets/images/sample/photo.webp';
-  static const String sampleVideo = 'assets/images/sample/video.webp';
   static const String templatesSample =
       'assets/images/templates/templates sample.webp';
 
@@ -79,8 +77,6 @@ class AppAssets {
   static const String icBottomSettings = 'assets/icons/Bottom Settings.svg';
 
   // ── Offer Dialog Assets ───────────────────────────────────
-  static const String offerDialogRibbon =
-      'assets/images/offer dialog/Offer Dialog Ribbon.webp';
   static const String icOfferMeta = 'assets/icons/Offer Meta.svg';
   static const String icOfferVideos = 'assets/icons/Offer Videos.svg';
   static const String icOfferTemplates = 'assets/icons/Offer Templates.svg';
@@ -92,7 +88,6 @@ class AppAssets {
   static const String imgNoCreation = 'assets/images/setting/no creation.webp';
   static const String imgInsufficientCoins =
       'assets/images/setting/insufficient coin.webp';
-  static const String imgRateUs = 'assets/images/Hero Graphic.webp';
   static const String imgGalleryAccess =
       'assets/images/setting/gallery access.webp';
   static const String imgNotification =

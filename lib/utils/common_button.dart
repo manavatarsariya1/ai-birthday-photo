@@ -80,6 +80,7 @@ class CommonButton extends StatelessWidget {
     Color? backgroundColor,
     Color? disabledBackgroundColor,
     Gradient? gradient,
+    Gradient? disabledGradient,
     Color? textColor,
     Color? disabledTextColor,
     bool isLoading = false,
@@ -94,6 +95,7 @@ class CommonButton extends StatelessWidget {
       width: width ?? double.infinity,
       backgroundColor: backgroundColor,
       gradient: gradient ?? (backgroundColor == null ? AppColors.primaryButtonGradient : null),
+      disabledGradient: disabledGradient,
       disabledBackgroundColor:
           disabledBackgroundColor ?? AppColors.cardColor,
       textColor: textColor ?? AppColors.primaryTextColor,

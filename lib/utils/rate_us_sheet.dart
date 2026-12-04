@@ -160,6 +160,16 @@ class RateUsSheet {
                 () => CommonButton.primary(
                   // Disabled until at least one star is selected.
                   isEnabled: rating.value > 0,
+                  gradient: AppColors.primaryGradient,
+                  disabledGradient: LinearGradient(
+                    colors: [
+                      AppColors.primaryPink.withValues(alpha: 0.45),
+                      AppColors.primaryOrange.withValues(alpha: 0.45),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  disabledTextColor: AppColors.whiteColor,
                   onTap: () async {
                     final stars = rating.value;
                     if (stars == 0) return;
