@@ -13,6 +13,7 @@ class AppRoutes {
   static const String ageResult = '/age_result';
   static const String creation = '/creation';
   static const String creationPreview = '/creation_preview';
+  static const String transactions = '/transactions';
   static const String addCardDetails = '/add_card_details';
   static const String cardGenerating = '/card_generating';
   static const String cardResult = '/card_result';

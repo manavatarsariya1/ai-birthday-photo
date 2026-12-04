@@ -70,163 +70,28 @@ class CreationScreen extends StatelessWidget {
                 ),
 
                 // ── Segmented Tab (Photo | Video | Card) ──────────────
+                // The white pill follows the finger while swiping.
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 18.w),
-                  child: Container(
-                    padding: EdgeInsets.all(4.r),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryPink.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(9999.r),
-                    ),
-                    child: Obx(
-                      () => Row(
-                        children: List.generate(
-                          CreationController.tabs.length,
-                          (i) {
-                            final isActive =
-                                controller.selectedTabIndex.value == i;
-                            return Expanded(
-                              child: GestureDetector(
-                                onTap: () => controller.onTabChanged(i),
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(vertical: 9.h),
-                                  decoration: BoxDecoration(
-                                    color: isActive
-                                        ? AppColors.whiteColor
-                                        : AppColors.transparentColor,
-                                    borderRadius: BorderRadius.circular(9999.r),
-                                    boxShadow: isActive
-                                        ? [
-                                            BoxShadow(
-                                              color: AppColors.blackColor
-                                                  .withValues(alpha: 0.05),
-                                              blurRadius: 6.r,
-                                              offset: Offset(0, 2.h),
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: CommonText.text(
-                                    title: CreationController.tabs[i],
-                                    fontSize: 13,
-                                    fontWeight: isActive
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    textColor: isActive
-                                        ? AppColors.blackColor
-                                        : AppColors.blackColor.withValues(
-                                            alpha: 0.55,
-                                          ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: _CreationTabBar(controller: controller),
                 ),
                 SizedBox(height: 14.h),
 
-                // ── Body: Empty State or Grouped Grid ─────────────────
+                // ── Body: swipe Photo ⇄ Video ⇄ Card ──────────────────
                 Expanded(
-                  child: Obx(() {
-                    final grouped = controller.groupedCreations;
-                    if (grouped.isEmpty) {
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Image.asset(
-                                    AppAssets.imgNoCreation,
-                                    width: 170.w,
-                                    height: 140.h,
-                                    fit: BoxFit.contain,
-                                  ),
-                                  SizedBox(height: 12.h),
-                                  CommonText.text(
-                                    title: AppStrings.noCreationYet,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.65,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 10.h),
-                            child: const DynamicAdWidget(
-                              adLabel: ADLabelKey.creationListMiddleAd,
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-
-                    final entries = grouped.entries.toList();
-                    return ListView.builder(
-                      padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 96.h),
-                      physics: const ClampingScrollPhysics(),
-                      itemCount: entries.length,
-                      itemBuilder: (_, sectionIdx) {
-                        final entry = entries[sectionIdx];
-                        final items = entry.value;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(bottom: 10.h, top: 6.h),
-                              child: CommonText.text(
-                                title: entry.key,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                textColor: AppColors.blackColor.withValues(
-                                  alpha: 0.75,
-                                ),
-                              ),
-                            ),
-                            GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: items.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 12.w,
-                                    mainAxisSpacing: 12.h,
-                                    childAspectRatio: 0.76,
-                                  ),
-                              itemBuilder: (_, i) {
-                                final item = items[i];
-                                return _CreationTile(
-                                  item: item,
-                                  controller: controller,
-                                  onDeleteTap: () =>
-                                      _showDeleteSheet(controller, item),
-                                );
-                              },
-                            ),
-                            SizedBox(height: 14.h),
-                            if (sectionIdx == 0)
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 12.h),
-                                child: const DynamicAdWidget(
-                                  adLabel: ADLabelKey.creationListMiddleAd,
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    );
-                  }),
+                  child: PageView(
+                    controller: controller.pageController,
+                    onPageChanged: controller.onPageChanged,
+                    children: List.generate(
+                      CreationController.tabs.length,
+                      (i) => _CreationTabPage(
+                        controller: controller,
+                        tabIndex: i,
+                        onDeleteTap: (item) =>
+                            _showDeleteSheet(controller, item),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -636,5 +501,199 @@ class _VideoThumbState extends State<_VideoThumb> {
         ),
       ],
     );
+  }
+}
+
+/// Photo | Video | Card switcher. Reads the PageView position directly, so
+/// the pill and label colours move with the finger, not only on release.
+class _CreationTabBar extends StatelessWidget {
+  final CreationController controller;
+
+  const _CreationTabBar({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final count = CreationController.tabs.length;
+    return Container(
+      padding: EdgeInsets.all(4.r),
+      decoration: BoxDecoration(
+        color: AppColors.primaryPink.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(9999.r),
+      ),
+      child: AnimatedBuilder(
+        animation: controller.pageController,
+        builder: (context, _) {
+          final pc = controller.pageController;
+          final page = pc.hasClients && pc.position.haveDimensions
+              ? (pc.page ?? controller.selectedTabIndex.value.toDouble())
+              : controller.selectedTabIndex.value.toDouble();
+          return Stack(
+            children: [
+              // Sliding white pill.
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment(
+                    count > 1 ? -1 + 2 * page / (count - 1) : 0,
+                    0,
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor: 1 / count,
+                    heightFactor: 1,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.whiteColor,
+                        borderRadius: BorderRadius.circular(9999.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.blackColor.withValues(alpha: 0.05),
+                            blurRadius: 6.r,
+                            offset: Offset(0, 2.h),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: List.generate(count, (i) {
+                  // 1 when this tab is fully selected, 0 when a full tab away.
+                  final t = (1 - (page - i).abs()).clamp(0.0, 1.0);
+                  return Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => controller.onTabChanged(i),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 9.h),
+                        child: Center(
+                          child: CommonText.text(
+                            title: CreationController.tabs[i],
+                            fontSize: 13,
+                            fontWeight: t > 0.5
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            textColor: Color.lerp(
+                              AppColors.blackColor.withValues(alpha: 0.55),
+                              AppColors.blackColor,
+                              t,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One swipe page: the empty state or the grouped grid for a single type.
+class _CreationTabPage extends StatelessWidget {
+  final CreationController controller;
+  final int tabIndex;
+  final ValueChanged<CreationItemModel> onDeleteTap;
+
+  const _CreationTabPage({
+    required this.controller,
+    required this.tabIndex,
+    required this.onDeleteTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final grouped = controller.groupedFor(tabIndex);
+      if (grouped.isEmpty) {
+        return Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      AppAssets.imgNoCreation,
+                      width: 170.w,
+                      height: 140.h,
+                      fit: BoxFit.contain,
+                    ),
+                    SizedBox(height: 12.h),
+                    CommonText.text(
+                      title: AppStrings.noCreationYet,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor.withValues(alpha: 0.65),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 10.h),
+              child: const DynamicAdWidget(
+                adLabel: ADLabelKey.creationListMiddleAd,
+              ),
+            ),
+          ],
+        );
+      }
+
+      final entries = grouped.entries.toList();
+      return ListView.builder(
+        padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 96.h),
+        physics: const ClampingScrollPhysics(),
+        itemCount: entries.length,
+        itemBuilder: (_, sectionIdx) {
+          final entry = entries[sectionIdx];
+          final items = entry.value;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(bottom: 10.h, top: 6.h),
+                child: CommonText.text(
+                  title: entry.key,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  textColor: AppColors.blackColor.withValues(alpha: 0.75),
+                ),
+              ),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: items.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12.w,
+                  mainAxisSpacing: 12.h,
+                  childAspectRatio: 0.76,
+                ),
+                itemBuilder: (_, i) {
+                  final item = items[i];
+                  return _CreationTile(
+                    item: item,
+                    controller: controller,
+                    onDeleteTap: () => onDeleteTap(item),
+                  );
+                },
+              ),
+              SizedBox(height: 14.h),
+              if (sectionIdx == 0)
+                Padding(
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  child: const DynamicAdWidget(
+                    adLabel: ADLabelKey.creationListMiddleAd,
+                  ),
+                ),
+            ],
+          );
+        },
+      );
+    });
   }
 }

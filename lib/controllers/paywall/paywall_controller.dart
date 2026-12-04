@@ -20,7 +20,7 @@ import '../../utils/paywall_offer_text.dart';
 
 class PaywallController extends GetxController {
   final RxString selectedPlanId = ''.obs;
-  final Rx<PaywallConfig> config = PaywallConfig().obs;
+  final Rx<PaywallConfig> config = const PaywallConfig().obs;
   final RxBool isCloseVisible = false.obs;
   final RxBool isPurchasing = false.obs;
 
@@ -75,10 +75,9 @@ class PaywallController extends GetxController {
       price: PaywallOfferText.planPrice(plan, offer),
       period: PaywallOfferText.planPeriod(plan, offer),
       credits: PaywallOfferText.planSubtitle(plan, offer),
-      discountBadge:
-          plan.showBadge && plan.badgeText.trim().isNotEmpty
-              ? plan.badgeText
-              : null,
+      discountBadge: plan.showBadge && plan.badgeText.trim().isNotEmpty
+          ? plan.badgeText
+          : null,
     );
   }
 
@@ -140,19 +139,19 @@ class PaywallController extends GetxController {
   }
 
   void _loadConfig({bool forceRefresh = false}) {
-    final loaded =
-        RemoteConfigService.getPaywallConfig(forceRefresh: forceRefresh);
+    final loaded = RemoteConfigService.getPaywallConfig(
+      forceRefresh: forceRefresh,
+    );
     config.value = loaded;
 
     final preferred = loaded.defaultSelectedPlan.trim();
     final ordered = loaded.orderedPlans;
-    if (preferred.isNotEmpty &&
-        ordered.any((p) => p.planId == preferred)) {
+    if (preferred.isNotEmpty && ordered.any((p) => p.planId == preferred)) {
       selectedPlanId.value = preferred;
     } else if (ordered.isNotEmpty) {
       selectedPlanId.value = ordered.first.planId;
     } else {
-      selectedPlanId.value = 'yearly';
+      selectedPlanId.value = '';
     }
   }
 
@@ -161,8 +160,7 @@ class PaywallController extends GetxController {
     LogEventManager.logEvent('paywall_plan_select_click', {'plan': planId});
   }
 
-  bool get canSystemBack =>
-      !flow.isHardPaywall && !flow.blockSystemBack;
+  bool get canSystemBack => !flow.isHardPaywall && !flow.blockSystemBack;
 
   void onCloseTap() {
     if (flow.isHardPaywall || !isCloseVisible.value) return;
@@ -194,10 +192,9 @@ class PaywallController extends GetxController {
   }
 
   void onContinueTap() {
-    LogEventManager.logEvent(
-      'paywall_subscribe_click',
-      {'plan': selectedPlanId.value},
-    );
+    LogEventManager.logEvent('paywall_subscribe_click', {
+      'plan': selectedPlanId.value,
+    });
     unawaited(_purchaseSelected());
   }
 
@@ -239,7 +236,9 @@ class PaywallController extends GetxController {
     final sheetPlans = viewAll.orderedPlans;
     var sheetSelected = viewAll.defaultSelectedPlan.trim().isNotEmpty
         ? viewAll.defaultSelectedPlan
-        : (sheetPlans.isNotEmpty ? sheetPlans.first.planId : selectedPlanId.value);
+        : (sheetPlans.isNotEmpty
+              ? sheetPlans.first.planId
+              : selectedPlanId.value);
 
     Get.bottomSheet(
       SafeArea(
@@ -275,20 +274,30 @@ class PaywallController extends GetxController {
                                 : config.value.screenTitle,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            textColor:
-                                AppColors.blackColor.withValues(alpha: 0.85),
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.85,
+                            ),
                           ),
                         ),
                         GestureDetector(
                           onTap: () => Get.back(),
-                          child: CommonText.text(
-                            title: viewAll.closeText,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.55,
-                            ),
-                          ),
+                          // No close text in RC → plain × icon.
+                          child: viewAll.closeText.isNotEmpty
+                              ? CommonText.text(
+                                  title: viewAll.closeText,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  textColor: AppColors.blackColor.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.close,
+                                  size: 20.r,
+                                  color: AppColors.blackColor.withValues(
+                                    alpha: 0.55,
+                                  ),
+                                ),
                         ),
                       ],
                     ),
@@ -300,8 +309,9 @@ class PaywallController extends GetxController {
                           title: viewAll.sheetSubtitle,
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          textColor:
-                              AppColors.blackColor.withValues(alpha: 0.55),
+                          textColor: AppColors.blackColor.withValues(
+                            alpha: 0.55,
+                          ),
                         ),
                       ),
                     ],
@@ -313,8 +323,8 @@ class PaywallController extends GetxController {
                         plan,
                         offerFor(plan.planId),
                       );
-                      final hasBadge = plan.showBadge &&
-                          plan.badgeText.trim().isNotEmpty;
+                      final hasBadge =
+                          plan.showBadge && plan.badgeText.trim().isNotEmpty;
                       return Padding(
                         padding: EdgeInsets.only(
                           top: hasBadge ? 8.h : 0,
@@ -329,8 +339,7 @@ class PaywallController extends GetxController {
                             children: [
                               Container(
                                 width: double.infinity,
-                                padding:
-                                    EdgeInsets.all(isSelected ? 1.5 : 1),
+                                padding: EdgeInsets.all(isSelected ? 1.5 : 1),
                                 decoration: BoxDecoration(
                                   gradient: isSelected
                                       ? AppColors.primaryGradient
@@ -352,8 +361,7 @@ class PaywallController extends GetxController {
                                     color: isSelected
                                         ? const Color(0xFFFFF5FC)
                                         : AppColors.whiteColor,
-                                    borderRadius:
-                                        BorderRadius.circular(14.5.r),
+                                    borderRadius: BorderRadius.circular(14.5.r),
                                   ),
                                   child: Row(
                                     children: [
@@ -368,14 +376,14 @@ class PaywallController extends GetxController {
                                               fontWeight: FontWeight.w600,
                                               textColor: AppColors.blackColor,
                                             ),
-                                            if (plan.planSubtitle
+                                            if (plan
+                                                .planSubtitle
                                                 .isNotEmpty) ...[
                                               SizedBox(height: 2.h),
                                               CommonText.text(
                                                 title: plan.planSubtitle,
                                                 fontSize: 12,
-                                                textColor: AppColors
-                                                    .blackColor
+                                                textColor: AppColors.blackColor
                                                     .withValues(alpha: 0.55),
                                               ),
                                             ],
@@ -393,7 +401,8 @@ class PaywallController extends GetxController {
                                             fontWeight: FontWeight.w700,
                                             textColor: AppColors.blackColor,
                                           ),
-                                          if (plan.pricingSubtext
+                                          if (plan
+                                              .pricingSubtext
                                               .isNotEmpty) ...[
                                             SizedBox(width: 2.w),
                                             CommonText.text(
@@ -421,8 +430,7 @@ class PaywallController extends GetxController {
                                     ),
                                     decoration: BoxDecoration(
                                       gradient: AppColors.primaryGradient,
-                                      borderRadius:
-                                          BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(999),
                                       boxShadow: [
                                         BoxShadow(
                                           color: AppColors.primaryPink
@@ -445,77 +453,68 @@ class PaywallController extends GetxController {
                         ),
                       );
                     }),
-                    SizedBox(height: 4.h),
-                    CommonText.text(
-                      title: selected?.footerText.isNotEmpty == true
-                          ? selected!.footerText
-                          : footer,
-                      fontSize: 11,
-                      textColor:
-                          AppColors.blackColor.withValues(alpha: 0.55),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 12.h),
-                    CommonButton.primary(
-                      title: cta,
-                      onTap: () {
-                        selectPlan(sheetSelected);
-                        Get.back();
-                        onContinueTap();
+                    // Footer / button / links: only what RC gives.
+                    if ((selected?.footerText.isNotEmpty == true
+                            ? selected!.footerText
+                            : footer)
+                        .trim()
+                        .isNotEmpty) ...[
+                      SizedBox(height: 4.h),
+                      CommonText.text(
+                        title: selected?.footerText.isNotEmpty == true
+                            ? selected!.footerText
+                            : footer,
+                        fontSize: 11,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                    if (cta.trim().isNotEmpty) ...[
+                      SizedBox(height: 12.h),
+                      CommonButton.primary(
+                        title: cta,
+                        onTap: () {
+                          selectPlan(sheetSelected);
+                          Get.back();
+                          onContinueTap();
+                        },
+                      ),
+                    ],
+                    Builder(
+                      builder: (_) {
+                        final links = <Widget>[
+                          if (viewAll.restoreText.isNotEmpty)
+                            _sheetLink(viewAll.restoreText, onRestoreTap),
+                          if (viewAll.termsText.isNotEmpty)
+                            _sheetLink(viewAll.termsText, onTermsTap),
+                          if (viewAll.privacyText.isNotEmpty)
+                            _sheetLink(viewAll.privacyText, onPrivacyTap),
+                        ];
+                        if (links.isEmpty) return const SizedBox.shrink();
+                        return Padding(
+                          padding: EdgeInsets.only(top: 10.h),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < links.length; i++) ...[
+                                if (i > 0)
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8.w,
+                                    ),
+                                    child: CommonText.text(
+                                      title: '|',
+                                      fontSize: 11,
+                                      textColor: AppColors.blackColor
+                                          .withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                links[i],
+                              ],
+                            ],
+                          ),
+                        );
                       },
-                    ),
-                    SizedBox(height: 10.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: onRestoreTap,
-                          child: CommonText.text(
-                            title: viewAll.restoreText,
-                            fontSize: 11,
-                            textColor: AppColors.primaryPink,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
-                          child: CommonText.text(
-                            title: '|',
-                            fontSize: 11,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.35,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: onTermsTap,
-                          child: CommonText.text(
-                            title: viewAll.termsText,
-                            fontSize: 11,
-                            textColor: AppColors.primaryPink,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
-                          child: CommonText.text(
-                            title: '|',
-                            fontSize: 11,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.35,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: onPrivacyTap,
-                          child: CommonText.text(
-                            title: viewAll.privacyText,
-                            fontSize: 11,
-                            textColor: AppColors.primaryPink,
-                            decoration: TextDecoration.underline,
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
@@ -526,6 +525,18 @@ class PaywallController extends GetxController {
       ),
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+    );
+  }
+
+  Widget _sheetLink(String title, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: CommonText.text(
+        title: title,
+        fontSize: 11,
+        textColor: AppColors.primaryPink,
+        decoration: TextDecoration.underline,
+      ),
     );
   }
 }

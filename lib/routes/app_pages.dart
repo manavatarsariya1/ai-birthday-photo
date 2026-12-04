@@ -9,6 +9,7 @@ import '../ui/card/card_generating_screen.dart';
 import '../ui/card/card_result_screen.dart';
 import '../ui/creation/creation_preview_screen.dart';
 import '../ui/creation/creation_screen.dart';
+import '../ui/settings/transactions_screen.dart';
 import '../ui/home/home_screen.dart';
 import '../ui/language/language_screen.dart';
 import '../ui/no_internet/no_internet_screen.dart';
@@ -82,6 +83,11 @@ class AppPages {
     GetPage(
       name: AppRoutes.creation,
       page: () => const CreationScreen(),
+      transition: Transition.noTransition,
+    ),
+    GetPage(
+      name: AppRoutes.transactions,
+      page: () => const TransactionsScreen(),
       transition: Transition.noTransition,
     ),
     GetPage(

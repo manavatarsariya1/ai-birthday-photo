@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constant/app_assets.dart';
-import '../../constant/app_strings.dart';
 import '../../controllers/card/card_creation_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -11,9 +10,7 @@ import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
-import '../../utils/common_text.dart';
 import '../../utils/share_helper.dart';
-import '../../utils/watermark_remove_helper.dart';
 
 class CardFullPreviewScreen extends StatefulWidget {
   const CardFullPreviewScreen({super.key});
@@ -23,8 +20,6 @@ class CardFullPreviewScreen extends StatefulWidget {
 }
 
 class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
-  bool _showWatermark = true;
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<CardCreationController>();
@@ -81,69 +76,6 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
                               AppAssets.templatesSample,
                               fit: BoxFit.cover,
                             ),
-                      if (_showWatermark)
-                        Positioned(
-                          right: 6.w,
-                          bottom: 6.h,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              WatermarkRemoveHelper.handleTap(
-                                onRemoved: () {
-                                  setState(() => _showWatermark = false);
-                                },
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: 8.r,
-                                right: 8.r,
-                                left: 4.w,
-                                bottom: 4.h,
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 5.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.blackColor.withValues(
-                                        alpha: 0.45,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.r),
-                                    ),
-                                    child: CommonText.text(
-                                      title: AppStrings.appName,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: -6.r,
-                                    right: -6.r,
-                                    child: Container(
-                                      width: 18.r,
-                                      height: 18.r,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.close,
-                                        size: 12.r,
-                                        color: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

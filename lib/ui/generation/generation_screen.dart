@@ -24,6 +24,7 @@ import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_app_sheets.dart';
+import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_text.dart';
 import '../result/result_screen.dart';
 
@@ -69,6 +70,13 @@ class GenerationScreen extends StatefulWidget {
     final h = bytes.map(hex).join();
     return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20, 32)}';
   }
+
+  /// Backend code when the uploaded photo fails the nudity check.
+  static const String nsfwErrorCode = 'NSFW_IMAGE_DETECTED';
+
+  /// True when a job / response `data` map says the photo was rejected.
+  static bool isNsfwError(Map data) =>
+      data['errorCode']?.toString().toUpperCase() == nsfwErrorCode;
 
   static Future<GenerationStartResult?> startGenerationJob({
     required File imageFile,
@@ -136,6 +144,13 @@ class GenerationScreen extends StatefulWidget {
           }
           if (decoded['error'] is Map) {
             errorCode = decoded['error']['code']?.toString() ?? '';
+          }
+          // Photo rejected right at upload → NSFW dialog, no toast.
+          final data = decoded['data'];
+          if (errorCode == nsfwErrorCode ||
+              (data is Map && isNsfwError(data))) {
+            CommonBirthdayDialog.showNsfwPhoto();
+            return null;
           }
         } catch (_) {}
       }
@@ -292,6 +307,19 @@ class _GenerationScreenState extends State<GenerationScreen>
               jobId: jobId,
               status: status,
             );
+            _timer?.cancel();
+            _creepTimer?.cancel();
+            // Photo rejected (nudity): back to the photo picker, then our
+            // own NSFW dialog (credits are refunded by the backend).
+            if (GenerationScreen.isNsfwError(data)) {
+              if (Get.isRegistered<HomeController>()) {
+                Get.find<HomeController>().fetchCredits();
+              }
+              if (!mounted) return;
+              Get.back();
+              CommonBirthdayDialog.showNsfwPhoto();
+              return;
+            }
             final errMsg =
                 data['error']?.toString() ??
                 'Generation failed. Please try again.';

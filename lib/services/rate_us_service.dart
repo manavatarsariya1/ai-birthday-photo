@@ -158,6 +158,7 @@ class RateUsService {
       await RateUsSheet.show(
         source: source,
         onSubmitted: handleRatingSubmitted,
+        highRatingThreshold: _config.highRatingThreshold,
       );
     } finally {
       _isShowing = false;

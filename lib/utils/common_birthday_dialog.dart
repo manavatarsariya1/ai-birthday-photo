@@ -3,10 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../constant/app_assets.dart';
+import '../constant/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'common_text.dart';
 
-enum BirthdayDialogType { delete, confirm, logout, success }
+enum BirthdayDialogType { delete, confirm, logout, success, nsfw }
 
 /// Birthday "envelope" dialog used for delete / exit / leave-without-saving.
 ///
@@ -71,6 +72,18 @@ class CommonBirthdayDialog extends StatefulWidget {
     );
   }
 
+  /// Backend rejected the photo (`errorCode: NSFW_IMAGE_DETECTED`).
+  /// Uses our own short, translated copy — never the backend message.
+  static Future<void> showNsfwPhoto() {
+    return show<void>(
+      type: BirthdayDialogType.nsfw,
+      title: AppStrings.dlgNsfwTitle,
+      message: AppStrings.dlgNsfwDesc,
+      confirmText: AppStrings.dlgNsfwBtn,
+      onConfirm: () {},
+    );
+  }
+
   @override
   State<CommonBirthdayDialog> createState() => _CommonBirthdayDialogState();
 }
@@ -118,6 +131,8 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
         return AppAssets.dialogDelete;
       case BirthdayDialogType.logout:
         return AppAssets.dialogExit;
+      case BirthdayDialogType.nsfw:
+        return AppAssets.dialogNsfw;
       case BirthdayDialogType.confirm:
       case BirthdayDialogType.success:
         return AppAssets.dialogAreYouSure;

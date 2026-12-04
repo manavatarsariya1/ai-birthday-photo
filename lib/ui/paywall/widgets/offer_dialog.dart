@@ -33,8 +33,10 @@ class OfferDialog extends StatefulWidget {
     bool showCloseButton = true,
     int closeButtonDelaySeconds = 0,
   }) async {
-    LogEventManager.logEvent('offer_dialog_view');
     final config = RemoteConfigService.getOfferDialogConfig();
+    // Nothing set in Remote Config → no dialog (no in-app fallback copy).
+    if (config.isEmpty) return false;
+    LogEventManager.logEvent('offer_dialog_view');
     final result = await Get.generalDialog<bool>(
       barrierDismissible: false,
       barrierLabel: 'OfferDialog',
@@ -48,20 +50,15 @@ class OfferDialog extends StatefulWidget {
         );
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final slideAnimation = Tween<Offset>(
-          begin: const Offset(0, 1),
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          ),
-        );
-        return SlideTransition(
-          position: slideAnimation,
-          child: child,
-        );
+        final slideAnimation =
+            Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+              CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              ),
+            );
+        return SlideTransition(position: slideAnimation, child: child);
       },
     );
     return result ?? false;
@@ -110,7 +107,8 @@ class _OfferDialogState extends State<OfferDialog>
 
     _animController.forward();
 
-    if (widget.showCloseButton) {
+    // No "Maybe Later" text in RC → keep the × so the user can still leave.
+    if (widget.showCloseButton || _config.dismissText.isEmpty) {
       final delay = widget.closeButtonDelaySeconds;
       if (delay <= 0) {
         _showClose = true;
@@ -152,6 +150,51 @@ class _OfferDialogState extends State<OfferDialog>
     AppAssets.icOfferWatermark,
   ];
 
+  // ── What to show (only values from RC / RevenueCat) ──────────
+  String get _oldPrice =>
+      PaywallOfferText.offerOriginalPrice(_config, _offer).trim();
+  String get _newPrice =>
+      PaywallOfferText.offerDiscountPrice(_config, _offer).trim();
+  String get _ctaText => PaywallOfferText.offerCta(_config, _offer).trim();
+
+  bool get _hasOldPrice =>
+      _oldPrice.isNotEmpty || _config.oldPriceLabel.isNotEmpty;
+  bool get _hasNewPrice =>
+      _newPrice.isNotEmpty || _config.discountPriceLabel.isNotEmpty;
+  bool get _hasBadge => _config.discountBadgeText.isNotEmpty;
+  bool get _hasPriceBanner => _hasOldPrice || _hasNewPrice || _hasBadge;
+
+  /// Features in rows of up to 4, divider between items.
+  List<Widget> _buildFeatureRows(double s) {
+    const perRow = 4;
+    final items = _config.features;
+    final rows = <Widget>[];
+    for (var start = 0; start < items.length; start += perRow) {
+      final end = (start + perRow).clamp(0, items.length);
+      if (start > 0) rows.add(SizedBox(height: 14 * s));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = start; i < end; i++) ...[
+                if (i > start) _VerticalDivider(scale: s),
+                Expanded(
+                  child: _OfferFeatureItem(
+                    iconPath: _featureIcons[i % _featureIcons.length],
+                    label: items[i],
+                    scale: s,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    return rows;
+  }
+
   String get _formattedTime {
     final h = (_remainingSeconds ~/ 3600).toString().padLeft(2, '0');
     final m = ((_remainingSeconds % 3600) ~/ 60).toString().padLeft(2, '0');
@@ -165,15 +208,15 @@ class _OfferDialogState extends State<OfferDialog>
       backgroundColor: AppColors.transparentColor,
       insetPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 20.h),
       child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 370.w),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final modalW = constraints.maxWidth;
-                final s = modalW / 370.0;
+        constraints: BoxConstraints(maxWidth: 370.w),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final modalW = constraints.maxWidth;
+            final s = modalW / 370.0;
 
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
                 // ── LAYER 1: Back Envelope Base (Full Width) ──
                 Positioned(
                   top: 148 * s,
@@ -212,194 +255,211 @@ class _OfferDialogState extends State<OfferDialog>
                       );
                     },
                     child: Container(
-                    padding: EdgeInsets.fromLTRB(
-                      16 * s,
-                      8 * s,
-                      14 * s,
-                      24 * s,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(26 * s),
+                      padding: EdgeInsets.fromLTRB(
+                        16 * s,
+                        8 * s,
+                        14 * s,
+                        24 * s,
                       ),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xFFFFF2FA),
-                          Color(0xFFFFF9FD),
-                          Color(0xFFFFFFFF),
-                        ],
-                        stops: [0.0, 0.55, 1.0],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFAF3C82).withValues(alpha: 0.1),
-                          blurRadius: 20 * s,
-                          offset: Offset(0, 4 * s),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(26 * s),
                         ),
-                      ],
-                    ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        if (_showClose)
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                LogEventManager.logEvent(
-                                  'offer_dialog_close_click',
-                                );
-                                _closeWithAnimation(claimed: false);
-                              },
-                              child: Padding(
-                                padding: EdgeInsets.all(4 * s),
-                                child: Container(
-                                  width: 30 * s,
-                                  height: 30 * s,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFF6D6EA),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.close,
-                                    size: 15 * s,
-                                    color: const Color(0xFF1A1A1A),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0xFFFFF2FA),
+                            Color(0xFFFFF9FD),
+                            Color(0xFFFFFFFF),
+                          ],
+                          stops: [0.0, 0.55, 1.0],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFFAF3C82,
+                            ).withValues(alpha: 0.1),
+                            blurRadius: 20 * s,
+                            offset: Offset(0, 4 * s),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          if (_showClose)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  LogEventManager.logEvent(
+                                    'offer_dialog_close_click',
+                                  );
+                                  _closeWithAnimation(claimed: false);
+                                },
+                                child: Padding(
+                                  padding: EdgeInsets.all(4 * s),
+                                  child: Container(
+                                    width: 30 * s,
+                                    height: 30 * s,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFF6D6EA),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.close,
+                                      size: 15 * s,
+                                      color: const Color(0xFF1A1A1A),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(height: 36 * s),
-                              if (_config.headerBadgeText.trim().isNotEmpty) ...[
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 10 * s,
-                                    vertical: 4 * s,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFE5F4),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: CommonText.text(
-                                    title: _config.headerBadgeText.trim(),
-                                    fontSize: 10 * s / 1.sp,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: const Color(0xFFE6228F),
-                                    textAlign: TextAlign.center,
-                                    maxLines: 1,
-                                  ),
-                                ),
-                                SizedBox(height: 8 * s),
-                              ],
-                              RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  style: TextStyle(
-                                    fontFamily: 'Inter',
-                                    fontSize: 23 * s,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF111111),
-                                    letterSpacing: -0.3,
-                                  ),
-                                  children: [
-                                    WidgetSpan(
-                                      alignment:
-                                          PlaceholderAlignment.baseline,
-                                      baseline: TextBaseline.alphabetic,
-                                      child: ShaderMask(
-                                        shaderCallback: (bounds) =>
-                                            const LinearGradient(
-                                          colors: [
-                                            Color(0xFFE01CB8),
-                                            Color(0xFFFF3378),
-                                            Color(0xFFFF8800),
-                                          ],
-                                          stops: [0.0, 0.52, 1.0],
-                                        ).createShader(
-                                          Rect.fromLTWH(
-                                            0,
-                                            0,
-                                            bounds.width,
-                                            bounds.height,
-                                          ),
-                                        ),
-                                        child: CommonText.text(
-                                          title: _config.titleHighlight,
-                                          fontSize: 23 * s / 1.sp,
-                                          fontWeight: FontWeight.w600,
-                                          textColor: AppColors.whiteColor,
-                                        ),
-                                      ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(height: 36 * s),
+                                if (_config.headerBadgeText
+                                    .trim()
+                                    .isNotEmpty) ...[
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10 * s,
+                                      vertical: 4 * s,
                                     ),
-                                    TextSpan(text: _config.titleSuffix),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(height: 6 * s),
-                              CommonText.text(
-                                title: _config.subtitle,
-                                fontSize: 13 * s / 1.sp,
-                                fontWeight: FontWeight.w500,
-                                textColor: const Color(0xFF5C5C5C),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                              ),
-                              SizedBox(height: 8 * s),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 18 * s,
-                                  vertical: 7 * s,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.whiteColor,
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: const Color(0xFFF6D6EA)
-                                        .withValues(alpha: 0.72),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFFEB6EB9)
-                                          .withValues(alpha: 0.12),
-                                      blurRadius: 12 * s,
-                                      offset: Offset(0, 3 * s),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFE5F4),
+                                      borderRadius: BorderRadius.circular(999),
                                     ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CommonText.text(
-                                      title: _config.timerPrefixText,
-                                      fontSize: 14 * s / 1.sp,
+                                    child: CommonText.text(
+                                      title: _config.headerBadgeText.trim(),
+                                      fontSize: 10 * s / 1.sp,
                                       fontWeight: FontWeight.w600,
-                                      textColor: const Color(0xFF111111),
+                                      textColor: const Color(0xFFE6228F),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
                                     ),
-                                    SizedBox(width: 4 * s),
-                                    CommonText.text(
-                                      title: _formattedTime,
-                                      fontSize: 14 * s / 1.sp,
-                                      fontWeight: FontWeight.w700,
-                                      textColor: const Color(0xFFEB2F96),
+                                  ),
+                                  SizedBox(height: 8 * s),
+                                ],
+                                if (_config.titleHighlight.isNotEmpty ||
+                                    _config.titleSuffix.isNotEmpty)
+                                  RichText(
+                                    textAlign: TextAlign.center,
+                                    text: TextSpan(
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        fontSize: 23 * s,
+                                        fontWeight: FontWeight.w600,
+                                        color: const Color(0xFF111111),
+                                        letterSpacing: -0.3,
+                                      ),
+                                      children: [
+                                        if (_config.titleHighlight.isNotEmpty)
+                                          WidgetSpan(
+                                            alignment:
+                                                PlaceholderAlignment.baseline,
+                                            baseline: TextBaseline.alphabetic,
+                                            child: ShaderMask(
+                                              shaderCallback: (bounds) =>
+                                                  const LinearGradient(
+                                                    colors: [
+                                                      Color(0xFFE01CB8),
+                                                      Color(0xFFFF3378),
+                                                      Color(0xFFFF8800),
+                                                    ],
+                                                    stops: [0.0, 0.52, 1.0],
+                                                  ).createShader(
+                                                    Rect.fromLTWH(
+                                                      0,
+                                                      0,
+                                                      bounds.width,
+                                                      bounds.height,
+                                                    ),
+                                                  ),
+                                              child: CommonText.text(
+                                                title: _config.titleHighlight,
+                                                fontSize: 23 * s / 1.sp,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: AppColors.whiteColor,
+                                              ),
+                                            ),
+                                          ),
+                                        TextSpan(text: _config.titleSuffix),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                                  ),
+                                if (_config.subtitle.isNotEmpty) ...[
+                                  SizedBox(height: 6 * s),
+                                  CommonText.text(
+                                    title: _config.subtitle,
+                                    fontSize: 13 * s / 1.sp,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: const Color(0xFF5C5C5C),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                  ),
+                                ],
+                                SizedBox(height: 8 * s),
+                                // Timer only when RC sets a duration.
+                                if (_config.timerDurationSeconds > 0)
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 18 * s,
+                                      vertical: 7 * s,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: const Color(
+                                          0xFFF6D6EA,
+                                        ).withValues(alpha: 0.72),
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(
+                                            0xFFEB6EB9,
+                                          ).withValues(alpha: 0.12),
+                                          blurRadius: 12 * s,
+                                          offset: Offset(0, 3 * s),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (_config
+                                            .timerPrefixText
+                                            .isNotEmpty) ...[
+                                          CommonText.text(
+                                            title: _config.timerPrefixText,
+                                            fontSize: 14 * s / 1.sp,
+                                            fontWeight: FontWeight.w600,
+                                            textColor: const Color(0xFF111111),
+                                          ),
+                                          SizedBox(width: 4 * s),
+                                        ],
+                                        CommonText.text(
+                                          title: _formattedTime,
+                                          fontSize: 14 * s / 1.sp,
+                                          fontWeight: FontWeight.w700,
+                                          textColor: const Color(0xFFEB2F96),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                   ),
                 ),
 
@@ -410,10 +470,7 @@ class _OfferDialogState extends State<OfferDialog>
                   right: 0,
                   child: SizedBox(
                     height: 120 * s,
-                    child: SvgPicture.string(
-                      _layer3WaveSvg,
-                      fit: BoxFit.fill,
-                    ),
+                    child: SvgPicture.string(_layer3WaveSvg, fit: BoxFit.fill),
                   ),
                 ),
 
@@ -449,155 +506,152 @@ class _OfferDialogState extends State<OfferDialog>
                         ),
                         child: Column(
                           children: [
-                            // Pricing Banner + 50% OFF SVG Badge
-                            Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.centerRight,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.fromLTRB(
-                                    10 * s,
-                                    14 * s,
-                                    80 * s,
-                                    14 * s,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        Color(0xFFFFEBF7),
-                                        Color(0xFFFFF2FA),
+                            // Pricing Banner + discount badge — each part
+                            // only when RC / RevenueCat has a value.
+                            if (_hasPriceBanner) ...[
+                              Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.centerRight,
+                                children: [
+                                  Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.fromLTRB(
+                                      10 * s,
+                                      14 * s,
+                                      _hasBadge ? 80 * s : 10 * s,
+                                      14 * s,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFFFFEBF7),
+                                          Color(0xFFFFF2FA),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        18 * s,
+                                      ),
+                                      border: Border.all(
+                                        color: const Color(0xFFF8C4E6),
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        if (_hasOldPrice) ...[
+                                          Expanded(
+                                            flex: 100,
+                                            child: Column(
+                                              children: [
+                                                if (_config
+                                                    .oldPriceLabel
+                                                    .isNotEmpty) ...[
+                                                  CommonText.text(
+                                                    title:
+                                                        _config.oldPriceLabel,
+                                                    fontSize: 12.5 * s / 1.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                    textColor: const Color(
+                                                      0xFF1F1F1F,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 4 * s),
+                                                ],
+                                                if (_oldPrice.isNotEmpty)
+                                                  CommonText.text(
+                                                    title: _oldPrice,
+                                                    fontSize: 21 * s / 1.sp,
+                                                    fontWeight: FontWeight.w700,
+                                                    textColor: const Color(
+                                                      0xFF6B6B6B,
+                                                    ),
+                                                    decoration: TextDecoration
+                                                        .lineThrough,
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                          if (_hasNewPrice)
+                                            Container(
+                                              width: 1,
+                                              height: 40 * s,
+                                              margin: EdgeInsets.symmetric(
+                                                horizontal: 4 * s,
+                                              ),
+                                              color: const Color(0xFFF3C4E2),
+                                            ),
+                                        ],
+                                        if (_hasNewPrice)
+                                          Expanded(
+                                            flex: 115,
+                                            child: Column(
+                                              children: [
+                                                if (_config
+                                                    .discountPriceLabel
+                                                    .isNotEmpty) ...[
+                                                  CommonText.text(
+                                                    title: _config
+                                                        .discountPriceLabel,
+                                                    fontSize: 12.5 * s / 1.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                    textColor: const Color(
+                                                      0xFF1F1F1F,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 4 * s),
+                                                ],
+                                                if (_newPrice.isNotEmpty)
+                                                  CommonText.text(
+                                                    title: _newPrice,
+                                                    fontSize: 21 * s / 1.sp,
+                                                    fontWeight: FontWeight.w600,
+                                                    textColor: const Color(
+                                                      0xFF111111,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
                                       ],
                                     ),
-                                    borderRadius:
-                                        BorderRadius.circular(18 * s),
-                                    border: Border.all(
-                                      color: const Color(0xFFF8C4E6),
-                                      width: 1.5,
-                                    ),
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        flex: 100,
-                                        child: Column(
-                                          children: [
-                                            CommonText.text(
-                                              title: _config.oldPriceLabel,
-                                              fontSize: 12.5 * s / 1.sp,
-                                              fontWeight: FontWeight.w600,
-                                              textColor:
-                                                  const Color(0xFF1F1F1F),
-                                            ),
-                                            SizedBox(height: 4 * s),
-                                            CommonText.text(
-                                              title:
-                                                  PaywallOfferText
-                                                      .offerOriginalPrice(
-                                                _config,
-                                                _offer,
-                                              ),
-                                              fontSize: 21 * s / 1.sp,
-                                              fontWeight: FontWeight.w700,
-                                              textColor:
-                                                  const Color(0xFF6B6B6B),
-                                              decoration:
-                                                  TextDecoration.lineThrough,
-                                            ),
-                                          ],
+                                  if (_hasBadge)
+                                    Positioned(
+                                      right: -10 * s,
+                                      child: SvgPicture.string(
+                                        _discountBadgeSvg(
+                                          _config.discountBadgeLines,
                                         ),
-                                      ),
-                                      Container(
-                                        width: 1,
-                                        height: 40 * s,
-                                        margin: EdgeInsets.symmetric(
-                                          horizontal: 4 * s,
-                                        ),
-                                        color: const Color(0xFFF3C4E2),
-                                      ),
-                                      Expanded(
-                                        flex: 115,
-                                        child: Column(
-                                          children: [
-                                            CommonText.text(
-                                              title:
-                                                  _config.discountPriceLabel,
-                                              fontSize: 12.5 * s / 1.sp,
-                                              fontWeight: FontWeight.w600,
-                                              textColor:
-                                                  const Color(0xFF1F1F1F),
-                                            ),
-                                            SizedBox(height: 4 * s),
-                                            CommonText.text(
-                                              title: PaywallOfferText
-                                                  .offerDiscountPrice(
-                                                _config,
-                                                _offer,
-                                              ),
-                                              fontSize: 21 * s / 1.sp,
-                                              fontWeight: FontWeight.w600,
-                                              textColor:
-                                                  const Color(0xFF111111),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Positioned(
-                                  right: -10 * s,
-                                  child: SvgPicture.string(
-                                    _discountBadgeSvg(
-                                      _config.discountBadgeLines,
-                                    ),
-                                    width: 86 * s,
-                                    height: 96 * s,
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                            SizedBox(height: 20 * s),
-
-                            IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.stretch,
-                                children: [
-                                  for (var i = 0;
-                                      i < _config.features.length && i < 4;
-                                      i++) ...[
-                                    if (i > 0) _VerticalDivider(scale: s),
-                                    Expanded(
-                                      child: _OfferFeatureItem(
-                                        iconPath: _featureIcons[
-                                            i % _featureIcons.length],
-                                        label: _config.features[i],
-                                        scale: s,
+                                        width: 86 * s,
+                                        height: 96 * s,
                                       ),
                                     ),
-                                  ],
                                 ],
                               ),
-                            ),
 
-                            SizedBox(height: 20 * s),
+                              SizedBox(height: 20 * s),
+                            ],
 
-                            CommonButton.primary(
-                              title: PaywallOfferText.offerCta(
-                                _config,
-                                _offer,
+                            // Features: exactly as many as RC sends
+                            // (rows of up to 4).
+                            if (_config.features.isNotEmpty) ...[
+                              ..._buildFeatureRows(s),
+                              SizedBox(height: 20 * s),
+                            ],
+
+                            if (_ctaText.isNotEmpty)
+                              CommonButton.primary(
+                                title: _ctaText,
+                                height: 44 * s,
+                                fontSize: 14 * s / 1.sp,
+                                onTap: () {
+                                  LogEventManager.logEvent(
+                                    'offer_dialog_claim_click',
+                                    {'plan_id': _config.planId},
+                                  );
+                                  _closeWithAnimation(claimed: true);
+                                },
                               ),
-                              height: 44 * s,
-                              fontSize: 14 * s / 1.sp,
-                              onTap: () {
-                                LogEventManager.logEvent(
-                                  'offer_dialog_claim_click',
-                                  {'plan_id': _config.planId},
-                                );
-                                _closeWithAnimation(claimed: true);
-                              },
-                            ),
 
                             if (_config.termsSubtext.trim().isNotEmpty) ...[
                               SizedBox(height: 8 * s),
@@ -614,29 +668,31 @@ class _OfferDialogState extends State<OfferDialog>
                               ),
                             ],
 
-                            SizedBox(height: 12 * s),
+                            if (_config.dismissText.isNotEmpty) ...[
+                              SizedBox(height: 12 * s),
 
-                            GestureDetector(
-                              onTap: () {
-                                LogEventManager.logEvent(
-                                  'offer_dialog_later_click',
-                                );
-                                _closeWithAnimation(claimed: false);
-                              },
-                              behavior: HitTestBehavior.opaque,
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 14 * s,
-                                  vertical: 6 * s,
-                                ),
-                                child: CommonText.text(
-                                  title: _config.dismissText,
-                                  fontSize: 14.5 * s / 1.sp,
-                                  fontWeight: FontWeight.w500,
-                                  textColor: const Color(0xFF5C5C5C),
+                              GestureDetector(
+                                onTap: () {
+                                  LogEventManager.logEvent(
+                                    'offer_dialog_later_click',
+                                  );
+                                  _closeWithAnimation(claimed: false);
+                                },
+                                behavior: HitTestBehavior.opaque,
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 14 * s,
+                                    vertical: 6 * s,
+                                  ),
+                                  child: CommonText.text(
+                                    title: _config.dismissText,
+                                    fontSize: 14.5 * s / 1.sp,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: const Color(0xFF5C5C5C),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),

@@ -17,10 +17,10 @@ class PaywallOfferText {
     final intro = offer.introPrice.trim().isNotEmpty
         ? offer.introPrice.trim()
         : price;
-    final trialText =
-        offer.trialText.trim().isNotEmpty ? offer.trialText.trim() : 'Free Trial';
-    final trialDays =
-        offer.trialDays.trim().isNotEmpty ? offer.trialDays.trim() : '';
+    final trialText = offer.trialText.trim();
+    final trialDays = offer.trialDays.trim().isNotEmpty
+        ? offer.trialDays.trim()
+        : '';
 
     return raw
         .replaceAll('{price}', price)
@@ -44,10 +44,7 @@ class PaywallOfferText {
   }
 
   /// Visible price on plan card — RevenueCat only.
-  static String planPrice(
-    PaywallPlanConfig plan,
-    SubscriptionOfferInfo offer,
-  ) {
+  static String planPrice(PaywallPlanConfig plan, SubscriptionOfferInfo offer) {
     if (offer.hasIntro && offer.introPrice.trim().isNotEmpty) {
       return offer.introPrice.trim();
     }
@@ -67,8 +64,9 @@ class PaywallOfferText {
     SubscriptionOfferInfo offer, {
     String screenCta = '',
   }) {
-    final fallback =
-        plan.ctaButtonText.trim().isNotEmpty ? plan.ctaButtonText : screenCta;
+    final fallback = plan.ctaButtonText.trim().isNotEmpty
+        ? plan.ctaButtonText
+        : screenCta;
     if (offer.hasTrial && plan.trialCtaButtonText.trim().isNotEmpty) {
       return applyTokens(plan.trialCtaButtonText, offer: offer);
     }
@@ -95,12 +93,10 @@ class PaywallOfferText {
     OfferDialogConfig config,
     SubscriptionOfferInfo offer,
   ) {
-    if (offer.hasTrial &&
-        config.trialOfferHighlightText.trim().isNotEmpty) {
+    if (offer.hasTrial && config.trialOfferHighlightText.trim().isNotEmpty) {
       return applyTokens(config.trialOfferHighlightText, offer: offer);
     }
-    if (offer.hasIntro &&
-        config.introOfferHighlightText.trim().isNotEmpty) {
+    if (offer.hasIntro && config.introOfferHighlightText.trim().isNotEmpty) {
       return applyTokens(config.introOfferHighlightText, offer: offer);
     }
     return applyTokens(config.offerHighlightText, offer: offer);

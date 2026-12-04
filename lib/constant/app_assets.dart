@@ -7,6 +7,7 @@ class AppAssets {
   static const String dialogAreYouSure = 'assets/images/are_you_sure.webp';
   static const String dialogDelete = 'assets/images/delete_photo.webp';
   static const String dialogExit = 'assets/images/exit_app.webp';
+  static const String dialogNsfw = 'assets/images/nsfw.webp';
 
   // ── Splash Screen Assets ──────────────────────────────────
   static const String splashPhoto1 = 'assets/images/special splash/1.webp';

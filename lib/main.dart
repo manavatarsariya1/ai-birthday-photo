@@ -22,6 +22,7 @@ import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'utils/app_route_observer.dart';
 import 'utils/pref_service.dart';
+import 'utils/status_bar_color.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,7 +34,8 @@ Future<void> main() async {
     final defaultDebugPrint = debugPrint;
     debugPrint = (String? message, {int? wrapWidth}) {
       if (message == null) return;
-      final isAllowed = message.contains('[AD]') ||
+      final isAllowed =
+          message.contains('[AD]') ||
           message.contains('[ADService]') ||
           message.contains('[PaywallFlow]') ||
           message.contains('[OfferDialog]') ||
@@ -76,7 +78,8 @@ Future<void> main() async {
       // Layout overflows (e.g. RenderFlex +2px) are UI warnings, not real
       // crashes — reporting them as fatal floods Crashlytics.
       final message = details.exceptionAsString();
-      final isLayoutOverflow = message.contains('A RenderFlex overflowed') ||
+      final isLayoutOverflow =
+          message.contains('A RenderFlex overflowed') ||
           message.contains('A RenderFlex overflowed by') ||
           message.contains('overflowed by');
       if (isLayoutOverflow) {
@@ -87,7 +90,8 @@ Future<void> main() async {
     };
     PlatformDispatcher.instance.onError = (error, stack) {
       final message = error.toString();
-      final isLayoutOverflow = message.contains('A RenderFlex overflowed') ||
+      final isLayoutOverflow =
+          message.contains('A RenderFlex overflowed') ||
           message.contains('overflowed by');
       FirebaseCrashlytics.instance.recordError(
         error,
@@ -109,9 +113,12 @@ Future<void> main() async {
   await NotificationService().initialize();
   await GenerationJobPollService.init();
 
-  Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
+  Connectivity().onConnectivityChanged.listen((
+    List<ConnectivityResult> results,
+  ) {
     final hasInternet =
-        results.isNotEmpty && !results.every((r) => r == ConnectivityResult.none);
+        results.isNotEmpty &&
+        !results.every((r) => r == ConnectivityResult.none);
     if (!hasInternet) {
       if (Get.currentRoute != AppRoutes.noInternet) {
         Get.toNamed(AppRoutes.noInternet);
@@ -164,18 +171,39 @@ class MyApp extends StatelessWidget {
               // already consumed (no double padding).
               // White status bar background with black icons/text, app-wide.
               builder: (context, child) {
-                return AnnotatedRegion<SystemUiOverlayStyle>(
-                  value: whiteStatusBarStyle,
-                  child: ColoredBox(
-                    color: AppColors.whiteColor,
+                // The status bar strip is white app-wide; a screen can tint
+                // it with StatusBarColor (e.g. pink on Onboarding).
+                return ValueListenableBuilder<Color>(
+                  valueListenable: statusBarBgColor,
+                  child: SafeArea(
                     // No maintainBottomViewPadding: while the keyboard is
                     // open it already covers the nav bar, so keeping that
                     // padding left an empty band above the keyboard (bottom
                     // sheets and screens with text fields).
-                    child: SafeArea(
-                      child: child ?? const SizedBox.shrink(),
-                    ),
+                    child: child ?? const SizedBox.shrink(),
                   ),
+                  builder: (context, topColor, safeChild) {
+                    return AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: whiteStatusBarStyle.copyWith(
+                        statusBarColor: topColor,
+                      ),
+                      child: ColoredBox(
+                        color: AppColors.whiteColor,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: MediaQuery.paddingOf(context).top,
+                              child: ColoredBox(color: topColor),
+                            ),
+                            Positioned.fill(child: safeChild!),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),

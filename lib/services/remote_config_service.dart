@@ -9,8 +9,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../constant/app_constant.dart';
 import '../data/models/app_update_model.dart';
-import '../data/models/default_offer_dialog_config.dart';
-import '../data/models/default_paywall_config.dart';
 import '../data/models/default_paywall_flow.dart';
 import '../data/models/default_rate_us_config.dart';
 import '../data/models/firebase_ad_config_model.dart';
@@ -48,8 +46,7 @@ class RemoteConfigService {
   static const String keyIosUpdateConfig = 'ios_update_config';
 
   // Paywall1 — attribution-based Remote Config keys
-  static const String keyOrganicPaywallConfig =
-      'organic_paywall_config_v1_0_1';
+  static const String keyOrganicPaywallConfig = 'organic_paywall_config_v1_0_1';
   static const String keyMetaPaywallConfig = 'meta_paywall_config_v1_0_1';
   static const String keyMarketingPaywallConfig =
       'marketing_paywall_config_v1_0_1';
@@ -57,8 +54,7 @@ class RemoteConfigService {
   // Paywall flow — when/how paywall opens + close behavior
   static const String keyOrganicPaywallFlow = 'organic_paywall_flow_v1_0_1';
   static const String keyMetaPaywallFlow = 'meta_paywall_flow_v1_0_1';
-  static const String keyMarketingPaywallFlow =
-      'marketing_paywall_flow_v1_0_1';
+  static const String keyMarketingPaywallFlow = 'marketing_paywall_flow_v1_0_1';
 
   // Special offer dialog — attribution-based root RC keys
   static const String keyOrganicOfferDialogConfig =
@@ -372,15 +368,11 @@ class RemoteConfigService {
     'list_language': 'en, hi, es, fr, de, ar, ru, ko, vi, fil',
     'language_screen_config':
         '{"confirm_button_type":"done_button","always_show_confirm_button":true,"auto_select_default":false,"default_language_code":"en","confirm_button_hand_animation":true,"language_item_hand_animation":true}',
-    keyOrganicPaywallConfig: defaultPaywallConfigJson,
-    keyMetaPaywallConfig: defaultPaywallConfigJson,
-    keyMarketingPaywallConfig: defaultPaywallConfigJson,
+    // Paywall + offer dialog content: NO in-app defaults — only what is
+    // set in Remote Config is shown.
     keyOrganicPaywallFlow: defaultPaywallFlowJson,
     keyMetaPaywallFlow: defaultPaywallFlowJson,
     keyMarketingPaywallFlow: defaultPaywallFlowJson,
-    keyOrganicOfferDialogConfig: defaultOfferDialogConfigJson,
-    keyMetaOfferDialogConfig: defaultOfferDialogConfigJson,
-    keyMarketingOfferDialogConfig: defaultOfferDialogConfigJson,
     keyRateUsConfig: defaultRateUsConfigJson,
   };
 
@@ -581,8 +573,9 @@ class RemoteConfigService {
       final raw = value.asString().trim();
       if (raw.isNotEmpty) {
         final parsed = jsonDecode(raw);
-        final dynamic unwrapped =
-            parsed is String ? jsonDecode(parsed) : parsed;
+        final dynamic unwrapped = parsed is String
+            ? jsonDecode(parsed)
+            : parsed;
         if (unwrapped is Map<String, dynamic>) {
           decoded = unwrapped;
           sourceLabel = value.source == ValueSource.valueRemote
@@ -642,8 +635,9 @@ class RemoteConfigService {
       final raw = value.asString().trim();
       if (raw.isNotEmpty) {
         final parsed = jsonDecode(raw);
-        final dynamic unwrapped =
-            parsed is String ? jsonDecode(parsed) : parsed;
+        final dynamic unwrapped = parsed is String
+            ? jsonDecode(parsed)
+            : parsed;
         if (unwrapped is Map<String, dynamic>) {
           decoded = unwrapped;
           sourceLabel = value.source == ValueSource.valueRemote
@@ -662,14 +656,10 @@ class RemoteConfigService {
       }
     }
 
+    // No in-app fallback: nothing from RC → empty config (dialog skipped).
     if (decoded == null) {
-      try {
-        decoded =
-            jsonDecode(defaultOfferDialogConfigJson) as Map<String, dynamic>;
-        sourceLabel = 'in-app-fallback';
-      } catch (_) {
-        decoded = <String, dynamic>{};
-      }
+      decoded = <String, dynamic>{};
+      sourceLabel = 'none';
     }
 
     final config = OfferDialogConfig.fromJson(decoded);
@@ -696,8 +686,9 @@ class RemoteConfigService {
       final raw = value.asString().trim();
       if (raw.isNotEmpty) {
         final parsed = jsonDecode(raw);
-        final dynamic unwrapped =
-            parsed is String ? jsonDecode(parsed) : parsed;
+        final dynamic unwrapped = parsed is String
+            ? jsonDecode(parsed)
+            : parsed;
         if (unwrapped is Map<String, dynamic>) {
           decoded = unwrapped;
           sourceLabel = value.source == ValueSource.valueRemote
@@ -718,8 +709,7 @@ class RemoteConfigService {
 
     if (decoded == null) {
       try {
-        decoded =
-            jsonDecode(defaultRateUsConfigJson) as Map<String, dynamic>;
+        decoded = jsonDecode(defaultRateUsConfigJson) as Map<String, dynamic>;
         sourceLabel = 'in-app-fallback';
       } catch (_) {
         decoded = <String, dynamic>{};
@@ -758,8 +748,9 @@ class RemoteConfigService {
       if (raw.isNotEmpty) {
         final parsed = jsonDecode(raw);
         // Double-encoded JSON string support.
-        final dynamic unwrapped =
-            parsed is String ? jsonDecode(parsed) : parsed;
+        final dynamic unwrapped = parsed is String
+            ? jsonDecode(parsed)
+            : parsed;
         if (unwrapped is Map<String, dynamic>) {
           decoded = unwrapped;
           sourceLabel = value.source == ValueSource.valueRemote
@@ -778,13 +769,10 @@ class RemoteConfigService {
       }
     }
 
+    // No in-app fallback: nothing from RC → empty config (UI hides parts).
     if (decoded == null) {
-      try {
-        decoded = jsonDecode(defaultPaywallConfigJson) as Map<String, dynamic>;
-        sourceLabel = 'in-app-fallback';
-      } catch (_) {
-        decoded = <String, dynamic>{};
-      }
+      decoded = <String, dynamic>{};
+      sourceLabel = 'none';
     }
 
     final config = PaywallConfig.fromJson(decoded);
@@ -845,11 +833,7 @@ class RemoteConfigService {
     if (isTestMode) {
       candidateKeys = [keyTestAds, keyFirebaseAdConfig];
     } else if (GetPlatform.isIOS) {
-      candidateKeys = [
-        keyLiveAds,
-        'live_ads',
-        keyFirebaseAdConfig,
-      ];
+      candidateKeys = [keyLiveAds, 'live_ads', keyFirebaseAdConfig];
     } else {
       final prefix = attribution == 'meta'
           ? 'meta_ads'
@@ -887,8 +871,8 @@ class RemoteConfigService {
               final prefix = attribution == 'meta'
                   ? 'meta_ads'
                   : (attribution == 'marketing'
-                      ? 'marketing_ads'
-                      : 'organic_ads');
+                        ? 'marketing_ads'
+                        : 'organic_ads');
               final pointerKey = '${prefix}_$targetVer';
               final targetVal = _remoteConfig.getValue(pointerKey);
               if (targetVal.source == ValueSource.valueRemote &&
@@ -963,9 +947,7 @@ class RemoteConfigService {
 
   static bool _isPlacementEnabled(AdsDatum? datum) {
     if (datum == null) return false;
-    return datum.resolveEnableAds(
-      isFirstTime: PrefService.isFirstTimeAdUser,
-    );
+    return datum.resolveEnableAds(isFirstTime: PrefService.isFirstTimeAdUser);
   }
 
   static bool isAdEnabled(String adLabel) {
@@ -993,13 +975,10 @@ class RemoteConfigService {
       if (config.showAds != true) return false;
 
       if (adLabel == ADLabelKey.splashOpenApp) {
-        return _isPlacementEnabled(
-          config.adsData?[ADLabelKey.splashOpenApp],
-        );
+        return _isPlacementEnabled(config.adsData?[ADLabelKey.splashOpenApp]);
       }
 
-      if (adLabel == ADLabelKey.backgroundOpenApp ||
-          adLabel == 'app_resume') {
+      if (adLabel == ADLabelKey.backgroundOpenApp || adLabel == 'app_resume') {
         return _isPlacementEnabled(config.adsData?['background_open_app']) ||
             _isPlacementEnabled(config.adsData?['app_resume']);
       }
@@ -1231,13 +1210,18 @@ class RemoteConfigService {
       final cleanV1 = v1.split('+').first.split('-').first.trim();
       final cleanV2 = v2.split('+').first.split('-').first.trim();
 
-      final parts1 =
-          cleanV1.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-      final parts2 =
-          cleanV2.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+      final parts1 = cleanV1
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
+      final parts2 = cleanV2
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
 
-      final maxLength =
-          parts1.length > parts2.length ? parts1.length : parts2.length;
+      final maxLength = parts1.length > parts2.length
+          ? parts1.length
+          : parts2.length;
       while (parts1.length < maxLength) {
         parts1.add(0);
       }

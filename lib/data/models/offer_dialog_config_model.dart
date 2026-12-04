@@ -27,121 +27,113 @@ class OfferDialogConfig {
   final String dismissText;
   final List<String> features;
 
+  /// No built-in copy: everything comes from Remote Config. Anything RC
+  /// leaves out stays empty and the offer dialog hides that part.
   const OfferDialogConfig({
-    this.planId = 'yearly',
-    this.headerBadgeText = 'SPECIAL OFFER FOR YOU',
-    this.title = 'Limited Time Offer',
-    this.titleHighlight = 'Limited',
-    this.titleSuffix = ' Time Offer',
-    this.subtitle =
-        'Unlock premium birthday image & video at a special discount',
-    this.discountBadgeText = '50% OFF',
-    this.planTitle = 'Yearly Access',
-    this.planSubtitle = 'All premium birthday features unlocked',
-    this.offerHighlightText = 'Special intro offer',
-    this.introOfferHighlightText = 'Try for only {intro_price}',
-    this.trialOfferHighlightText = '{trial_text}',
-    this.timerPrefixText = 'Offer ends in ',
-    this.timerDurationSeconds = 107999,
-    this.oldPriceLabel = 'Old Price',
-    this.discountPriceLabel = 'Discount Price',
-    this.originalPriceText = '\$49.99',
-    this.discountPriceText = '\$19.99',
-    this.priceSubtext = '/year',
-    this.introPriceSubtext = '/ first year',
-    this.trialPriceSubtext = 'then {price}/year',
-    this.ctaButtonText = 'Claim Discount Now',
-    this.introCtaButtonText = 'Claim Offer for {intro_price}',
-    this.trialCtaButtonText = 'Start {trial_text} & Continue',
-    this.termsSubtext = 'Then {price}/year. Auto-renews. Cancel anytime.',
-    this.dismissText = 'Maybe Later',
-    this.features = const [
-      'More AI\nGenerations',
-      'Birthday\nVideos',
-      'Premium\nTemplates',
-      'No\nWatermark',
-    ],
+    this.planId = '',
+    this.headerBadgeText = '',
+    this.title = '',
+    this.titleHighlight = '',
+    this.titleSuffix = '',
+    this.subtitle = '',
+    this.discountBadgeText = '',
+    this.planTitle = '',
+    this.planSubtitle = '',
+    this.offerHighlightText = '',
+    this.introOfferHighlightText = '',
+    this.trialOfferHighlightText = '',
+    this.timerPrefixText = '',
+    this.timerDurationSeconds = 0,
+    this.oldPriceLabel = '',
+    this.discountPriceLabel = '',
+    this.originalPriceText = '',
+    this.discountPriceText = '',
+    this.priceSubtext = '',
+    this.introPriceSubtext = '',
+    this.trialPriceSubtext = '',
+    this.ctaButtonText = '',
+    this.introCtaButtonText = '',
+    this.trialCtaButtonText = '',
+    this.termsSubtext = '',
+    this.dismissText = '',
+    this.features = const [],
   });
+
+  /// True when RC sent nothing usable — the dialog is then not shown.
+  bool get isEmpty =>
+      title.isEmpty &&
+      titleHighlight.isEmpty &&
+      titleSuffix.isEmpty &&
+      subtitle.isEmpty &&
+      ctaButtonText.isEmpty &&
+      introCtaButtonText.isEmpty &&
+      trialCtaButtonText.isEmpty &&
+      features.isEmpty;
 
   factory OfferDialogConfig.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const OfferDialogConfig();
 
-    String str(dynamic v, [String fallback = '']) {
-      final s = v?.toString().trim();
-      if (s == null || s.isEmpty) return fallback;
-      return s;
-    }
+    String str(dynamic v) => v?.toString().trim() ?? '';
 
-    int secs(dynamic v, [int fallback = 107999]) {
-      if (v is int) return v < 0 ? 0 : v;
-      if (v is num) return v.toInt().clamp(0, 60 * 60 * 24 * 30);
-      return int.tryParse(v?.toString() ?? '')?.clamp(0, 60 * 60 * 24 * 30) ??
-          fallback;
+    int secs(dynamic v) {
+      const max = 60 * 60 * 24 * 30;
+      if (v is num) return v.toInt().clamp(0, max);
+      return int.tryParse(v?.toString() ?? '')?.clamp(0, max) ?? 0;
     }
 
     List<String> featureList(dynamic v) {
-      if (v is! List) return const OfferDialogConfig().features;
-      final out = <String>[];
-      for (final item in v) {
-        final s = item?.toString().trim() ?? '';
-        if (s.isNotEmpty) out.add(s);
-      }
-      return out.isEmpty ? const OfferDialogConfig().features : out;
+      if (v is! List) return const [];
+      return v
+          .map((e) => e?.toString().trim() ?? '')
+          .where((e) => e.isNotEmpty)
+          .toList();
     }
 
-    final title = str(json['title'], 'Limited Time Offer');
+    final title = str(json['title']);
     final highlight = str(json['title_highlight']);
-    final suffix = str(json['title_suffix']);
+    // Keep RC's leading space in the suffix (" Time Offer").
+    final rawSuffix = json['title_suffix']?.toString() ?? '';
+    final suffix = rawSuffix.trim().isEmpty ? '' : rawSuffix;
+
+    // Title: either highlight + suffix from RC, or the plain `title`
+    // (first word highlighted).
+    String titleHighlight = highlight;
+    String titleSuffix = suffix;
+    if (highlight.isEmpty && suffix.isEmpty && title.isNotEmpty) {
+      final parts = title.split(' ');
+      titleHighlight = parts.first;
+      titleSuffix = parts.length > 1 ? ' ${parts.skip(1).join(' ')}' : '';
+    } else if (highlight.isNotEmpty && suffix.isEmpty && title.isNotEmpty) {
+      titleSuffix = title.replaceFirst(highlight, '');
+    }
 
     return OfferDialogConfig(
-      planId: str(json['plan_id'], 'yearly'),
-      headerBadgeText: str(json['header_badge_text'], 'SPECIAL OFFER FOR YOU'),
+      planId: str(json['plan_id']),
+      headerBadgeText: str(json['header_badge_text']),
       title: title,
-      titleHighlight: highlight.isNotEmpty
-          ? highlight
-          : (title.contains(' ') ? title.split(' ').first : title),
-      titleSuffix: suffix.isNotEmpty
-          ? suffix
-          : (highlight.isNotEmpty
-              ? title.replaceFirst(highlight, '')
-              : (title.contains(' ')
-                  ? ' ${title.split(' ').skip(1).join(' ')}'
-                  : '')),
-      subtitle: str(
-        json['subtitle'],
-        'Unlock premium birthday image & video at a special discount',
-      ),
-      discountBadgeText: str(json['discount_badge_text'], '50% OFF'),
-      planTitle: str(json['plan_title'], 'Yearly Access'),
-      planSubtitle:
-          str(json['plan_subtitle'], 'All premium birthday features unlocked'),
-      offerHighlightText:
-          str(json['offer_highlight_text'], 'Special intro offer'),
-      introOfferHighlightText: str(
-        json['intro_offer_highlight_text'],
-        'Try for only {intro_price}',
-      ),
-      trialOfferHighlightText:
-          str(json['trial_offer_highlight_text'], '{trial_text}'),
-      timerPrefixText: str(json['timer_prefix_text'], 'Offer ends in '),
+      titleHighlight: titleHighlight,
+      titleSuffix: titleSuffix,
+      subtitle: str(json['subtitle']),
+      discountBadgeText: str(json['discount_badge_text']),
+      planTitle: str(json['plan_title']),
+      planSubtitle: str(json['plan_subtitle']),
+      offerHighlightText: str(json['offer_highlight_text']),
+      introOfferHighlightText: str(json['intro_offer_highlight_text']),
+      trialOfferHighlightText: str(json['trial_offer_highlight_text']),
+      timerPrefixText: str(json['timer_prefix_text']),
       timerDurationSeconds: secs(json['timer_duration_seconds']),
-      oldPriceLabel: str(json['old_price_label'], 'Old Price'),
-      discountPriceLabel: str(json['discount_price_label'], 'Discount Price'),
-      originalPriceText: str(json['original_price_text'], '\$49.99'),
-      discountPriceText: str(json['discount_price_text'], '\$19.99'),
-      priceSubtext: str(json['price_subtext'], '/year'),
-      introPriceSubtext: str(json['intro_price_subtext'], '/ first year'),
-      trialPriceSubtext: str(json['trial_price_subtext'], 'then {price}/year'),
-      ctaButtonText: str(json['cta_button_text'], 'Claim Discount Now'),
-      introCtaButtonText:
-          str(json['intro_cta_button_text'], 'Claim Offer for {intro_price}'),
-      trialCtaButtonText:
-          str(json['trial_cta_button_text'], 'Start {trial_text} & Continue'),
-      termsSubtext: str(
-        json['terms_subtext'],
-        'Then {price}/year. Auto-renews. Cancel anytime.',
-      ),
-      dismissText: str(json['dismiss_text'], 'Maybe Later'),
+      oldPriceLabel: str(json['old_price_label']),
+      discountPriceLabel: str(json['discount_price_label']),
+      originalPriceText: str(json['original_price_text']),
+      discountPriceText: str(json['discount_price_text']),
+      priceSubtext: str(json['price_subtext']),
+      introPriceSubtext: str(json['intro_price_subtext']),
+      trialPriceSubtext: str(json['trial_price_subtext']),
+      ctaButtonText: str(json['cta_button_text']),
+      introCtaButtonText: str(json['intro_cta_button_text']),
+      trialCtaButtonText: str(json['trial_cta_button_text']),
+      termsSubtext: str(json['terms_subtext']),
+      dismissText: str(json['dismiss_text']),
       features: featureList(json['features']),
     );
   }
@@ -157,13 +149,13 @@ class OfferDialogConfig {
     return raw
         .replaceAll('{price}', price ?? '')
         .replaceAll('{intro_price}', introPrice ?? '')
-        .replaceAll('{trial_text}', trialText ?? 'Free Trial');
+        .replaceAll('{trial_text}', trialText ?? '');
   }
 
   /// Splits discount badge into up to 2 lines for the ribbon UI.
   (String line1, String line2) get discountBadgeLines {
     final t = discountBadgeText.trim();
-    if (t.isEmpty) return ('50%', 'OFF');
+    if (t.isEmpty) return ('', '');
     final parts = t.split(RegExp(r'\s+'));
     if (parts.length >= 2) {
       return (parts.first, parts.sublist(1).join(' '));

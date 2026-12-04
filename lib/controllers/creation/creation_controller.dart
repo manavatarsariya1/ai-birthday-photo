@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -25,17 +24,29 @@ class CreationController extends GetxController {
   final RxBool isSelectionMode = false.obs;
   final RxSet<String> selectedIds = <String>{}.obs;
 
+  /// Swipe Photo ⇄ Video ⇄ Card. Created after the first tab is picked.
+  late final PageController pageController;
+
+  static const Duration tabAnimDuration = Duration(milliseconds: 320);
+
   static List<String> get tabs => [
-        AppStrings.tabPhoto,
-        AppStrings.tabVideo,
-        AppStrings.tabCard,
-      ];
+    AppStrings.tabPhoto,
+    AppStrings.tabVideo,
+    AppStrings.tabCard,
+  ];
 
   @override
   void onInit() {
     super.onInit();
     _loadCreations();
     _selectFirstNonEmptyTab();
+    pageController = PageController(initialPage: selectedTabIndex.value);
+  }
+
+  @override
+  void onClose() {
+    pageController.dispose();
+    super.onClose();
   }
 
   void _selectFirstNonEmptyTab() {
@@ -72,74 +83,10 @@ class CreationController extends GetxController {
     await PrefService.setValue(_storageKey, encoded);
   }
 
-  static Future<Uint8List> burnWatermark(Uint8List imageBytes) async {
-    try {
-      final codec = await ui.instantiateImageCodec(imageBytes);
-      final frame = await codec.getNextFrame();
-      final srcImage = frame.image;
-      final width = srcImage.width.toDouble();
-      final height = srcImage.height.toDouble();
-
-      final recorder = ui.PictureRecorder();
-      final canvas = ui.Canvas(recorder);
-      canvas.drawImage(srcImage, Offset.zero, Paint());
-
-      final fontSize = (width * 0.032).clamp(14.0, 42.0);
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text: AppStrings.watermarkLabel,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.92),
-            fontSize: fontSize,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      final padH = fontSize * 0.7;
-      final padV = fontSize * 0.35;
-      final margin = (width * 0.03).clamp(12.0, 36.0);
-      final boxW = textPainter.width + padH * 2;
-      final boxH = textPainter.height + padV * 2;
-      final left = width - boxW - margin;
-      final top = height - boxH - margin;
-
-      final bgPaint = Paint()
-        ..color = Colors.black.withValues(alpha: 0.45)
-        ..style = PaintingStyle.fill;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(left, top, boxW, boxH),
-          Radius.circular(boxH / 2),
-        ),
-        bgPaint,
-      );
-      textPainter.paint(canvas, Offset(left + padH, top + padV));
-
-      final picture = recorder.endRecording();
-      final outImage =
-          await picture.toImage(srcImage.width, srcImage.height);
-      final byteData =
-          await outImage.toByteData(format: ui.ImageByteFormat.png);
-      srcImage.dispose();
-      outImage.dispose();
-      if (byteData != null) {
-        return byteData.buffer.asUint8List();
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Watermark burn error: $e');
-      }
-    }
-    return imageBytes;
-  }
-
   static Future<CreationItemModel?> saveCreationFromUrl({
     required String url,
     required String type,
     required String id,
-    bool includeWatermark = true,
   }) async {
     try {
       final response = await http.get(Uri.parse(url));
@@ -157,9 +104,7 @@ class CreationController extends GetxController {
           : DateTime.now().millisecondsSinceEpoch.toString();
       final filePath =
           '${creationsDir.path}/${safeId}_${DateTime.now().millisecondsSinceEpoch}.$ext';
-      final bytesToSave = (type != 'video' && includeWatermark)
-          ? await burnWatermark(response.bodyBytes)
-          : response.bodyBytes;
+      final bytesToSave = response.bodyBytes;
       final file = File(filePath);
       await file.writeAsBytes(bytesToSave);
 
@@ -226,8 +171,10 @@ class CreationController extends GetxController {
     }
   }
 
-  String get currentType {
-    switch (selectedTabIndex.value) {
+  String get currentType => typeForTab(selectedTabIndex.value);
+
+  static String typeForTab(int index) {
+    switch (index) {
       case 1:
         return 'video';
       case 2:
@@ -237,18 +184,38 @@ class CreationController extends GetxController {
     }
   }
 
-  List<CreationItemModel> get filteredCreations =>
-      creations.where((c) => c.type == currentType).toList();
-
-  Map<String, List<CreationItemModel>> get groupedCreations {
+  /// Section → items for one tab (each swipe page builds its own).
+  Map<String, List<CreationItemModel>> groupedFor(int tabIndex) {
+    final type = typeForTab(tabIndex);
     final map = <String, List<CreationItemModel>>{};
-    for (final item in filteredCreations) {
+    for (final item in creations.where((c) => c.type == type)) {
       map.putIfAbsent(item.sectionLabel, () => []).add(item);
     }
     return map;
   }
 
+  List<CreationItemModel> get filteredCreations =>
+      creations.where((c) => c.type == currentType).toList();
+
+  Map<String, List<CreationItemModel>> get groupedCreations =>
+      groupedFor(selectedTabIndex.value);
+
+  /// Tab tap: slide to that page (the page change does the rest).
   void onTabChanged(int index) {
+    if (pageController.hasClients) {
+      pageController.animateToPage(
+        index,
+        duration: tabAnimDuration,
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      onPageChanged(index);
+    }
+  }
+
+  /// Swipe or tap landed on a tab.
+  void onPageChanged(int index) {
+    if (selectedTabIndex.value == index) return;
     selectedTabIndex.value = index;
     clearSelection();
   }

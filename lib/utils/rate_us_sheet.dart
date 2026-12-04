@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 
 import '../services/log_event_manager.dart';
 import '../theme/app_colors.dart';
-import 'app_toast.dart';
+import '../constant/app_strings.dart';
 import 'common_button.dart';
 import 'common_text.dart';
 
@@ -18,6 +18,8 @@ class RateUsSheet {
   static Future<void> show({
     RateUsSheetSource source = RateUsSheetSource.settings,
     Future<void> Function(int stars)? onSubmitted,
+    // Stars at or above this → "Rate App" (store); below → feedback.
+    int highRatingThreshold = 4,
   }) async {
     switch (source) {
       case RateUsSheetSource.settings:
@@ -175,10 +177,15 @@ class RateUsSheet {
                     if (stars == 0) return;
                     _logSubmit(source, stars);
                     Get.back();
-                    AppToast.showSuccess('Thanks for rating us $stars★!');
+                    // No toast here: low ratings get their "thanks" toast
+                    // after the feedback is actually sent; high ratings go
+                    // to the store.
                     await onSubmitted?.call(stars);
                   },
-                  title: 'Rate App',
+                  // 1–3★ → Submit Feedback, 4–5★ → Rate App.
+                  title: rating.value > 0 && rating.value < highRatingThreshold
+                      ? AppStrings.submitFeedback
+                      : AppStrings.rateApp,
                 ),
               ),
               SizedBox(height: 10.h),
@@ -193,7 +200,7 @@ class RateUsSheet {
                     horizontal: 16.w,
                   ),
                   child: CommonText.text(
-                    title: 'Cancel',
+                    title: AppStrings.cancel,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     textColor: AppColors.blackColor.withValues(alpha: 0.6),

@@ -14,6 +14,7 @@ class PaywallPlanConfig {
   final String ctaButtonText;
   final String introCtaButtonText;
   final String trialCtaButtonText;
+
   /// Optional fallback until RevenueCat product IDs are live.
   final String displayPrice;
 
@@ -27,7 +28,7 @@ class PaywallPlanConfig {
     this.footerText = '',
     this.showBadge = false,
     this.badgeText = '',
-    this.ctaButtonText = 'Continue',
+    this.ctaButtonText = '',
     this.introCtaButtonText = '',
     this.trialCtaButtonText = '',
     this.displayPrice = '',
@@ -42,15 +43,15 @@ class PaywallPlanConfig {
       introPlanSubtitle: json['intro_plan_subtitle']?.toString() ?? '',
       pricingSubtext: json['pricing_subtext']?.toString() ?? '',
       footerText: json['footer_text']?.toString() ?? '',
-      showBadge: json['show_badge'] == true ||
+      showBadge:
+          json['show_badge'] == true ||
           json['show_badge']?.toString().toLowerCase() == 'true',
       badgeText: json['badge_text']?.toString() ?? '',
-      ctaButtonText: json['cta_button_text']?.toString() ?? 'Continue',
+      ctaButtonText: json['cta_button_text']?.toString() ?? '',
       introCtaButtonText: json['intro_cta_button_text']?.toString() ?? '',
       trialCtaButtonText: json['trial_cta_button_text']?.toString() ?? '',
-      displayPrice: json['display_price']?.toString() ??
-          json['price']?.toString() ??
-          '',
+      displayPrice:
+          json['display_price']?.toString() ?? json['price']?.toString() ?? '',
     );
   }
 
@@ -62,7 +63,9 @@ class PaywallPlanConfig {
       price: '',
       period: pricingSubtext,
       credits: planSubtitle,
-      discountBadge: showBadge && badgeText.trim().isNotEmpty ? badgeText : null,
+      discountBadge: showBadge && badgeText.trim().isNotEmpty
+          ? badgeText
+          : null,
     );
   }
 }
@@ -81,7 +84,8 @@ class PaywallCarouselConfig {
   factory PaywallCarouselConfig.fromJson(Map<String, dynamic> json) {
     return PaywallCarouselConfig(
       title: json['title']?.toString() ?? '',
-      isVideo: json['is_video'] == true ||
+      isVideo:
+          json['is_video'] == true ||
           json['is_video']?.toString().toLowerCase() == 'true',
       imagePath: json['image_path']?.toString(),
     );
@@ -103,14 +107,14 @@ class PaywallViewAllConfig {
 
   const PaywallViewAllConfig({
     this.enabled = false,
-    this.buttonText = 'View all plans',
+    this.buttonText = '',
     this.sheetTitle = '',
     this.sheetSubtitle = '',
     this.defaultSelectedPlan = '',
-    this.restoreText = 'Restore Purchase',
-    this.termsText = 'Terms of Use',
-    this.privacyText = 'Privacy Policy',
-    this.closeText = 'Close',
+    this.restoreText = '',
+    this.termsText = '',
+    this.privacyText = '',
+    this.closeText = '',
     this.planOrder = const [],
     this.plans = const [],
   });
@@ -136,16 +140,17 @@ class PaywallViewAllConfig {
         : plans.map((p) => p.planId).toList();
 
     return PaywallViewAllConfig(
-      enabled: json['enabled'] == true ||
+      enabled:
+          json['enabled'] == true ||
           json['enabled']?.toString().toLowerCase() == 'true',
-      buttonText: json['button_text']?.toString() ?? 'View all plans',
+      buttonText: json['button_text']?.toString() ?? '',
       sheetTitle: json['sheet_title']?.toString() ?? '',
       sheetSubtitle: json['sheet_subtitle']?.toString() ?? '',
       defaultSelectedPlan: json['default_selected_plan']?.toString() ?? '',
-      restoreText: json['restore_text']?.toString() ?? 'Restore Purchase',
-      termsText: json['terms_text']?.toString() ?? 'Terms of Use',
-      privacyText: json['privacy_text']?.toString() ?? 'Privacy Policy',
-      closeText: json['close_text']?.toString() ?? 'Close',
+      restoreText: json['restore_text']?.toString() ?? '',
+      termsText: json['terms_text']?.toString() ?? '',
+      privacyText: json['privacy_text']?.toString() ?? '',
+      closeText: json['close_text']?.toString() ?? '',
       planOrder: order,
       plans: plans,
     );
@@ -180,30 +185,21 @@ class PaywallConfig {
   final List<PaywallPlanConfig> plans;
   final PaywallViewAllConfig viewAll;
 
+  /// No built-in copy: everything comes from Remote Config. Anything RC
+  /// leaves out stays empty and the paywall hides that part.
   const PaywallConfig({
-    this.paywallId = 'paywall1',
-    this.screenTitle = 'Unlock Your Birthday Magic',
-    this.screenSubtitle =
-        'Create stunning AI birthday photos, videos and personalized wishes',
-    this.restoreText = 'Restore',
-    this.termsText = 'Terms of Use',
-    this.privacyText = 'Privacy Policy',
-    this.ctaButtonText = 'Continue',
-    this.footerText = 'Auto Renewable, Cancel Anytime',
-    this.defaultSelectedPlan = 'yearly',
-    this.planOrder = const ['yearly', 'monthly', 'weekly'],
-    this.benefits = const [
-      'Creative Birthday & Anniversary Photos',
-      'Access Premium Templates',
-      'Generate Cinematic Birthday Videos',
-      'Get More AI Generation Credits',
-    ],
-    this.carousel = const [
-      PaywallCarouselConfig(title: 'Birthday Image'),
-      PaywallCarouselConfig(title: 'Birthday Video', isVideo: true),
-      PaywallCarouselConfig(title: 'Birthday Caption'),
-      PaywallCarouselConfig(title: 'Anniversary Moment'),
-    ],
+    this.paywallId = '',
+    this.screenTitle = '',
+    this.screenSubtitle = '',
+    this.restoreText = '',
+    this.termsText = '',
+    this.privacyText = '',
+    this.ctaButtonText = '',
+    this.footerText = '',
+    this.defaultSelectedPlan = '',
+    this.planOrder = const [],
+    this.benefits = const [],
+    this.carousel = const [],
     this.plans = const [],
     this.viewAll = const PaywallViewAllConfig(),
   });
@@ -239,7 +235,10 @@ class PaywallConfig {
 
     final benefitsRaw = json['benefits'];
     final benefits = benefitsRaw is List
-        ? benefitsRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+        ? benefitsRaw
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
         : <String>[];
 
     final orderRaw = json['plan_order'];
@@ -251,82 +250,28 @@ class PaywallConfig {
     final viewAll = viewAllRaw is Map<String, dynamic>
         ? PaywallViewAllConfig.fromJson(viewAllRaw)
         : viewAllRaw is Map
-            ? PaywallViewAllConfig.fromJson(
-                Map<String, dynamic>.from(viewAllRaw),
-              )
-            : const PaywallViewAllConfig();
+        ? PaywallViewAllConfig.fromJson(Map<String, dynamic>.from(viewAllRaw))
+        : const PaywallViewAllConfig();
+
+    String str(String key) => json[key]?.toString().trim() ?? '';
 
     return PaywallConfig(
-      paywallId: json['paywall_id']?.toString() ?? 'paywall1',
-      screenTitle:
-          json['screen_title']?.toString() ?? 'Unlock Your Birthday Magic',
-      screenSubtitle: json['screen_subtitle']?.toString() ??
-          'Create stunning AI birthday photos, videos and personalized wishes',
-      restoreText: json['restore_text']?.toString() ?? 'Restore',
-      termsText: json['terms_text']?.toString() ?? 'Terms of Use',
-      privacyText: json['privacy_text']?.toString() ?? 'Privacy Policy',
-      ctaButtonText: json['cta_button_text']?.toString() ?? 'Continue',
-      footerText: json['footer_text']?.toString() ??
-          'Auto Renewable, Cancel Anytime',
-      defaultSelectedPlan:
-          json['default_selected_plan']?.toString() ?? 'yearly',
+      paywallId: str('paywall_id'),
+      screenTitle: str('screen_title'),
+      screenSubtitle: str('screen_subtitle'),
+      restoreText: str('restore_text'),
+      termsText: str('terms_text'),
+      privacyText: str('privacy_text'),
+      ctaButtonText: str('cta_button_text'),
+      footerText: str('footer_text'),
+      defaultSelectedPlan: str('default_selected_plan'),
       planOrder: order,
-      benefits: benefits.isNotEmpty
-          ? benefits
-          : const [
-              'Creative Birthday & Anniversary Photos',
-              'Access Premium Templates',
-              'Generate Cinematic Birthday Videos',
-              'Get More AI Generation Credits',
-            ],
-      carousel: carousel.isNotEmpty
-          ? carousel
-          : const [
-              PaywallCarouselConfig(title: 'Birthday Image'),
-              PaywallCarouselConfig(title: 'Birthday Video', isVideo: true),
-              PaywallCarouselConfig(title: 'Birthday Caption'),
-              PaywallCarouselConfig(title: 'Anniversary Moment'),
-            ],
-      // Never ship an empty plan list — fall back to built-in defaults.
-      plans: plans.isNotEmpty ? plans : _defaultPlans,
+      benefits: benefits,
+      carousel: carousel,
+      plans: plans,
       viewAll: viewAll,
     );
   }
-
-  static const List<PaywallPlanConfig> _defaultPlans = [
-    PaywallPlanConfig(
-      planId: 'yearly',
-      planTitle: 'Yearly',
-      planSubtitle: '1200 Credits',
-      pricingSubtext: '/Year',
-      footerText: 'Cancel anytime. Billed yearly.',
-      showBadge: true,
-      badgeText: '50% Off',
-      ctaButtonText: 'Continue',
-      displayPrice: '\$29.99',
-    ),
-    PaywallPlanConfig(
-      planId: 'monthly',
-      planTitle: 'Monthly',
-      planSubtitle: '600 Credits',
-      pricingSubtext: '/month',
-      footerText: 'Cancel anytime. Billed monthly.',
-      showBadge: true,
-      badgeText: '30% Off',
-      ctaButtonText: 'Continue',
-      displayPrice: '\$9.99',
-    ),
-    PaywallPlanConfig(
-      planId: 'weekly',
-      planTitle: 'Weekly',
-      planSubtitle: '200 Credits',
-      pricingSubtext: '/Week',
-      footerText: 'Cancel anytime. Billed weekly.',
-      showBadge: false,
-      ctaButtonText: 'Continue',
-      displayPrice: '\$4.99',
-    ),
-  ];
 
   List<PaywallPlanConfig> get orderedPlans {
     if (plans.isEmpty) return const [];

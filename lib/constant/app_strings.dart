@@ -238,6 +238,9 @@ class AppStrings {
   static String get sendFeedback => 'sendFeedback'.tr;
   static String get sendFeedbackSubtitle => 'sendFeedbackSubtitle'.tr;
   static String get rateApp => 'rateApp'.tr;
+  static String get submitFeedback => 'submitFeedback'.tr;
+  static String get optional => 'optional'.tr;
+  static String get feedbackSpacesWarning => 'feedbackSpacesWarning'.tr;
   static String get rateAppSubtitle => 'rateAppSubtitle'.tr;
   static String get premiumAndCredits => 'premiumAndCredits'.tr;
   static String get restorePurchases => 'restorePurchases'.tr;
@@ -409,6 +412,23 @@ class AppStrings {
   static String get dlgLeaveDesc => 'dlgLeaveDesc'.tr;
   static String get dlgKeepEditing => 'dlgKeepEditing'.tr;
   static String get dlgLeaveBtn => 'dlgLeaveBtn'.tr;
+  static String get dlgNsfwTitle => 'dlgNsfwTitle'.tr;
+  static String get dlgNsfwDesc => 'dlgNsfwDesc'.tr;
+  static String get dlgNsfwBtn => 'dlgNsfwBtn'.tr;
+
+  // ── Transactions ──────────────────────────────────────────
+  static String get transactions => 'transactions'.tr;
+  static String get transactionsSubtitle => 'transactionsSubtitle'.tr;
+  static String get availableCredits => 'availableCredits'.tr;
+  static String get txnAll => 'txnAll'.tr;
+  static String get txnCredited => 'txnCredited'.tr;
+  static String get txnDebited => 'txnDebited'.tr;
+  static String get txnEmptyTitle => 'txnEmptyTitle'.tr;
+  static String get txnEmptyDesc => 'txnEmptyDesc'.tr;
+  static String txnBalance(String count) =>
+      'txnBalance'.trFill({'count': count});
+  static String get today => 'today'.tr;
+  static String get yesterday => 'yesterday'.tr;
   static String get dlgDeleteDesc => 'dlgDeleteDesc'.tr;
   static String get yesExit => 'yesExit'.tr;
   static String get stayHere => 'stayHere'.tr;

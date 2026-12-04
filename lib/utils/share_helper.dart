@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -50,14 +49,10 @@ class ShareHelper {
   }
 
   /// Download [url] once, then share the local file. Falls back to [fallbackText].
-  ///
-  /// [processBytes] can burn a watermark (or otherwise transform) photo bytes
-  /// before the share sheet opens. Ignored for empty / failed downloads.
   static Future<void> shareNetworkMedia({
     required String url,
     required bool isVideo,
     required String fallbackText,
-    Future<Uint8List> Function(Uint8List bytes)? processBytes,
   }) {
     return _runGuarded(() async {
       if (url.isEmpty) {
@@ -77,10 +72,7 @@ class ShareHelper {
           final file = File(
             '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
           );
-          var bytes = res.bodyBytes;
-          if (!isVideo && processBytes != null) {
-            bytes = await processBytes(bytes);
-          }
+          final bytes = res.bodyBytes;
           await file.writeAsBytes(bytes, flush: true);
           await SharePlus.instance.share(
             ShareParams(

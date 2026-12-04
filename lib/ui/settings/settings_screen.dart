@@ -16,7 +16,6 @@ import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
-import '../../utils/common_switch.dart';
 import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/rate_us_sheet.dart';
@@ -140,42 +139,15 @@ class SettingsScreen extends StatelessWidget {
                   onTap: controller.openLanguage,
                 ),
                 _divider(),
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10.h),
-                  child: Row(
-                    children: [
-                      _IconBadge(icon: Icons.notifications_none_rounded),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CommonText.text(
-                              title: AppStrings.notificationPreferences,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.blackColor,
-                            ),
-                            SizedBox(height: 10.h),
-                            CommonText.text(
-                              title: AppStrings.birthdayRemindersAlerts,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w400,
-                              textColor: AppColors.blackColor.withValues(
-                                alpha: 0.55,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Obx(
-                        () => CommonSwitch(
-                          value: controller.notificationsEnabled.value,
-                          onChanged: controller.toggleNotifications,
-                        ),
-                      ),
-                    ],
-                  ),
+                // Credit history (replaces the old notification toggle).
+                _SettingsTile(
+                  icon: Icons.receipt_long_rounded,
+                  title: AppStrings.transactions,
+                  subtitle: AppStrings.transactionsSubtitle,
+                  onTap: () {
+                    LogEventManager.logEvent('settings_transactions_click');
+                    Get.toNamed(AppRoutes.transactions);
+                  },
                 ),
               ],
             ),

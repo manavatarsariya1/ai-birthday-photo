@@ -31,7 +31,6 @@ import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/share_helper.dart';
-import '../../utils/watermark_remove_helper.dart';
 import '../generation/generation_screen.dart';
 import 'report_problem_screen.dart';
 import 'result_preview_screen.dart';
@@ -66,8 +65,8 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen>
     with SingleTickerProviderStateMixin {
   bool _showAfter = true;
-  bool _showWatermark = true;
   String? _reaction;
+  int _reactionRequestId = 0;
   List<Map<String, dynamic>> _moreItems = [];
   bool _isLoadingMore = true;
   bool _isSaving = false;
@@ -121,8 +120,13 @@ class _ResultScreenState extends State<ResultScreen>
     }
   }
 
+  /// Like / dislike. Not locked: the user can switch between them as many
+  /// times as they want; each change is sent to the backend.
   Future<void> _submitReaction(String reaction) async {
-    if (_reaction != null) return;
+    // Tapping the one that's already selected does nothing.
+    if (_reaction == reaction) return;
+    final previous = _reaction;
+    final requestId = ++_reactionRequestId;
     setState(() => _reaction = reaction);
     LogEventManager.logEvent('result_${reaction}_click');
 
@@ -132,10 +136,18 @@ class _ResultScreenState extends State<ResultScreen>
         url: '${baseUrl}generations/job/$jobId/reaction',
         body: {'reaction': reaction},
       );
-      if (response != null &&
-          (response.statusCode == 200 || response.statusCode == 201)) {
-        AppToast.showSuccess('Reaction saved');
+      // A newer tap already replaced this one — let that one report.
+      if (requestId != _reactionRequestId) return;
+      final ok =
+          response != null &&
+          (response.statusCode == 200 || response.statusCode == 201);
+      if (!ok) {
+        // Not saved: put the previous choice back.
+        if (mounted) setState(() => _reaction = previous);
+        AppToast.showError(AppStrings.somethingWentWrong);
+        return;
       }
+      AppToast.showSuccess('Reaction saved');
     }
 
     if (!mounted) return;
@@ -213,7 +225,6 @@ class _ResultScreenState extends State<ResultScreen>
         url: url,
         type: mediaType,
         id: widget.jobId ?? '',
-        includeWatermark: _showWatermark,
       );
       if (!mounted) return;
       if (savedItem != null) {
@@ -458,20 +469,6 @@ class _ResultScreenState extends State<ResultScreen>
                                                 Get.to(
                                                   () => ResultPreviewScreen(
                                                     resultUrl: widget.resultUrl,
-                                                    showWatermark:
-                                                        _showWatermark,
-                                                    onRemoveWatermark: () {
-                                                      WatermarkRemoveHelper.handleTap(
-                                                        onRemoved: () {
-                                                          setState(
-                                                            () =>
-                                                                _showWatermark =
-                                                                    false,
-                                                          );
-                                                          Get.back();
-                                                        },
-                                                      );
-                                                    },
                                                   ),
                                                 );
                                               },
@@ -482,11 +479,9 @@ class _ResultScreenState extends State<ResultScreen>
                                                   ? Icons.thumb_up_alt
                                                   : Icons.thumb_up_alt_outlined,
                                               isSelected: _reaction == 'like',
-                                              isDisabled: _reaction != null,
-                                              onTap: _reaction == null
-                                                  ? () =>
-                                                        _submitReaction('like')
-                                                  : () {},
+                                              // Never locked: switch anytime.
+                                              onTap: () =>
+                                                  _submitReaction('like'),
                                             ),
                                             SizedBox(height: 8.h),
                                             _OverlayCircleBtn(
@@ -496,12 +491,8 @@ class _ResultScreenState extends State<ResultScreen>
                                                         .thumb_down_alt_outlined,
                                               isSelected:
                                                   _reaction == 'dislike',
-                                              isDisabled: _reaction != null,
-                                              onTap: _reaction == null
-                                                  ? () => _submitReaction(
-                                                      'dislike',
-                                                    )
-                                                  : () {},
+                                              onTap: () =>
+                                                  _submitReaction('dislike'),
                                             ),
                                           ],
                                         ),
@@ -538,86 +529,6 @@ class _ResultScreenState extends State<ResultScreen>
                                                   ),
                                                 ),
                                               ],
-                                            ),
-                                          ),
-                                        ),
-
-                                      // Bottom-right: Watermark (App Name)
-                                      if (_showWatermark)
-                                        Positioned(
-                                          right: 4.w,
-                                          bottom: 4.h,
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              WatermarkRemoveHelper.handleTap(
-                                                onRemoved: () {
-                                                  setState(
-                                                    () =>
-                                                        _showWatermark = false,
-                                                  );
-                                                },
-                                              );
-                                            },
-                                            child: Padding(
-                                              padding: EdgeInsets.only(
-                                                top: 8.r,
-                                                right: 8.r,
-                                                left: 4.w,
-                                                bottom: 4.h,
-                                              ),
-                                              child: Stack(
-                                                clipBehavior: Clip.none,
-                                                children: [
-                                                  Container(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                          horizontal: 10.w,
-                                                          vertical: 5.h,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: AppColors
-                                                          .blackColor
-                                                          .withValues(
-                                                            alpha: 0.45,
-                                                          ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            8.r,
-                                                          ),
-                                                    ),
-                                                    child: CommonText.text(
-                                                      title: AppStrings.appName,
-                                                      fontSize: 10.5,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      textColor:
-                                                          AppColors.whiteColor,
-                                                    ),
-                                                  ),
-                                                  Positioned(
-                                                    top: -6.r,
-                                                    right: -6.r,
-                                                    child: Container(
-                                                      width: 18.r,
-                                                      height: 18.r,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            color: AppColors
-                                                                .whiteColor,
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                      child: Icon(
-                                                        Icons.close,
-                                                        size: 12.r,
-                                                        color: AppColors
-                                                            .blackColor,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
                                             ),
                                           ),
                                         ),
@@ -807,10 +718,6 @@ class _ResultScreenState extends State<ResultScreen>
                                             url: url,
                                             isVideo: widget.isVideo,
                                             fallbackText: appShareMessage,
-                                            processBytes: _showWatermark
-                                                ? CreationController
-                                                      .burnWatermark
-                                                : null,
                                           );
                                         } catch (_) {
                                           if (mounted) {
@@ -1000,13 +907,11 @@ class _OverlayCircleBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool isSelected;
-  final bool isDisabled;
 
   const _OverlayCircleBtn({
     required this.icon,
     required this.onTap,
     this.isSelected = false,
-    this.isDisabled = false,
   });
 
   @override
@@ -1014,7 +919,7 @@ class _OverlayCircleBtn extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Opacity(
-        opacity: isDisabled ? 0.8 : 1.0,
+        opacity: 1.0,
         child: Container(
           width: 30.r,
           height: 30.r,

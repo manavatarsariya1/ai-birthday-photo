@@ -27,6 +27,10 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
   final RxString selectedTopic = 'New Style / Template'.obs;
   final TextEditingController feedbackController = TextEditingController();
   final RxInt feedbackLength = 0.obs;
+
+  /// Shown under the feedback box when the user tries to type only /
+  /// leading spaces. Cleared as soon as real text is typed.
+  final RxBool feedbackSpaceWarning = false.obs;
   final RxBool isSubmittingFeedback = false.obs;
 
   static const List<Map<String, String>> moods = [
@@ -54,6 +58,9 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
     refreshNotificationToggle();
     feedbackController.addListener(() {
       feedbackLength.value = feedbackController.text.trim().length;
+      if (feedbackController.text.trim().isNotEmpty) {
+        feedbackSpaceWarning.value = false;
+      }
     });
   }
 
@@ -139,6 +146,7 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
       fromResult ? 'result_feedback_open' : 'settings_feedback_click',
     );
     feedbackController.clear();
+    feedbackSpaceWarning.value = false;
     selectedMoodIndex.value = 3;
     selectedTopic.value = 'New Style / Template';
     Get.toNamed(AppRoutes.feedback);
@@ -157,9 +165,12 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
 
   Future<void> submitFeedback() async {
     if (isSubmittingFeedback.value) return;
-    final message = feedbackController.text.trim();
-    if (message.isEmpty) {
-      AppToast.showError('Please enter your feedback');
+    // Detailed feedback is optional: empty is fine. Only text made of
+    // nothing but spaces is rejected (with the warning under the box).
+    final raw = feedbackController.text;
+    final message = raw.trim();
+    if (raw.isNotEmpty && message.isEmpty) {
+      feedbackSpaceWarning.value = true;
       return;
     }
 
@@ -177,7 +188,12 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
       final response = await ApiService.post(
         url: '${baseUrl}feedback/submit',
         requiresAuth: true,
-        body: {'rating': rating, 'message': message, 'category': category},
+        body: {
+          'rating': rating,
+          'category': category,
+          // Sent only when the user wrote something.
+          if (message.isNotEmpty) 'message': message,
+        },
       );
 
       if (response != null &&

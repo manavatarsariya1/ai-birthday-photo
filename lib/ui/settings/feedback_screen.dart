@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/settings/settings_controller.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -220,6 +221,28 @@ class FeedbackScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.blackColor,
                                   ),
+                                  SizedBox(width: 6.w),
+                                  // Not required — can be sent empty.
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 7.w,
+                                      vertical: 2.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryPink.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        9999.r,
+                                      ),
+                                    ),
+                                    child: CommonText.text(
+                                      title: AppStrings.optional,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      textColor: AppColors.primaryPink,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Obx(
@@ -245,9 +268,13 @@ class FeedbackScreen extends StatelessWidget {
                               controller: controller.feedbackController,
                               maxLines: 6,
                               maxLength: 500,
+                              // Leading spaces are blocked; trying to type
+                              // them shows the warning below.
                               inputFormatters: [
-                                FilteringTextInputFormatter.deny(
-                                  RegExp(r'^\s+'),
+                                _NoLeadingSpaceFormatter(
+                                  onBlocked: () =>
+                                      controller.feedbackSpaceWarning.value =
+                                          true,
                                 ),
                               ],
                               style: TextStyle(
@@ -267,6 +294,37 @@ class FeedbackScreen extends StatelessWidget {
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.all(12.r),
                               ),
+                            ),
+                          ),
+                          // Spaces-only warning.
+                          Obx(
+                            () => AnimatedSize(
+                              duration: const Duration(milliseconds: 180),
+                              child: controller.feedbackSpaceWarning.value
+                                  ? Padding(
+                                      padding: EdgeInsets.only(top: 8.h),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline,
+                                            size: 14.r,
+                                            color: AppColors.errorColor,
+                                          ),
+                                          SizedBox(width: 5.w),
+                                          Expanded(
+                                            child: CommonText.text(
+                                              title: AppStrings
+                                                  .feedbackSpacesWarning,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w500,
+                                              textColor: AppColors.errorColor,
+                                              maxLines: 2,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : const SizedBox(width: double.infinity),
                             ),
                           ),
                         ],
@@ -308,5 +366,34 @@ class FeedbackScreen extends StatelessWidget {
       default:
         return Icons.auto_awesome_outlined;
     }
+  }
+}
+
+/// Blocks text that starts with whitespace (so the field can't hold only
+/// spaces) and tells the screen, which then shows a warning.
+class _NoLeadingSpaceFormatter extends TextInputFormatter {
+  final VoidCallback onBlocked;
+
+  _NoLeadingSpaceFormatter({required this.onBlocked});
+
+  static final RegExp _leading = RegExp(r'^\s+');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (!_leading.hasMatch(newValue.text)) return newValue;
+    onBlocked();
+    final cleaned = newValue.text.replaceFirst(_leading, '');
+    final removed = newValue.text.length - cleaned.length;
+    final offset = (newValue.selection.baseOffset - removed).clamp(
+      0,
+      cleaned.length,
+    );
+    return TextEditingValue(
+      text: cleaned,
+      selection: TextSelection.collapsed(offset: offset),
+    );
   }
 }
