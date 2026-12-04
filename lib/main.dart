@@ -18,6 +18,7 @@ import 'localization/app_translations.dart';
 import 'routes/app_pages.dart';
 import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
+import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'utils/app_route_observer.dart';
 import 'utils/pref_service.dart';
@@ -56,13 +57,7 @@ Future<void> main() async {
   ]);
 
   // Status bar styling
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
+  SystemChrome.setSystemUIOverlayStyle(_whiteStatusBarStyle);
 
   // 2. Initialize Firebase & SharedPreferences
   try {
@@ -163,10 +158,17 @@ class MyApp extends StatelessWidget {
               // App-wide safe area: notch / status bar / home indicator /
               // display cutouts. Nested SafeAreas become no-ops for edges
               // already consumed (no double padding).
+              // White status bar background with dark (black) icons/text.
               builder: (context, child) {
-                return SafeArea(
-                  maintainBottomViewPadding: true,
-                  child: child ?? const SizedBox.shrink(),
+                return AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: _whiteStatusBarStyle,
+                  child: ColoredBox(
+                    color: AppColors.whiteColor,
+                    child: SafeArea(
+                      maintainBottomViewPadding: true,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
                 );
               },
             ),
@@ -176,6 +178,15 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+/// App-wide system bars: white background, dark (black) icons and text.
+const SystemUiOverlayStyle _whiteStatusBarStyle = SystemUiOverlayStyle(
+  statusBarColor: AppColors.whiteColor,
+  statusBarIconBrightness: Brightness.dark, // Android: black icons
+  statusBarBrightness: Brightness.light, // iOS: black text
+  systemNavigationBarColor: AppColors.whiteColor,
+  systemNavigationBarIconBrightness: Brightness.dark,
+);
 
 /// Resumes a pending generation poll after cold start / force-stop recovery.
 class _GenerationPollBootstrap extends StatefulWidget {

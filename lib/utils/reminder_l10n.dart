@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../localization/tr_args.dart';
 
 /// Display-only helpers. Storage values stay in English.
 class ReminderL10n {
@@ -108,7 +109,7 @@ class ReminderL10n {
   static String timingSubtitle(String key, {String? onDayTime}) {
     switch (key) {
       case 'on_day':
-        return 'timePrompt'.trParams({'time': onDayTime ?? ''});
+        return 'timePrompt'.trFill({'time': onDayTime ?? ''});
       case '1_day':
         return 'oneDayBeforeSub'.tr;
       case '3_days':

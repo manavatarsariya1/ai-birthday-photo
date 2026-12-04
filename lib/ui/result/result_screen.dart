@@ -231,6 +231,11 @@ class _ResultScreenState extends State<ResultScreen>
                 ? Get.find<CreationController>()
                 : Get.put(CreationController());
             creationCtrl.selectedTabIndex.value = tabIndex;
+            // Back from Creation should land on the Home tab, not the
+            // Templates tab the user generated from.
+            if (Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().selectedTabIndex.value = 0;
+            }
             Get.offNamedUntil(
               AppRoutes.creation,
               (route) => route.settings.name == AppRoutes.home || route.isFirst,

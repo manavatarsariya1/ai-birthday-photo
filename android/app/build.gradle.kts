@@ -51,6 +51,7 @@ flutter {
 
 dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
+    implementation("androidx.work:work-runtime:2.11.2")
 
     // AndroidX — required by Firebase Performance AppStateMonitor (ComponentActivity).
     // Keep activity + core in sync; mismatched versions cause:

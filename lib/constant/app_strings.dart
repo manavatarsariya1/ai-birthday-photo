@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../localization/tr_args.dart';
 
 class AppStrings {
   AppStrings._();
@@ -253,7 +254,7 @@ class AppStrings {
   static String get email => 'email'.tr;
   static String get password => 'password'.tr;
   static String versionLabel(String version, String buildNumber) =>
-      'versionLabel'.trParams({
+      'versionLabel'.trFill({
         'version': version,
         'buildNumber': buildNumber,
       });
@@ -267,7 +268,7 @@ class AppStrings {
   static String get noRemindersYet => 'noRemindersYet'.tr;
   static String get createReminder => 'createReminder'.tr;
   static String upcomingCount(int count) =>
-      'upcomingCount'.trParams({'count': '$count'});
+      'upcomingCount'.trFill({'count': '$count'});
   static String get addReminder => 'addReminder'.tr;
   static String get editReminder => 'editReminder'.tr;
   static String get optionalSuffix => 'optionalSuffix'.tr;
@@ -278,13 +279,13 @@ class AppStrings {
   static String get changeArrow => 'changeArrow'.tr;
   static String get includeBirthYear => 'includeBirthYear'.tr;
   static String turningAgeThisYear(int age) =>
-      'turningAgeThisYear'.trParams({'age': '$age'});
+      'turningAgeThisYear'.trFill({'age': '$age'});
   static String get editYear => 'editYear'.tr;
   static String get repeatAnnually => 'repeatAnnually'.tr;
   static String repeatAnnuallyOn(String date) =>
-      'repeatAnnuallyOn'.trParams({'date': date});
+      'repeatAnnuallyOn'.trFill({'date': date});
   static String repeatAnnuallyOff(String date) =>
-      'repeatAnnuallyOff'.trParams({'date': date});
+      'repeatAnnuallyOff'.trFill({'date': date});
   static String get notificationTiming => 'notificationTiming'.tr;
   static String get multiSelect => 'multiSelect'.tr;
   static String get onTheDay => 'onTheDay'.tr;
@@ -305,9 +306,9 @@ class AppStrings {
       'notificationTimingSection'.tr;
   static String get todayExclaim => 'todayExclaim'.tr;
   static String daysToGo(int days) =>
-      'daysToGo'.trParams({'days': '$days'});
+      'daysToGo'.trFill({'days': '$days'});
   static String detailsTitle(String name) =>
-      'detailsTitle'.trParams({'name': name});
+      'detailsTitle'.trFill({'name': name});
   static String get enableRepeatOrFutureDate =>
       'enableRepeatOrFutureDate'.tr;
   static String get pleaseEnterFullName => 'pleaseEnterFullName'.tr;
@@ -319,13 +320,13 @@ class AppStrings {
   static String get periodAm => 'periodAm'.tr;
   static String get periodPm => 'periodPm'.tr;
   static String timePrompt(String time) =>
-      'timePrompt'.trParams({'time': time});
+      'timePrompt'.trFill({'time': time});
 
   // ── Creation extras ───────────────────────────────────────
   static String get noCreationYet => 'noCreationYet'.tr;
   static String get deleteSelected => 'deleteSelected'.tr;
   static String deleteSelectedDesc(int count) =>
-      'deleteSelectedDesc'.trParams({'count': '$count'});
+      'deleteSelectedDesc'.trFill({'count': '$count'});
   static String get yesDelete => 'yesDelete'.tr;
   static String get deletePhoto => 'deletePhoto'.tr;
   static String get removeThisImageConfirm => 'removeThisImageConfirm'.tr;
@@ -343,7 +344,7 @@ class AppStrings {
 
   // ── Caption extras ────────────────────────────────────────
   static String forCategory(String category) =>
-      'forCategory'.trParams({'category': category});
+      'forCategory'.trFill({'category': category});
   static String get nameHintAlice => 'nameHintAlice'.tr;
   static String get pleaseEnterAName => 'pleaseEnterAName'.tr;
 

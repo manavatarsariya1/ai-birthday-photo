@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../localization/tr_args.dart';
 
 import '../../utils/reminder_l10n.dart';
 
@@ -73,15 +74,15 @@ class ReminderModel {
     if (occasion == 'Birthday' && birthYear != null) {
       final age = nextOccurrence.year - birthYear!;
       if (age > 0) {
-        return 'personsOrdinalBirthday'.trParams({
+        return 'personsOrdinalBirthday'.trFill({
           'name': fullName,
           'ordinal': _ordinal(age),
         });
       }
     }
     return occasion == 'Birthday'
-        ? 'personsBirthday'.trParams({'name': fullName})
-        : 'nameBulletOccasion'.trParams({
+        ? 'personsBirthday'.trFill({'name': fullName})
+        : 'nameBulletOccasion'.trFill({
             'name': fullName,
             'occasion': occasionLabel,
           });
@@ -93,11 +94,11 @@ class ReminderModel {
     if (d == 1) return 'tomorrow'.tr;
     final dateStr = '${ReminderL10n.shortMonthName(month)} $day';
     if (d <= 7) {
-      return 'nextWeekWithDate'.trParams({'date': dateStr});
+      return 'nextWeekWithDate'.trFill({'date': dateStr});
     }
     return occasion == 'Birthday'
         ? dateStr
-        : 'dateBulletOccasion'.trParams({
+        : 'dateBulletOccasion'.trFill({
             'date': dateStr,
             'occasion': ReminderL10n.occasion(occasion),
           });

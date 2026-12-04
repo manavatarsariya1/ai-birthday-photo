@@ -49,22 +49,34 @@ class OnboardingScreen extends StatelessWidget {
                       ),
                     );
                   }),
-                  GestureDetector(
-                    onTap: controller.onSkipTap,
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 4.w,
-                        vertical: 4.h,
+                  // Skip is hidden on the last (3rd) onboarding page.
+                  Obx(() {
+                    final isLastPage = controller.currentIndex.value >=
+                        controller.pages.length - 1;
+                    return Visibility(
+                      visible: !isLastPage,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: GestureDetector(
+                        onTap: isLastPage ? null : controller.onSkipTap,
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 4.w,
+                            vertical: 4.h,
+                          ),
+                          child: CommonText.text(
+                            title: AppStrings.skip,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            textColor:
+                                AppColors.blackColor.withValues(alpha: 0.55),
+                          ),
+                        ),
                       ),
-                      child: CommonText.text(
-                        title: AppStrings.skip,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                      ),
-                    ),
-                  ),
+                    );
+                  }),
                 ],
               ),
             ),
