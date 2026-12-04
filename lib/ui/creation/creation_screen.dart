@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
@@ -448,6 +449,13 @@ class _CreationTile extends StatelessWidget {
           if (inSelectionMode) {
             controller.toggleSelection(item.id);
           } else {
+            // Start decoding the full photo now so the detail screen
+            // usually shows it at once (no blank flash).
+            if (item.type != 'video' &&
+                !item.path.startsWith('http') &&
+                File(item.path).existsSync()) {
+              precacheImage(FileImage(File(item.path)), context);
+            }
             Get.toNamed(AppRoutes.creationPreview, arguments: item);
           }
         },
@@ -463,7 +471,11 @@ class _CreationTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (item.path.startsWith('http'))
+                if (item.type == 'video' &&
+                    (item.path.startsWith('http') ||
+                        File(item.path).existsSync()))
+                  _VideoThumb(key: ValueKey(item.path), path: item.path)
+                else if (item.path.startsWith('http'))
                   Image.network(item.path, fit: BoxFit.cover)
                 else if (File(item.path).existsSync())
                   Image.file(File(item.path), fit: BoxFit.cover)
@@ -550,5 +562,79 @@ class _CreationTile extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+/// Grid tile for a saved video: its first frame (paused, muted) with a
+/// small play badge, so video tiles are never blank.
+class _VideoThumb extends StatefulWidget {
+  final String path;
+
+  const _VideoThumb({super.key, required this.path});
+
+  @override
+  State<_VideoThumb> createState() => _VideoThumbState();
+}
+
+class _VideoThumbState extends State<_VideoThumb> {
+  late final VideoPlayerController _video;
+
+  @override
+  void initState() {
+    super.initState();
+    _video = widget.path.startsWith('http')
+        ? VideoPlayerController.networkUrl(Uri.parse(widget.path))
+        : VideoPlayerController.file(File(widget.path));
+    _video
+        .initialize()
+        .then((_) {
+          if (!mounted) return;
+          _video.setVolume(0);
+          setState(() {});
+        })
+        .catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    _video.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _video.value.isInitialized && !_video.value.hasError;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (ready)
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: _video.value.size.width,
+              height: _video.value.size.height,
+              child: VideoPlayer(_video),
+            ),
+          )
+        else
+          Container(color: AppColors.reminderCardBg),
+        Center(
+          child: Container(
+            width: 34.r,
+            height: 34.r,
+            decoration: BoxDecoration(
+              color: AppColors.blackColor.withValues(alpha: 0.45),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.play_arrow_rounded,
+              size: 22.r,
+              color: AppColors.whiteColor,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

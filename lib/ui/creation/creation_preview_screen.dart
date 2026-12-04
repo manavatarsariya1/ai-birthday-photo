@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
@@ -111,10 +112,9 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                     fit: StackFit.expand,
                     children: [
                       if (item != null && item.type == 'video')
-                        (item.path.startsWith('http')
-                            ? Image.network(item.path, fit: BoxFit.cover)
-                            : File(item.path).existsSync()
-                            ? Image.file(File(item.path), fit: BoxFit.cover)
+                        (item.path.startsWith('http') ||
+                                File(item.path).existsSync()
+                            ? _PreviewVideo(path: item.path)
                             : Container(color: AppColors.reminderCardBg))
                       else if (item != null && item.path.startsWith('http'))
                         InteractiveViewer(
@@ -122,10 +122,8 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                           maxScale: 4,
                           clipBehavior: Clip.hardEdge,
                           child: SizedBox.expand(
-                            child: Image.network(
-                              item.path,
-                              fit: BoxFit.cover,
-                              alignment: Alignment.center,
+                            child: _PreviewImage(
+                              provider: NetworkImage(item.path),
                             ),
                           ),
                         )
@@ -135,10 +133,8 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                           maxScale: 4,
                           clipBehavior: Clip.hardEdge,
                           child: SizedBox.expand(
-                            child: Image.file(
-                              File(item.path),
-                              fit: BoxFit.cover,
-                              alignment: Alignment.center,
+                            child: _PreviewImage(
+                              provider: FileImage(File(item.path)),
                             ),
                           ),
                         )
@@ -175,6 +171,187 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Plays a saved (or remote) video on the detail screen: loops, starts
+/// automatically, tap to pause / play. Pink spinner while it loads.
+class _PreviewVideo extends StatefulWidget {
+  final String path;
+
+  const _PreviewVideo({required this.path});
+
+  @override
+  State<_PreviewVideo> createState() => _PreviewVideoState();
+}
+
+class _PreviewVideoState extends State<_PreviewVideo> {
+  late final VideoPlayerController _video;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _video = widget.path.startsWith('http')
+        ? VideoPlayerController.networkUrl(Uri.parse(widget.path))
+        : VideoPlayerController.file(File(widget.path));
+    _video
+      ..setLooping(true)
+      ..initialize()
+          .then((_) {
+            if (!mounted) return;
+            setState(() {});
+            _video.play();
+          })
+          .catchError((_) {
+            if (mounted) setState(() => _failed = true);
+          });
+    // Redraw the play icon when playback state changes.
+    _video.addListener(_onVideoChanged);
+  }
+
+  bool _wasPlaying = false;
+
+  void _onVideoChanged() {
+    final playing = _video.value.isPlaying;
+    if (playing != _wasPlaying && mounted) {
+      _wasPlaying = playing;
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _video.removeListener(_onVideoChanged);
+    _video.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    if (!_video.value.isInitialized) return;
+    _video.value.isPlaying ? _video.pause() : _video.play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed || _video.value.hasError) {
+      return Container(
+        color: AppColors.reminderCardBg,
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.videocam_off_outlined,
+          size: 36.r,
+          color: AppColors.blackColor.withValues(alpha: 0.3),
+        ),
+      );
+    }
+    if (!_video.value.isInitialized) {
+      return Container(
+        color: AppColors.reminderCardBg,
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: 26.r,
+          height: 26.r,
+          child: const CircularProgressIndicator(
+            color: AppColors.primaryPink,
+            strokeWidth: 2.4,
+          ),
+        ),
+      );
+    }
+    final size = _video.value.size;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _togglePlay,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(
+            color: AppColors.blackColor,
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: SizedBox(
+                width: size.width,
+                height: size.height,
+                child: VideoPlayer(_video),
+              ),
+            ),
+          ),
+          if (!_video.value.isPlaying)
+            Center(
+              child: Container(
+                width: 60.r,
+                height: 60.r,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  size: 38.r,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Full photo for the detail screen. Large saved photos take a moment to
+/// decode; instead of a blank white box it shows a soft pink placeholder
+/// with a spinner, then fades the photo in.
+class _PreviewImage extends StatelessWidget {
+  final ImageProvider provider;
+
+  const _PreviewImage({required this.provider});
+
+  Widget _placeholder({bool failed = false}) {
+    return Container(
+      color: AppColors.reminderCardBg,
+      alignment: Alignment.center,
+      child: failed
+          ? Icon(
+              Icons.broken_image_outlined,
+              size: 36.r,
+              color: AppColors.blackColor.withValues(alpha: 0.3),
+            )
+          : SizedBox(
+              width: 26.r,
+              height: 26.r,
+              child: const CircularProgressIndicator(
+                color: AppColors.primaryPink,
+                strokeWidth: 2.4,
+              ),
+            ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Image(
+      image: provider,
+      fit: BoxFit.cover,
+      alignment: Alignment.center,
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        // Already decoded (cached): show at once.
+        if (wasSynchronouslyLoaded) return child;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (frame == null) _placeholder(),
+            AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 180),
+              child: child,
+            ),
+          ],
+        );
+      },
+      errorBuilder: (context, error, stack) => _placeholder(failed: true),
     );
   }
 }

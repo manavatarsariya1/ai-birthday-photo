@@ -340,6 +340,31 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                         ],
                       ),
                     ),
+
+                    // Close (×) — top-right of the image card, same style
+                    // as the force-update dialog. Only closes the dialog
+                    // (never runs confirm / cancel actions).
+                    Positioned(
+                      top: 30 * s,
+                      right: w * 0.11 + 10 * s,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Get.back(),
+                        child: Container(
+                          width: 28 * s,
+                          height: 28 * s,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            size: 16 * s,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },
