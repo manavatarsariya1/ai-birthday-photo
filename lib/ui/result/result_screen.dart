@@ -200,10 +200,12 @@ class _ResultScreenState extends State<ResultScreen>
       );
       if (!mounted) return;
       if (savedItem != null) {
-        final label = widget.isVideo
-            ? 'Video'
-            : (widget.isCard ? 'Card' : 'Photo');
-        AppToast.showSuccess('$label saved to Gallery & Creations!');
+        final toast = widget.isVideo
+            ? AppStrings.videoSavedToGallery
+            : (widget.isCard
+                ? AppStrings.cardSavedToGallery
+                : AppStrings.photoSavedToGallery);
+        AppToast.showSuccess(toast);
         await RateUsService.maybeShowForSave();
         if (!mounted) return;
         final tabIndex = mediaType == 'video'
@@ -212,11 +214,18 @@ class _ResultScreenState extends State<ResultScreen>
         CommonBirthdayDialog.show(
           type: BirthdayDialogType.success,
           barrierDismissible: false,
-          title: '$label Saved!',
-          message:
-              'Your HD ${label.toLowerCase()} is saved to your gallery and ready to share.',
-          confirmText: 'Go to Collection',
-          cancelText: 'Generate More',
+          title: widget.isVideo
+              ? AppStrings.videoSavedTitle
+              : (widget.isCard
+                  ? AppStrings.cardSavedTitle
+                  : AppStrings.photoSavedTitle),
+          message: widget.isVideo
+              ? AppStrings.hdVideoSavedMessage
+              : (widget.isCard
+                  ? AppStrings.hdCardSavedMessage
+                  : AppStrings.hdPhotoSavedMessage),
+          confirmText: AppStrings.goToCollection,
+          cancelText: AppStrings.generateMore,
           onConfirm: () {
             final creationCtrl = Get.isRegistered<CreationController>()
                 ? Get.find<CreationController>()
@@ -248,10 +257,13 @@ class _ResultScreenState extends State<ResultScreen>
           },
         );
       } else {
-        final label = widget.isVideo
-            ? 'video'
-            : (widget.isCard ? 'card' : 'photo');
-        AppToast.showError('Failed to save $label');
+        AppToast.showError(
+          widget.isVideo
+              ? AppStrings.failedToSaveVideo
+              : (widget.isCard
+                  ? AppStrings.failedToSaveCard
+                  : AppStrings.failedToSavePhoto),
+        );
       }
     } finally {
       if (mounted) {
@@ -263,11 +275,10 @@ class _ResultScreenState extends State<ResultScreen>
   void _handleBack() {
     CommonBirthdayDialog.show(
       type: BirthdayDialogType.confirm,
-      title: 'Leave without saving?',
-      message:
-          'Your generated creation has not been saved yet. Would you like to save it before leaving?',
-      confirmText: 'Save & Continue',
-      cancelText: 'Discard',
+      title: AppStrings.leaveWithoutSaving,
+      message: AppStrings.leaveWithoutSavingDesc,
+      confirmText: AppStrings.saveAndContinue,
+      cancelText: AppStrings.discard,
       onConfirm: _saveCurrentCreation,
       onCancel: () => Get.back(),
     );

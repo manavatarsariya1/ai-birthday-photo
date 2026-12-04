@@ -1,3 +1,7 @@
+import 'package:get/get.dart';
+
+import '../../utils/reminder_l10n.dart';
+
 class CreationItemModel {
   final String id;
   final String path;
@@ -15,12 +19,8 @@ class CreationItemModel {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final itemDay = DateTime(createdAt.year, createdAt.month, createdAt.day);
-    if (itemDay == today) return 'TODAY';
-    const months = [
-      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
-    ];
-    return '${createdAt.day} ${months[createdAt.month - 1]}';
+    if (itemDay == today) return 'sectionToday'.tr;
+    return '${createdAt.day} ${ReminderL10n.shortMonthName(createdAt.month).toUpperCase()}';
   }
 
   Map<String, dynamic> toJson() => {

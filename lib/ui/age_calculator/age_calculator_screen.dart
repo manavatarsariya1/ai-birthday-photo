@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
@@ -53,7 +54,7 @@ class AgeCalculatorScreen extends StatelessWidget {
                     ),
                     SizedBox(width: 8.w),
                     CommonText.text(
-                      title: 'Age Calculator',
+                      title: AppStrings.ageCalculator,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,
@@ -65,7 +66,7 @@ class AgeCalculatorScreen extends StatelessWidget {
 
               // ── Current Date ────────────────────────────────────────
               CommonText.text(
-                title: 'Current Date',
+                title: AppStrings.currentDate,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -106,7 +107,7 @@ class AgeCalculatorScreen extends StatelessWidget {
 
               // ── Date of Birth ───────────────────────────────────────
               CommonText.text(
-                title: 'Date of Birth',
+                title: AppStrings.dateOfBirth,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -150,7 +151,7 @@ class AgeCalculatorScreen extends StatelessWidget {
                         ),
                       ),
                       CommonText.text(
-                        title: 'Change ›',
+                        title: AppStrings.changeArrow,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         textColor: AppColors.primaryPink,
@@ -164,7 +165,7 @@ class AgeCalculatorScreen extends StatelessWidget {
               // ── Calculate Age CTA ───────────────────────────────────
               CommonButton.primary(
                 onTap: controller.calculateAge,
-                title: 'Calculate Age',
+                title: AppStrings.calculateAge,
               ),
                 ],
               ),
@@ -221,7 +222,7 @@ class AgeCalculatorScreen extends StatelessWidget {
                 children: [
                   Center(
                     child: CommonText.text(
-                      title: 'Select Date',
+                      title: AppStrings.selectDate,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,

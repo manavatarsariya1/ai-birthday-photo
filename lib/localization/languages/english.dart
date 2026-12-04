@@ -742,6 +742,16 @@ const Map<String, String> en = {
   'weekdayFri': 'Fri',
   'weekdaySat': 'Sat',
   'weekdaySun': 'Sun',
+  'todayShort': 'Today',
+  'tomorrow': 'Tomorrow',
+  'nextWeekWithDate': 'Next Week ({date})',
+  'personsBirthday': "{name}'s Birthday",
+  'personsOrdinalBirthday': "{name}'s {ordinal} Birthday",
+  'nameBulletOccasion': '{name} • {occasion}',
+  'dateBulletOccasion': '{date} • {occasion}',
+  'timePrompt': '{time} Prompt',
+  'periodAm': 'AM',
+  'periodPm': 'PM',
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': 'Leaving So Soon?',
@@ -838,6 +848,14 @@ const Map<String, String> en = {
   'inMinutes': 'In Minutes',
   'inSeconds': 'In Seconds',
   'dateOfBirthTitleCase': 'Date Of Birth',
+  'sectionToday': 'TODAY',
+  'weekdayMonday': 'Monday',
+  'weekdayTuesday': 'Tuesday',
+  'weekdayWednesday': 'Wednesday',
+  'weekdayThursday': 'Thursday',
+  'weekdayFriday': 'Friday',
+  'weekdaySaturday': 'Saturday',
+  'weekdaySunday': 'Sunday',
 
   // ── Paywall Static Fallback ───────────────────────────────
   'freeTrialFallback': 'Free Trial',

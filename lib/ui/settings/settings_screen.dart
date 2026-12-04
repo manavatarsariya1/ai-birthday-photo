@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constant/app_constant.dart';
+import '../../constant/app_strings.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/settings/settings_controller.dart';
 import '../../routes/app_routes.dart';
@@ -36,7 +37,7 @@ class SettingsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CommonText.text(
-              title: 'Settings',
+              title: AppStrings.settings,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               textColor: AppColors.blackColor,
@@ -58,7 +59,7 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Flexible(
                         child: CommonText.text(
-                          title: 'Birthday Photo & Video Maker PRO',
+                          title: AppStrings.birthdayPhotoVideoMakerPro,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           textColor: AppColors.whiteColor,
@@ -74,8 +75,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 4.h),
                   CommonText.text(
-                    title:
-                        'Unlimited 4K HD Video Exports & all VIP\ncelebration templates unlocked',
+                    title: AppStrings.proBannerSubtitle,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w400,
                     textColor: AppColors.whiteColor.withValues(alpha: 0.9),
@@ -92,7 +92,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       alignment: Alignment.center,
                       child: CommonText.text(
-                        title: 'Upgrade Plan',
+                        title: AppStrings.upgradePlan,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
@@ -105,21 +105,21 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: 20.h),
 
             // ── MY CONTENT AND DATA ───────────────────────────────────
-            _SectionHeader('MY CONTENT AND DATA'),
+            _SectionHeader(AppStrings.myContentAndData),
             SizedBox(height: 8.h),
             _SettingsGroupCard(
               children: [
                 _SettingsTile(
                   icon: Icons.photo_library_outlined,
-                  title: 'Creation',
-                  subtitle: 'Stored AI videos & portrait sets',
+                  title: AppStrings.creation,
+                  subtitle: AppStrings.creationSubtitle,
                   onTap: () => Get.toNamed(AppRoutes.creation),
                 ),
                 _divider(),
                 _SettingsTile(
                   icon: Icons.celebration_outlined,
-                  title: 'Birthday Reminder',
-                  subtitle: 'Family, friends & colleagues',
+                  title: AppStrings.birthdayReminder,
+                  subtitle: AppStrings.birthdayReminderSubtitle,
                   onTap: controller.openReminders,
                 ),
               ],
@@ -127,15 +127,15 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: 18.h),
 
             // ── PREFERENCES ───────────────────────────────────────────
-            _SectionHeader('PREFERENCES'),
+            _SectionHeader(AppStrings.preferencesSection),
             SizedBox(height: 8.h),
             _SettingsGroupCard(
               children: [
                 _SettingsTile(
                   icon: Icons.translate_rounded,
-                  title: 'Language',
-                  subtitle: 'Interface & AI prompts',
-                  trailingText: 'English (US)',
+                  title: AppStrings.language,
+                  subtitle: AppStrings.languageSubtitleSettings,
+                  trailingText: controller.currentLanguageDisplayName,
                   onTap: controller.openLanguage,
                 ),
                 _divider(),
@@ -150,14 +150,14 @@ class SettingsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CommonText.text(
-                              title: 'Notification Preferences',
+                              title: AppStrings.notificationPreferences,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               textColor: AppColors.blackColor,
                             ),
                             SizedBox(height: 10.h),
                             CommonText.text(
-                              title: 'Birthday reminders alerts',
+                              title: AppStrings.birthdayRemindersAlerts,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w400,
                               textColor:
@@ -184,21 +184,21 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: 18.h),
 
             // ── SUPPORT & FEEDBACK ────────────────────────────────────
-            _SectionHeader('SUPPORT & FEEDBACK'),
+            _SectionHeader(AppStrings.supportAndFeedbackSection),
             SizedBox(height: 8.h),
             _SettingsGroupCard(
               children: [
                 _SettingsTile(
                   icon: Icons.chat_bubble_outline_rounded,
-                  title: 'Send Feedback',
-                  subtitle: 'Suggest Your ideas to improve',
+                  title: AppStrings.sendFeedback,
+                  subtitle: AppStrings.sendFeedbackSubtitle,
                   onTap: controller.openFeedback,
                 ),
                 _divider(),
                 _SettingsTile(
                   icon: Icons.star_outline_rounded,
-                  title: 'Rate App',
-                  subtitle: 'Share love on the App Store',
+                  title: AppStrings.rateApp,
+                  subtitle: AppStrings.rateAppSubtitle,
                   onTap: () => RateUsService.show(
                     source: RateUsSheetSource.settings,
                   ),
@@ -208,21 +208,21 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: 18.h),
 
             // ── PREMIUM & CREDITS ─────────────────────────────────────
-            _SectionHeader('PREMIUM & CREDITS'),
+            _SectionHeader(AppStrings.premiumAndCredits),
             SizedBox(height: 8.h),
             _SettingsGroupCard(
               children: [
                 _SettingsTile(
                   icon: Icons.laptop_mac_rounded,
-                  title: 'Restore Purchases',
-                  subtitle: 'Sync existing App Store purchases',
+                  title: AppStrings.restorePurchases,
+                  subtitle: AppStrings.restorePurchasesSubtitle,
                   onTap: controller.restorePurchases,
                 ),
                 _divider(),
                 _SettingsTile(
                   icon: Icons.verified_outlined,
-                  title: 'Test Login',
-                  subtitle: 'Sign in with reviewer test account',
+                  title: AppStrings.testLogin,
+                  subtitle: AppStrings.testLoginSubtitle,
                   onTap: () => _showTestLoginSheet(context),
                 ),
               ],
@@ -230,20 +230,20 @@ class SettingsScreen extends StatelessWidget {
             SizedBox(height: 18.h),
 
             // ── LEGAL CONTENT ─────────────────────────────────────────
-            _SectionHeader('LEGAL CONTENT'),
+            _SectionHeader(AppStrings.legalContent),
             SizedBox(height: 8.h),
             _SettingsGroupCard(
               children: [
                 _SettingsTile(
                   icon: Icons.verified_user_outlined,
-                  title: 'Privacy Policy',
-                  onTap: () => AppToast.showInfo('Privacy Policy'),
+                  title: AppStrings.privacyPolicy,
+                  onTap: () => AppToast.showInfo(AppStrings.privacyPolicy),
                 ),
                 _divider(),
                 _SettingsTile(
                   icon: Icons.gavel_rounded,
-                  title: 'Terms of Use',
-                  onTap: () => AppToast.showInfo('Terms of Use'),
+                  title: AppStrings.termsOfUse,
+                  onTap: () => AppToast.showInfo(AppStrings.termsOfUse),
                 ),
               ],
             ),
@@ -253,7 +253,10 @@ class SettingsScreen extends StatelessWidget {
             Center(
               child: Obx(
                 () => CommonText.text(
-                  title: controller.appVersionLabel.value,
+                  title: AppStrings.versionLabel(
+                    controller.appVersion.value,
+                    controller.appBuildNumber.value,
+                  ),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                   textColor: AppColors.blackColor.withValues(alpha: 0.45),
@@ -311,7 +314,7 @@ class SettingsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   CommonText.text(
-                    title: 'Test Login',
+                    title: AppStrings.testLogin,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -336,13 +339,13 @@ class SettingsScreen extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
               CommonText.text(
-                title: 'Enter reviewer credentials to unlock test credits',
+                title: AppStrings.enterReviewerCredentials,
                 fontSize: 12,
                 textColor: AppColors.blackColor.withValues(alpha: 0.55),
               ),
               SizedBox(height: 16.h),
               CommonText.text(
-                title: 'Email',
+                title: AppStrings.email,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 textColor: AppColors.blackColor,
@@ -358,7 +361,7 @@ class SettingsScreen extends StatelessWidget {
                   }
                 },
                 decoration: InputDecoration(
-                  hintText: 'reviewer.google@aibirthday.com',
+                  hintText: AppStrings.reviewerEmailHint,
                   filled: true,
                   fillColor: AppColors.captionCardBg,
                   contentPadding: EdgeInsets.symmetric(
@@ -391,7 +394,7 @@ class SettingsScreen extends StatelessWidget {
               ],
               SizedBox(height: 12.h),
               CommonText.text(
-                title: 'Password',
+                title: AppStrings.password,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 textColor: AppColors.blackColor,
@@ -407,7 +410,7 @@ class SettingsScreen extends StatelessWidget {
                   }
                 },
                 decoration: InputDecoration(
-                  hintText: 'Enter password',
+                  hintText: AppStrings.enterPasswordHint,
                   filled: true,
                   fillColor: AppColors.captionCardBg,
                   contentPadding: EdgeInsets.symmetric(
@@ -452,27 +455,29 @@ class SettingsScreen extends StatelessWidget {
               ],
               SizedBox(height: 18.h),
               CommonButton.primary(
-                title: 'Login',
+                title: AppStrings.login,
                 isLoading: isLoading,
                 onTap: () async {
                   if (isLoading) return;
                   final email = emailController.text.trim();
                   final password = passwordController.text.trim();
                   if (email.isEmpty) {
-                    setModalState(() => emailError = 'Please enter email');
+                    setModalState(
+                      () => emailError = AppStrings.pleaseEnterEmail,
+                    );
                     emailFocus.requestFocus();
                     return;
                   }
                   if (!GetUtils.isEmail(email)) {
                     setModalState(
-                      () => emailError = 'Please enter a valid email address',
+                      () => emailError = AppStrings.pleaseEnterValidEmail,
                     );
                     emailFocus.requestFocus();
                     return;
                   }
                   if (password.isEmpty) {
                     setModalState(
-                      () => passwordError = 'Please enter password',
+                      () => passwordError = AppStrings.pleaseEnterPassword,
                     );
                     passwordFocus.requestFocus();
                     return;
@@ -486,7 +491,7 @@ class SettingsScreen extends StatelessWidget {
                     if (response != null &&
                         (response.statusCode == 200 ||
                             response.statusCode == 201)) {
-                      String msg = 'Test login successful';
+                      String msg = AppStrings.testLoginSuccessful;
                       try {
                         final decoded =
                             jsonDecode(response.body) as Map<String, dynamic>;
@@ -507,7 +512,7 @@ class SettingsScreen extends StatelessWidget {
                       );
                       AppToast.showSuccess(msg);
                     } else {
-                      AppToast.showError('Invalid credentials');
+                      AppToast.showError(AppStrings.invalidCredentials);
                     }
                   } finally {
                     if (context.mounted) {

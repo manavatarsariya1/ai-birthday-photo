@@ -63,7 +63,7 @@ class WatermarkRemoveHelper {
     CommonUnlockDialog.show(
       title: AppStrings.removeWatermark,
       subtitle: AppStrings.removeWatermarkDesc,
-      buttonTitle: '${AppStrings.removeWatermark} (Ad)',
+      buttonTitle: AppStrings.removeWatermarkAd,
       onPrimaryTap: () {
         LogEventManager.logRemoveWatermarkSheetAdClick();
         _showRewardedThenRemove(onRemoved);

@@ -969,6 +969,10 @@ class RemoteConfigService {
   }
 
   static bool isAdEnabled(String adLabel) {
+    // QA / no-ads release: flutter build ... --dart-define=SHOW_ADS=false
+    if (!const bool.fromEnvironment('SHOW_ADS', defaultValue: true)) {
+      return false;
+    }
     if (GetPlatform.isIOS) return false;
     try {
       try {

@@ -89,60 +89,41 @@ class LanguageScreen extends StatelessWidget {
                           children: [
                             GestureDetector(
                               onTap: isEnabled ? controller.onDoneTap : null,
-                              child: isIcon
-                                  ? Container(
-                                      width: 36.r,
-                                      height: 36.r,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: isEnabled
-                                            ? AppColors.primaryGradient
-                                            : null,
-                                        color: isEnabled
-                                            ? null
-                                            : AppColors.borderColor.withValues(
-                                                alpha: 0.55,
-                                              ),
-                                      ),
-                                      child: Icon(
-                                        Icons.check_rounded,
-                                        size: 20.r,
-                                        color: isEnabled
-                                            ? AppColors.whiteColor
-                                            : AppColors.blackColor.withValues(
-                                                alpha: 0.38,
-                                              ),
-                                      ),
-                                    )
-                                  : Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 18.w,
-                                        vertical: 8.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: isEnabled
-                                            ? AppColors.primaryGradient
-                                            : null,
-                                        color: isEnabled
-                                            ? null
-                                            : AppColors.borderColor.withValues(
-                                                alpha: 0.55,
-                                              ),
-                                        borderRadius: BorderRadius.circular(
-                                          24.r,
+                              child: Opacity(
+                                opacity: isEnabled ? 1.0 : 0.4,
+                                child: isIcon
+                                    ? Container(
+                                        width: 36.r,
+                                        height: 36.r,
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: AppColors.primaryGradient,
+                                        ),
+                                        child: Icon(
+                                          Icons.check_rounded,
+                                          size: 20.r,
+                                          color: AppColors.whiteColor,
+                                        ),
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 18.w,
+                                          vertical: 8.h,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          gradient: AppColors.primaryGradient,
+                                          borderRadius: BorderRadius.circular(
+                                            24.r,
+                                          ),
+                                        ),
+                                        child: CommonText.text(
+                                          title: AppStrings.done,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          textColor: AppColors.whiteColor,
                                         ),
                                       ),
-                                      child: CommonText.text(
-                                        title: AppStrings.done,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        textColor: isEnabled
-                                            ? AppColors.whiteColor
-                                            : AppColors.blackColor.withValues(
-                                                alpha: 0.38,
-                                              ),
-                                      ),
-                                    ),
+                              ),
                             ),
                             if (controller.showConfirmHand)
                               Positioned(

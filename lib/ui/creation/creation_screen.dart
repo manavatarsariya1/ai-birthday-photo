@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constant/app_assets.dart';
+import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
@@ -58,7 +59,7 @@ class CreationScreen extends StatelessWidget {
                       ),
                       SizedBox(width: 8.w),
                       CommonText.text(
-                        title: 'Creation',
+                        title: AppStrings.creation,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
@@ -148,7 +149,7 @@ class CreationScreen extends StatelessWidget {
                                   ),
                                   SizedBox(height: 12.h),
                                   CommonText.text(
-                                    title: 'No Creation Yet',
+                                    title: AppStrings.noCreationYet,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.blackColor.withValues(
@@ -246,11 +247,10 @@ class CreationScreen extends StatelessWidget {
                         final count = controller.selectedIds.length;
                         CommonBirthdayDialog.show(
                           type: BirthdayDialogType.delete,
-                          title: 'Delete Selected?',
-                          message:
-                              'Are you sure you want to permanently delete $count selected item${count > 1 ? 's' : ''}? This action cannot be undone.',
-                          confirmText: 'Yes, Delete',
-                          cancelText: 'Cancel',
+                          title: AppStrings.deleteSelected,
+                          message: AppStrings.deleteSelectedDesc(count),
+                          confirmText: AppStrings.yesDelete,
+                          cancelText: AppStrings.cancel,
                           onConfirm: controller.deleteSelected,
                         );
                       },
@@ -343,7 +343,7 @@ class CreationScreen extends StatelessWidget {
                 children: [
                   Center(
                     child: CommonText.text(
-                      title: 'Delete Photo',
+                      title: AppStrings.deletePhoto,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,
@@ -372,7 +372,7 @@ class CreationScreen extends StatelessWidget {
               ),
               SizedBox(height: 6.h),
               CommonText.text(
-                title: 'Are you sure you want to remove\nthis image?',
+                title: AppStrings.removeThisImageConfirm,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w400,
                 textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -397,7 +397,7 @@ class CreationScreen extends StatelessWidget {
                   Get.back();
                   controller.deleteSingle(item.id);
                 },
-                title: 'Delete Photo',
+                title: AppStrings.deletePhoto,
               ),
               SizedBox(height: 10.h),
               GestureDetector(
@@ -408,7 +408,7 @@ class CreationScreen extends StatelessWidget {
                     horizontal: 16.w,
                   ),
                   child: CommonText.text(
-                    title: 'Cancel',
+                    title: AppStrings.cancel,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     textColor: AppColors.blackColor.withValues(alpha: 0.6),

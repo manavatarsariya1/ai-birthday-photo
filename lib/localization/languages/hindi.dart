@@ -697,6 +697,16 @@ const Map<String, String> hi = {
   'weekdayFri': 'शुक्र',
   'weekdaySat': 'शनि',
   'weekdaySun': 'रवि',
+  'todayShort': 'आज',
+  'tomorrow': 'कल',
+  'nextWeekWithDate': 'अगला सप्ताह ({date})',
+  'personsBirthday': '{name} का जन्मदिन',
+  'personsOrdinalBirthday': '{name} का {ordinal}वाँ जन्मदिन',
+  'nameBulletOccasion': '{name} • {occasion}',
+  'dateBulletOccasion': '{date} • {occasion}',
+  'timePrompt': '{time} सूचना',
+  'periodAm': 'AM',
+  'periodPm': 'PM',
 
   // ── Home Exit / Empty ─────────────────────────────────────
   'leavingSoSoon': 'इतनी जल्दी जा रहे हैं?',
@@ -793,6 +803,14 @@ const Map<String, String> hi = {
   'inMinutes': 'मिनटों में',
   'inSeconds': 'सेकंडों में',
   'dateOfBirthTitleCase': 'जन्म तिथि',
+  'sectionToday': 'आज',
+  'weekdayMonday': 'सोमवार',
+  'weekdayTuesday': 'मंगलवार',
+  'weekdayWednesday': 'बुधवार',
+  'weekdayThursday': 'गुरुवार',
+  'weekdayFriday': 'शुक्रवार',
+  'weekdaySaturday': 'शनिवार',
+  'weekdaySunday': 'रविवार',
 
   // ── Paywall Static Fallback ───────────────────────────────
   'freeTrialFallback': 'निःशुल्क परीक्षण',

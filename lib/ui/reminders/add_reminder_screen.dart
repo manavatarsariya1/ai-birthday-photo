@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
@@ -13,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_switch.dart';
 import '../../utils/common_text.dart';
+import '../../utils/reminder_l10n.dart';
 import 'reminder_pickers.dart';
 
 class AddReminderScreen extends StatelessWidget {
@@ -53,8 +55,8 @@ class AddReminderScreen extends StatelessWidget {
                   SizedBox(width: 8.w),
                   CommonText.text(
                     title: controller.isEditing
-                        ? 'Edit Reminder'
-                        : 'Add Reminder',
+                        ? AppStrings.editReminder
+                        : AppStrings.addReminder,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -126,13 +128,13 @@ class AddReminderScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         CommonText.text(
-                          title: 'Add Photo',
+                          title: AppStrings.addPhoto,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           textColor: AppColors.blackColor,
                         ),
                         CommonText.text(
-                          title: ' (Optional)',
+                          title: AppStrings.optionalSuffix,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w400,
                           textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -141,7 +143,7 @@ class AddReminderScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     CommonText.text(
-                      title: 'Used for celebration cards & avatars',
+                      title: AppStrings.usedForCelebrationCards,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w400,
                       textColor: AppColors.blackColor.withValues(alpha: 0.45),
@@ -153,7 +155,7 @@ class AddReminderScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _FieldLabel('Full Name'),
+                          _FieldLabel(AppStrings.fullName),
                           SizedBox(height: 8.h),
                           Container(
                             decoration: BoxDecoration(
@@ -179,7 +181,7 @@ class AddReminderScreen extends StatelessWidget {
                                 color: AppColors.blackColor,
                               ),
                               decoration: InputDecoration(
-                                hintText: 'Sophia Martinez',
+                                hintText: AppStrings.nameHintSophia,
                                 hintStyle: TextStyle(
                                   fontSize: 14.sp,
                                   color: AppColors.blackColor
@@ -224,7 +226,7 @@ class AddReminderScreen extends StatelessWidget {
                             );
                           }),
                           SizedBox(height: 16.h),
-                          _FieldLabel('Occasion'),
+                          _FieldLabel(AppStrings.occasion),
                           SizedBox(height: 8.h),
                           SizedBox(
                             height: 36.h,
@@ -240,7 +242,7 @@ class AddReminderScreen extends StatelessWidget {
                                   final isSelected =
                                       controller.selectedOccasion.value == item;
                                   return _ChoiceChip(
-                                    label: item,
+                                    label: ReminderL10n.occasion(item),
                                     isSelected: isSelected,
                                     onTap: () => controller
                                         .selectedOccasion.value = item,
@@ -250,7 +252,7 @@ class AddReminderScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 16.h),
-                          _FieldLabel('Relationship'),
+                          _FieldLabel(AppStrings.relationship),
                           SizedBox(height: 8.h),
                           SizedBox(
                             height: 36.h,
@@ -268,7 +270,7 @@ class AddReminderScreen extends StatelessWidget {
                                       controller.selectedRelationship.value ==
                                           item;
                                   return _ChoiceChip(
-                                    label: item,
+                                    label: ReminderL10n.relationship(item),
                                     isSelected: isSelected,
                                     onTap: () => controller
                                         .selectedRelationship.value = item,
@@ -287,7 +289,7 @@ class AddReminderScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _FieldLabel('Birthday Date'),
+                          _FieldLabel(AppStrings.birthdayDate),
                           SizedBox(height: 8.h),
                           GestureDetector(
                             onTap: () => showSelectDateSheet(controller),
@@ -328,7 +330,7 @@ class AddReminderScreen extends StatelessWidget {
                                     ),
                                   ),
                                   CommonText.text(
-                                    title: 'Change ›',
+                                    title: AppStrings.changeArrow,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.primaryPink,
@@ -338,7 +340,7 @@ class AddReminderScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: 16.h),
-                          _FieldLabel('Include birth year'),
+                          _FieldLabel(AppStrings.includeBirthYear),
                           SizedBox(height: 8.h),
                           GestureDetector(
                             onTap: () => showSelectYearSheet(controller),
@@ -375,8 +377,9 @@ class AddReminderScreen extends StatelessWidget {
                                             BorderRadius.circular(9999.r),
                                       ),
                                       child: CommonText.text(
-                                        title:
-                                            'Turning ${controller.turningAge} this year',
+                                        title: AppStrings.turningAgeThisYear(
+                                          controller.turningAge,
+                                        ),
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         textColor: AppColors.primaryPink,
@@ -385,7 +388,7 @@ class AddReminderScreen extends StatelessWidget {
                                   ),
                                   const Spacer(),
                                   CommonText.text(
-                                    title: 'Edit Year',
+                                    title: AppStrings.editYear,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
                                     textColor: AppColors.blackColor
@@ -403,7 +406,7 @@ class AddReminderScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     CommonText.text(
-                                      title: 'Repeat Annually',
+                                      title: AppStrings.repeatAnnually,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       textColor: AppColors.blackColor,
@@ -412,8 +415,12 @@ class AddReminderScreen extends StatelessWidget {
                                     Obx(
                                       () => CommonText.text(
                                         title: controller.repeatAnnually.value
-                                            ? 'Automatic reminder recurring every ${controller.formattedSelectedDate}'
-                                            : 'One-time reminder for ${controller.formattedSelectedDate} only',
+                                            ? AppStrings.repeatAnnuallyOn(
+                                                controller.formattedSelectedDate,
+                                              )
+                                            : AppStrings.repeatAnnuallyOff(
+                                                controller.formattedSelectedDate,
+                                              ),
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w400,
                                         textColor: AppColors.blackColor
@@ -445,13 +452,13 @@ class AddReminderScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               CommonText.text(
-                                title: 'Notification Timing',
+                                title: AppStrings.notificationTiming,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 textColor: AppColors.blackColor,
                               ),
                               CommonText.text(
-                                title: 'Multi-select',
+                                title: AppStrings.multiSelect,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 textColor: AppColors.primaryPink,
@@ -465,9 +472,10 @@ class AddReminderScreen extends StatelessWidget {
                                 child: Obx(
                                   () => _TimingTile(
                                     timingKey: 'on_day',
-                                    title: 'On the Day',
-                                    subtitle:
-                                        '${controller.formattedReminderTime} Prompt',
+                                    title: AppStrings.onTheDay,
+                                    subtitle: AppStrings.timePrompt(
+                                      controller.formattedReminderTime,
+                                    ),
                                     controller: controller,
                                   ),
                                 ),
@@ -476,8 +484,8 @@ class AddReminderScreen extends StatelessWidget {
                               Expanded(
                                 child: _TimingTile(
                                   timingKey: '1_day',
-                                  title: '1 Day Before',
-                                  subtitle: 'Prep AI Gift/Card',
+                                  title: AppStrings.oneDayBefore,
+                                  subtitle: AppStrings.oneDayBeforeSub,
                                   controller: controller,
                                 ),
                               ),
@@ -489,8 +497,8 @@ class AddReminderScreen extends StatelessWidget {
                               Expanded(
                                 child: _TimingTile(
                                   timingKey: '3_days',
-                                  title: '3 Days Before',
-                                  subtitle: 'Gift Shipping window',
+                                  title: AppStrings.threeDaysBefore,
+                                  subtitle: AppStrings.threeDaysBeforeSub,
                                   controller: controller,
                                 ),
                               ),
@@ -498,8 +506,8 @@ class AddReminderScreen extends StatelessWidget {
                               Expanded(
                                 child: _TimingTile(
                                   timingKey: '1_week',
-                                  title: '1 Week Before',
-                                  subtitle: 'Party planning',
+                                  title: AppStrings.oneWeekBefore,
+                                  subtitle: AppStrings.oneWeekBeforeSub,
                                   controller: controller,
                                 ),
                               ),
@@ -510,7 +518,7 @@ class AddReminderScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               CommonText.text(
-                                title: 'Reminder Time',
+                                title: AppStrings.reminderTime,
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w500,
                                 textColor: AppColors.blackColor
@@ -556,7 +564,7 @@ class AddReminderScreen extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 12.h),
               child: CommonButton.primary(
                 onTap: controller.saveReminder,
-                title: 'Save Reminder',
+                title: AppStrings.saveReminder,
               ),
             ),
             Padding(

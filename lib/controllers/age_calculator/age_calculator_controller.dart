@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/log_event_manager.dart';
+import '../../utils/reminder_l10n.dart';
 
 class AgeCalculatorController extends GetxController {
   DateTime currentDate = DateTime.now();
@@ -26,33 +28,22 @@ class AgeCalculatorController extends GetxController {
   final RxInt totalSeconds = 0.obs;
   Timer? _liveTimer;
 
-  static const List<String> shortMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  static List<String> get shortMonths => [
+        for (var i = 1; i <= 12; i++) ReminderL10n.shortMonthName(i),
+      ];
 
-  static const List<String> weekdays = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
+  static List<String> get weekdays => [
+        AppStrings.weekdayMonday,
+        AppStrings.weekdayTuesday,
+        AppStrings.weekdayWednesday,
+        AppStrings.weekdayThursday,
+        AppStrings.weekdayFriday,
+        AppStrings.weekdaySaturday,
+        AppStrings.weekdaySunday,
+      ];
 
   String formatDate(DateTime d, {bool withComma = true}) {
-    final mon = shortMonths[d.month - 1];
+    final mon = ReminderL10n.shortMonthName(d.month);
     return withComma ? '${d.day} $mon, ${d.year}' : '${d.day} $mon ${d.year}';
   }
 

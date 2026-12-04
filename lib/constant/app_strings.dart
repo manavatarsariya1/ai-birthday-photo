@@ -213,4 +213,208 @@ class AppStrings {
   static String get continueToUninstall => 'continueToUninstall'.tr;
   static String get thankYouForTrying => 'thankYouForTrying'.tr;
   static String get appreciateFeedback => 'appreciateFeedback'.tr;
+
+  // ── Settings Screen ───────────────────────────────────────
+  static String get settings => 'settings'.tr;
+  static String get birthdayPhotoVideoMakerPro =>
+      'birthdayPhotoVideoMakerPro'.tr;
+  static String get proBannerSubtitle => 'proBannerSubtitle'.tr;
+  static String get upgradePlan => 'upgradePlan'.tr;
+  static String get myContentAndData => 'myContentAndData'.tr;
+  static String get creationSubtitle => 'creationSubtitle'.tr;
+  static String get birthdayReminder => 'birthdayReminder'.tr;
+  static String get birthdayReminderSubtitle => 'birthdayReminderSubtitle'.tr;
+  static String get preferencesSection => 'preferencesSection'.tr;
+  static String get languageSubtitleSettings => 'languageSubtitleSettings'.tr;
+  static String get englishUs => 'englishUs'.tr;
+  static String get notificationPreferences => 'notificationPreferences'.tr;
+  static String get birthdayRemindersAlerts => 'birthdayRemindersAlerts'.tr;
+  static String get supportAndFeedbackSection =>
+      'supportAndFeedbackSection'.tr;
+  static String get sendFeedback => 'sendFeedback'.tr;
+  static String get sendFeedbackSubtitle => 'sendFeedbackSubtitle'.tr;
+  static String get rateApp => 'rateApp'.tr;
+  static String get rateAppSubtitle => 'rateAppSubtitle'.tr;
+  static String get premiumAndCredits => 'premiumAndCredits'.tr;
+  static String get restorePurchases => 'restorePurchases'.tr;
+  static String get restorePurchasesSubtitle => 'restorePurchasesSubtitle'.tr;
+  static String get testLogin => 'testLogin'.tr;
+  static String get testLoginSubtitle => 'testLoginSubtitle'.tr;
+  static String get legalContent => 'legalContent'.tr;
+  static String get enterReviewerCredentials => 'enterReviewerCredentials'.tr;
+  static String get reviewerEmailHint => 'reviewerEmailHint'.tr;
+  static String get enterPasswordHint => 'enterPasswordHint'.tr;
+  static String get pleaseEnterPassword => 'pleaseEnterPassword'.tr;
+  static String get pleaseEnterEmail => 'pleaseEnterEmail'.tr;
+  static String get pleaseEnterValidEmail => 'pleaseEnterValidEmail'.tr;
+  static String get testLoginSuccessful => 'testLoginSuccessful'.tr;
+  static String get invalidCredentials => 'invalidCredentials'.tr;
+  static String get login => 'login'.tr;
+  static String get email => 'email'.tr;
+  static String get password => 'password'.tr;
+  static String versionLabel(String version, String buildNumber) =>
+      'versionLabel'.trParams({
+        'version': version,
+        'buildNumber': buildNumber,
+      });
+
+  // ── Reminders ─────────────────────────────────────────────
+  static String get remindersTitle => 'remindersTitle'.tr;
+  static String get remindersSubtitle => 'remindersSubtitle'.tr;
+  static String get thisWeek => 'thisWeek'.tr;
+  static String get thisMonth => 'thisMonth'.tr;
+  static String get laterSection => 'laterSection'.tr;
+  static String get noRemindersYet => 'noRemindersYet'.tr;
+  static String get createReminder => 'createReminder'.tr;
+  static String upcomingCount(int count) =>
+      'upcomingCount'.trParams({'count': '$count'});
+  static String get addReminder => 'addReminder'.tr;
+  static String get editReminder => 'editReminder'.tr;
+  static String get optionalSuffix => 'optionalSuffix'.tr;
+  static String get nameHintSophia => 'nameHintSophia'.tr;
+  static String get occasion => 'occasion'.tr;
+  static String get relationship => 'relationship'.tr;
+  static String get birthdayDate => 'birthdayDate'.tr;
+  static String get changeArrow => 'changeArrow'.tr;
+  static String get includeBirthYear => 'includeBirthYear'.tr;
+  static String turningAgeThisYear(int age) =>
+      'turningAgeThisYear'.trParams({'age': '$age'});
+  static String get editYear => 'editYear'.tr;
+  static String get repeatAnnually => 'repeatAnnually'.tr;
+  static String repeatAnnuallyOn(String date) =>
+      'repeatAnnuallyOn'.trParams({'date': date});
+  static String repeatAnnuallyOff(String date) =>
+      'repeatAnnuallyOff'.trParams({'date': date});
+  static String get notificationTiming => 'notificationTiming'.tr;
+  static String get multiSelect => 'multiSelect'.tr;
+  static String get onTheDay => 'onTheDay'.tr;
+  static String get oneDayBefore => 'oneDayBefore'.tr;
+  static String get oneDayBeforeSub => 'oneDayBeforeSub'.tr;
+  static String get threeDaysBefore => 'threeDaysBefore'.tr;
+  static String get threeDaysBeforeSub => 'threeDaysBeforeSub'.tr;
+  static String get oneWeekBefore => 'oneWeekBefore'.tr;
+  static String get oneWeekBeforeSub => 'oneWeekBeforeSub'.tr;
+  static String get reminderTime => 'reminderTime'.tr;
+  static String get saveReminder => 'saveReminder'.tr;
+  static String get selectYear => 'selectYear'.tr;
+  static String get deleteReminder => 'deleteReminder'.tr;
+  static String get deleteReminderConfirmPrefix =>
+      'deleteReminderConfirmPrefix'.tr;
+  static String get detailsSection => 'detailsSection'.tr;
+  static String get notificationTimingSection =>
+      'notificationTimingSection'.tr;
+  static String get todayExclaim => 'todayExclaim'.tr;
+  static String daysToGo(int days) =>
+      'daysToGo'.trParams({'days': '$days'});
+  static String detailsTitle(String name) =>
+      'detailsTitle'.trParams({'name': name});
+  static String get enableRepeatOrFutureDate =>
+      'enableRepeatOrFutureDate'.tr;
+  static String get pleaseEnterFullName => 'pleaseEnterFullName'.tr;
+  static String get selectAtLeastOneTiming => 'selectAtLeastOneTiming'.tr;
+  static String get reminderTimePassed => 'reminderTimePassed'.tr;
+  static String get reminderUpdatedSuccess => 'reminderUpdatedSuccess'.tr;
+  static String get reminderSavedSuccess => 'reminderSavedSuccess'.tr;
+  static String get failedToSaveReminder => 'failedToSaveReminder'.tr;
+  static String get periodAm => 'periodAm'.tr;
+  static String get periodPm => 'periodPm'.tr;
+  static String timePrompt(String time) =>
+      'timePrompt'.trParams({'time': time});
+
+  // ── Creation extras ───────────────────────────────────────
+  static String get noCreationYet => 'noCreationYet'.tr;
+  static String get deleteSelected => 'deleteSelected'.tr;
+  static String deleteSelectedDesc(int count) =>
+      'deleteSelectedDesc'.trParams({'count': '$count'});
+  static String get yesDelete => 'yesDelete'.tr;
+  static String get deletePhoto => 'deletePhoto'.tr;
+  static String get removeThisImageConfirm => 'removeThisImageConfirm'.tr;
+  static String get deleteCreationPermanentDesc =>
+      'deleteCreationPermanentDesc'.tr;
+  static String get deletedSuccessfully => 'deletedSuccessfully'.tr;
+  static String get failedToShare => 'failedToShare'.tr;
+  static String get fileNotFound => 'fileNotFound'.tr;
+  static String get watermarkLabel => 'watermarkLabel'.tr;
+  static String get sectionToday => 'sectionToday'.tr;
+  static String get pleaseAddAPhoto => 'pleaseAddAPhoto'.tr;
+  static String get noFaceDetectedUpload => 'noFaceDetectedUpload'.tr;
+  static String get multipleFacesDetectedUpload =>
+      'multipleFacesDetectedUpload'.tr;
+
+  // ── Caption extras ────────────────────────────────────────
+  static String forCategory(String category) =>
+      'forCategory'.trParams({'category': category});
+  static String get nameHintAlice => 'nameHintAlice'.tr;
+  static String get pleaseEnterAName => 'pleaseEnterAName'.tr;
+
+  // ── Age calculator extras ─────────────────────────────────
+  static String get years => 'years'.tr;
+  static String get months => 'months'.tr;
+  static String get days => 'days'.tr;
+  static String get birthdayLabel => 'birthdayLabel'.tr;
+  static String get dayOfTheWeek => 'dayOfTheWeek'.tr;
+  static String get inYears => 'inYears'.tr;
+  static String get inMonths => 'inMonths'.tr;
+  static String get inWeeks => 'inWeeks'.tr;
+  static String get inDays => 'inDays'.tr;
+  static String get inHours => 'inHours'.tr;
+  static String get inMinutes => 'inMinutes'.tr;
+  static String get inSeconds => 'inSeconds'.tr;
+  static String get dateOfBirthTitleCase => 'dateOfBirthTitleCase'.tr;
+  static String get weekdayMonday => 'weekdayMonday'.tr;
+  static String get weekdayTuesday => 'weekdayTuesday'.tr;
+  static String get weekdayWednesday => 'weekdayWednesday'.tr;
+  static String get weekdayThursday => 'weekdayThursday'.tr;
+  static String get weekdayFriday => 'weekdayFriday'.tr;
+  static String get weekdaySaturday => 'weekdaySaturday'.tr;
+  static String get weekdaySunday => 'weekdaySunday'.tr;
+
+  // ── Common sheets / unlock / badges ───────────────────────
+  static String get insufficientCredits => 'insufficientCredits'.tr;
+  static String get insufficientCreditsSubtitle =>
+      'insufficientCreditsSubtitle'.tr;
+  static String get getMoreCredits => 'getMoreCredits'.tr;
+  static String get allowPhotoAccess => 'allowPhotoAccess'.tr;
+  static String get allowPhotoAccessSubtitle => 'allowPhotoAccessSubtitle'.tr;
+  static String get allowAccess => 'allowAccess'.tr;
+  static String get notNow => 'notNow'.tr;
+  static String get stayUpdated => 'stayUpdated'.tr;
+  static String get stayUpdatedSubtitle => 'stayUpdatedSubtitle'.tr;
+  static String get allowNotification => 'allowNotification'.tr;
+  static String get upgradeToPremium => 'upgradeToPremium'.tr;
+  static String get removeWatermarkAd => 'removeWatermarkAd'.tr;
+  static String get deleteItemBadge => 'deleteItemBadge'.tr;
+  static String get areYouSureBadge => 'areYouSureBadge'.tr;
+  static String get exitAppBadge => 'exitAppBadge'.tr;
+  static String get allDoneBadge => 'allDoneBadge'.tr;
+
+  // ── Force update ──────────────────────────────────────────
+  static String get timeForNewUpdate => 'timeForNewUpdate'.tr;
+  static String get forceUpdateDefaultMessage =>
+      'forceUpdateDefaultMessage'.tr;
+  static String get updateRequiredBadge => 'updateRequiredBadge'.tr;
+  static String get updateAvailableBadge => 'updateAvailableBadge'.tr;
+  static String get updateLater => 'updateLater'.tr;
+  static String get openingStore => 'openingStore'.tr;
+  static String get updateNow => 'updateNow'.tr;
+  static String get newBadge => 'newBadge'.tr;
+
+  // ── Exit / save dialogs ───────────────────────────────────
+  static String get leavingSoSoon => 'leavingSoSoon'.tr;
+  static String get leavingSoSoonDesc => 'leavingSoSoonDesc'.tr;
+  static String get yesExit => 'yesExit'.tr;
+  static String get stayHere => 'stayHere'.tr;
+  static String get discard => 'discard'.tr;
+  static String get photoSavedToGallery => 'photoSavedToGallery'.tr;
+  static String get videoSavedToGallery => 'videoSavedToGallery'.tr;
+  static String get cardSavedToGallery => 'cardSavedToGallery'.tr;
+  static String get photoSavedTitle => 'photoSavedTitle'.tr;
+  static String get videoSavedTitle => 'videoSavedTitle'.tr;
+  static String get cardSavedTitle => 'cardSavedTitle'.tr;
+  static String get hdPhotoSavedMessage => 'hdPhotoSavedMessage'.tr;
+  static String get hdVideoSavedMessage => 'hdVideoSavedMessage'.tr;
+  static String get hdCardSavedMessage => 'hdCardSavedMessage'.tr;
+  static String get failedToSavePhoto => 'failedToSavePhoto'.tr;
+  static String get failedToSaveVideo => 'failedToSaveVideo'.tr;
+  static String get failedToSaveCard => 'failedToSaveCard'.tr;
 }

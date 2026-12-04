@@ -29,11 +29,10 @@ class HomeScreen extends StatelessWidget {
   void _showExitDialog() {
     CommonBirthdayDialog.show(
       type: BirthdayDialogType.logout,
-      title: 'Leaving So Soon?',
-      message:
-          'Your birthday cakes, videos, and drafts are safely saved. Come back anytime to continue celebrating!',
-      confirmText: 'Yes, Exit',
-      cancelText: 'Stay Here',
+      title: AppStrings.leavingSoSoon,
+      message: AppStrings.leavingSoSoonDesc,
+      confirmText: AppStrings.yesExit,
+      cancelText: AppStrings.stayHere,
       onConfirm: () => SystemNavigator.pop(),
     );
   }
@@ -988,6 +987,9 @@ class _BottomNavItem extends StatelessWidget {
       fontSize: 12,
       fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
       letterSpacing: 0.28,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       textColor: isSelected ? AppColors.whiteColor : inactiveColor,
     );
 
@@ -995,7 +997,7 @@ class _BottomNavItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 2.h),
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1016,10 +1018,10 @@ class _BottomNavItem extends StatelessWidget {
                     AppColors.primaryGradient.createShader(
                       Rect.fromLTWH(0, 0, bounds.width, bounds.height),
                     ),
-                child: labelWidget,
+                child: SizedBox(width: double.infinity, child: labelWidget),
               )
             else
-              labelWidget,
+              SizedBox(width: double.infinity, child: labelWidget),
           ],
         ),
       ),

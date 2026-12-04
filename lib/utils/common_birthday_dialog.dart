@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
+import '../constant/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'common_text.dart';
 
@@ -193,13 +194,13 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
   String get _defaultTagText {
     switch (widget.type) {
       case BirthdayDialogType.delete:
-        return 'DELETE ITEM';
+        return AppStrings.deleteItemBadge;
       case BirthdayDialogType.confirm:
-        return 'ARE YOU SURE?';
+        return AppStrings.areYouSureBadge;
       case BirthdayDialogType.logout:
-        return 'EXIT APP';
+        return AppStrings.exitAppBadge;
       case BirthdayDialogType.success:
-        return 'ALL DONE!';
+        return AppStrings.allDoneBadge;
     }
   }
 

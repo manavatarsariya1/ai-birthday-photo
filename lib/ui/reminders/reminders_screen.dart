@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../constant/app_assets.dart';
+import '../../constant/app_strings.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
@@ -37,14 +38,14 @@ class RemindersScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CommonText.text(
-                      title: 'Reminders',
+                      title: AppStrings.remindersTitle,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,
                     ),
                     SizedBox(height: 2.h),
                     CommonText.text(
-                      title: 'Set reminder for birthday & anniversary',
+                      title: AppStrings.remindersSubtitle,
                       fontSize: 13,
                       fontWeight: FontWeight.w400,
                       textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -72,7 +73,7 @@ class RemindersScreen extends StatelessWidget {
                     children: [
                       if (thisWeek.isNotEmpty)
                         _ReminderSection(
-                          title: 'THIS WEEK',
+                          title: AppStrings.thisWeek,
                           items: thisWeek,
                           showWishButton: true,
                           inlineAdAfterFourth: thisWeek.length > 4
@@ -93,12 +94,12 @@ class RemindersScreen extends StatelessWidget {
                         ),
                       if (thisMonth.isNotEmpty)
                         _ReminderSection(
-                          title: 'THIS MONTH',
+                          title: AppStrings.thisMonth,
                           items: thisMonth,
                         ),
                       if (later.isNotEmpty)
                         _ReminderSection(
-                          title: 'LATER',
+                          title: AppStrings.laterSection,
                           items: later,
                         ),
                     ],
@@ -165,7 +166,7 @@ class _EmptyRemindersView extends StatelessWidget {
           ),
           SizedBox(height: 18.h),
           CommonText.text(
-            title: 'No Reminders Yet',
+            title: AppStrings.noRemindersYet,
             fontSize: 17,
             fontWeight: FontWeight.w600,
             textColor: AppColors.blackColor.withValues(alpha: 0.65),
@@ -173,7 +174,7 @@ class _EmptyRemindersView extends StatelessWidget {
           SizedBox(height: 44.h),
           CommonButton.primary(
             onTap: onCreateTap,
-            title: '+  Create Reminder',
+            title: AppStrings.createReminder,
           ),
           SizedBox(height: 20.h),
           const DynamicAdWidget(
@@ -219,7 +220,7 @@ class _ReminderSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9999.r),
               ),
               child: CommonText.text(
-                title: '${items.length} upcoming',
+                title: AppStrings.upcomingCount(items.length),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 textColor: AppColors.primaryPink,
@@ -263,65 +264,66 @@ class _ReminderCard extends StatelessWidget {
       onTap: () => Get.toNamed(AppRoutes.reminderDetail, arguments: item.id),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: AppColors.captionCardBg,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: AppColors.borderColor.withValues(alpha: 0.7),
-          width: 1.w,
-        ),
-      ),
-      child: Row(
-        children: [
-          _buildAvatar(),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CommonText.text(
-                  title: item.displayTitle,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                  textColor: AppColors.blackColor,
-                ),
-                SizedBox(height: 2.h),
-                CommonText.text(
-                  title: item.displaySubtitle,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  textColor: item.daysUntil == 0
-                      ? AppColors.primaryPink
-                      : AppColors.blackColor.withValues(alpha: 0.55),
-                ),
-              ],
-            ),
+        decoration: BoxDecoration(
+          color: AppColors.captionCardBg,
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(
+            color: AppColors.borderColor.withValues(alpha: 0.7),
+            width: 1.w,
           ),
-          if (showWishButton)
-            GestureDetector(
-              onTap: () {
-                LogEventManager.logEvent('reminders_wish_click');
-                if (Get.isRegistered<HomeController>()) {
-                  Get.find<HomeController>().selectedTabIndex.value = 1;
-                }
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
-                decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(9999.r),
-                ),
-                child: CommonText.text(
-                  title: 'Wish ✨',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  textColor: AppColors.whiteColor,
-                ),
+        ),
+        child: Row(
+          children: [
+            _buildAvatar(),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CommonText.text(
+                    title: item.displayTitle,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    textColor: AppColors.blackColor,
+                  ),
+                  SizedBox(height: 2.h),
+                  CommonText.text(
+                    title: item.displaySubtitle,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    textColor: item.daysUntil == 0
+                        ? AppColors.primaryPink
+                        : AppColors.blackColor.withValues(alpha: 0.55),
+                  ),
+                ],
               ),
             ),
-        ],
+            if (showWishButton)
+              GestureDetector(
+                onTap: () {
+                  LogEventManager.logEvent('reminders_wish_click');
+                  if (Get.isRegistered<HomeController>()) {
+                    Get.find<HomeController>().selectedTabIndex.value = 1;
+                  }
+                },
+                child: Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(9999.r),
+                  ),
+                  child: CommonText.text(
+                    title: AppStrings.wishLabel,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    textColor: AppColors.whiteColor,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
@@ -48,7 +49,7 @@ class AgeResultScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Result',
+                    title: AppStrings.result,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -78,7 +79,7 @@ class AgeResultScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           _InfoRow(
-                            label: 'Current Date',
+                            label: AppStrings.currentDate,
                             value: controller.formatDate(controller.currentDate),
                           ),
                           Divider(
@@ -87,7 +88,7 @@ class AgeResultScreen extends StatelessWidget {
                           ),
                           Obx(
                             () => _InfoRow(
-                              label: 'Date Of Birth',
+                              label: AppStrings.dateOfBirthTitleCase,
                               value: controller.formatDate(controller.dob.value),
                             ),
                           ),
@@ -98,7 +99,7 @@ class AgeResultScreen extends StatelessWidget {
 
                     // YOUR AGE IS
                     CommonText.text(
-                      title: 'YOUR AGE IS',
+                      title: AppStrings.yourAgeIs,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -110,21 +111,21 @@ class AgeResultScreen extends StatelessWidget {
                           Expanded(
                             child: _AgeStatBox(
                               value: '${controller.years.value}',
-                              label: 'Years',
+                              label: AppStrings.years,
                             ),
                           ),
                           SizedBox(width: 10.w),
                           Expanded(
                             child: _AgeStatBox(
                               value: '${controller.months.value}',
-                              label: 'Months',
+                              label: AppStrings.months,
                             ),
                           ),
                           SizedBox(width: 10.w),
                           Expanded(
                             child: _AgeStatBox(
                               value: '${controller.days.value}',
-                              label: 'Days',
+                              label: AppStrings.days,
                             ),
                           ),
                         ],
@@ -134,7 +135,7 @@ class AgeResultScreen extends StatelessWidget {
 
                     // NEXT BIRTHDAY
                     CommonText.text(
-                      title: 'NEXT BIRTHDAY',
+                      title: AppStrings.nextBirthday,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -153,7 +154,7 @@ class AgeResultScreen extends StatelessWidget {
                         () => Column(
                           children: [
                             _InfoRow(
-                              label: 'Birthday',
+                              label: AppStrings.birthdayLabel,
                               value: controller.nextBirthdayFormatted.value,
                             ),
                             Divider(
@@ -162,7 +163,7 @@ class AgeResultScreen extends StatelessWidget {
                                   AppColors.blackColor.withValues(alpha: 0.06),
                             ),
                             _InfoRow(
-                              label: 'Day of the week',
+                              label: AppStrings.dayOfTheWeek,
                               value: controller.nextBirthdayWeekday.value,
                             ),
                           ],
@@ -173,7 +174,7 @@ class AgeResultScreen extends StatelessWidget {
 
                     // YOU ALREADY LIVED
                     CommonText.text(
-                      title: 'YOU ALREADY LIVED',
+                      title: AppStrings.youAlreadyLived,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -192,37 +193,37 @@ class AgeResultScreen extends StatelessWidget {
                         () => Column(
                           children: [
                             _InfoRow(
-                              label: 'In Years',
+                              label: AppStrings.inYears,
                               value: '${controller.totalYears.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Months',
+                              label: AppStrings.inMonths,
                               value: '${controller.totalMonths.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Weeks',
+                              label: AppStrings.inWeeks,
                               value: '${controller.totalWeeks.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Days',
+                              label: AppStrings.inDays,
                               value: '${controller.totalDays.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Hours',
+                              label: AppStrings.inHours,
                               value: '${controller.totalHours.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Minutes',
+                              label: AppStrings.inMinutes,
                               value: '${controller.totalMinutes.value}',
                             ),
                             _divider(),
                             _InfoRow(
-                              label: 'In Seconds',
+                              label: AppStrings.inSeconds,
                               value: '${controller.totalSeconds.value}',
                             ),
                           ],

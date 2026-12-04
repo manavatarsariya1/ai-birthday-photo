@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../utils/reminder_l10n.dart';
 
 Future<void> showSelectDateSheet(RemindersController controller) async {
   var tempDay = controller.selectedDay.value;
@@ -20,7 +22,7 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
 
   await Get.bottomSheet(
     _PickerSheetContainer(
-      title: 'Select Date',
+      title: AppStrings.selectDate,
       onClose: () {
         controller.updateSelectedDate(tempMonth, tempDay);
         Get.back();
@@ -56,7 +58,7 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 12,
                     builder: (_, i) => _WheelItem(
-                      label: RemindersController.shortMonthNames[i],
+                      label: ReminderL10n.shortMonthName(i + 1),
                     ),
                   ),
                 ),
@@ -82,7 +84,7 @@ Future<void> showSelectYearSheet(RemindersController controller) async {
 
   await Get.bottomSheet(
     _PickerSheetContainer(
-      title: 'Select Year',
+      title: AppStrings.selectYear,
       onClose: () {
         controller.selectedYear.value = tempYear;
         Get.back();
@@ -122,7 +124,7 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
 
   await Get.bottomSheet(
     _PickerSheetContainer(
-      title: 'Reminder Time',
+      title: AppStrings.reminderTime,
       onClose: () {
         controller.reminderHour.value = tempHour;
         controller.reminderMinute.value = tempMinute;
@@ -178,7 +180,9 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempIsAm = i == 0,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 2,
-                    builder: (_, i) => _WheelItem(label: i == 0 ? 'AM' : 'PM'),
+                    builder: (_, i) => _WheelItem(
+                      label: ReminderL10n.period(i == 0),
+                    ),
                   ),
                 ),
               ),
@@ -331,7 +335,7 @@ Future<void> showDeleteReminderSheet(
               children: [
                 Center(
                   child: CommonText.text(
-                    title: 'Delete Reminder',
+                    title: AppStrings.deleteReminder,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -370,8 +374,8 @@ Future<void> showDeleteReminderSheet(
                   height: 1.4,
                 ),
                 children: [
-                  const TextSpan(
-                    text: 'Are you sure you want to remove the\ncelebration reminder for ',
+                  TextSpan(
+                    text: AppStrings.deleteReminderConfirmPrefix,
                   ),
                   TextSpan(
                     text: item.fullName,
@@ -430,7 +434,8 @@ Future<void> showDeleteReminderSheet(
                         ),
                         SizedBox(height: 2.h),
                         CommonText.text(
-                          title: '${item.occasion} • $formattedDate',
+                          title:
+                              '${ReminderL10n.occasion(item.occasion)} • $formattedDate',
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -447,7 +452,7 @@ Future<void> showDeleteReminderSheet(
                 Get.back(); // close sheet
                 controller.deleteReminder(item.id);
               },
-              title: 'Delete Reminder',
+              title: AppStrings.deleteReminder,
             ),
             SizedBox(height: 12.h),
             GestureDetector(
@@ -455,7 +460,7 @@ Future<void> showDeleteReminderSheet(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
                 child: CommonText.text(
-                  title: 'Cancel',
+                  title: AppStrings.cancel,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   textColor: AppColors.blackColor.withValues(alpha: 0.6),

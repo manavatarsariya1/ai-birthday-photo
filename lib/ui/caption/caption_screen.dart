@@ -62,7 +62,7 @@ class CaptionScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       CommonText.text(
-                        title: 'For ${category.shortName}',
+                        title: AppStrings.forCategory(category.shortName),
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
@@ -119,7 +119,7 @@ class CaptionScreen extends StatelessWidget {
                 color: AppColors.blackColor,
               ),
               decoration: InputDecoration(
-                hintText: 'Alice',
+                hintText: AppStrings.nameHintAlice,
                 hintStyle: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 14.sp,
@@ -162,7 +162,7 @@ class CaptionScreen extends StatelessWidget {
               onTap: () {
                 final trimmed = nameController.text.trim();
                 if (trimmed.isEmpty) {
-                  setModalState(() => errorText = 'Please enter a name');
+                  setModalState(() => errorText = AppStrings.pleaseEnterAName);
                   nameFocusNode.requestFocus();
                   return;
                 }
@@ -236,7 +236,7 @@ class CaptionScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10.r),
                                 ),
                                 child: CommonText.text(
-                                  title: '50% OFF',
+                                  title: AppStrings.off50,
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w700,
                                   textColor: AppColors.blackColor,

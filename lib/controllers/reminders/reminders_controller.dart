@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -13,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_photo_picker_sheet.dart';
 import '../../utils/pref_service.dart';
+import '../../utils/reminder_l10n.dart';
 
 class RemindersController extends GetxController {
   static const String _storageKey = 'saved_reminders_v1';
@@ -75,35 +77,15 @@ class RemindersController extends GetxController {
     'Brother',
   ];
 
-  static const List<String> monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  static List<String> get monthNames => List.generate(
+        12,
+        (i) => ReminderL10n.monthName(i + 1),
+      );
 
-  static const List<String> shortMonthNames = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  static List<String> get shortMonthNames => List.generate(
+        12,
+        (i) => ReminderL10n.shortMonthName(i + 1),
+      );
 
   List<ReminderModel> get thisWeekReminders =>
       reminders.where((r) => r.section == 'THIS WEEK').toList();
@@ -115,7 +97,7 @@ class RemindersController extends GetxController {
       reminders.where((r) => r.section == 'LATER').toList();
 
   String get formattedSelectedDate =>
-      '${monthNames[selectedMonth.value - 1]} ${selectedDay.value}';
+      '${ReminderL10n.monthName(selectedMonth.value)} ${selectedDay.value}';
 
   static int offsetDaysForTiming(String key) {
     switch (key) {
@@ -188,8 +170,7 @@ class RemindersController extends GetxController {
   String get formattedReminderTime {
     final h = reminderHour.value.toString().padLeft(2, '0');
     final m = reminderMinute.value.toString().padLeft(2, '0');
-    final period = isAm.value ? 'AM' : 'PM';
-    return '$h:$m $period';
+    return '$h:$m ${ReminderL10n.period(isAm.value)}';
   }
 
   void resetForm() {
@@ -279,9 +260,7 @@ class RemindersController extends GetxController {
 
   void toggleTiming(String key) {
     if (!isTimingAvailable(key)) {
-      AppToast.showInfo(
-        'Enable Repeat Annually or choose a future date for this timing',
-      );
+      AppToast.showInfo(AppStrings.enableRepeatOrFutureDate);
       return;
     }
     if (selectedTimings.contains(key)) {
@@ -301,14 +280,14 @@ class RemindersController extends GetxController {
   void saveReminder() {
     final name = nameController.text.trim();
     if (name.isEmpty) {
-      nameErrorText.value = 'Please enter full name';
+      nameErrorText.value = AppStrings.pleaseEnterFullName;
       nameFocusNode.requestFocus();
       return;
     }
 
     final validTimings = selectedTimings.where(isTimingAvailable).toList();
     if (validTimings.isEmpty) {
-      AppToast.showError('Please select at least one notification timing');
+      AppToast.showError(AppStrings.selectAtLeastOneTiming);
       return;
     }
 
@@ -329,9 +308,7 @@ class RemindersController extends GetxController {
             .isAfter(now),
       );
       if (!hasFutureNotification) {
-        AppToast.showError(
-          'Reminder time has already passed. Pick a future time or turn on Repeat Annually.',
-        );
+        AppToast.showError(AppStrings.reminderTimePassed);
         return;
       }
     }
@@ -398,12 +375,12 @@ class RemindersController extends GetxController {
       LogEventManager.logEvent('add_reminder_save_click');
       AppToast.showSuccess(
         isEditing
-            ? 'Reminder updated successfully!'
-            : 'Reminder saved successfully!',
+            ? AppStrings.reminderUpdatedSuccess
+            : AppStrings.reminderSavedSuccess,
       );
       Get.back();
     } else {
-      AppToast.showError('Failed to save reminder');
+      AppToast.showError(AppStrings.failedToSaveReminder);
     }
   }
 

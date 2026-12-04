@@ -204,7 +204,12 @@ class ADService {
     }
   }
 
+  /// Build-time override: `--dart-define=SHOW_ADS=false` forces ads off (QA builds).
+  static const bool showAdsBuildFlag =
+      bool.fromEnvironment('SHOW_ADS', defaultValue: true);
+
   static bool getAdShowStatus() {
+    if (!showAdsBuildFlag) return false;
     if (GetPlatform.isIOS) return false;
     if (isSubscribed()) return false;
     // measure_tape: adsAllowed requires UMP canRequestAds.

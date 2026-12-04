@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constant/app_constant.dart';
+import '../constant/app_strings.dart';
 import '../data/models/app_update_model.dart';
 import '../services/log_event_manager.dart';
 import '../services/remote_config_service.dart';
@@ -243,10 +244,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
   Widget build(BuildContext context) {
     final title = widget.info.customTitle?.trim().isNotEmpty == true
         ? widget.info.customTitle!
-        : 'Time for a New Update!';
+        : AppStrings.timeForNewUpdate;
     final message = widget.info.customMessage?.trim().isNotEmpty == true
         ? widget.info.customMessage!
-        : "We've packed fresh birthday magic and important improvements. Please update to keep celebrating!";
+        : AppStrings.forceUpdateDefaultMessage;
 
     return PopScope(
       canPop: !_isForce,
@@ -460,8 +461,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                       SizedBox(width: 6 * s),
                                                       Text(
                                                         _isForce
-                                                            ? 'UPDATE REQUIRED'
-                                                            : 'UPDATE AVAILABLE',
+                                                            ? AppStrings
+                                                                .updateRequiredBadge
+                                                            : AppStrings
+                                                                .updateAvailableBadge,
                                                         style: TextStyle(
                                                           fontFamily:
                                                               appFontFamily,
@@ -549,7 +552,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                     vertical: 8 * s,
                                                   ),
                                                   child: Text(
-                                                    'Later',
+                                                    AppStrings.updateLater,
                                                     style: TextStyle(
                                                       fontFamily: appFontFamily,
                                                       fontSize: 14.5 * s,
@@ -746,7 +749,9 @@ class _UpdateCtaButtonState extends State<_UpdateCtaButton>
                       ),
                     SizedBox(width: 8 * s),
                     Text(
-                      widget.isLoading ? 'Opening Store…' : 'Update Now',
+                      widget.isLoading
+                          ? AppStrings.openingStore
+                          : AppStrings.updateNow,
                       style: TextStyle(
                         fontFamily: appFontFamily,
                         fontSize: 15.5 * s,
@@ -777,6 +782,10 @@ const String _vNotchSvg = '''
 /// Exact hero artwork from the HTML force-update dialog (badge version injected).
 String _heroSvg({required String badgeVersion}) {
   final safe = badgeVersion
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+  final newLabel = AppStrings.newBadge
       .replaceAll('&', '&amp;')
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;');
@@ -835,7 +844,7 @@ String _heroSvg({required String badgeVersion}) {
         fill="url(#updGold)" stroke="#ffffff" stroke-width="1.6"/>
       <circle cx="0" cy="-1" r="20" fill="#ff2a8e" stroke="#ffe58f" stroke-width="1.4"/>
       <text x="0" y="-4" text-anchor="middle" fill="#ffe899"
-        font-family="Poppins, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.06em">NEW</text>
+        font-family="Poppins, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.06em">$newLabel</text>
       <text x="0" y="9" text-anchor="middle" fill="#ffffff"
         font-family="Poppins, sans-serif" font-size="13" font-weight="800">v$safe</text>
     </g>

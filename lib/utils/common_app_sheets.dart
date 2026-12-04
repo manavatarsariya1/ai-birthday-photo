@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../constant/app_assets.dart';
+import '../constant/app_strings.dart';
 import '../routes/app_routes.dart';
 import '../services/log_event_manager.dart';
 import '../services/paywall_flow_service.dart';
@@ -17,12 +18,11 @@ class CommonAppSheets {
   static Future<void> showInsufficientCredits() {
     LogEventManager.logEvent('insufficient_credits_sheet_view');
     return _showIllustrationSheet(
-      title: 'Insufficient Credits',
-      subtitle:
-          'You need more credits to continue\ncreating your birthday photos & videos',
+      title: AppStrings.insufficientCredits,
+      subtitle: AppStrings.insufficientCreditsSubtitle,
       imagePath: AppAssets.imgInsufficientCoins,
-      primaryTitle: 'Get More Credits',
-      secondaryTitle: 'Cancel',
+      primaryTitle: AppStrings.getMoreCredits,
+      secondaryTitle: AppStrings.cancel,
       onPrimaryTap: () {
         Get.back();
         PaywallFlowService.openInApp();
@@ -33,12 +33,11 @@ class CommonAppSheets {
   static Future<void> showPhotoAccess({VoidCallback? onAllow}) {
     LogEventManager.logEvent('photo_access_sheet_view');
     return _showIllustrationSheet(
-      title: 'Allow Photo Access',
-      subtitle:
-          'We need access to your photos to create\nstunning birthday photo & Videos with AI',
+      title: AppStrings.allowPhotoAccess,
+      subtitle: AppStrings.allowPhotoAccessSubtitle,
       imagePath: AppAssets.imgGalleryAccess,
-      primaryTitle: 'Allow Access',
-      secondaryTitle: 'Not Now',
+      primaryTitle: AppStrings.allowAccess,
+      secondaryTitle: AppStrings.notNow,
       onPrimaryTap: () async {
         Get.back();
         if (onAllow != null) {
@@ -53,12 +52,11 @@ class CommonAppSheets {
   static Future<void> showNotificationPermission({VoidCallback? onAllow}) {
     LogEventManager.logEvent('notification_sheet_view');
     return _showIllustrationSheet(
-      title: 'Stay Updated',
-      subtitle:
-          'Get birthday reminders, special templates\nand updates on your creations',
+      title: AppStrings.stayUpdated,
+      subtitle: AppStrings.stayUpdatedSubtitle,
       imagePath: AppAssets.imgNotification,
-      primaryTitle: 'Allow Notification',
-      secondaryTitle: 'Not Now',
+      primaryTitle: AppStrings.allowNotification,
+      secondaryTitle: AppStrings.notNow,
       onPrimaryTap: () async {
         Get.back();
         if (onAllow != null) {

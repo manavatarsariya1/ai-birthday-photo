@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../constant/app_constant.dart';
 import '../../controllers/home/home_controller.dart';
+import '../../controllers/language/language_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
@@ -14,7 +15,8 @@ import '../../utils/app_toast.dart';
 
 class SettingsController extends GetxController {
   final RxBool notificationsEnabled = true.obs;
-  final RxString appVersionLabel = 'Version 1.0.0'.obs;
+  final RxString appVersion = '1.0.0'.obs;
+  final RxString appBuildNumber = '1'.obs;
 
   // Feedback form state
   final RxInt selectedMoodIndex = 3.obs;
@@ -52,9 +54,20 @@ class SettingsController extends GetxController {
   Future<void> _loadPackageInfo() async {
     try {
       final info = await PackageInfo.fromPlatform();
-      appVersionLabel.value =
-          'Version ${info.version} (Build ${info.buildNumber})';
+      appVersion.value = info.version;
+      appBuildNumber.value = info.buildNumber;
     } catch (_) {}
+  }
+
+  String get currentLanguageDisplayName {
+    final code = Get.locale?.languageCode ?? 'en';
+    if (Get.isRegistered<LanguageController>()) {
+      final match = Get.find<LanguageController>()
+          .languages
+          .where((l) => l.code == code);
+      if (match.isNotEmpty) return match.first.name;
+    }
+    return code == 'en' ? 'English' : code;
   }
 
   void openPaywall() {

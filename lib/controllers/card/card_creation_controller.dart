@@ -10,6 +10,7 @@ import '../../services/ad_service/ad_label_key.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
+import '../../constant/app_strings.dart';
 import '../../utils/common_photo_picker_sheet.dart';
 import '../home/home_controller.dart';
 
@@ -81,15 +82,11 @@ class CardCreationController extends GetxController {
           final inputImage = InputImage.fromFile(File(path));
           final faces = await detector.processImage(inputImage);
           if (faces.isEmpty) {
-            AppToast.showError(
-              'No face detected. Please upload a clear face photo.',
-            );
+            AppToast.showError(AppStrings.noFaceDetectedUpload);
             return;
           }
           if (faces.length > 1) {
-            AppToast.showError(
-              'Multiple faces detected. Please upload a single face photo.',
-            );
+            AppToast.showError(AppStrings.multipleFacesDetectedUpload);
             return;
           }
         } finally {
@@ -107,12 +104,12 @@ class CardCreationController extends GetxController {
   bool validateCardInputs() {
     if (isGenerating.value) return false;
     if (selectedPhotoPath.value.isEmpty) {
-      photoErrorText.value = 'Please add a photo';
+      photoErrorText.value = AppStrings.pleaseAddAPhoto;
       return false;
     }
     final name = nameController.text.trim();
     if (name.isEmpty) {
-      nameErrorText.value = 'Please enter full name';
+      nameErrorText.value = AppStrings.pleaseEnterFullName;
       nameFocusNode.requestFocus();
       return false;
     }

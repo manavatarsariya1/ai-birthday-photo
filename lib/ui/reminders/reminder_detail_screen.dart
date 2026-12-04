@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -13,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_switch.dart';
 import '../../utils/common_text.dart';
+import '../../utils/reminder_l10n.dart';
 import 'reminder_pickers.dart';
 
 class ReminderDetailScreen extends StatelessWidget {
@@ -62,7 +64,7 @@ class ReminderDetailScreen extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: CommonText.text(
-                        title: '$firstName Details',
+                        title: AppStrings.detailsTitle(firstName),
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
@@ -119,7 +121,7 @@ class ReminderDetailScreen extends StatelessWidget {
                                   SizedBox(height: 3.h),
                                   CommonText.text(
                                     title:
-                                        '${item.occasion} • ${_formatFullDate(item)}',
+                                        '${ReminderL10n.occasion(item.occasion)} • ${_formatFullDate(item)}',
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w400,
                                     textColor: AppColors.blackColor
@@ -128,8 +130,8 @@ class ReminderDetailScreen extends StatelessWidget {
                                   SizedBox(height: 3.h),
                                   CommonText.text(
                                     title: item.daysUntil == 0
-                                        ? 'Today!'
-                                        : '${item.daysUntil} days to go',
+                                        ? AppStrings.todayExclaim
+                                        : AppStrings.daysToGo(item.daysUntil),
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
                                     textColor: AppColors.blackColor
@@ -145,7 +147,7 @@ class ReminderDetailScreen extends StatelessWidget {
 
                       // DETAILS Section
                       CommonText.text(
-                        title: 'DETAILS',
+                        title: AppStrings.detailsSection,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -163,16 +165,16 @@ class ReminderDetailScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             _DetailRow(
-                              label: 'Occasion',
-                              value: item.occasion,
+                              label: AppStrings.occasion,
+                              value: ReminderL10n.occasion(item.occasion),
                             ),
                             Divider(
                               height: 1,
                               color: AppColors.blackColor.withValues(alpha: 0.06),
                             ),
                             _DetailRow(
-                              label: 'Relationship',
-                              value: item.relationship,
+                              label: AppStrings.relationship,
+                              value: ReminderL10n.relationship(item.relationship),
                             ),
                             Divider(
                               height: 1,
@@ -185,7 +187,7 @@ class ReminderDetailScreen extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   CommonText.text(
-                                    title: 'Repeat Annually',
+                                    title: AppStrings.repeatAnnually,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.blackColor,
@@ -205,7 +207,7 @@ class ReminderDetailScreen extends StatelessWidget {
 
                       // NOTIFICATION TIMING Section
                       CommonText.text(
-                        title: 'NOTIFICATION TIMING',
+                        title: AppStrings.notificationTimingSection,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -250,14 +252,18 @@ class ReminderDetailScreen extends StatelessWidget {
                                           MainAxisAlignment.center,
                                       children: [
                                         CommonText.text(
-                                          title: _timingTitle(key),
+                                          title: ReminderL10n.timingTitle(key),
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w600,
                                           textColor: AppColors.blackColor,
                                         ),
                                         SizedBox(height: 2.h),
                                         CommonText.text(
-                                          title: _timingSubtitle(key, item),
+                                          title: ReminderL10n.timingSubtitle(
+                                            key,
+                                            onDayTime:
+                                                '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${ReminderL10n.period(item.isAm)}',
+                                          ),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           textColor: AppColors.blackColor
@@ -280,14 +286,14 @@ class ReminderDetailScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 CommonText.text(
-                                  title: 'Reminder Time',
+                                  title: AppStrings.reminderTime,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   textColor: AppColors.blackColor,
                                 ),
                                 CommonText.text(
                                   title:
-                                      '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${item.isAm ? 'AM' : 'PM'}',
+                                      '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${ReminderL10n.period(item.isAm)}',
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
                                   textColor: AppColors.blackColor
@@ -308,7 +314,7 @@ class ReminderDetailScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 12.h),
                 child: CommonButton.primary(
                   onTap: () => controller.openEditReminder(item),
-                  title: 'Edit Reminder',
+                  title: AppStrings.editReminder,
                 ),
               ),
               Padding(
@@ -353,42 +359,11 @@ class ReminderDetailScreen extends StatelessWidget {
   }
 
   String _formatFullDate(ReminderModel item) {
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final date = item.nextOccurrence;
-    final wd = weekdays[date.weekday - 1];
-    final mon = RemindersController.shortMonthNames[item.month - 1];
+    final wd = ReminderL10n.weekday(date.weekday);
+    final mon = ReminderL10n.shortMonthName(item.month);
     final yearPart = item.birthYear != null ? ', ${item.birthYear}' : '';
     return '$wd, $mon ${item.day}$yearPart';
-  }
-
-  String _timingTitle(String key) {
-    switch (key) {
-      case 'on_day':
-        return 'On the Day';
-      case '1_day':
-        return '1 Day Before';
-      case '3_days':
-        return '3 Days Before';
-      case '1_week':
-        return '1 Week Before';
-      default:
-        return key;
-    }
-  }
-
-  String _timingSubtitle(String key, ReminderModel item) {
-    switch (key) {
-      case 'on_day':
-        return '${item.reminderHour}:${item.reminderMinute.toString().padLeft(2, '0')} ${item.isAm ? 'AM' : 'PM'} Prompt';
-      case '1_day':
-        return 'Prep AI Gift/Card';
-      case '3_days':
-        return 'Gift Shipping window';
-      case '1_week':
-        return 'Party planning';
-      default:
-        return '';
-    }
   }
 }
 

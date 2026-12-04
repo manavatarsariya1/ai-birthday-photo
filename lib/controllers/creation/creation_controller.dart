@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../constant/app_strings.dart';
 import '../../data/models/creation_model.dart';
 import '../../services/log_event_manager.dart';
 import '../../utils/pref_service.dart';
@@ -24,7 +25,11 @@ class CreationController extends GetxController {
   final RxBool isSelectionMode = false.obs;
   final RxSet<String> selectedIds = <String>{}.obs;
 
-  static const List<String> tabs = ['Photo', 'Video', 'Card'];
+  static List<String> get tabs => [
+        AppStrings.tabPhoto,
+        AppStrings.tabVideo,
+        AppStrings.tabCard,
+      ];
 
   @override
   void onInit() {
@@ -82,7 +87,7 @@ class CreationController extends GetxController {
       final fontSize = (width * 0.032).clamp(14.0, 42.0);
       final textPainter = TextPainter(
         text: TextSpan(
-          text: 'AI Birthday Photo',
+          text: AppStrings.watermarkLabel,
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.92),
             fontSize: fontSize,
@@ -214,10 +219,10 @@ class CreationController extends GetxController {
         if (kDebugMode) {
           debugPrint('Share creation error: $e');
         }
-        AppToast.showError('Failed to share');
+        AppToast.showError(AppStrings.failedToShare);
       }
     } else {
-      AppToast.showError('File not found');
+      AppToast.showError(AppStrings.fileNotFound);
     }
   }
 
@@ -297,6 +302,6 @@ class CreationController extends GetxController {
     creations.removeWhere((c) => selectedIds.contains(c.id));
     _persistList(creations);
     clearSelection();
-    AppToast.showSuccess('Deleted successfully');
+    AppToast.showSuccess(AppStrings.deletedSuccessfully);
   }
 }

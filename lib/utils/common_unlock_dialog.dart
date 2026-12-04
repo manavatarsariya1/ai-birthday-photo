@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
+import '../constant/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'common_button.dart';
 import 'common_text.dart';
@@ -460,7 +461,7 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                                     ),
                                     SizedBox(width: 8 * s),
                                     CommonText.text(
-                                      title: 'Upgrade to Premium',
+                                      title: AppStrings.upgradeToPremium,
                                       fontSize: 16.5 * s / 1.sp,
                                       fontWeight: FontWeight.w700,
                                       textColor: const Color(0xFF1C181C),

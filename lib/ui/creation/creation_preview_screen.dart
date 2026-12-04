@@ -78,15 +78,14 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                       if (item == null) return;
                       CommonBirthdayDialog.show(
                         type: BirthdayDialogType.delete,
-                        title: 'Delete Creation?',
-                        message:
-                            'Are you sure you want to permanently delete this creation? This action cannot be undone.',
-                        confirmText: 'Yes, Delete',
-                        cancelText: 'Cancel',
+                        title: AppStrings.deleteCreation,
+                        message: AppStrings.deleteCreationPermanentDesc,
+                        confirmText: AppStrings.yesDelete,
+                        cancelText: AppStrings.cancel,
                         onConfirm: () {
                           controller.deleteSingle(item.id);
                           Get.back();
-                          AppToast.showSuccess('Deleted successfully');
+                          AppToast.showSuccess(AppStrings.deletedSuccessfully);
                         },
                       );
                     },
@@ -231,7 +230,7 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                     ShareHelper.shareText(appShareMessage);
                   }
                 },
-                title: 'Share',
+                title: AppStrings.share,
               ),
             ),
             Padding(

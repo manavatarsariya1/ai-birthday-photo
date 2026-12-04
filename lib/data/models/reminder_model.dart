@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../utils/reminder_l10n.dart';
 
 class ReminderModel {
   final String id;
@@ -66,28 +69,38 @@ class ReminderModel {
   }
 
   String get displayTitle {
+    final occasionLabel = ReminderL10n.occasion(occasion);
     if (occasion == 'Birthday' && birthYear != null) {
       final age = nextOccurrence.year - birthYear!;
       if (age > 0) {
-        return "$fullName's ${_ordinal(age)} Birthday";
+        return 'personsOrdinalBirthday'.trParams({
+          'name': fullName,
+          'ordinal': _ordinal(age),
+        });
       }
     }
     return occasion == 'Birthday'
-        ? "$fullName's Birthday"
-        : '$fullName • $occasion';
+        ? 'personsBirthday'.trParams({'name': fullName})
+        : 'nameBulletOccasion'.trParams({
+            'name': fullName,
+            'occasion': occasionLabel,
+          });
   }
 
   String get displaySubtitle {
     final d = daysUntil;
-    if (d == 0) return 'Today';
-    if (d == 1) return 'Tomorrow';
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    final dateStr = '${months[month - 1]} $day';
-    if (d <= 7) return 'Next Week ($dateStr)';
-    return occasion == 'Birthday' ? dateStr : '$dateStr • $occasion';
+    if (d == 0) return 'todayShort'.tr;
+    if (d == 1) return 'tomorrow'.tr;
+    final dateStr = '${ReminderL10n.shortMonthName(month)} $day';
+    if (d <= 7) {
+      return 'nextWeekWithDate'.trParams({'date': dateStr});
+    }
+    return occasion == 'Birthday'
+        ? dateStr
+        : 'dateBulletOccasion'.trParams({
+            'date': dateStr,
+            'occasion': ReminderL10n.occasion(occasion),
+          });
   }
 
   static String _ordinal(int n) {
