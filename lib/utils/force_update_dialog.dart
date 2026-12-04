@@ -154,15 +154,13 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
         curve: const Interval(0.0, 0.65, curve: Curves.easeOutBack),
       ),
     );
-    _shellSlide = Tween<Offset>(
-      begin: const Offset(0, 0.06),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _enter,
-        curve: const Interval(0.0, 0.65, curve: Curves.easeOutCubic),
-      ),
-    );
+    _shellSlide = Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _enter,
+            curve: const Interval(0.0, 0.65, curve: Curves.easeOutCubic),
+          ),
+        );
     _heroFade = CurvedAnimation(
       parent: _enter,
       curve: const Interval(0.14, 0.7, curve: Curves.easeOut),
@@ -173,9 +171,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
         curve: const Interval(0.14, 0.85, curve: Curves.easeOutBack),
       ),
     );
-    _rocketHover = Tween<double>(begin: 0, end: -6).animate(
-      CurvedAnimation(parent: _loop, curve: Curves.easeInOut),
-    );
+    _rocketHover = Tween<double>(
+      begin: 0,
+      end: -6,
+    ).animate(CurvedAnimation(parent: _loop, curve: Curves.easeInOut));
     _shakeAnim = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0, end: -7), weight: 1),
       TweenSequenceItem(tween: Tween(begin: -7, end: 7), weight: 1),
@@ -313,7 +312,9 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                   borderRadius: BorderRadius.circular(26 * s),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.28),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.28,
+                                      ),
                                       blurRadius: 36 * s,
                                       offset: Offset(0, 18 * s),
                                     ),
@@ -345,8 +346,9 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFFD746A5)
-                                          .withValues(alpha: 0.14),
+                                      color: const Color(
+                                        0xFFD746A5,
+                                      ).withValues(alpha: 0.14),
                                       blurRadius: 20 * s,
                                       offset: Offset(0, 5 * s),
                                     ),
@@ -377,9 +379,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                     );
                                   },
                                   child: SvgPicture.string(
-                                    _heroSvg(
-                                      badgeVersion: _badgeVersion,
-                                    ),
+                                    _heroSvg(badgeVersion: _badgeVersion),
                                     width: constraints.maxWidth + 36 * s,
                                     height: 212 * s,
                                     fit: BoxFit.contain,
@@ -440,8 +440,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                               children: [
                                                 _Pill(
                                                   bg: const Color(0xFFFFF0F7),
-                                                  ring:
-                                                      const Color(0xFFF9BADB),
+                                                  ring: const Color(0xFFF9BADB),
                                                   child: Row(
                                                     mainAxisSize:
                                                         MainAxisSize.min,
@@ -451,12 +450,12 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                         height: 6 * s,
                                                         decoration:
                                                             const BoxDecoration(
-                                                          color: Color(
-                                                            0xFFFF1E88,
-                                                          ),
-                                                          shape:
-                                                              BoxShape.circle,
-                                                        ),
+                                                              color: Color(
+                                                                0xFFFF1E88,
+                                                              ),
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
                                                       ),
                                                       SizedBox(width: 6 * s),
                                                       Text(
@@ -484,13 +483,11 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                 SizedBox(width: 8 * s),
                                                 _Pill(
                                                   bg: const Color(0xFFFFF6EB),
-                                                  ring:
-                                                      const Color(0xFFFFD7A8),
+                                                  ring: const Color(0xFFFFD7A8),
                                                   child: Text(
                                                     'v$_fullVersion',
                                                     style: TextStyle(
-                                                      fontFamily:
-                                                          appFontFamily,
+                                                      fontFamily: appFontFamily,
                                                       fontSize: 11 * s,
                                                       fontWeight:
                                                           FontWeight.w700,
@@ -513,8 +510,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                 fontSize: 20 * s,
                                                 fontWeight: FontWeight.w600,
                                                 color: const Color(0xFF1A151A),
-                                                decoration:
-                                                    TextDecoration.none,
+                                                decoration: TextDecoration.none,
                                                 decorationColor:
                                                     Colors.transparent,
                                                 decorationThickness: 0,
@@ -529,10 +525,8 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                 fontSize: 13.5 * s,
                                                 height: 1.45,
                                                 fontWeight: FontWeight.w400,
-                                                color:
-                                                    const Color(0xFF665E66),
-                                                decoration:
-                                                    TextDecoration.none,
+                                                color: const Color(0xFF665E66),
+                                                decoration: TextDecoration.none,
                                                 decorationColor:
                                                     Colors.transparent,
                                                 decorationThickness: 0,
@@ -551,15 +545,13 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 child: Padding(
-                                                  padding:
-                                                      EdgeInsets.symmetric(
+                                                  padding: EdgeInsets.symmetric(
                                                     vertical: 8 * s,
                                                   ),
                                                   child: Text(
                                                     'Later',
                                                     style: TextStyle(
-                                                      fontFamily:
-                                                          appFontFamily,
+                                                      fontFamily: appFontFamily,
                                                       fontSize: 14.5 * s,
                                                       fontWeight:
                                                           FontWeight.w700,
@@ -594,16 +586,18 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                   onTap: _onCloseTap,
                                   behavior: HitTestBehavior.opaque,
                                   child: Container(
-                                    width: 32 * s,
-                                    height: 32 * s,
-                                    decoration: const BoxDecoration(
-                                      color: Color.fromARGB(255, 243, 151, 209),
+                                    width: 28 * s,
+                                    height: 28 * s,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.45,
+                                      ),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
-                                      Icons.close_rounded,
-                                      size: 20 * s,
-                                      color: const Color.fromARGB(255, 0, 0, 0),
+                                      Icons.close,
+                                      size: 16 * s,
+                                      color: Colors.white,
                                     ),
                                   ),
                                 ),
@@ -624,11 +618,7 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.bg,
-    required this.ring,
-    required this.child,
-  });
+  const _Pill({required this.bg, required this.ring, required this.child});
 
   final Color bg;
   final Color ring;
@@ -695,11 +685,7 @@ class _UpdateCtaButtonState extends State<_UpdateCtaButton>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFFFF12A4),
-                Color(0xFFFF4A68),
-                Color(0xFFFF8600),
-              ],
+              colors: [Color(0xFFFF12A4), Color(0xFFFF4A68), Color(0xFFFF8600)],
               stops: [0.0, 0.52, 1.0],
             ),
             boxShadow: [
