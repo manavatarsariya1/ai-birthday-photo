@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../utils/pref_service.dart';
@@ -20,6 +21,9 @@ class DeviceInfoService {
       if (PrefService.getBool(PrefService.isDeviceInfoLogged, defaultValue: false)) {
         return;
       }
+      // Firebase not up → the event would be dropped; keep the flag unset so
+      // it is sent on the next open instead of never.
+      if (Firebase.apps.isEmpty) return;
 
       if (!kIsWeb && Platform.isAndroid) {
         final Map<dynamic, dynamic>? rawMap =

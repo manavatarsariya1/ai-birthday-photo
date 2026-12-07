@@ -16,6 +16,14 @@ class FirebaseAdConfigModel {
   bool? isInterTimer;
   int? interTimerSecond;
   int? interstitialGap;
+
+  /// `interstitial_min_gap_seconds` — min seconds between two interstitials.
+  /// 0 = no gap. Wins over the legacy `interstitial_gap` / `inter_timer_second`.
+  int? interstitialMinGapSeconds;
+
+  /// Max interstitials per app session / per calendar day. 0 or missing = no limit.
+  int? interstitialSessionCap;
+  int? interstitialDailyCap;
   bool? nativeAutoRefresh;
   int? nativeRefreshIntervalSec;
   bool? clickAfterRefreshEnable;
@@ -43,6 +51,9 @@ class FirebaseAdConfigModel {
     this.isInterTimer,
     this.interTimerSecond,
     this.interstitialGap,
+    this.interstitialMinGapSeconds,
+    this.interstitialSessionCap,
+    this.interstitialDailyCap,
     this.nativeAutoRefresh,
     this.nativeRefreshIntervalSec,
     this.clickAfterRefreshEnable,
@@ -61,105 +72,102 @@ class FirebaseAdConfigModel {
     this.adsData,
   });
 
-  factory FirebaseAdConfigModel.fromJson(Map<String, dynamic> json) =>
-      FirebaseAdConfigModel(
-        appLiveStatus: json["app_live_status"],
-        newPackage: json["new_package"],
-        showAds: json["show_ads"],
-        firstTimeUserOpenCount: json["first_time_user_open_count"] is num
-            ? (json["first_time_user_open_count"] as num).toInt()
-            : json["first_time_user_sessions_count"] is num
-                ? (json["first_time_user_sessions_count"] as num).toInt()
-                : json["first_time_open_count"] is num
-                    ? (json["first_time_open_count"] as num).toInt()
-                    : null,
-        userClickCounter: json["user_click_counter"],
-        bottomBarClickCounter: json["bottom_bar_click_counter"],
-        isInterTimer: json["is_inter_timer"],
-        interTimerSecond: json["inter_timer_second"] ?? json["interstitial_gap"],
-        interstitialGap: json["interstitial_gap"] ?? json["inter_timer_second"],
-        nativeAutoRefresh: json["native_auto_refresh"] ?? json["auto_refresh"],
-        nativeRefreshIntervalSec: json["native_refresh_interval"] is num
-            ? (json["native_refresh_interval"] as num).toInt()
-            : json["native_refresh_interval_sec"] is num
-                ? (json["native_refresh_interval_sec"] as num).toInt()
-                : json["refresh_interval"] is num
-                    ? (json["refresh_interval"] as num).toInt()
-                    : int.tryParse(json["native_refresh_interval"]?.toString() ??
-                        json["native_refresh_interval_sec"]?.toString() ??
-                        json["refresh_interval"]?.toString() ??
-                        json["refresh_interval_sec"]?.toString() ??
-                        ''),
-        clickAfterRefreshEnable: json["click_after_refresh_enable"] ??
-            json["click_after_refresh"] ??
-            json["clickAfterRefreshEnable"] ??
-            json["native_refresh_on_click_enabled"],
-        splashInterstitialList: json["splash_inter_list"] != null
-            ? List<String>.from(
-                json["splash_inter_list"].map((x) => x.toString()),
-              )
-            : json["splash_interstitial_list"] == null
-                ? null
-                : List<String>.from(
-                    json["splash_interstitial_list"].map((x) => x.toString()),
-                  ),
-        splashOpenAppAdList: json["splash_open_app_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["splash_open_app_ad_list"].map((x) => x.toString()),
-              ),
-        splashNativeAdList: json["splash_native_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["splash_native_ad_list"].map((x) => x.toString()),
-              ),
-        splashInterTimeoutsSec: _parseIntList(json["splash_inter_timeouts_sec"]),
-        onboardNativeList: json["onboarding_native_list"] != null
-            ? List<String>.from(
-                json["onboarding_native_list"].map((x) => x.toString()),
-              )
-            : json["onboard_native_list"] == null
-                ? null
-                : List<String>.from(
-                    json["onboard_native_list"].map((x) => x.toString()),
-                  ),
-        languageNativeList: json["language_native_list"] == null
-            ? null
-            : List<String>.from(
-                json["language_native_list"].map((x) => x.toString()),
-              ),
-        interAdList: json["inter_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["inter_ad_list"].map((x) => x.toString()),
-              ),
-        nativeAdList: json["native_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["native_ad_list"].map((x) => x.toString()),
-              ),
-        bannerAdList: json["banner_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["banner_ad_list"].map((x) => x.toString()),
-              ),
-        openAppAdList: json["open_app_ad_list"] == null
-            ? null
-            : List<String>.from(
-                json["open_app_ad_list"].map((x) => x.toString()),
-              ),
-        createQrRewardList: json["rewarded_ad_list"] != null
-            ? List<String>.from(
-                json["rewarded_ad_list"].map((x) => x.toString()),
-              )
-            : json["create_qr_reward_list"] == null
-                ? null
-                : List<String>.from(
-                    json["create_qr_reward_list"].map((x) => x.toString()),
-                  ),
-        splashInterstitialSecound: json["splash_interstitial_secound"],
-        adsData: _parseAdsData(json["ads_data"]),
-      );
+  factory FirebaseAdConfigModel.fromJson(
+    Map<String, dynamic> json,
+  ) => FirebaseAdConfigModel(
+    appLiveStatus: json["app_live_status"],
+    newPackage: json["new_package"],
+    showAds: json["show_ads"],
+    firstTimeUserOpenCount: json["first_time_user_open_count"] is num
+        ? (json["first_time_user_open_count"] as num).toInt()
+        : json["first_time_user_sessions_count"] is num
+        ? (json["first_time_user_sessions_count"] as num).toInt()
+        : json["first_time_open_count"] is num
+        ? (json["first_time_open_count"] as num).toInt()
+        : null,
+    userClickCounter: json["user_click_counter"],
+    bottomBarClickCounter: json["bottom_bar_click_counter"],
+    isInterTimer: json["is_inter_timer"],
+    interTimerSecond: json["inter_timer_second"] ?? json["interstitial_gap"],
+    interstitialGap: json["interstitial_gap"] ?? json["inter_timer_second"],
+    interstitialMinGapSeconds: json["interstitial_min_gap_seconds"] is num
+        ? (json["interstitial_min_gap_seconds"] as num).toInt()
+        : int.tryParse(json["interstitial_min_gap_seconds"]?.toString() ?? ""),
+    interstitialSessionCap: _parseInt(json["interstitial_session_cap"]),
+    interstitialDailyCap: _parseInt(json["interstitial_daily_cap"]),
+    nativeAutoRefresh: json["native_auto_refresh"] ?? json["auto_refresh"],
+    nativeRefreshIntervalSec: json["native_refresh_interval"] is num
+        ? (json["native_refresh_interval"] as num).toInt()
+        : json["native_refresh_interval_sec"] is num
+        ? (json["native_refresh_interval_sec"] as num).toInt()
+        : json["refresh_interval"] is num
+        ? (json["refresh_interval"] as num).toInt()
+        : int.tryParse(
+            json["native_refresh_interval"]?.toString() ??
+                json["native_refresh_interval_sec"]?.toString() ??
+                json["refresh_interval"]?.toString() ??
+                json["refresh_interval_sec"]?.toString() ??
+                '',
+          ),
+    clickAfterRefreshEnable:
+        json["click_after_refresh_enable"] ??
+        json["click_after_refresh"] ??
+        json["clickAfterRefreshEnable"] ??
+        json["native_refresh_on_click_enabled"],
+    splashInterstitialList: json["splash_inter_list"] != null
+        ? List<String>.from(json["splash_inter_list"].map((x) => x.toString()))
+        : json["splash_interstitial_list"] == null
+        ? null
+        : List<String>.from(
+            json["splash_interstitial_list"].map((x) => x.toString()),
+          ),
+    splashOpenAppAdList: json["splash_open_app_ad_list"] == null
+        ? null
+        : List<String>.from(
+            json["splash_open_app_ad_list"].map((x) => x.toString()),
+          ),
+    splashNativeAdList: json["splash_native_ad_list"] == null
+        ? null
+        : List<String>.from(
+            json["splash_native_ad_list"].map((x) => x.toString()),
+          ),
+    splashInterTimeoutsSec: _parseIntList(json["splash_inter_timeouts_sec"]),
+    onboardNativeList: json["onboarding_native_list"] != null
+        ? List<String>.from(
+            json["onboarding_native_list"].map((x) => x.toString()),
+          )
+        : json["onboard_native_list"] == null
+        ? null
+        : List<String>.from(
+            json["onboard_native_list"].map((x) => x.toString()),
+          ),
+    languageNativeList: json["language_native_list"] == null
+        ? null
+        : List<String>.from(
+            json["language_native_list"].map((x) => x.toString()),
+          ),
+    interAdList: json["inter_ad_list"] == null
+        ? null
+        : List<String>.from(json["inter_ad_list"].map((x) => x.toString())),
+    nativeAdList: json["native_ad_list"] == null
+        ? null
+        : List<String>.from(json["native_ad_list"].map((x) => x.toString())),
+    bannerAdList: json["banner_ad_list"] == null
+        ? null
+        : List<String>.from(json["banner_ad_list"].map((x) => x.toString())),
+    openAppAdList: json["open_app_ad_list"] == null
+        ? null
+        : List<String>.from(json["open_app_ad_list"].map((x) => x.toString())),
+    createQrRewardList: json["rewarded_ad_list"] != null
+        ? List<String>.from(json["rewarded_ad_list"].map((x) => x.toString()))
+        : json["create_qr_reward_list"] == null
+        ? null
+        : List<String>.from(
+            json["create_qr_reward_list"].map((x) => x.toString()),
+          ),
+    splashInterstitialSecound: json["splash_interstitial_secound"],
+    adsData: _parseAdsData(json["ads_data"]),
+  );
 
   static Map<String, AdsDatum>? _parseAdsData(dynamic raw) {
     if (raw is! Map) return null;
@@ -182,6 +190,11 @@ class FirebaseAdConfigModel {
     return result;
   }
 
+  static int? _parseInt(dynamic raw) {
+    if (raw is num) return raw.toInt();
+    return int.tryParse(raw?.toString() ?? '');
+  }
+
   static List<int>? _parseIntList(dynamic raw) {
     if (raw is! List) return null;
     return raw.map((e) {
@@ -200,6 +213,9 @@ class FirebaseAdConfigModel {
     "is_inter_timer": isInterTimer,
     "inter_timer_second": interTimerSecond,
     "interstitial_gap": interstitialGap ?? interTimerSecond,
+    "interstitial_min_gap_seconds": interstitialMinGapSeconds,
+    "interstitial_session_cap": interstitialSessionCap,
+    "interstitial_daily_cap": interstitialDailyCap,
     "splash_inter_list": splashInterstitialList,
     "splash_open_app_ad_list": splashOpenAppAdList,
     "splash_native_ad_list": splashNativeAdList,
@@ -223,7 +239,6 @@ class FirebaseAdConfigModel {
 class AdsDatum {
   String? adsName;
   String? adsType;
-  String? secondaryAdsType;
   bool? enableAds;
   bool? enableAdsFirstTime;
   bool? enableAdsReturning;
@@ -248,6 +263,7 @@ class AdsDatum {
   List<String>? adUnitList;
   bool? ctaForceAd;
   String? ctaForceAdType;
+
   /// When true (default), watermark flow shows unlock dialog if ads allowed.
   /// When false, watermark tap opens paywall directly.
   bool? showUnlockDialog;
@@ -255,7 +271,6 @@ class AdsDatum {
   AdsDatum({
     this.adsName,
     this.adsType,
-    this.secondaryAdsType,
     this.enableAds,
     this.enableAdsFirstTime,
     this.enableAdsReturning,
@@ -299,118 +314,122 @@ class AdsDatum {
   }
 
   factory AdsDatum.fromJson(Map<String, dynamic> json) => AdsDatum(
-        adsName: json["adsName"] ?? json["ads_name"],
-        adsType: json["adsType"] ?? json["ads_type"],
-        secondaryAdsType:
-            json["secondaryAdsType"] ?? json["secondary_ads_type"],
-        enableAds: json["enableAds"] ?? json["enable_ads"] ?? json["enabled"],
-        enableAdsFirstTime: json["enable_ads_first_time"] ??
-            json["enableAdsFirstTime"] ??
-            json["first_time"],
-        enableAdsReturning: json["enable_ads_returning"] ??
-            json["enableAdsReturning"] ??
-            json["second_time"],
-        primaryAd: json["primary_ad"] ?? json["primaryAd"],
-        fallbackSequence: json["fallback_sequence"] != null
-            ? List<String>.from(
-                json["fallback_sequence"].map((x) => x.toString()))
-            : null,
-        fallbacks: json["fallbacks"] != null
-            ? List<FallbackAdItem>.from(
-                json["fallbacks"].map((x) {
-                  if (x is Map<String, dynamic>) {
-                    return FallbackAdItem.fromJson(x);
-                  } else if (x is Map) {
-                    return FallbackAdItem.fromJson(Map<String, dynamic>.from(x));
-                  } else if (x is String) {
-                    return FallbackAdItem(
-                      enable: true,
-                      adsType: x,
-                      priority: 1,
-                    );
-                  }
-                  return FallbackAdItem();
-                }),
-              )
-            : json["fallback_list"] != null
-                ? List<FallbackAdItem>.from(
-                    json["fallback_list"].map((x) {
-                      if (x is Map<String, dynamic>) {
-                        return FallbackAdItem.fromJson(x);
-                      } else if (x is Map) {
-                        return FallbackAdItem.fromJson(Map<String, dynamic>.from(x));
-                      } else if (x is String) {
-                        return FallbackAdItem(
-                          enable: true,
-                          adsType: x,
-                          priority: 1,
-                        );
-                      }
-                      return FallbackAdItem();
-                    }),
-                  )
-                : null,
-        enableInterstitial: json["enable_interstitial"] ??
-            json["enableInterstitial"] ??
-            json["is_interstitial_enabled"],
-        enableAppOpen: json["enable_app_open"] ??
-            json["enableAppOpen"] ??
-            json["is_app_open_enabled"],
-        enableNative: json["enable_native"] ??
-            json["enableNative"] ??
-            json["is_native_enabled"],
-        fallbackEnabled: json["fallback_enabled"] ??
-            json["fallbackEnabled"] ??
-            json["enable_fallback"] ??
-            json["is_fallback_enabled"],
-        fallbackAppOpenEnabled: json["fallback_app_open_enabled"] ??
-            json["fallbackAppOpenEnabled"] ??
-            json["fallback_inter_to_app_open_enabled"] ??
-            json["enable_fallback_app_open"],
-        fallbackNativeEnabled: json["fallback_native_enabled"] ??
-            json["fallbackNativeEnabled"] ??
-            json["fallback_app_open_to_native_enabled"] ??
-            json["enable_fallback_native"],
-        publishers: json["publishers"],
-        layout: json["layout"] ?? json["type"] ?? json["banner_type"],
-        autoRefresh: json["auto_refresh"] ?? json["autoRefresh"] ?? json["native_auto_refresh"],
-        refreshIntervalSec: json["refresh_interval_sec"] is num
-            ? (json["refresh_interval_sec"] as num).toInt()
-            : json["refresh_interval"] is num
-                ? (json["refresh_interval"] as num).toInt()
-                : json["native_refresh_interval"] is num
-                    ? (json["native_refresh_interval"] as num).toInt()
-                    : int.tryParse(json["refresh_interval_sec"]?.toString() ??
-                        json["refresh_interval"]?.toString() ??
-                        json["native_refresh_interval"]?.toString() ??
-                        json["native_refresh_interval_sec"]?.toString() ??
-                        ''),
-        clickAfterRefreshEnable: json["click_after_refresh_enable"] ??
-            json["click_after_refresh"] ??
-            json["clickAfterRefreshEnable"] ??
-            json["native_refresh_on_click_enabled"],
-        bannerType: json["banner_type"] ?? json["bannerType"] ?? json["layout"] ?? json["type"],
-        useClickCounter: json["use_click_counter"] ?? json["useClickCounter"],
-        ctaForceAd: json["cta_force_ad"] ?? json["ctaForceAd"],
-        ctaForceAdType: json["cta_force_ad_type"] ?? json["ctaForceAdType"],
-        showUnlockDialog: _parseOptionalBool(
-          json["show_unlock_dialog"] ??
-              json["showUnlockDialog"] ??
-              json["show unlock dialog"],
-        ),
-        supportedTypes: json["supported_types"] != null
-            ? List<String>.from(
-                json["supported_types"].map((x) => x.toString()))
-            : null,
-        adUnitId: json["ad_unit_id"] ?? json["adUnitId"],
-        adUnitList: json["ad_unit_list"] != null
-            ? List<String>.from(
-                json["ad_unit_list"].map((x) => x.toString()))
-            : json["adUnitList"] != null
-                ? List<String>.from(
-                    json["adUnitList"].map((x) => x.toString()))
-                : null,
-      );
+    adsName: json["adsName"] ?? json["ads_name"],
+    adsType: json["adsType"] ?? json["ads_type"],
+    enableAds: json["enableAds"] ?? json["enable_ads"] ?? json["enabled"],
+    enableAdsFirstTime:
+        json["enable_ads_first_time"] ??
+        json["enableAdsFirstTime"] ??
+        json["first_time"],
+    enableAdsReturning:
+        json["enable_ads_returning"] ??
+        json["enableAdsReturning"] ??
+        json["second_time"],
+    primaryAd: json["primary_ad"] ?? json["primaryAd"],
+    fallbackSequence: json["fallback_sequence"] != null
+        ? List<String>.from(json["fallback_sequence"].map((x) => x.toString()))
+        : null,
+    fallbacks: json["fallbacks"] != null
+        ? List<FallbackAdItem>.from(
+            json["fallbacks"].map((x) {
+              if (x is Map<String, dynamic>) {
+                return FallbackAdItem.fromJson(x);
+              } else if (x is Map) {
+                return FallbackAdItem.fromJson(Map<String, dynamic>.from(x));
+              } else if (x is String) {
+                return FallbackAdItem(enable: true, adsType: x, priority: 1);
+              }
+              return FallbackAdItem();
+            }),
+          )
+        : json["fallback_list"] != null
+        ? List<FallbackAdItem>.from(
+            json["fallback_list"].map((x) {
+              if (x is Map<String, dynamic>) {
+                return FallbackAdItem.fromJson(x);
+              } else if (x is Map) {
+                return FallbackAdItem.fromJson(Map<String, dynamic>.from(x));
+              } else if (x is String) {
+                return FallbackAdItem(enable: true, adsType: x, priority: 1);
+              }
+              return FallbackAdItem();
+            }),
+          )
+        : null,
+    enableInterstitial:
+        json["enable_interstitial"] ??
+        json["enableInterstitial"] ??
+        json["is_interstitial_enabled"],
+    enableAppOpen:
+        json["enable_app_open"] ??
+        json["enableAppOpen"] ??
+        json["is_app_open_enabled"],
+    enableNative:
+        json["enable_native"] ??
+        json["enableNative"] ??
+        json["is_native_enabled"],
+    fallbackEnabled:
+        json["fallback_enabled"] ??
+        json["fallbackEnabled"] ??
+        json["enable_fallback"] ??
+        json["is_fallback_enabled"],
+    fallbackAppOpenEnabled:
+        json["fallback_app_open_enabled"] ??
+        json["fallbackAppOpenEnabled"] ??
+        json["fallback_inter_to_app_open_enabled"] ??
+        json["enable_fallback_app_open"],
+    fallbackNativeEnabled:
+        json["fallback_native_enabled"] ??
+        json["fallbackNativeEnabled"] ??
+        json["fallback_app_open_to_native_enabled"] ??
+        json["enable_fallback_native"],
+    publishers: json["publishers"],
+    layout: json["layout"] ?? json["type"] ?? json["banner_type"],
+    autoRefresh:
+        json["auto_refresh"] ??
+        json["autoRefresh"] ??
+        json["native_auto_refresh"],
+    refreshIntervalSec: json["refresh_interval_sec"] is num
+        ? (json["refresh_interval_sec"] as num).toInt()
+        : json["refresh_interval"] is num
+        ? (json["refresh_interval"] as num).toInt()
+        : json["native_refresh_interval"] is num
+        ? (json["native_refresh_interval"] as num).toInt()
+        : int.tryParse(
+            json["refresh_interval_sec"]?.toString() ??
+                json["refresh_interval"]?.toString() ??
+                json["native_refresh_interval"]?.toString() ??
+                json["native_refresh_interval_sec"]?.toString() ??
+                '',
+          ),
+    clickAfterRefreshEnable:
+        json["click_after_refresh_enable"] ??
+        json["click_after_refresh"] ??
+        json["clickAfterRefreshEnable"] ??
+        json["native_refresh_on_click_enabled"],
+    bannerType:
+        json["banner_type"] ??
+        json["bannerType"] ??
+        json["layout"] ??
+        json["type"],
+    useClickCounter: json["use_click_counter"] ?? json["useClickCounter"],
+    ctaForceAd: json["cta_force_ad"] ?? json["ctaForceAd"],
+    ctaForceAdType: json["cta_force_ad_type"] ?? json["ctaForceAdType"],
+    showUnlockDialog: _parseOptionalBool(
+      json["show_unlock_dialog"] ??
+          json["showUnlockDialog"] ??
+          json["show unlock dialog"],
+    ),
+    supportedTypes: json["supported_types"] != null
+        ? List<String>.from(json["supported_types"].map((x) => x.toString()))
+        : null,
+    adUnitId: json["ad_unit_id"] ?? json["adUnitId"],
+    adUnitList: json["ad_unit_list"] != null
+        ? List<String>.from(json["ad_unit_list"].map((x) => x.toString()))
+        : json["adUnitList"] != null
+        ? List<String>.from(json["adUnitList"].map((x) => x.toString()))
+        : null,
+  );
 
   Map<String, dynamic> toJson() => {
     "adsName": adsName,

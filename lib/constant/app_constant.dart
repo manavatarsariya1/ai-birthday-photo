@@ -34,9 +34,9 @@ Future<void> loadAppVersion() async {
 String _currentAppVersion() => appVersion;
 
 // API Base URLs
-String baseUrlLive = 'https://api.yourapp.com/';
+String baseUrlLive = 'https://aibirthday.androoceans.com/api/v1/';
 String baseUrlDev = 'http://192.168.0.61:7040/api/v1/';
-bool isLiveMode = false;
+bool isLiveMode = true;
 
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
 

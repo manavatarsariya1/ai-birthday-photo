@@ -1034,22 +1034,26 @@ class _BottomNavItem extends StatelessWidget {
       ),
     );
 
-    final labelWidget = CommonText.text(
-      title: label,
-      fontSize: 12,
-      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-      letterSpacing: 0.28,
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textColor: isSelected ? AppColors.whiteColor : inactiveColor,
+    // Long translations (e.g. "Einstellungen", "Recordatorios") shrink to fit
+    // the tab width on a single line instead of wrapping or being cut off.
+    final labelWidget = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: CommonText.text(
+        title: label,
+        fontSize: 12,
+        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+        letterSpacing: 0.28,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        textColor: isSelected ? AppColors.whiteColor : inactiveColor,
+      ),
     );
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -285,10 +285,17 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
 
   Future<void> _submitUninstallReason() async {
     if (_isSubmitting) return;
-    final note = _noteController.text.trim();
+    // Collapse repeated spaces / new lines, then trim. A note counts only when
+    // it has at least one real character (letter or digit in any language), so
+    // spaces-only or symbols-only input is treated as empty.
+    final rawNote = _noteController.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final hasRealText = RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(rawNote);
+    final note = hasRealText ? rawNote : '';
     final selected = _reasons[_selectedIndex];
 
     if (selected == 'Other reason' && note.isEmpty) {
+      // Drop leftover spaces so the "Required" hint shows again.
+      _noteController.clear();
       setState(() {
         _errorText = 'Please enter your reason';
       });

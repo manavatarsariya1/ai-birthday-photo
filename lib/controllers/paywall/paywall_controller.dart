@@ -177,7 +177,7 @@ class PaywallController extends GetxController {
     unawaited(
       PaywallFlowService.handleClose(
         args: routeArgs,
-        onPurchaseContinue: onContinueTap,
+        onOfferClaimed: _purchaseOfferPlan,
       ),
     );
   }
@@ -188,31 +188,119 @@ class PaywallController extends GetxController {
   }
 
   Future<void> _restore() async {
-    final ok = await RevenueCatService.restorePurchases();
-    if (ok) {
-      LogEventManager.logPaywallRestoreSuccess();
+    final paywallSource = routeArgs.source.name;
+    final outcome = await RevenueCatService.restorePurchases();
+    if (outcome.isSuccess) {
+      LogEventManager.logPaywallRestoreSuccess(paywallSource: paywallSource);
       _leaveAfterPurchase();
+    } else {
+      LogEventManager.logPaywallRestoreFailed(
+        reason: outcome.reason,
+        paywallSource: paywallSource,
+        errorMessage: outcome.errorMessage,
+      );
     }
   }
 
-  void onContinueTap() {
+  /// Continue / Subscribe on the paywall ([purchaseSource] `paywall`) or in
+  /// the "View all" sheet (`plans_sheet`). Buys the selected plan.
+  void onContinueTap({String purchaseSource = 'paywall'}) {
     LogEventManager.logEvent('paywall_subscribe_click', {
       'plan': selectedPlanId.value,
+      'purchase_source': purchaseSource,
     });
-    unawaited(_purchaseSelected());
+    unawaited(_purchase(selectedPlanId.value, purchaseSource: purchaseSource));
   }
 
-  Future<void> _purchaseSelected() async {
+  /// Offer dialog "Claim": buys the OFFER's plan (`plan_id` in the offer
+  /// dialog config), not the plan selected on the paywall.
+  void _purchaseOfferPlan(String offerPlanId) {
+    final planId = offerPlanId.trim().isNotEmpty
+        ? offerPlanId.trim()
+        : selectedPlanId.value;
+    unawaited(_purchase(planId, purchaseSource: 'offer_dialog'));
+  }
+
+  /// Plan params shared by every purchase event of one attempt.
+  Map<String, Object> _purchaseParams(String planId, String purchaseSource) {
+    final product = RevenueCatService.productForPlan(planId);
+    final offer = offerFor(planId);
+    final offerType = offer.hasTrial
+        ? 'trial'
+        : offer.hasIntro
+        ? 'intro'
+        : 'none';
+    return {
+      'plan_id': planId,
+      'product_id': product?.identifier ?? '',
+      'price': product?.price ?? 0,
+      'currency': product?.currencyCode ?? '',
+      'price_string': product?.priceString ?? '',
+      if (offer.hasIntro) 'intro_price': offer.introPrice,
+      if (offer.hasTrial && offer.trialDays.isNotEmpty)
+        'trial_days': offer.trialDays,
+      'offer_type': offerType,
+      'is_trial': offer.hasTrial,
+      'purchase_source': purchaseSource,
+      'paywall_source': routeArgs.source.name,
+    };
+  }
+
+  Future<void> _purchase(
+    String planId, {
+    required String purchaseSource,
+  }) async {
     if (isPurchasing.value) return;
     isPurchasing.value = true;
+    final params = _purchaseParams(planId, purchaseSource);
+    final clock = Stopwatch()..start();
+    LogEventManager.logPaywallPurchaseStarted(params);
     try {
-      final ok = await RevenueCatService.purchasePlan(selectedPlanId.value);
-      if (ok) {
-        _leaveAfterPurchase();
+      final outcome = await RevenueCatService.purchasePlan(planId);
+      final result = {...params, 'duration_sec': clock.elapsed.inSeconds};
+      switch (outcome.status) {
+        case PurchaseStatus.success:
+          final txId = outcome.transactionId ?? '';
+          LogEventManager.logPaywallPurchaseSuccess({
+            ...result,
+            if (txId.isNotEmpty) 'transaction_id': txId,
+          });
+          _logCommonPurchaseSuccess(params);
+          _leaveAfterPurchase();
+        case PurchaseStatus.cancelled:
+          LogEventManager.logPaywallPurchaseCancelled(result);
+        case PurchaseStatus.failed:
+          LogEventManager.logPaywallPurchaseFailed(
+            result,
+            reason: outcome.reason,
+            errorMessage: outcome.errorMessage,
+          );
       }
     } finally {
       if (!isClosed) isPurchasing.value = false;
     }
+  }
+
+  /// Common `purchase_success` (all purchase types). Value is what the user
+  /// pays now: 0 for a free trial, the intro price for an intro offer.
+  void _logCommonPurchaseSuccess(Map<String, Object> params) {
+    final planId = params['plan_id'] as String;
+    final product = RevenueCatService.productForPlan(planId);
+    final offer = offerFor(planId);
+    final double value = offer.hasTrial
+        ? 0
+        : offer.hasIntro
+        ? (product?.introductoryPrice?.price ?? product?.price ?? 0)
+        : (product?.price ?? 0);
+    LogEventManager.logPurchaseSuccess(
+      planId: planId,
+      purchaseType: 'subscription',
+      value: value,
+      currency: product?.currencyCode ?? '',
+      coins: 0,
+      isTrial: offer.hasTrial,
+      source: params['purchase_source'] as String,
+    );
   }
 
   void _leaveAfterPurchase() {
@@ -490,7 +578,7 @@ class PaywallController extends GetxController {
                         onTap: () {
                           selectPlan(sheetSelected);
                           Get.back();
-                          onContinueTap();
+                          onContinueTap(purchaseSource: 'plans_sheet');
                         },
                       ),
                     ],

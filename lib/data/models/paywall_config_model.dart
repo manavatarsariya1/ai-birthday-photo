@@ -185,8 +185,9 @@ class PaywallConfig {
   final List<PaywallPlanConfig> plans;
   final PaywallViewAllConfig viewAll;
 
-  /// No built-in copy: everything comes from Remote Config. Anything RC
-  /// leaves out stays empty and the paywall hides that part.
+  /// Content comes from Remote Config; when RC has no value the in-app
+  /// fallback JSON is parsed instead (see default_paywall_config.dart).
+  /// Anything still missing stays empty and the paywall hides that part.
   const PaywallConfig({
     this.paywallId = '',
     this.screenTitle = '',

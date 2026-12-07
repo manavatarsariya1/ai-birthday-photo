@@ -9,6 +9,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../constant/app_constant.dart';
 import '../data/models/app_update_model.dart';
+import '../data/models/default_offer_dialog_config.dart';
+import '../data/models/default_paywall_config.dart';
 import '../data/models/default_paywall_flow.dart';
 import '../data/models/default_rate_us_config.dart';
 import '../data/models/firebase_ad_config_model.dart';
@@ -92,7 +94,7 @@ class RemoteConfigService {
   "app_live_status": true,
   "show_ads": true,
   "first_time_user_open_count": 2,
-  "interstitial_gap": 15,
+  "interstitial_min_gap_seconds": 30,
   "user_click_counter": 5,
   "is_inter_timer": false,
   "inter_timer_second": 30,
@@ -206,7 +208,6 @@ class RemoteConfigService {
     "remove_watermark": {
       "adsName": "remove_watermark",
       "adsType": "rewarded",
-      "secondaryAdsType": "banner",
       "enable_ads_first_time": true,
       "enable_ads_returning": true,
       "show_unlock_dialog": true
@@ -220,7 +221,7 @@ class RemoteConfigService {
   "app_live_status": true,
   "show_ads": false,
   "first_time_user_open_count": 2,
-  "interstitial_gap": 15,
+  "interstitial_min_gap_seconds": 30,
   "user_click_counter": 5,
   "is_inter_timer": false,
   "inter_timer_second": 30,
@@ -319,7 +320,6 @@ class RemoteConfigService {
     "remove_watermark": {
       "adsName": "remove_watermark",
       "adsType": "rewarded",
-      "secondaryAdsType": "banner",
       "enable_ads_first_time": false,
       "enable_ads_returning": false,
       "show_unlock_dialog": true
@@ -368,8 +368,10 @@ class RemoteConfigService {
     'list_language': 'en, hi, es, fr, de, ar, ru, ko, vi, fil',
     'language_screen_config':
         '{"confirm_button_type":"done_button","always_show_confirm_button":true,"auto_select_default":false,"default_language_code":"en","confirm_button_hand_animation":true,"language_item_hand_animation":true}',
-    // Paywall + offer dialog content: NO in-app defaults — only what is
-    // set in Remote Config is shown.
+    // Paywall + offer dialog content: read from Remote Config first. When RC
+    // has no value, getPaywallConfig / getOfferDialogConfig use the in-app
+    // English fallback (default_paywall_config.dart /
+    // default_offer_dialog_config.dart). Prices are never defaulted.
     keyOrganicPaywallFlow: defaultPaywallFlowJson,
     keyMetaPaywallFlow: defaultPaywallFlowJson,
     keyMarketingPaywallFlow: defaultPaywallFlowJson,
@@ -417,22 +419,32 @@ class RemoteConfigService {
   }
 
   /// Resolves Organic vs Marketing (Meta / Other) attribution (Android only).
+  /// True while the Play Install Referrer has not answered (slow device /
+  /// timeout / error) and no attribution is saved yet. Until the real answer
+  /// arrives, the user is treated as "marketing" (never organic) for this
+  /// session. Nothing is saved for this guess.
+  static bool _referrerUnresolved = false;
+
+  static Future<void> _saveAttribution(String attributionType) async {
+    await PrefService.setValue(PrefService.userAttributionType, attributionType);
+    await PrefService.setValue(
+      PrefService.isMarketingUser,
+      attributionType != 'organic',
+    );
+    _referrerUnresolved = false;
+    _invalidateAdConfigCache();
+    _invalidatePaywallConfigCache();
+  }
+
   static Future<void> _resolveInstallReferrer() async {
     if (!GetPlatform.isAndroid) return;
+    final call = _referrerChannel.invokeMethod<String>('checkAttributionType');
     try {
-      final String? attributionType = await _referrerChannel
-          .invokeMethod<String>('checkAttributionType')
-          .timeout(const Duration(seconds: 3));
+      final String? attributionType = await call.timeout(
+        const Duration(seconds: 3),
+      );
       if (attributionType != null && attributionType.isNotEmpty) {
-        await PrefService.setValue(
-          PrefService.userAttributionType,
-          attributionType,
-        );
-        await PrefService.setValue(
-          PrefService.isMarketingUser,
-          attributionType != 'organic',
-        );
-        _invalidateAdConfigCache();
+        await _saveAttribution(attributionType);
       }
       if (kDebugMode) {
         debugPrint(
@@ -440,9 +452,38 @@ class RemoteConfigService {
         );
       }
     } catch (e) {
+      // No answer in time (slow device) or the check failed. If nothing is
+      // saved from an earlier launch, use marketing until the real answer
+      // arrives — never guess organic.
+      _referrerUnresolved = !_hasSavedAttribution();
       if (kDebugMode) {
-        debugPrint('⚠️ [InstallReferrer] Referrer check failed/timed out: $e');
+        debugPrint(
+          '⚠️ [InstallReferrer] Referrer check failed/timed out: $e '
+          '(unresolved → ${_referrerUnresolved ? 'marketing' : 'saved value'})',
+        );
       }
+      if (_referrerUnresolved) {
+        // The native check keeps running; save its answer when it lands.
+        unawaited(
+          call.then<void>((late) async {
+            if (late != null && late.isNotEmpty) {
+              await _saveAttribution(late);
+              if (kDebugMode) {
+                debugPrint('📱 [InstallReferrer] Late attribution: $late');
+              }
+            }
+          }).catchError((_) {}),
+        );
+      }
+    }
+  }
+
+  static bool _hasSavedAttribution() {
+    try {
+      return PrefService.containsKey(PrefService.userAttributionType) &&
+          PrefService.getString(PrefService.userAttributionType).isNotEmpty;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -497,6 +538,8 @@ class RemoteConfigService {
         final saved = PrefService.getString(PrefService.userAttributionType);
         if (saved.isNotEmpty) return saved;
       }
+      // Referrer not answered yet (slow device): marketing, not organic.
+      if (_referrerUnresolved) return 'marketing';
       if (PrefService.containsKey(PrefService.isMarketingUser)) {
         return PrefService.getBool(PrefService.isMarketingUser)
             ? 'marketing'
@@ -656,10 +699,17 @@ class RemoteConfigService {
       }
     }
 
-    // No in-app fallback: nothing from RC → empty config (dialog skipped).
-    if (decoded == null) {
-      decoded = <String, dynamic>{};
-      sourceLabel = 'none';
+    // Remote Config first. Only when RC has nothing usable, use the in-app
+    // English fallback (content only — it contains no prices).
+    if (decoded == null || decoded.isEmpty) {
+      try {
+        decoded = jsonDecode(defaultOfferDialogConfigJson)
+            as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+        sourceLabel = 'none';
+      }
     }
 
     final config = OfferDialogConfig.fromJson(decoded);
@@ -769,10 +819,17 @@ class RemoteConfigService {
       }
     }
 
-    // No in-app fallback: nothing from RC → empty config (UI hides parts).
-    if (decoded == null) {
-      decoded = <String, dynamic>{};
-      sourceLabel = 'none';
+    // Remote Config first. Only when RC has nothing usable, use the in-app
+    // English fallback (content only — prices always come from RevenueCat).
+    if (decoded == null || decoded.isEmpty) {
+      try {
+        decoded =
+            jsonDecode(defaultPaywallConfigJson) as Map<String, dynamic>;
+        sourceLabel = 'in-app-fallback';
+      } catch (_) {
+        decoded = <String, dynamic>{};
+        sourceLabel = 'none';
+      }
     }
 
     final config = PaywallConfig.fromJson(decoded);
@@ -1010,7 +1067,38 @@ class RemoteConfigService {
     }
   }
 
+  /// `interstitial_session_cap` — max interstitials per app session (0 = none).
+  static int get interstitialSessionCap {
+    try {
+      return getFirebaseAdConfig().interstitialSessionCap ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// `interstitial_daily_cap` — max interstitials per day (0 = no limit).
+  static int get interstitialDailyCap {
+    try {
+      return getFirebaseAdConfig().interstitialDailyCap ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// Min seconds between two interstitials.
+  ///
+  /// Source: `interstitial_min_gap_seconds` in the ads config JSON (0 = no
+  /// gap). Only when that key is missing do the legacy `interstitial_gap` /
+  /// `inter_timer_second` keys apply.
   static int get interstitialGapSeconds {
+    try {
+      final minGap = getFirebaseAdConfig().interstitialMinGapSeconds;
+      if (minGap != null && minGap >= 0) return minGap;
+    } catch (_) {}
+    return _legacyInterstitialGapSeconds;
+  }
+
+  static int get _legacyInterstitialGapSeconds {
     try {
       final timerMode = isInterTimerEnabled;
       final keys = timerMode

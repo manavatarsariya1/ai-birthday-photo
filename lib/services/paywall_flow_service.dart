@@ -96,7 +96,8 @@ class PaywallFlowService {
   /// 3) redirect / pop
   static Future<void> handleClose({
     required PaywallRouteArgs args,
-    required VoidCallback onPurchaseContinue,
+    /// Called with the offer dialog's `plan_id` when the user claims it.
+    required void Function(String offerPlanId) onOfferClaimed,
   }) async {
     final flow = args.flow;
 
@@ -116,12 +117,13 @@ class PaywallFlowService {
 
     // 1) Special offer first (if configured).
     if (flow.openSpecialOfferOnClose) {
-      final claimed = await OfferDialog.show(
+      final claimedPlanId = await OfferDialog.show(
         showCloseButton: flow.specialOfferShowCloseButton,
         closeButtonDelaySeconds: flow.specialOfferCloseButtonDelaySeconds,
       );
-      if (claimed) {
-        onPurchaseContinue();
+      if (claimedPlanId != null) {
+        // Buy the offer's own plan, not the plan selected on the paywall.
+        onOfferClaimed(claimedPlanId);
         return;
       }
       // Dismissed → fall through to optional close ad, then leave.

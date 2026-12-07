@@ -27,8 +27,9 @@ class OfferDialogConfig {
   final String dismissText;
   final List<String> features;
 
-  /// No built-in copy: everything comes from Remote Config. Anything RC
-  /// leaves out stays empty and the offer dialog hides that part.
+  /// Content comes from Remote Config; when RC has no value the in-app
+  /// fallback JSON is parsed instead (see default_offer_dialog_config.dart).
+  /// Anything still missing stays empty and the offer dialog hides that part.
   const OfferDialogConfig({
     this.planId = '',
     this.headerBadgeText = '',

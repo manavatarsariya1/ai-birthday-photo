@@ -433,6 +433,64 @@ class ADService {
     _lastInterstitialShownTime = DateTime.now();
   }
 
+  // ── Interstitial caps ────────────────────────────────────────────────────
+  // interstitial_session_cap / interstitial_daily_cap: max interstitials per
+  // app session / per calendar day. 0 (or missing) = no limit. Every shown
+  // interstitial counts (splash included); the cap only blocks the in-app
+  // placements that also respect interstitial_min_gap_seconds.
+
+  static int _sessionInterCount = 0;
+
+  static String _today() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
+
+  static int get _dailyInterCount =>
+      PrefService.getString(PrefService.interDailyDate) == _today()
+      ? PrefService.getInt(PrefService.interDailyCount)
+      : 0;
+
+  /// Call once per interstitial impression (onAdShowedFullScreenContent).
+  static void recordInterstitialImpression() {
+    _sessionInterCount++;
+    final today = _today();
+    final count = _dailyInterCount + 1;
+    unawaited(PrefService.setValue(PrefService.interDailyDate, today));
+    unawaited(PrefService.setValue(PrefService.interDailyCount, count));
+  }
+
+  /// True when the session or daily interstitial cap is used up.
+  static bool isInterstitialCapReached() {
+    final sessionCap = RemoteConfigService.interstitialSessionCap;
+    if (sessionCap > 0 && _sessionInterCount >= sessionCap) {
+      if (kDebugMode) {
+        debugPrint(
+          '🧢 [ADService] interstitial_session_cap reached '
+          '($_sessionInterCount/$sessionCap)',
+        );
+      }
+      return true;
+    }
+    final dailyCap = RemoteConfigService.interstitialDailyCap;
+    if (dailyCap > 0) {
+      final daily = _dailyInterCount;
+      if (daily >= dailyCap) {
+        if (kDebugMode) {
+          debugPrint(
+            '🧢 [ADService] interstitial_daily_cap reached ($daily/$dailyCap)',
+          );
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Gap not elapsed yet, or a cap is used up → no interstitial now.
+  static bool isInterstitialBlocked() =>
+      isInterstitialTimerActive() || isInterstitialCapReached();
+
   static void markBannerShown() {
     _lastBannerShownTime = DateTime.now();
   }
@@ -818,6 +876,7 @@ class ADService {
         isFullScreenAdShowing = true;
         adCounter = 0;
         markInterstitialShown();
+        recordInterstitialImpression();
         LogEventManager.logInterAdShow(adLabel);
       },
       onAdDismissedFullScreenContent: (ad) {
@@ -915,8 +974,11 @@ class ADService {
     // 2. Evaluate Interstitial Gap Condition (Time gap between two Interstitial Ads)
     final bool isGapElapsed = !isInterstitialTimerActive();
 
-    // 3. Dual Condition: BOTH user click counter AND gap condition must be satisfied
-    final bool shouldShowAd = isClickConditionMet && isGapElapsed;
+    // 3. Session / daily cap (interstitial_session_cap / _daily_cap).
+    final bool isUnderCap = !isInterstitialCapReached();
+
+    // 4. Click counter AND gap AND cap must all be satisfied.
+    final bool shouldShowAd = isClickConditionMet && isGapElapsed && isUnderCap;
 
     final int elapsedSeconds = _lastInterstitialShownTime != null
         ? DateTime.now().difference(_lastInterstitialShownTime!).inSeconds
@@ -1203,7 +1265,6 @@ class ADService {
       remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
       found: rcDatum != null,
       adType: primaryType,
-      secondaryType: rcDatum?.secondaryAdsType ?? '',
     );
     final fallbackList = ADHelper.getFallbackAds(adLabel);
 
@@ -1211,10 +1272,12 @@ class ADService {
     // rewarded / paywall-close unlock paths can bypass when requested.
     if (!ignoreInterstitialGap &&
         !primaryType.contains('reward') &&
-        isInterstitialTimerActive()) {
+        isInterstitialBlocked()) {
       if (kDebugMode) {
         debugPrint(
-          '⏱️ [ADService] $adLabel skipped: interstitial_gap (${RemoteConfigService.interstitialGapSeconds}s) not elapsed',
+          '⏱️ [ADService] $adLabel skipped: interstitial gap '
+          '(${RemoteConfigService.interstitialGapSeconds}s) not elapsed '
+          'or interstitial cap reached',
         );
       }
       onProceed();
@@ -1276,7 +1339,7 @@ class ADService {
       } else if (fbType.contains('inter')) {
         // An interstitial fallback still has to respect interstitial_gap
         // unless this action explicitly opted out (paywall close / unlock).
-        if (!ignoreInterstitialGap && isInterstitialTimerActive()) {
+        if (!ignoreInterstitialGap && isInterstitialBlocked()) {
           executeFallback(index + 1);
         } else if (_hasFreshInterstitial()) {
           showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);

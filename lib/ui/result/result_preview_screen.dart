@@ -20,7 +20,14 @@ import '../../utils/share_helper.dart';
 class ResultPreviewScreen extends StatefulWidget {
   final String? resultUrl;
 
-  const ResultPreviewScreen({super.key, this.resultUrl});
+  /// Opened from an anniversary result → anni_result_detail_screen ad.
+  final bool isAnniversary;
+
+  const ResultPreviewScreen({
+    super.key,
+    this.resultUrl,
+    this.isAnniversary = false,
+  });
 
   @override
   State<ResultPreviewScreen> createState() => _ResultPreviewScreenState();
@@ -160,7 +167,9 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           child: DynamicAdWidget(
-            adLabel: (widget.resultUrl?.toLowerCase().contains('.mp4') == true)
+            adLabel: widget.isAnniversary
+                ? ADLabelKey.anniResultDetailScreen
+                : (widget.resultUrl?.toLowerCase().contains('.mp4') == true)
                 ? ADLabelKey.videoResultDetailScreen
                 : ADLabelKey.photoResultDetailScreen,
           ),

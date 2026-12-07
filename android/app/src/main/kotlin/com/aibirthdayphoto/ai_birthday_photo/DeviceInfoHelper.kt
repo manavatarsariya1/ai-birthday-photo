@@ -89,7 +89,7 @@ object DeviceInfoHelper {
                 }
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> {
                     network = "mobile"
-                    networkType = resolveCellularType(context)
+                    networkType = resolveCellularType(context, caps)
                 }
                 else -> {
                     network = "none"
@@ -114,7 +114,28 @@ object DeviceInfoHelper {
         return map
     }
 
-    private fun resolveCellularType(context: Context): String {
+    /**
+     * 2g / 3g / 4g / 5g. Uses the exact radio type when readable; on Android
+     * 11+ that needs READ_PHONE_STATE (not requested by this app), so it then
+     * falls back to an estimate from the network's downstream bandwidth.
+     */
+    private fun resolveCellularType(context: Context, caps: NetworkCapabilities): String {
+        val exact = exactCellularType(context)
+        return if (exact != "mobile") exact else estimateFromBandwidth(caps)
+    }
+
+    private fun estimateFromBandwidth(caps: NetworkCapabilities): String {
+        val kbps = caps.linkDownstreamBandwidthKbps
+        return when {
+            kbps <= 0 -> "4g"
+            kbps < 300 -> "2g"
+            kbps < 5_000 -> "3g"
+            kbps < 100_000 -> "4g"
+            else -> "5g"
+        }
+    }
+
+    private fun exactCellularType(context: Context): String {
         val telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
             ?: return "mobile"
         return try {

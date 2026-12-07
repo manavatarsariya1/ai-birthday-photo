@@ -28,14 +28,16 @@ class OfferDialog extends StatefulWidget {
     this.closeButtonDelaySeconds = 0,
   });
 
-  /// Returns `true` if user claimed the offer, `false` if dismissed.
-  static Future<bool> show({
+  /// Returns the offer's `plan_id` (from Remote Config) if the user claimed
+  /// the offer, `null` if dismissed or not shown. The id may be empty when RC
+  /// has no `plan_id`.
+  static Future<String?> show({
     bool showCloseButton = true,
     int closeButtonDelaySeconds = 0,
   }) async {
     final config = RemoteConfigService.getOfferDialogConfig();
     // Nothing set in Remote Config → no dialog (no in-app fallback copy).
-    if (config.isEmpty) return false;
+    if (config.isEmpty) return null;
     LogEventManager.logEvent('offer_dialog_view');
     final result = await Get.generalDialog<bool>(
       barrierDismissible: false,
@@ -61,7 +63,7 @@ class OfferDialog extends StatefulWidget {
         return SlideTransition(position: slideAnimation, child: child);
       },
     );
-    return result ?? false;
+    return (result ?? false) ? config.planId : null;
   }
 
   @override
@@ -157,10 +159,17 @@ class _OfferDialogState extends State<OfferDialog>
       PaywallOfferText.offerDiscountPrice(_config, _offer).trim();
   String get _ctaText => PaywallOfferText.offerCta(_config, _offer).trim();
 
+  /// Trial / intro / normal text, picked by the plan's store offer (RC only).
+  String get _priceSubtext =>
+      PaywallOfferText.offerPriceSubtext(_config, _offer);
+  String get _highlightText => PaywallOfferText.offerHighlight(_config, _offer);
+
   bool get _hasOldPrice =>
       _oldPrice.isNotEmpty || _config.oldPriceLabel.isNotEmpty;
   bool get _hasNewPrice =>
-      _newPrice.isNotEmpty || _config.discountPriceLabel.isNotEmpty;
+      _newPrice.isNotEmpty ||
+      _config.discountPriceLabel.isNotEmpty ||
+      _priceSubtext.isNotEmpty;
   bool get _hasBadge => _config.discountBadgeText.isNotEmpty;
   bool get _hasPriceBanner => _hasOldPrice || _hasNewPrice || _hasBadge;
 
@@ -609,6 +618,21 @@ class _OfferDialogState extends State<OfferDialog>
                                                       0xFF111111,
                                                     ),
                                                   ),
+                                                // e.g. trial: "then ₹999/year"
+                                                if (_priceSubtext
+                                                    .isNotEmpty) ...[
+                                                  SizedBox(height: 2 * s),
+                                                  CommonText.text(
+                                                    title: _priceSubtext,
+                                                    fontSize: 11 * s / 1.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                    textColor: const Color(
+                                                      0xFF6B6B6B,
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                    maxLines: 2,
+                                                  ),
+                                                ],
                                               ],
                                             ),
                                           ),
@@ -630,6 +654,20 @@ class _OfferDialogState extends State<OfferDialog>
                               ),
 
                               SizedBox(height: 20 * s),
+                            ],
+
+                            // Offer highlight — trial / intro / normal text
+                            // from RC, e.g. "3-Day Free Trial".
+                            if (_highlightText.isNotEmpty) ...[
+                              CommonText.text(
+                                title: _highlightText,
+                                fontSize: 13 * s / 1.sp,
+                                fontWeight: FontWeight.w700,
+                                textColor: const Color(0xFFE0399E),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                              ),
+                              SizedBox(height: 16 * s),
                             ],
 
                             // Features: exactly as many as RC sends

@@ -89,17 +89,19 @@ class PaywallOfferText {
 
   // ── Offer dialog ───────────────────────────────────────────
 
+  /// Strictly per offer kind, Remote Config only: trial plan → trial text,
+  /// intro plan → intro text, plain plan → normal text. No cross-fallback
+  /// (a "50% off" line must never show on a free-trial plan).
   static String offerHighlight(
     OfferDialogConfig config,
     SubscriptionOfferInfo offer,
   ) {
-    if (offer.hasTrial && config.trialOfferHighlightText.trim().isNotEmpty) {
-      return applyTokens(config.trialOfferHighlightText, offer: offer);
-    }
-    if (offer.hasIntro && config.introOfferHighlightText.trim().isNotEmpty) {
-      return applyTokens(config.introOfferHighlightText, offer: offer);
-    }
-    return applyTokens(config.offerHighlightText, offer: offer);
+    final raw = offer.hasTrial
+        ? config.trialOfferHighlightText
+        : offer.hasIntro
+        ? config.introOfferHighlightText
+        : config.offerHighlightText;
+    return applyTokens(raw, offer: offer).trim();
   }
 
   static String offerCta(
@@ -115,17 +117,18 @@ class PaywallOfferText {
     return applyTokens(config.ctaButtonText, offer: offer);
   }
 
+  /// Line under the offer price, e.g. trial: "then {price}/year".
+  /// Strictly per offer kind, Remote Config only (see [offerHighlight]).
   static String offerPriceSubtext(
     OfferDialogConfig config,
     SubscriptionOfferInfo offer,
   ) {
-    if (offer.hasTrial && config.trialPriceSubtext.trim().isNotEmpty) {
-      return applyTokens(config.trialPriceSubtext, offer: offer);
-    }
-    if (offer.hasIntro && config.introPriceSubtext.trim().isNotEmpty) {
-      return applyTokens(config.introPriceSubtext, offer: offer);
-    }
-    return applyTokens(config.priceSubtext, offer: offer);
+    final raw = offer.hasTrial
+        ? config.trialPriceSubtext
+        : offer.hasIntro
+        ? config.introPriceSubtext
+        : config.priceSubtext;
+    return applyTokens(raw, offer: offer).trim();
   }
 
   /// Discount / intro / trial price — RevenueCat only (never RC JSON).

@@ -19,6 +19,7 @@ import 'localization/app_translations.dart';
 import 'routes/app_pages.dart';
 import 'services/analytics/screen_analytics_mixin.dart';
 import 'services/connectivity_service.dart';
+import 'services/device_info_service.dart';
 import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
 import 'theme/app_colors.dart';
@@ -120,6 +121,9 @@ Future<void> main() async {
   await loadAppVersion();
   await NotificationService().initialize();
   await GenerationJobPollService.init();
+
+  // device_info: only on the very first open of this install (flag in prefs).
+  unawaited(DeviceInfoService.logDeviceInfoOnce());
 
   // No internet → the No Internet screen blocks the app until it is back.
   unawaited(ConnectivityService.init());

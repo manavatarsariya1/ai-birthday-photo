@@ -29,6 +29,10 @@ class PrefService {
   static const String isPremium = 'is_premium';
   static const String appOpenCount = 'app_open_count';
 
+  /// Interstitials shown today (interstitial_daily_cap) + the day they count.
+  static const String interDailyCount = 'inter_daily_count';
+  static const String interDailyDate = 'inter_daily_date';
+
   // Rate Us prompts
   static const String rateUsSaveCount = 'rate_us_save_count';
   static const String rateUsHasHighRated = 'rate_us_has_high_rated';

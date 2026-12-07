@@ -10,13 +10,11 @@ class AdsLogger {
     required String remoteKey,
     required bool found,
     required String adType,
-    String secondaryType = '',
   }) {
     _box('⚙️ FIREBASE CONFIG', [
       'placement : $placement',
       'rc_key    : $remoteKey (${found ? 'FOUND' : 'NOT FOUND'})',
       'adsType   : ${adType.isEmpty ? 'NOT SET' : adType}',
-      if (secondaryType.isNotEmpty) 'secondary : $secondaryType',
     ]);
   }
 

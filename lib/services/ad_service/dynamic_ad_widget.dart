@@ -47,7 +47,6 @@ class DynamicAdWidget extends StatelessWidget {
         remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
         found: datum != null,
         adType: adType,
-        secondaryType: datum?.secondaryAdsType ?? '',
       );
 
       if (adType.contains('banner')) {

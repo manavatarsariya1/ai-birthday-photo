@@ -388,7 +388,9 @@ class _ResultScreenState extends State<ResultScreen>
                           // ── Title ─────────────────────────────────────────
                           _dimWhenBusy(
                             CommonText.text(
-                              title: 'Your Birthday Creation is Ready!',
+                              title: widget.isAnniversary
+                                  ? 'Your Anniversary Creation is Ready!'
+                                  : 'Your Birthday Creation is Ready!',
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               textColor: AppColors.blackColor,
@@ -503,6 +505,8 @@ class _ResultScreenState extends State<ResultScreen>
                                                 Get.to(
                                                   () => ResultPreviewScreen(
                                                     resultUrl: widget.resultUrl,
+                                                    isAnniversary:
+                                                        widget.isAnniversary,
                                                   ),
                                                 );
                                               },
@@ -807,8 +811,12 @@ class _ResultScreenState extends State<ResultScreen>
 
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            // Anniversary flow → anni_result_screen;
+                            // templates photo / video → photo / video key.
                             child: DynamicAdWidget(
-                              adLabel: widget.isVideo
+                              adLabel: widget.isAnniversary
+                                  ? ADLabelKey.anniResultScreen
+                                  : widget.isVideo
                                   ? ADLabelKey.videoResultScreen
                                   : ADLabelKey.photoResultScreen,
                             ),

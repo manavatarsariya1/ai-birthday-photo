@@ -924,18 +924,16 @@ class LogEventManager {
       _logEvent(paywallAllPlansSheetShow);
   static void logPaywallAllPlansSheetCloseClick() =>
       _logEvent(paywallAllPlansSheetCloseClick);
-  static void logPaywallPurchaseStarted({
-    required String planId,
-    String? title,
-    String? price,
-    int? coins,
-  }) =>
-      _logEvent(paywallPurchaseStarted, {
-        "plan_id": planId,
-        if (title != null && title.isNotEmpty) "title": title,
-        if (price != null && price.isNotEmpty) "price": price,
-        if (coins != null && coins > 0) "coins": coins,
-      });
+  // ── Purchase funnel ────────────────────────────────────────────────────────
+  // paywall_purchase_started → _success / _failed / _cancelled, all with the
+  // same plan params (see PaywallController._purchaseParams):
+  //   plan_id, product_id, price, currency, price_string, offer_type
+  //   (trial / intro / none), is_trial, purchase_source (paywall /
+  //   plans_sheet / offer_dialog), paywall_source (onboarding / reopen /
+  //   inapp), and on the result also duration_sec.
+
+  static void logPaywallPurchaseStarted(Map<String, Object> params) =>
+      _logEvent(paywallPurchaseStarted, params);
   /// Official Firebase Analytics `purchase` conversion event with value and currency.
   /// Standard GA4 E-Commerce event that populates Monetization and In-App Purchase Revenue.
   static Future<void> logPurchase({
@@ -1014,26 +1012,43 @@ class LogEventManager {
         "source": source,
       });
 
-  static void logPaywallPurchaseSuccess({
-    required String planId,
-    int? coins,
-    String? price,
+  /// [params] from the started event, plus `duration_sec` / `transaction_id`.
+  static void logPaywallPurchaseSuccess(Map<String, Object> params) =>
+      _logEvent(paywallPurchaseSuccess, params);
+
+  /// [reason]: `payment_pending`, `product_not_found`, `not_configured`,
+  /// `entitlement_not_active`, `exception` or a RevenueCat error code name.
+  static void logPaywallPurchaseFailed(
+    Map<String, Object> params, {
+    required String reason,
+    String? errorMessage,
   }) =>
-      _logEvent(paywallPurchaseSuccess, {
-        "plan_id": planId,
-        if (coins != null && coins > 0) "coins": coins,
-        if (price != null && price.isNotEmpty) "price": price,
+      _logEvent(paywallPurchaseFailed, {
+        ...params,
+        'reason': reason,
+        if (errorMessage != null && errorMessage.isNotEmpty)
+          'error_message': errorMessage,
       });
-  static void logPaywallPurchaseFailed({
-    required String planId,
-    required String error,
+
+  static void logPaywallPurchaseCancelled(Map<String, Object> params) =>
+      _logEvent(paywallPurchaseCancelled, {...params, 'reason': 'user_cancelled'});
+
+  static void logPaywallRestoreSuccess({required String paywallSource}) =>
+      _logEvent(paywallRestoreSuccess, {'paywall_source': paywallSource});
+
+  /// [reason]: `nothing_to_restore`, `not_configured`, `exception` or a
+  /// RevenueCat error code name.
+  static void logPaywallRestoreFailed({
+    required String reason,
+    required String paywallSource,
+    String? errorMessage,
   }) =>
-      _logEvent(paywallPurchaseFailed, {"plan_id": planId, "error": error});
-  static void logPaywallPurchaseCancelled({required String planId}) =>
-      _logEvent(paywallPurchaseCancelled, {"plan_id": planId});
-  static void logPaywallRestoreSuccess() => _logEvent(paywallRestoreSuccess);
-  static void logPaywallRestoreFailed({required String error}) =>
-      _logEvent(paywallRestoreFailed, {"error": error});
+      _logEvent(paywallRestoreFailed, {
+        'reason': reason,
+        'paywall_source': paywallSource,
+        if (errorMessage != null && errorMessage.isNotEmpty)
+          'error_message': errorMessage,
+      });
 
   // Remove Watermark Dialog / Sheet
   static const String removeWatermarkSheetShow =
@@ -1533,54 +1548,6 @@ class LogEventManager {
       logOnboardingNativeAdFailToLoad(error);
     }
   }
-
-  // Uninstall Flow Events
-  static const String uninstallChatScreenView = "uninstall_chat_view";
-  static const String uninstallReasonScreenView = "uninstall_reason_view";
-  static const String thankyouView = "thankyou_view";
-  static const String uninstallChatIssueClick = "uninstall_chat_issue_click";
-  static const String uninstallChatStayClick = "uninstall_chat_stay_click";
-  static const String uninstallChatStillWantClick = "uninstall_chat_still_want_click";
-  static const String uninstallChatBackClick = "uninstall_chat_back_click";
-  static const String uninstallReasonSelect = "uninstall_reason_select";
-  static const String uninstallReasonCancelClick = "uninstall_reason_cancel_click";
-  static const String uninstallReasonBackClick = "uninstall_reason_back_click";
-  static const String uninstallFeedbackSubmitClick =
-      "uninstall_feedback_submit_click";
-  static const String uninstallReasonSubmitted = "uninstall_reason_submitted";
-  static const String openSettings = "open_settings";
-  static const String openSettingsFailed = "open_settings_failed";
-
-  static void logUninstallChatScreenView() =>
-      _logEvent(uninstallChatScreenView);
-  static void logUninstallReasonScreenView() =>
-      _logEvent(uninstallReasonScreenView);
-  static void logThankyouView() => _logEvent(thankyouView);
-  static void logUninstallChatIssueClick({required String issue}) =>
-      _logEvent(uninstallChatIssueClick, {'issue': issue});
-  static void logUninstallChatStayClick() => _logEvent(uninstallChatStayClick);
-  static void logUninstallChatStillWantClick() =>
-      _logEvent(uninstallChatStillWantClick);
-  static void logUninstallChatBackClick() => _logEvent(uninstallChatBackClick);
-  static void logUninstallReasonSelect({required String reason}) =>
-      _logEvent(uninstallReasonSelect, {'reason': reason});
-  static void logUninstallReasonCancelClick() =>
-      _logEvent(uninstallReasonCancelClick);
-  static void logUninstallReasonBackClick() =>
-      _logEvent(uninstallReasonBackClick);
-  static void logUninstallFeedbackSubmitClick() =>
-      _logEvent(uninstallFeedbackSubmitClick);
-  static void logUninstallReasonSubmitted({
-    required String reason,
-    String? otherText,
-  }) =>
-      _logEvent(uninstallReasonSubmitted, {
-        'reason': reason,
-        if (otherText != null && otherText.isNotEmpty) 'other_text': otherText,
-      });
-  static void logOpenSettings() => _logEvent(openSettings);
-  static void logOpenSettingsFailed(String error) =>
-      _logEvent(openSettingsFailed, {'error': error});
 
   // Permission Dialog Events
   static const String permissionDialogShow = "permission_dialog_show";

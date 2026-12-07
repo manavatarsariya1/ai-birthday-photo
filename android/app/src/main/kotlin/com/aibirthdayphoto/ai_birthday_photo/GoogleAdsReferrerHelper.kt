@@ -176,10 +176,15 @@ object GoogleAdsReferrerHelper {
         // 1. Meta / Facebook click ID
         if (hasFbclid) return TYPE_META
 
-        // 2. Explicit organic Play Store install
+        // 2. Google Ads click ID (gclid / gbraid / wbraid). Checked BEFORE the
+        // organic rule: Google Ads installs can still carry
+        // utm_medium=organic or utm_source=google-play next to the click ID.
+        if (hasGclid) return TYPE_MARKETING
+
+        // 3. Explicit organic Play Store install
         if (medium == "organic" || source == "google-play") return TYPE_ORGANIC
 
-        // 3. Meta Ads check by source / url
+        // 4. Meta Ads check by source / url
         val isMetaAds = source in META_SOURCES ||
             source.contains("facebook") ||
             source.contains("instagram") ||
@@ -187,8 +192,8 @@ object GoogleAdsReferrerHelper {
 
         if (isMetaAds) return TYPE_META
 
-        // 4. Other marketing (Google Ads, UTM paid campaigns, gclid)
-        val isGoogleAds = hasGclid || source in GOOGLE_SOURCES ||
+        // 5. Other marketing (Google Ads, UTM paid campaigns)
+        val isGoogleAds = source in GOOGLE_SOURCES ||
             (source == "google" && medium in PAID_MEDIUMS)
         val isPaidMedium = medium in PAID_MEDIUMS
 

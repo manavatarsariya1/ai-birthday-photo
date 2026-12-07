@@ -71,7 +71,6 @@ class SplashAdWaterfall {
         remoteKey: RemoteConfigService.isTestMode ? 'test_ads' : 'live_ads',
         found: rcDatum != null,
         adType: primaryType,
-        secondaryType: rcDatum?.secondaryAdsType ?? '',
       );
       if (kDebugMode) {
         debugPrint('[$_tag] Attempting primary splash ad: $primaryType');
@@ -286,6 +285,8 @@ class SplashAdWaterfall {
           ad.fullScreenContentCallback = FullScreenContentCallback(
             onAdShowedFullScreenContent: (shown) {
               ADService.isInterShowing = true;
+              // Counts toward interstitial_session_cap / _daily_cap.
+              ADService.recordInterstitialImpression();
               LogEventManager.logInterAdShow(ADHelper.splashOpenApp);
               LogEventManager.logSplashInterstitialShow();
             },

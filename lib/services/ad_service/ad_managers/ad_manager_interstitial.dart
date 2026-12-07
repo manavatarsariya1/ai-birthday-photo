@@ -541,6 +541,7 @@ class AdManagerInterstitial {
         ADService.isInterShowing = true;
         ADService.isFullScreenAdShowing = true;
         ADService.markInterstitialShown();
+        ADService.recordInterstitialImpression();
         LogEventManager.logInterAdShow(adLabel);
         if (adLabel.toLowerCase().contains('splash')) {
           LogEventManager.logSplashInterstitialShow();

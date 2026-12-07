@@ -8,6 +8,7 @@ import '../../constant/app_strings.dart';
 import '../../services/ad_service/ad_helper.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/ad_service/ad_visibility_mixin.dart';
+import '../../services/ad_service/full_native_shimmer.dart';
 import '../../services/consent_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -297,68 +298,69 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
         child: Scaffold(
           backgroundColor: AppColors.backgroundColor,
           body: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 10.h,
-                  ),
-                  child: Row(
+            // Loading: one shimmer for the whole screen (AD + Continue,
+            // media box, icon + text + sub text, CTA button).
+            child: !_isLoaded || _nativeAd == null
+                ? const FullNativeLoadingShimmer()
+                : Column(
                     children: [
-                      Container(
+                      Padding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
+                          horizontal: 16.w,
+                          vertical: 10.h,
                         ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                        child: CommonText.text(
-                          title: AppStrings.ad,
-                          color: AppColors.whiteColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8.w,
+                                vertical: 3.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryColor,
+                                borderRadius: BorderRadius.circular(4.r),
+                              ),
+                              child: CommonText.text(
+                                title: AppStrings.ad,
+                                color: AppColors.whiteColor,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: _finishSuccess,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 18.w,
+                                  vertical: 8.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: AppColors.primaryButtonGradient,
+                                  borderRadius: BorderRadius.circular(22.r),
+                                ),
+                                child: CommonText.text(
+                                  title: AppStrings.continueText,
+                                  color: AppColors.whiteColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const Spacer(),
-                      if (_isLoaded)
-                        GestureDetector(
-                          onTap: _finishSuccess,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 18.w,
-                              vertical: 8.h,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryButtonGradient,
-                              borderRadius: BorderRadius.circular(22.r),
-                            ),
-                            child: CommonText.text(
-                              title: AppStrings.continueText,
-                              color: AppColors.whiteColor,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: _isLoaded && _nativeAd != null
-                      ? Padding(
+                      Expanded(
+                        child: Padding(
                           padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
                           child: AdWidget(
                             key: ObjectKey(_nativeAd),
                             ad: _nativeAd!,
                           ),
-                        )
-                      : const Center(child: SizedBox.shrink()),
-                ),
-              ],
-            ),
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),
