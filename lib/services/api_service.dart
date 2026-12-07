@@ -7,11 +7,162 @@ import '../constant/app_constant.dart';
 import '../utils/pref_service.dart';
 import 'log_event_manager.dart';
 
+/// Why the last call to a URL failed, for callers that got `null` back.
+class ApiFailure {
+  const ApiFailure({required this.type, this.statusCode, this.message});
+
+  /// `http`, `network`, `timeout` or `unknown`.
+  final String type;
+  final int? statusCode;
+  final String? message;
+
+  /// `network`, `timeout`, `unknown` or `http_<code>`.
+  String get reason => type == 'http' ? 'http_$statusCode' : type;
+}
+
 class ApiService {
   static const Duration timeoutDuration = Duration(seconds: 30);
   static const JsonEncoder _prettyEncoder = JsonEncoder.withIndent('  ');
 
   static final http.Client _persistentClient = http.Client();
+
+  // ── Analytics ──────────────────────────────────────────────────────────────
+  // Every call logs api_call → api_success / api_fail (LogEventManager).
+  // Pass `trackCall: false` for repeated polling: then only api_fail is
+  // logged, so a 2-second poll does not flood Analytics.
+
+  static final Map<String, ApiFailure> _lastFailure = {};
+
+  /// Why the last request to [url] failed (cleared when it succeeds).
+  static ApiFailure? lastFailure(String url) => _lastFailure[url];
+
+  static final RegExp _idSegment = RegExp(
+    r'^([0-9]+|[0-9a-fA-F]{24}|[0-9a-fA-F-]{32,36}|[A-Za-z0-9_-]{20,})$',
+  );
+
+  /// Path after the API base, IDs replaced: `generations/job/:id`.
+  static String _endpoint(String url) {
+    var path = Uri.tryParse(url)?.path ?? url;
+    final basePath = Uri.tryParse(baseUrl)?.path ?? '';
+    if (basePath.isNotEmpty && path.startsWith(basePath)) {
+      path = path.substring(basePath.length);
+    }
+    final segments = path
+        .split('/')
+        .where((s) => s.isNotEmpty)
+        .map((s) => _idSegment.hasMatch(s) ? ':id' : s)
+        .toList();
+    return segments.join('/');
+  }
+
+  /// Stable short name: `auth/guest-login` → `auth_guest_login`.
+  static String _apiName(String endpoint) {
+    final name = endpoint
+        .split('/')
+        .where((s) => s.isNotEmpty && s != ':id')
+        .join('_')
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9_]'), '_')
+        .replaceAll(RegExp(r'_+'), '_');
+    return name.isEmpty ? 'unknown' : name;
+  }
+
+  /// Backend error code + message from a JSON error body.
+  static (String?, String?) _errorDetails(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) {
+        final error = decoded['error'];
+        String? code;
+        String? message = decoded['message']?.toString();
+        if (error is Map) {
+          code = error['code']?.toString();
+          message ??= error['message']?.toString();
+        } else if (error != null) {
+          message ??= error.toString();
+        }
+        code ??= decoded['code']?.toString() ?? decoded['errorCode']?.toString();
+        return (code, message);
+      }
+    } catch (_) {
+      // Not JSON (HTML error page etc.): the status code says enough.
+    }
+    return (null, null);
+  }
+
+  static void _trackCall(String url, String method, bool trackCall) {
+    if (!trackCall) return;
+    final endpoint = _endpoint(url);
+    LogEventManager.logApiCall(
+      apiName: _apiName(endpoint),
+      method: method,
+      endpoint: endpoint,
+    );
+  }
+
+  static void _trackResponse(
+    String url,
+    String method,
+    http.Response response,
+    int durationMs,
+    bool trackCall,
+  ) {
+    final endpoint = _endpoint(url);
+    final apiName = _apiName(endpoint);
+    final isSuccess = response.statusCode >= 200 && response.statusCode < 300;
+    if (isSuccess) {
+      _lastFailure.remove(url);
+      if (!trackCall) return;
+      LogEventManager.logApiSuccess(
+        apiName: apiName,
+        method: method,
+        endpoint: endpoint,
+        statusCode: response.statusCode,
+        durationMs: durationMs,
+      );
+      return;
+    }
+    final (code, message) = _errorDetails(response.body);
+    _lastFailure[url] = ApiFailure(
+      type: 'http',
+      statusCode: response.statusCode,
+      message: message,
+    );
+    LogEventManager.logApiFail(
+      apiName: apiName,
+      method: method,
+      endpoint: endpoint,
+      errorType: 'http',
+      durationMs: durationMs,
+      statusCode: response.statusCode,
+      errorCode: code,
+      errorMessage: message,
+    );
+  }
+
+  static void _trackError(
+    String url,
+    String method,
+    String type,
+    Object error,
+    int durationMs,
+  ) {
+    final endpoint = _endpoint(url);
+    final message = switch (error) {
+      SocketException e => e.osError?.message ?? e.message,
+      TimeoutException _ => 'timeout',
+      _ => error.runtimeType.toString(),
+    };
+    _lastFailure[url] = ApiFailure(type: type, message: message);
+    LogEventManager.logApiFail(
+      apiName: _apiName(endpoint),
+      method: method,
+      endpoint: endpoint,
+      errorType: type,
+      durationMs: durationMs,
+      errorMessage: message,
+    );
+  }
 
   // Common Headers
   static Map<String, String> _getHeaders({
@@ -102,7 +253,9 @@ class ApiService {
     dynamic body,
     Map<String, String>? headers,
     bool requiresAuth = true,
+    bool trackCall = true,
   }) async {
+    const method = 'POST';
     final stopwatch = Stopwatch()..start();
     final finalHeaders =
         _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
@@ -118,6 +271,7 @@ class ApiService {
         'Body': body ?? 'None',
       },
     );
+    _trackCall(url, method, trackCall);
 
     try {
       final uri = Uri.parse(url);
@@ -138,15 +292,13 @@ class ApiService {
           'Response Body': response.body,
         },
       );
-
-      if (!isSuccess) {
-        LogEventManager.logApiHttpError(
-          url: url,
-          method: 'POST',
-          statusCode: response.statusCode,
-          errorMessage: response.body,
-        );
-      }
+      _trackResponse(
+        url,
+        method,
+        response,
+        stopwatch.elapsedMilliseconds,
+        trackCall,
+      );
 
       return response;
     } on SocketException catch (e) {
@@ -159,11 +311,7 @@ class ApiService {
           'Error': 'No Internet Connection or Host Unreachable: $e',
         },
       );
-      LogEventManager.logApiNetworkError(
-        url: url,
-        method: 'POST',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'network', e, stopwatch.elapsedMilliseconds);
       return null;
     } on TimeoutException catch (e) {
       stopwatch.stop();
@@ -175,11 +323,7 @@ class ApiService {
           'Error': 'Request Timed Out (${timeoutDuration.inSeconds}s): $e',
         },
       );
-      LogEventManager.logApiTimeoutError(
-        url: url,
-        method: 'POST',
-        timeoutSeconds: timeoutDuration.inSeconds,
-      );
+      _trackError(url, method, 'timeout', e, stopwatch.elapsedMilliseconds);
       return null;
     } catch (e) {
       stopwatch.stop();
@@ -191,11 +335,7 @@ class ApiService {
           'Error': e.toString(),
         },
       );
-      LogEventManager.logApiUnknownError(
-        url: url,
-        method: 'POST',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'unknown', e, stopwatch.elapsedMilliseconds);
       return null;
     }
   }
@@ -205,7 +345,9 @@ class ApiService {
     required String url,
     Map<String, String>? headers,
     bool requiresAuth = true,
+    bool trackCall = true,
   }) async {
+    const method = 'GET';
     final stopwatch = Stopwatch()..start();
     final finalHeaders =
         _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
@@ -218,6 +360,7 @@ class ApiService {
         'Headers': finalHeaders,
       },
     );
+    _trackCall(url, method, trackCall);
 
     try {
       final uri = Uri.parse(url);
@@ -238,15 +381,13 @@ class ApiService {
           'Response Body': response.body,
         },
       );
-
-      if (!isSuccess) {
-        LogEventManager.logApiHttpError(
-          url: url,
-          method: 'GET',
-          statusCode: response.statusCode,
-          errorMessage: response.body,
-        );
-      }
+      _trackResponse(
+        url,
+        method,
+        response,
+        stopwatch.elapsedMilliseconds,
+        trackCall,
+      );
 
       return response;
     } on SocketException catch (e) {
@@ -259,11 +400,7 @@ class ApiService {
           'Error': 'No Internet Connection or Host Unreachable: $e',
         },
       );
-      LogEventManager.logApiNetworkError(
-        url: url,
-        method: 'GET',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'network', e, stopwatch.elapsedMilliseconds);
       return null;
     } on TimeoutException catch (e) {
       stopwatch.stop();
@@ -275,11 +412,7 @@ class ApiService {
           'Error': 'Request Timed Out (${timeoutDuration.inSeconds}s): $e',
         },
       );
-      LogEventManager.logApiTimeoutError(
-        url: url,
-        method: 'GET',
-        timeoutSeconds: timeoutDuration.inSeconds,
-      );
+      _trackError(url, method, 'timeout', e, stopwatch.elapsedMilliseconds);
       return null;
     } catch (e) {
       stopwatch.stop();
@@ -291,11 +424,7 @@ class ApiService {
           'Error': e.toString(),
         },
       );
-      LogEventManager.logApiUnknownError(
-        url: url,
-        method: 'GET',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'unknown', e, stopwatch.elapsedMilliseconds);
       return null;
     }
   }
@@ -307,7 +436,9 @@ class ApiService {
     required List<http.MultipartFile> files,
     Map<String, String>? headers,
     bool requiresAuth = true,
+    bool trackCall = true,
   }) async {
+    const method = 'MULTIPART_POST';
     final stopwatch = Stopwatch()..start();
     final baseHeaders =
         _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
@@ -331,6 +462,7 @@ class ApiService {
             .toList(),
       },
     );
+    _trackCall(url, method, trackCall);
 
     try {
       final uri = Uri.parse(url);
@@ -356,15 +488,13 @@ class ApiService {
           'Response Body': response.body,
         },
       );
-
-      if (!isSuccess) {
-        LogEventManager.logApiHttpError(
-          url: url,
-          method: 'MULTIPART_POST',
-          statusCode: response.statusCode,
-          errorMessage: response.body,
-        );
-      }
+      _trackResponse(
+        url,
+        method,
+        response,
+        stopwatch.elapsedMilliseconds,
+        trackCall,
+      );
 
       return response;
     } on SocketException catch (e) {
@@ -377,11 +507,7 @@ class ApiService {
           'Error': 'No Internet Connection or Host Unreachable: $e',
         },
       );
-      LogEventManager.logApiNetworkError(
-        url: url,
-        method: 'MULTIPART_POST',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'network', e, stopwatch.elapsedMilliseconds);
       return null;
     } on TimeoutException catch (e) {
       stopwatch.stop();
@@ -393,11 +519,7 @@ class ApiService {
           'Error': 'Request Timed Out (60s): $e',
         },
       );
-      LogEventManager.logApiTimeoutError(
-        url: url,
-        method: 'MULTIPART_POST',
-        timeoutSeconds: 60,
-      );
+      _trackError(url, method, 'timeout', e, stopwatch.elapsedMilliseconds);
       return null;
     } catch (e) {
       stopwatch.stop();
@@ -409,13 +531,8 @@ class ApiService {
           'Error': e.toString(),
         },
       );
-      LogEventManager.logApiUnknownError(
-        url: url,
-        method: 'MULTIPART_POST',
-        error: e.toString(),
-      );
+      _trackError(url, method, 'unknown', e, stopwatch.elapsedMilliseconds);
       return null;
     }
   }
 }
-

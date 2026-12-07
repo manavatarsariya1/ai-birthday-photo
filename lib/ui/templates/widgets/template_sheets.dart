@@ -827,6 +827,11 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                               imageFile: _selectedImage!,
                               imageFile2: secondImage,
                               template: widget.template,
+                              generationType:
+                                  widget.adLabel ==
+                                      ADLabelKey.anniPhotoSelectSheet
+                                  ? 'anniversary'
+                                  : (widget.isVideo ? 'video' : 'photo'),
                             );
                         if (!mounted) return;
                         if (result != null) {

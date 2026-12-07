@@ -30,6 +30,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
   @override
   void initState() {
     super.initState();
+    if (kDebugMode) {
+      debugPrint('[BannerAd] ${widget.adLabel} mounted -> first load');
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndLoad();
     });
@@ -186,7 +189,8 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
             responseInfo: ad.responseInfo,
           );
           LogEventManager.logBannerAdLoad(widget.adLabel);
-          LogEventManager.logBannerAdShow(widget.adLabel);
+          // banner_ad_show is logged from onAdImpression, when the banner
+          // is really on screen, not when it is only loaded.
           setState(() {
             _bannerAd = ad as BannerAd;
             _isLoading = false;
@@ -210,6 +214,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
             _isLoaded = false;
             _isFailToLoad = true;
           });
+        },
+        onAdImpression: (ad) {
+          LogEventManager.logBannerAdShow(widget.adLabel);
         },
         onAdClicked: (ad) {
           LogEventManager.logAdClick(
@@ -239,6 +246,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
     if (intervalSec <= 0) return;
     _refreshTimer = Timer(Duration(seconds: intervalSec), () {
       if (!mounted) return;
+      if (kDebugMode) {
+        debugPrint('[BannerAd] ${widget.adLabel} auto refresh after ${intervalSec}s');
+      }
       // Background / covered by another screen / scrolled away: hold the
       // refresh until the banner is on screen again instead of wasting a request.
       runWhenAdVisible(_loadAd);
@@ -247,6 +257,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
 
   @override
   void dispose() {
+    if (kDebugMode) {
+      debugPrint('[BannerAd] ${widget.adLabel} disposed');
+    }
     _refreshTimer?.cancel();
     _refreshTimer = null;
     _bannerAd?.dispose();

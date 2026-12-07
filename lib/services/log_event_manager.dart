@@ -1290,13 +1290,42 @@ class LogEventManager {
   //   1. Format     inter_ad_show, native_ad_click, …     (param: ad_label)
   //   2. Placement  {placement}_ad_load / _ad_show / _ad_click / _ad_failed /
   //                 _ad_close / _ad_show_failed
-  //                 e.g. photo_generate_button_ad_show, home_above_tools_ad_click
-  //   3. Common     ad_load, ad_show, ad_failed, ad_show_failed, ad_close
-  //                 (params: ad_label, ad_format)
+  //                 e.g. onboarding_1_ad_show, home_above_tools_ad_click
+  //                 ONLY for the splash → home funnel ([_placementEventLabels]).
+  //                 Everywhere else the placement is the `ad_label` param of
+  //                 the format and common events.
+  //   3. Common     ad_load, ad_show, ad_failed, ad_show_failed, ad_close,
+  //                 ads_click (params: ad_label, ad_format)
+  // Impressions: the only impression event is `ad_impression`, logged
+  // with revenue from [logPaidAdEvent] (AdMob paid event).
   // Placement names are built from the ad label (trailing `_ad` dropped,
   // capped at Firebase's 40-character event name limit).
   // ---------------------------------------------------------------------------
   static const int _maxEventNameLength = 40;
+
+  /// Placements that get their own `{placement}_ad_*` events: the splash →
+  /// home funnel (+ language from Settings). Keeping this list short keeps
+  /// the app far below Firebase's 500 distinct event names per install.
+  static const Set<String> _placementEventLabels = {
+    // Splash
+    ADLabelKey.splashOpenApp,
+    ADLabelKey.splashFlow,
+    'splash_full_native',
+    // Language (first launch + from Settings)
+    ADLabelKey.languageScreen,
+    ADLabelKey.settingLanguage,
+    // Onboarding
+    ADLabelKey.onboarding1,
+    ADLabelKey.onboarding1NextPage,
+    ADLabelKey.onboarding2,
+    ADLabelKey.onboarding2NextPage,
+    ADLabelKey.onboarding3,
+    // Home screen
+    ADLabelKey.homeAboveToolsAd,
+    ADLabelKey.homeBottom,
+    ADLabelKey.homeBottomNavTap,
+    ADLabelKey.homeToolTap,
+  };
 
   /// Ad label → event-safe placement key (`home_above_tools_ad` → `home_above_tools`).
   static String _placementKey(String adLabel) {
@@ -1312,6 +1341,7 @@ class LogEventManager {
   }
 
   static void _logAdPlacement(String adLabel, String action, String format) {
+    if (!_placementEventLabels.contains(adLabel)) return;
     final suffix = '_ad_$action';
     var key = _placementKey(adLabel);
     if (key.length + suffix.length > _maxEventNameLength) {
@@ -1654,60 +1684,163 @@ class LogEventManager {
   static void logLoginFailed(String error) =>
       _logEvent(loginFailed, {'error': error});
 
-  // ── Network & API Error Events ──────────────────────────────────────────────
-  static const String apiNetworkError = "api_network_error";
-  static const String apiTimeoutError = "api_timeout_error";
-  static const String apiHttpError = "api_http_error";
-  static const String apiUnknownError = "api_unknown_error";
+  // ── API (global) ────────────────────────────────────────────────────────────
+  // Logged by ApiService for every backend call:
+  //   api_call    — request sent
+  //   api_success — 2xx response
+  //   api_fail    — non-2xx, network, timeout or unknown error
+  // Common params: api_name (e.g. auth_guest_login), method, endpoint
+  // (path with IDs replaced by :id — no query, tokens or user data).
+  static const String apiCall = "api_call";
+  static const String apiSuccess = "api_success";
+  static const String apiFail = "api_fail";
   static const String imageDownloadFailed = "image_download_failed";
 
-  static void logApiNetworkError({
-    required String url,
+  static void logApiCall({
+    required String apiName,
     required String method,
-    required String error,
+    required String endpoint,
   }) =>
-      _logEvent(apiNetworkError, {
-        'url': url,
+      _logEvent(apiCall, {
+        'api_name': apiName,
         'method': method,
-        'error': error,
+        'endpoint': endpoint,
       });
 
-  static void logApiTimeoutError({
-    required String url,
+  static void logApiSuccess({
+    required String apiName,
     required String method,
-    required int timeoutSeconds,
-  }) =>
-      _logEvent(apiTimeoutError, {
-        'url': url,
-        'method': method,
-        'timeout_seconds': timeoutSeconds,
-      });
-
-  static void logApiHttpError({
-    required String url,
-    required String method,
+    required String endpoint,
     required int statusCode,
+    required int durationMs,
+  }) =>
+      _logEvent(apiSuccess, {
+        'api_name': apiName,
+        'method': method,
+        'endpoint': endpoint,
+        'status_code': statusCode,
+        'duration_ms': durationMs,
+      });
+
+  /// [errorType]: `http` (non-2xx), `network` (no internet / host
+  /// unreachable), `timeout`, `unknown`.
+  static void logApiFail({
+    required String apiName,
+    required String method,
+    required String endpoint,
+    required String errorType,
+    required int durationMs,
+    int? statusCode,
+    String? errorCode,
     String? errorMessage,
   }) =>
-      _logEvent(apiHttpError, {
-        'url': url,
+      _logEvent(apiFail, {
+        'api_name': apiName,
         'method': method,
-        'status_code': statusCode,
+        'endpoint': endpoint,
+        'error_type': errorType,
+        'duration_ms': durationMs,
+        'status_code': ?statusCode,
+        if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
         if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage.length > 200
-              ? errorMessage.substring(0, 200)
-              : errorMessage,
+          'error_message': errorMessage,
       });
 
-  static void logApiUnknownError({
-    required String url,
-    required String method,
-    required String error,
+  // ── Guest Login ─────────────────────────────────────────────────────────────
+  static const String guestLoginSuccess = "guest_login_success";
+  static const String guestLoginFail = "guest_login_fail";
+
+  static void logGuestLoginSuccess({
+    required int credits,
+    required int durationMs,
+    required String countryCode,
+    required String appVersion,
   }) =>
-      _logEvent(apiUnknownError, {
-        'url': url,
-        'method': method,
-        'error': error,
+      _logEvent(guestLoginSuccess, {
+        'credits': credits,
+        'duration_ms': durationMs,
+        'country_code': countryCode,
+        'app_version': appVersion,
+      });
+
+  /// [reason]: `network`, `timeout`, `http_<code>`, `api_error` (2xx but
+  /// success=false), `invalid_response`, `exception`.
+  static void logGuestLoginFail({
+    required String reason,
+    required int durationMs,
+    required String countryCode,
+    required String appVersion,
+    int? statusCode,
+    String? errorMessage,
+  }) =>
+      _logEvent(guestLoginFail, {
+        'reason': reason,
+        'duration_ms': durationMs,
+        'country_code': countryCode,
+        'app_version': appVersion,
+        'status_code': ?statusCode,
+        if (errorMessage != null && errorMessage.isNotEmpty)
+          'error_message': errorMessage,
+      });
+
+  // ── Generation (photo / video / card / anniversary) ─────────────────────────
+  // {type}_generation_success — the job finished and the result is ready.
+  // {type}_generation_fail    — the job could not start (stage=start) or the
+  //                             backend job failed (stage=job).
+  // type: photo, video, card, anniversary.
+
+  static void logGenerationSuccess({
+    required String type,
+    required String jobId,
+    required String templateId,
+    required String templateName,
+    required int imageCount,
+    required bool isRegenerate,
+    int? durationSec,
+    int? credits,
+  }) =>
+      _logEvent('${type}_generation_success', {
+        'generation_type': type,
+        'job_id': jobId,
+        'template_id': templateId,
+        'template_name': templateName,
+        'image_count': imageCount,
+        'is_regenerate': isRegenerate,
+        'duration_sec': ?durationSec,
+        'template_credits': ?credits,
+      });
+
+  /// [stage]: `start` (upload / job creation) or `job` (backend job failed).
+  /// [reason]: `insufficient_credits`, `nsfw`, `network`, `timeout`,
+  /// `http_<code>`, `no_job_id`, `job_failed`, `exception`.
+  static void logGenerationFail({
+    required String type,
+    required String stage,
+    required String reason,
+    required String templateId,
+    required String templateName,
+    required int imageCount,
+    required bool isRegenerate,
+    String? jobId,
+    int? statusCode,
+    String? errorCode,
+    String? errorMessage,
+    int? durationSec,
+  }) =>
+      _logEvent('${type}_generation_fail', {
+        'generation_type': type,
+        'stage': stage,
+        'reason': reason,
+        'template_id': templateId,
+        'template_name': templateName,
+        'image_count': imageCount,
+        'is_regenerate': isRegenerate,
+        if (jobId != null && jobId.isNotEmpty) 'job_id': jobId,
+        'status_code': ?statusCode,
+        if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
+        if (errorMessage != null && errorMessage.isNotEmpty)
+          'error_message': errorMessage,
+        'duration_sec': ?durationSec,
       });
 
   static void logImageDownloadFailed({

@@ -379,9 +379,9 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
               responseInfo: ad.responseInfo,
             );
             LogEventManager.logNativeAdLoad(widget.adLabel);
-            LogEventManager.logNativeAdShow(widget.adLabel);
             _dispatchDedicatedAdLoad();
-            _dispatchDedicatedAdShow();
+            // native_ad_show is logged from onAdImpression, when the ad is
+            // really on screen, not when it is only loaded.
 
             if (ADService.isNativeTimerModeEnabled()) {
               ADService.markNativeAdShown();
@@ -392,6 +392,10 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
             if (mounted) {
               setState(() {});
             }
+          },
+          onAdImpression: (ad) {
+            LogEventManager.logNativeAdShow(widget.adLabel);
+            _dispatchDedicatedAdShow();
           },
           onAdClicked: (ad) {
             LogEventManager.logAdClick(

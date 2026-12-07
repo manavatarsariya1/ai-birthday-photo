@@ -609,9 +609,10 @@ class _ResultScreenState extends State<ResultScreen>
                                       ? ADLabelKey.cardResultSaveButton
                                       : (widget.isVideo
                                             ? ADLabelKey.videoResultSaveButton
-                                            : (Get.previousRoute.contains(
-                                                    'Anniversary',
-                                                  )
+                                            : (widget.isAnniversary ||
+                                                      Get.previousRoute.contains(
+                                                        'Anniversary',
+                                                      )
                                                   ? ADLabelKey
                                                         .anniResultSaveButton
                                                   : ADLabelKey
@@ -657,6 +658,9 @@ class _ResultScreenState extends State<ResultScreen>
                                               : (widget.isVideo
                                                     ? ADLabelKey
                                                           .videoRegenerateButton
+                                                    : widget.isAnniversary
+                                                    ? ADLabelKey
+                                                          .anniRegenerateButton
                                                     : ADLabelKey
                                                           .photoRegenerateButton);
                                           ADService.showActionAd(
@@ -682,6 +686,15 @@ class _ResultScreenState extends State<ResultScreen>
                                                           widget.isCard
                                                           ? 'image1'
                                                           : 'image_1',
+                                                      generationType:
+                                                          widget.isCard
+                                                          ? 'card'
+                                                          : widget.isAnniversary
+                                                          ? 'anniversary'
+                                                          : widget.isVideo
+                                                          ? 'video'
+                                                          : 'photo',
+                                                      isRegenerate: true,
                                                     );
                                                 if (!mounted) return;
                                                 if (result != null) {
@@ -701,6 +714,7 @@ class _ResultScreenState extends State<ResultScreen>
                                                           widget.isCard
                                                           ? 'image1'
                                                           : 'image_1',
+                                                      isRegenerate: true,
                                                       initialJobId:
                                                           result.jobId,
                                                       initialProgress: result
@@ -711,6 +725,9 @@ class _ResultScreenState extends State<ResultScreen>
                                                           : (widget.isVideo
                                                                 ? ADLabelKey
                                                                       .videoGenerationScreen
+                                                                : widget.isAnniversary
+                                                                ? ADLabelKey
+                                                                      .anniGenerationScreen
                                                                 : ADLabelKey
                                                                       .photoGenerationScreen),
                                                     ),

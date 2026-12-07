@@ -20,6 +20,7 @@ import '../../controllers/home/home_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../services/api_service.dart';
 import '../../services/generation_job_poll_service.dart';
+import '../../services/log_event_manager.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
@@ -47,6 +48,16 @@ class GenerationScreen extends StatefulWidget {
   final String? initialJobId;
   final int initialProgress;
   final String? adLabel;
+  final bool isRegenerate;
+
+  /// photo / video / card / anniversary — used for generation analytics.
+  String get generationType => customEndpoint == 'generations/card'
+      ? 'card'
+      : adLabel == ADLabelKey.anniGenerationScreen
+      ? 'anniversary'
+      : isVideo
+      ? 'video'
+      : 'photo';
 
   const GenerationScreen({
     super.key,
@@ -60,6 +71,7 @@ class GenerationScreen extends StatefulWidget {
     this.initialJobId,
     this.initialProgress = 0,
     this.adLabel,
+    this.isRegenerate = false,
   });
 
   static String _generateUuidV4() {
@@ -79,6 +91,34 @@ class GenerationScreen extends StatefulWidget {
   static bool isNsfwError(Map data) =>
       data['errorCode']?.toString().toUpperCase() == nsfwErrorCode;
 
+  // ── Analytics ──────────────────────────────────────────────────────────────
+  /// photo / video / card / anniversary, by job id — set when the job starts,
+  /// read when it finishes ({type}_generation_success / _fail).
+  static final Map<String, _GenerationMeta> _jobMeta = {};
+
+  static void _logStartFail(
+    _GenerationMeta meta, {
+    required String reason,
+    int? statusCode,
+    String? errorCode,
+    String? errorMessage,
+  }) {
+    LogEventManager.logGenerationFail(
+      type: meta.type,
+      stage: 'start',
+      reason: reason,
+      templateId: meta.templateId,
+      templateName: meta.templateName,
+      imageCount: meta.imageCount,
+      isRegenerate: meta.isRegenerate,
+      statusCode: statusCode,
+      errorCode: errorCode,
+      errorMessage: errorMessage,
+      durationSec: meta.elapsedSec,
+    );
+  }
+
+  /// [generationType]: `photo`, `video`, `card` or `anniversary` (analytics).
   static Future<GenerationStartResult?> startGenerationJob({
     required File imageFile,
     File? imageFile2,
@@ -86,7 +126,17 @@ class GenerationScreen extends StatefulWidget {
     String customEndpoint = 'generations/generate',
     String imageFieldName = 'image_1',
     Map<String, String>? extraFields,
+    String generationType = 'photo',
+    bool isRegenerate = false,
   }) async {
+    final meta = _GenerationMeta(
+      type: generationType,
+      templateId: template?.id ?? '',
+      templateName: template?.name ?? '',
+      imageCount: imageFile2 != null ? 2 : 1,
+      isRegenerate: isRegenerate,
+    );
+    final url = '$baseUrl$customEndpoint';
     try {
       String appCheckToken = '';
       try {
@@ -104,7 +154,7 @@ class GenerationScreen extends StatefulWidget {
       ];
 
       final response = await ApiService.multipartPost(
-        url: '$baseUrl$customEndpoint',
+        url: url,
         fields: {'prompt_id': template?.id ?? '', ...?extraFields},
         files: files,
         headers: {
@@ -119,7 +169,11 @@ class GenerationScreen extends StatefulWidget {
         final data = decoded['data'] as Map<String, dynamic>?;
         final jobId = data?['jobId']?.toString() ?? '';
         final initialProgress = (data?['progress'] as num?)?.toInt() ?? 0;
+        if (jobId.isEmpty) {
+          _logStartFail(meta, reason: 'no_job_id', statusCode: response.statusCode);
+        }
         if (jobId.isNotEmpty) {
+          _jobMeta[jobId] = meta;
           // Start background polling immediately so credits/status keep
           // settling even if the user kills the app before the UI mounts.
           await GenerationJobPollService.start(
@@ -150,14 +204,42 @@ class GenerationScreen extends StatefulWidget {
           final data = decoded['data'];
           if (errorCode == nsfwErrorCode ||
               (data is Map && isNsfwError(data))) {
+            _logStartFail(
+              meta,
+              reason: 'nsfw',
+              statusCode: response.statusCode,
+              errorCode: nsfwErrorCode,
+            );
             CommonBirthdayDialog.showNsfwPhoto();
             return null;
           }
         } catch (_) {}
       }
       if (response?.statusCode == 402 || errorCode == 'INSUFFICIENT_CREDITS') {
+        _logStartFail(
+          meta,
+          reason: 'insufficient_credits',
+          statusCode: response?.statusCode,
+          errorCode: errorCode,
+        );
         CommonAppSheets.showInsufficientCredits();
         return null;
+      }
+      if (response == null) {
+        final failure = ApiService.lastFailure(url);
+        _logStartFail(
+          meta,
+          reason: failure?.reason ?? 'network',
+          errorMessage: failure?.message,
+        );
+      } else if (response.statusCode != 200 && response.statusCode != 201) {
+        _logStartFail(
+          meta,
+          reason: 'http_${response.statusCode}',
+          statusCode: response.statusCode,
+          errorCode: errorCode,
+          errorMessage: msg,
+        );
       }
       AppToast.showError(msg);
       return null;
@@ -165,6 +247,11 @@ class GenerationScreen extends StatefulWidget {
       if (kDebugMode) {
         debugPrint('Generate API error: $e');
       }
+      _logStartFail(
+        meta,
+        reason: 'exception',
+        errorMessage: e.runtimeType.toString(),
+      );
       AppToast.showError('Generation failed. Please try again.');
       return null;
     }
@@ -236,6 +323,8 @@ class _GenerationScreenState extends State<GenerationScreen>
       customEndpoint: widget.customEndpoint,
       imageFieldName: widget.imageFieldName,
       extraFields: widget.extraFields,
+      generationType: widget.generationType,
+      isRegenerate: widget.isRegenerate,
     );
     if (!mounted) return;
     if (result != null) {
@@ -249,6 +338,50 @@ class _GenerationScreenState extends State<GenerationScreen>
     }
   }
 
+  /// Meta saved when the job started; rebuilt from the widget if missing.
+  _GenerationMeta _metaFor(String jobId) =>
+      GenerationScreen._jobMeta[jobId] ??
+      _GenerationMeta(
+        type: widget.generationType,
+        templateId: widget.template?.id ?? '',
+        templateName: widget.template?.name ?? '',
+        imageCount: widget.imageFile2 != null ? 2 : 1,
+        isRegenerate: widget.isRegenerate,
+      );
+
+  void _logJobSuccess(String jobId) {
+    final meta = _metaFor(jobId);
+    GenerationScreen._jobMeta.remove(jobId);
+    LogEventManager.logGenerationSuccess(
+      type: meta.type,
+      jobId: jobId,
+      templateId: meta.templateId,
+      templateName: meta.templateName,
+      imageCount: meta.imageCount,
+      isRegenerate: meta.isRegenerate,
+      durationSec: meta.elapsedSec,
+      credits: widget.template?.credits,
+    );
+  }
+
+  void _logJobFail(String jobId, Map<String, dynamic> data, {required bool nsfw}) {
+    final meta = _metaFor(jobId);
+    GenerationScreen._jobMeta.remove(jobId);
+    LogEventManager.logGenerationFail(
+      type: meta.type,
+      stage: 'job',
+      reason: nsfw ? 'nsfw' : 'job_failed',
+      templateId: meta.templateId,
+      templateName: meta.templateName,
+      imageCount: meta.imageCount,
+      isRegenerate: meta.isRegenerate,
+      jobId: jobId,
+      errorCode: data['errorCode']?.toString(),
+      errorMessage: data['error']?.toString(),
+      durationSec: meta.elapsedSec,
+    );
+  }
+
   Future<void> _pollJobStatus(String jobId) async {
     while (mounted) {
       await Future.delayed(const Duration(seconds: 2));
@@ -257,6 +390,8 @@ class _GenerationScreenState extends State<GenerationScreen>
       try {
         final res = await ApiService.get(
           url: '${baseUrl}generations/job/$jobId',
+          // Polls every 2s — skip api_call/api_success spam (api_fail kept).
+          trackCall: false,
         );
         if (!mounted) return;
 
@@ -281,6 +416,7 @@ class _GenerationScreenState extends State<GenerationScreen>
               status: 'completed',
               resultUrl: resultUrl,
             );
+            _logJobSuccess(jobId);
             if (Get.isRegistered<HomeController>()) {
               Get.find<HomeController>().fetchCredits();
             }
@@ -299,6 +435,7 @@ class _GenerationScreenState extends State<GenerationScreen>
                 isCard:
                     widget.customEndpoint == 'generations/card' ||
                     mediaType == 'card',
+                isAnniversary: widget.generationType == 'anniversary',
                 template: widget.template,
                 resultUrl: resultUrl,
                 jobId: jobId,
@@ -311,6 +448,11 @@ class _GenerationScreenState extends State<GenerationScreen>
             await GenerationJobPollService.onTerminalStatus(
               jobId: jobId,
               status: status,
+            );
+            _logJobFail(
+              jobId,
+              data,
+              nsfw: GenerationScreen.isNsfwError(data),
             );
             _timer?.cancel();
             _creepTimer?.cancel();
@@ -637,4 +779,24 @@ class _ProgressBorderPainter extends CustomPainter {
       old.progress != progress ||
       old.strokeWidth != strokeWidth ||
       old.radius != radius;
+}
+
+/// What a generation job was, for {type}_generation_success / _fail.
+class _GenerationMeta {
+  final String type;
+  final String templateId;
+  final String templateName;
+  final int imageCount;
+  final bool isRegenerate;
+  final Stopwatch _clock = Stopwatch()..start();
+
+  _GenerationMeta({
+    required this.type,
+    required this.templateId,
+    required this.templateName,
+    required this.imageCount,
+    required this.isRegenerate,
+  });
+
+  int get elapsedSec => _clock.elapsed.inSeconds;
 }

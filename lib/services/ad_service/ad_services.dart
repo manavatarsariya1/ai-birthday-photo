@@ -949,21 +949,9 @@ class ADService {
         );
       }
     } else {
+      // No preloading: the interstitial is requested on demand, only on the
+      // tap that is actually allowed to show it.
       onProceed();
-      // Preload only when the user is one click away from the target, so the
-      // loaded ad is (almost) always shown on the next click and no request
-      // is wasted. Below that, nothing is loaded at all.
-      if (useClickCounter &&
-          targetClicks > 1 &&
-          adCounter >= targetClicks - 1 &&
-          !_hasFreshInterstitial()) {
-        if (kDebugMode) {
-          debugPrint(
-            '⏳ [ADService] Clicks $adCounter/$targetClicks -> preloading interstitial for next click',
-          );
-        }
-        loadInterstitialAd(adLabel: adLabel);
-      }
     }
   }
 

@@ -632,6 +632,8 @@ class SplashAdWaterfall {
           );
           LogEventManager.logNativeAdClick('splash_full_native');
           LogEventManager.logSplashFullNativeAdClick();
+          // Lets the open full native screen refresh after the click.
+          SplashFullNativeAdScreen.notifyPreloadedAdClicked();
         },
         onAdFailedToLoad: (ad, error) {
           if (kDebugMode) {

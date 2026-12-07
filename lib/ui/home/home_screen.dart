@@ -44,6 +44,30 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   bool get canLogSystemBack => controller.selectedTabIndex.value == 0;
 
+  /// Coming back to this route logs Home only while the Home tab is showing;
+  /// the other tabs log their own view.
+  @override
+  bool get canLogReturnView => controller.selectedTabIndex.value == 0;
+
+  Worker? _tabWorker;
+
+  @override
+  void initState() {
+    super.initState();
+    // The Home tab is part of this screen, so switching back to it opens no
+    // route: log its view here. Templates / Reminders / Settings are their own
+    // screens and log when they open.
+    _tabWorker = ever<int>(controller.selectedTabIndex, (index) {
+      if (index == 0 && mounted) logAnalyticsView(entry: 'tab');
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabWorker?.dispose();
+    super.dispose();
+  }
+
   static const String _exitDialog = 'home_exit_dialog';
 
   void _showExitDialog() {

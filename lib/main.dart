@@ -17,6 +17,7 @@ import 'constant/app_constant.dart';
 import 'firebase_options.dart';
 import 'localization/app_translations.dart';
 import 'routes/app_pages.dart';
+import 'services/analytics/screen_analytics_mixin.dart';
 import 'services/connectivity_service.dart';
 import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
@@ -160,6 +161,9 @@ class MyApp extends StatelessWidget {
               routingCallback: (_) => ConnectivityService.onRouteChanged(),
               navigatorObservers: [
                 AppRouteObserver.instance,
+                // Logs `{screen}_view` again when the user comes back to a
+                // screen (ScreenAnalyticsMixin).
+                analyticsRouteObserver,
                 if (LogEventManager.observer != null) LogEventManager.observer!,
               ],
               // App-wide safe area: notch / status bar / home indicator /

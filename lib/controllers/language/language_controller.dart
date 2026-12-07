@@ -7,6 +7,7 @@ import '../../data/models/language_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
+import '../../services/analytics/analytics_screen.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
 import '../../utils/pref_service.dart';
@@ -156,12 +157,17 @@ class LanguageController extends GetxController {
       selectedCode.value = code;
       adRefreshTick.value++;
     }
-    LogEventManager.logEvent('language_select_click', {'language': code});
+    LogEventManager.logClick(_analyticsScreen, 'select', {'language': code});
   }
+
+  /// first_time_language_* on first launch, settings_language_* from Settings.
+  String get _analyticsScreen => isFirstTimeFlow
+      ? AnalyticsScreen.firstTimeLanguage
+      : AnalyticsScreen.settingsLanguage;
 
   Future<void> onDoneTap() async {
     if (!isConfirmEnabled) return;
-    LogEventManager.logEvent('language_done_click', {
+    LogEventManager.logClick(_analyticsScreen, 'done', {
       'language': selectedCode.value,
     });
     final prefs = await SharedPreferences.getInstance();

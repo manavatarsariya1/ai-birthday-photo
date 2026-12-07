@@ -139,6 +139,7 @@ class CardCreationController extends GetxController {
         customEndpoint: 'generations/card',
         imageFieldName: 'image1',
         extraFields: extraFields,
+        generationType: 'card',
       );
       if (result != null) {
         Get.to(

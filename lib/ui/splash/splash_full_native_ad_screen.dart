@@ -5,6 +5,9 @@ import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../constant/app_strings.dart';
+import '../../services/ad_service/ad_helper.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/ad_visibility_mixin.dart';
 import '../../services/consent_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -23,19 +26,37 @@ class SplashFullNativeAdScreen extends StatefulWidget {
   final NativeAd? preloadedAd;
   final String adLabel;
 
+  /// Click handler of the screen that is showing a [preloadedAd]. A preloaded
+  /// ad keeps the listener it was loaded with, so its loader forwards clicks
+  /// here through [notifyPreloadedAdClicked].
+  static VoidCallback? _preloadedClickHandler;
+
+  /// Called by the loader of a [preloadedAd] from its `onAdClicked`.
+  static void notifyPreloadedAdClicked() => _preloadedClickHandler?.call();
+
   @override
   State<SplashFullNativeAdScreen> createState() =>
       _SplashFullNativeAdScreenState();
 }
 
-class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
+class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
+    with WidgetsBindingObserver, AdVisibilityMixin {
   static const String _tag = 'SplashFullNative';
   static const String _factoryId = 'splashFullNativeAd';
 
+  /// Ad on screen.
   NativeAd? _nativeAd;
+
+  /// Ad being requested (first load or click refresh).
+  NativeAd? _pendingAd;
   bool _isLoaded = false;
   int _index = 0;
   var _closed = false;
+
+  /// A click refresh loads the next ad in the background and keeps the
+  /// current one on screen until it arrives (or keeps it if all IDs fail).
+  bool _isRefreshing = false;
+  bool _refreshOnResume = false;
 
   bool get _isOnboarding => widget.adLabel.contains('onboarding');
 
@@ -46,9 +67,11 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _finishAllFailed());
       return;
     }
+    WidgetsBinding.instance.addObserver(this);
     if (widget.preloadedAd != null) {
       _nativeAd = widget.preloadedAd;
       _isLoaded = true;
+      SplashFullNativeAdScreen._preloadedClickHandler = _onAdClicked;
       LogEventManager.logNativeAdShow(widget.adLabel);
       if (!_isOnboarding) {
         LogEventManager.logSplashFullNativeAdShow();
@@ -60,13 +83,48 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    if (SplashFullNativeAdScreen._preloadedClickHandler == _onAdClicked) {
+      SplashFullNativeAdScreen._preloadedClickHandler = null;
+    }
+    _pendingAd?.dispose();
     _nativeAd?.dispose();
     super.dispose();
+  }
+
+  // The click opens the browser / store, so the next ad is requested only once
+  // the user is back and this screen is visible again (same rule as
+  // NativeAdWidget), keeping the show rate clean.
+  void _onAdClicked() {
+    if (_closed || !mounted) return;
+    if (!ADHelper.isClickAfterRefreshEnabled(widget.adLabel)) return;
+    _refreshOnResume = true;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _refreshOnResume) {
+      _refreshOnResume = false;
+      runWhenAdVisible(_refreshAfterClick);
+    }
+  }
+
+  void _refreshAfterClick() {
+    if (_closed || !mounted || _isRefreshing || ADService.isSubscribed()) {
+      return;
+    }
+    if (kDebugMode) {
+      debugPrint('[$_tag] Click refresh -> loading next native');
+    }
+    _isRefreshing = true;
+    _index = 0;
+    _loadNext();
   }
 
   void _finishSuccess() {
     if (_closed) return;
     _closed = true;
+    cancelAdVisibilityWait();
     LogEventManager.logNativeAdClose(widget.adLabel);
     if (!_isOnboarding) {
       LogEventManager.logSplashFullNativeAdClose();
@@ -81,26 +139,31 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
   }
 
   void _loadNext() {
+    if (_closed || !mounted) return;
     if (_index >= widget.adUnitIds.length) {
+      if (_isRefreshing) {
+        // Keep showing the current ad.
+        _isRefreshing = false;
+        return;
+      }
       _finishAllFailed();
       return;
     }
 
     final adUnitId = widget.adUnitIds[_index];
 
-    setState(() {
-      _isLoaded = false;
-    });
-
-    _nativeAd?.dispose();
-    _nativeAd = null;
+    if (!_isRefreshing) {
+      setState(() {
+        _isLoaded = false;
+      });
+      _nativeAd?.dispose();
+      _nativeAd = null;
+    }
 
     var settled = false;
     void settleFailAndAdvance() {
       if (settled || _closed) return;
       settled = true;
-      _nativeAd?.dispose();
-      _nativeAd = null;
       _index++;
       _loadNext();
     }
@@ -134,7 +197,8 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
           );
         },
         onAdLoaded: (ad) {
-          if (settled || _closed) {
+          if (settled || _closed || !mounted) {
+            if (identical(_pendingAd, ad)) _pendingAd = null;
             ad.dispose();
             return;
           }
@@ -156,11 +220,25 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
             LogEventManager.logSplashFullNativeAdShow();
           }
 
-          if (!mounted) return;
+          final old = _nativeAd;
+          _pendingAd = null;
+          _isRefreshing = false;
           setState(() {
             _nativeAd = ad as NativeAd;
             _isLoaded = true;
           });
+          // Dispose the replaced ad after its AdWidget leaves the tree.
+          if (old != null && !identical(old, ad)) {
+            if (SplashFullNativeAdScreen._preloadedClickHandler ==
+                _onAdClicked) {
+              SplashFullNativeAdScreen._preloadedClickHandler = null;
+            }
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              try {
+                old.dispose();
+              } catch (_) {}
+            });
+          }
         },
         onAdClicked: (ad) {
           LogEventManager.logAdClick(
@@ -170,13 +248,14 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
             adFormat: 'native',
             adSource:
                 ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                    'Admob',
+                'Admob',
             network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
           );
           LogEventManager.logNativeAdClick(widget.adLabel);
           if (!_isOnboarding) {
             LogEventManager.logSplashFullNativeAdClick();
           }
+          _onAdClicked();
         },
         onAdFailedToLoad: (ad, error) {
           if (kDebugMode) {
@@ -186,13 +265,14 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
           if (!_isOnboarding) {
             LogEventManager.logSplashFullNativeAdFailToLoad(error.message);
           }
+          if (identical(_pendingAd, ad)) _pendingAd = null;
           ad.dispose();
           settleFailAndAdvance();
         },
       ),
     );
 
-    _nativeAd = ad;
+    _pendingAd = ad;
     ad.load();
   }
 
@@ -220,8 +300,10 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
             child: Column(
               children: [
                 Padding(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 10.h,
+                  ),
                   child: Row(
                     children: [
                       Container(
@@ -268,11 +350,12 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
                   child: _isLoaded && _nativeAd != null
                       ? Padding(
                           padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
-                          child: AdWidget(ad: _nativeAd!),
+                          child: AdWidget(
+                            key: ObjectKey(_nativeAd),
+                            ad: _nativeAd!,
+                          ),
                         )
-                      : const Center(
-                          child: SizedBox.shrink(),
-                        ),
+                      : const Center(child: SizedBox.shrink()),
                 ),
               ],
             ),
