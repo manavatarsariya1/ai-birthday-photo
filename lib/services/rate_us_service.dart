@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../constant/app_constant.dart';
 import '../controllers/settings/settings_controller.dart';
@@ -197,14 +194,8 @@ class RateUsService {
   }
 
   static Future<void> _openStore() async {
-    final url = Platform.isIOS ? AppConstant.appStoreUrl : appShareLink;
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (e) {
-      if (kDebugMode) debugPrint('⭐ [RateUs] store launch failed: $e');
-    }
+    final opened = await openStoreListing();
+    if (!opened && kDebugMode) debugPrint('⭐ [RateUs] store launch failed');
   }
 
   static void _openFeedback() {

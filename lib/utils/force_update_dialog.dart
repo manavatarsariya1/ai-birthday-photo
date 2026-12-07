@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../constant/app_constant.dart';
 import '../constant/app_strings.dart';
@@ -234,10 +233,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
     );
     setState(() => _openingStore = true);
     try {
-      final uri = Uri.tryParse(widget.info.updateUrl);
-      if (uri != null && await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
+      // Play Store app on the live listing (browser fallback). No
+      // canLaunchUrl gate: on Android 11+ it returns false for https
+      // without <queries>, which made the button do nothing.
+      await openStoreListing(url: widget.info.updateUrl);
     } finally {
       if (mounted) setState(() => _openingStore = false);
     }
@@ -475,9 +474,9 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                                       Text(
                                                         _isForce
                                                             ? AppStrings
-                                                                .updateRequiredBadge
+                                                                  .updateRequiredBadge
                                                             : AppStrings
-                                                                .updateAvailableBadge,
+                                                                  .updateAvailableBadge,
                                                         style: TextStyle(
                                                           fontFamily:
                                                               appFontFamily,
