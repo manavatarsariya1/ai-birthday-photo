@@ -138,7 +138,10 @@ class _TipsBottomSheet extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: () => Get.back(),
+                onTap: () {
+                  LogEventManager.logClick('tips_sheet', 'close');
+                  Get.back();
+                },
                 child: Container(
                   width: 28.r,
                   height: 28.r,
@@ -559,7 +562,15 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                   SizedBox(width: 8.w),
                   // Disabled (dimmed) while generating.
                   GestureDetector(
-                    onTap: _isGenerating ? null : () => Get.back(),
+                    onTap: _isGenerating
+                        ? null
+                        : () {
+                            LogEventManager.logClick(
+                              'upload_photo_sheet',
+                              'close',
+                            );
+                            Get.back();
+                          },
                     child: AnimatedOpacity(
                       opacity: _isGenerating ? 0.4 : 1,
                       duration: const Duration(milliseconds: 150),
@@ -651,6 +662,10 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 onTap: _isGenerating
                     ? null
                     : () {
+                        LogEventManager.logClick(
+                          'upload_photo_sheet',
+                          'premium',
+                        );
                         PaywallFlowService.openInApp();
                       },
                 child: Opacity(

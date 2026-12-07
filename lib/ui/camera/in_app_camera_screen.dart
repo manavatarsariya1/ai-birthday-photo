@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
@@ -15,7 +18,11 @@ class InAppCameraScreen extends StatefulWidget {
   State<InAppCameraScreen> createState() => _InAppCameraScreenState();
 }
 
-class _InAppCameraScreenState extends State<InAppCameraScreen> {
+class _InAppCameraScreenState extends State<InAppCameraScreen>
+    with ScreenAnalyticsMixin<InAppCameraScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.inAppCamera;
+
   List<CameraDescription> _cameras = [];
   CameraController? _controller;
   int _selectedCameraIndex = 0;
@@ -26,8 +33,7 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
 
   bool get _isFrontCamera =>
       _cameras.isNotEmpty &&
-      _cameras[_selectedCameraIndex].lensDirection ==
-          CameraLensDirection.front;
+      _cameras[_selectedCameraIndex].lensDirection == CameraLensDirection.front;
 
   bool get _isFlashOn => _flashMode != FlashMode.off;
 
@@ -126,9 +132,7 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
 
   Future<void> _capturePhoto() async {
     final controller = _controller;
-    if (controller == null ||
-        !controller.value.isInitialized ||
-        _isCapturing) {
+    if (controller == null || !controller.value.isInitialized || _isCapturing) {
       return;
     }
 
@@ -169,7 +173,10 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -184,7 +191,13 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                       if (_cameras.length > 1)
                         _CircleActionButton(
                           icon: Icons.cameraswitch_outlined,
-                          onTap: _switchCamera,
+                          onTap: () {
+                            LogEventManager.logClick(
+                              AnalyticsScreen.inAppCamera,
+                              'switch_camera',
+                            );
+                            _switchCamera();
+                          },
                         ),
                       // Flash only for the back camera — hidden until the
                       // cameras are loaded so it never flashes on screen.
@@ -194,7 +207,14 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                           icon: _flashMode == FlashMode.off
                               ? Icons.flash_off
                               : Icons.flash_on,
-                          onTap: _toggleFlash,
+                          onTap: () {
+                            LogEventManager.logClick(
+                              AnalyticsScreen.inAppCamera,
+                              'flash',
+                              {'state': _isFlashOn ? 'off' : 'on'},
+                            );
+                            _toggleFlash();
+                          },
                         ),
                       ],
                     ],
@@ -247,9 +267,7 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                       Positioned.fill(
                         child: Padding(
                           padding: EdgeInsets.all(18.r),
-                          child: CustomPaint(
-                            painter: _CornerBracketsPainter(),
-                          ),
+                          child: CustomPaint(painter: _CornerBracketsPainter()),
                         ),
                       ),
 
@@ -265,7 +283,9 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
                               vertical: 6.h,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.blackColor.withValues(alpha: 0.55),
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
                               borderRadius: BorderRadius.circular(9999.r),
                             ),
                             child: Row(
@@ -299,17 +319,20 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 24.h),
               child: GestureDetector(
-                onTap: _capturePhoto,
+                onTap: () {
+                  LogEventManager.logClick(
+                    AnalyticsScreen.inAppCamera,
+                    'capture',
+                  );
+                  _capturePhoto();
+                },
                 child: Container(
                   width: 72.r,
                   height: 72.r,
                   padding: EdgeInsets.all(4.r),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.whiteColor,
-                      width: 3.r,
-                    ),
+                    border: Border.all(color: AppColors.whiteColor, width: 3.r),
                   ),
                   child: Container(
                     decoration: BoxDecoration(
@@ -402,11 +425,7 @@ class _CircleActionButton extends StatelessWidget {
           color: AppColors.blackColor.withValues(alpha: 0.45),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          icon,
-          size: 20.r,
-          color: AppColors.whiteColor,
-        ),
+        child: Icon(icon, size: 20.r, color: AppColors.whiteColor),
       ),
     );
   }

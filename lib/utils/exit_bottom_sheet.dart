@@ -195,7 +195,10 @@ class ExitBottomSheet extends StatelessWidget {
 
             // 2. Secondary Button (Exit / Leave)
             CommonButton(
-              onTap: onExit,
+              onTap: () {
+                LogEventManager.logExitSheetConfirmClick();
+                onExit();
+              },
               title: secondaryButtonText ?? AppStrings.exit,
               height: 54.h,
               borderRadius: 27.r,

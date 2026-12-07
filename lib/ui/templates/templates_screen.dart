@@ -7,19 +7,30 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_strings.dart';
 import '../../controllers/templates/templates_controller.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
 import 'widgets/template_tag_badge.dart';
 
-class TemplatesScreen extends StatelessWidget {
+class TemplatesScreen extends StatefulWidget {
   const TemplatesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(TemplatesController());
+  State<TemplatesScreen> createState() => _TemplatesScreenState();
+}
 
+class _TemplatesScreenState extends State<TemplatesScreen>
+    with ScreenAnalyticsMixin<TemplatesScreen> {
+  late final controller = Get.put(TemplatesController());
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.templates;
+
+  @override
+  Widget build(BuildContext context) {
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,10 +79,7 @@ class TemplatesScreen extends StatelessWidget {
                     AnimatedAlign(
                       duration: const Duration(milliseconds: 240),
                       curve: Curves.easeInOut,
-                      alignment: Alignment(
-                        -1.0 + (selected * 1.0),
-                        0.0,
-                      ),
+                      alignment: Alignment(-1.0 + (selected * 1.0), 0.0),
                       child: FractionallySizedBox(
                         widthFactor: 1 / controller.types.length,
                         heightFactor: 1.0,
@@ -81,8 +89,9 @@ class TemplatesScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(26.r),
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    AppColors.blackColor.withValues(alpha: 0.06),
+                                color: AppColors.blackColor.withValues(
+                                  alpha: 0.06,
+                                ),
                                 blurRadius: 6.r,
                                 offset: Offset(0, 2.h),
                               ),
@@ -96,7 +105,7 @@ class TemplatesScreen extends StatelessWidget {
                         final isActive = selected == index;
                         return Expanded(
                           child: GestureDetector(
-                            onTap: () => controller.onTypeChanged(index),
+                            onTap: () => controller.onTypeChanged(index, fromTap: true),
                             behavior: HitTestBehavior.opaque,
                             child: Center(
                               child: CommonText.text(
@@ -105,8 +114,9 @@ class TemplatesScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                                 textColor: isActive
                                     ? AppColors.blackColor
-                                    : AppColors.blackColor
-                                        .withValues(alpha: 0.55),
+                                    : AppColors.blackColor.withValues(
+                                        alpha: 0.55,
+                                      ),
                               ),
                             ),
                           ),
@@ -161,9 +171,7 @@ class TemplatesScreen extends StatelessWidget {
                                   Scrollable.ensureVisible(
                                     pillContext,
                                     alignment: 0.5,
-                                    duration: const Duration(
-                                      milliseconds: 280,
-                                    ),
+                                    duration: const Duration(milliseconds: 280),
                                     curve: Curves.easeOut,
                                   );
                                 }
@@ -187,34 +195,38 @@ class TemplatesScreen extends StatelessWidget {
                                   }
                                 });
                               },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: isActive ? AppColors.primaryGradient : null,
-                          color: isActive ? null : AppColors.whiteColor,
-                          borderRadius: BorderRadius.circular(9999.r),
-                          border: Border.all(
-                            color: isActive
-                                ? AppColors.transparentColor
-                                : AppColors.borderColor,
-                            width: 1.r,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: CommonText.text(
-                          title: cats[index],
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          textColor: isActive
-                              ? AppColors.whiteColor
-                              : AppColors.blackColor.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    );
-                  });
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20.w,
+                                  vertical: 8.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: isActive
+                                      ? AppColors.primaryGradient
+                                      : null,
+                                  color: isActive ? null : AppColors.whiteColor,
+                                  borderRadius: BorderRadius.circular(9999.r),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? AppColors.transparentColor
+                                        : AppColors.borderColor,
+                                    width: 1.r,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: CommonText.text(
+                                  title: cats[index],
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  textColor: isActive
+                                      ? AppColors.whiteColor
+                                      : AppColors.blackColor.withValues(
+                                          alpha: 0.7,
+                                        ),
+                                ),
+                              ),
+                            );
+                          });
                         },
                       ),
                     );
@@ -241,72 +253,15 @@ class TemplatesScreen extends StatelessWidget {
                 }
               },
               child: Obx(() {
-              final cats = controller.apiCategories;
-              final selectedCatIdx = controller.selectedCategoryIndex.value;
-              final isLoading =
-                  controller.isLoading.value || controller.isLoadingAssets.value;
+                final cats = controller.apiCategories;
+                final selectedCatIdx = controller.selectedCategoryIndex.value;
+                final isLoading =
+                    controller.isLoading.value ||
+                    controller.isLoadingAssets.value;
 
-              if (cats.isEmpty) {
-                final items = controller.currentTemplates;
-                if (!isLoading && items.isEmpty) {
-                  return RefreshIndicator(
-                    color: AppColors.primaryPink,
-                    onRefresh: () => controller.fetchTemplates(forceRefresh: true),
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: SizedBox(
-                        height: 0.55.sh,
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.photo_library_outlined,
-                                size: 48.r,
-                                color: AppColors.blackColor.withValues(alpha: 0.25),
-                              ),
-                              SizedBox(height: 10.h),
-                              CommonText.text(
-                                title: 'No templates available',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                textColor:
-                                    AppColors.blackColor.withValues(alpha: 0.45),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }
-                return _buildCategoryGrid(
-                  controller: controller,
-                  items: items,
-                  isLoading: isLoading,
-                  catKey: '${controller.selectedTypeIndex.value}_empty',
-                );
-              }
-
-              final safeIdx =
-                  selectedCatIdx.clamp(0, cats.length - 1);
-
-              return IndexedStack(
-                index: safeIdx,
-                children: List.generate(cats.length, (catIdx) {
-                  final cat = cats[catIdx];
-                  final isCurrent = catIdx == safeIdx;
-                  final isVisited = isCurrent ||
-                      controller.visitedCategoryIds.contains(cat.id);
-                  if (!isVisited) {
-                    return const SizedBox.shrink();
-                  }
-                  final items = isCurrent
-                      ? controller.currentTemplates
-                      : controller.templatesForCategory(catIdx);
-                  final catLoading = isCurrent && isLoading;
-
-                  if (!catLoading && items.isEmpty) {
+                if (cats.isEmpty) {
+                  final items = controller.currentTemplates;
+                  if (!isLoading && items.isEmpty) {
                     return RefreshIndicator(
                       color: AppColors.primaryPink,
                       onRefresh: () =>
@@ -322,16 +277,18 @@ class TemplatesScreen extends StatelessWidget {
                                 Icon(
                                   Icons.photo_library_outlined,
                                   size: 48.r,
-                                  color: AppColors.blackColor
-                                      .withValues(alpha: 0.25),
+                                  color: AppColors.blackColor.withValues(
+                                    alpha: 0.25,
+                                  ),
                                 ),
                                 SizedBox(height: 10.h),
                                 CommonText.text(
                                   title: 'No templates available',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
-                                  textColor: AppColors.blackColor
-                                      .withValues(alpha: 0.45),
+                                  textColor: AppColors.blackColor.withValues(
+                                    alpha: 0.45,
+                                  ),
                                 ),
                               ],
                             ),
@@ -340,16 +297,78 @@ class TemplatesScreen extends StatelessWidget {
                       ),
                     );
                   }
-
                   return _buildCategoryGrid(
                     controller: controller,
                     items: items,
-                    isLoading: catLoading,
-                    catKey: '${controller.selectedTypeIndex.value}_${cat.id}',
+                    isLoading: isLoading,
+                    catKey: '${controller.selectedTypeIndex.value}_empty',
                   );
-                }),
-              );
-            }),
+                }
+
+                final safeIdx = selectedCatIdx.clamp(0, cats.length - 1);
+
+                return IndexedStack(
+                  index: safeIdx,
+                  children: List.generate(cats.length, (catIdx) {
+                    final cat = cats[catIdx];
+                    final isCurrent = catIdx == safeIdx;
+                    final isVisited =
+                        isCurrent ||
+                        controller.visitedCategoryIds.contains(cat.id);
+                    if (!isVisited) {
+                      return const SizedBox.shrink();
+                    }
+                    final items = isCurrent
+                        ? controller.currentTemplates
+                        : controller.templatesForCategory(catIdx);
+                    final catLoading = isCurrent && isLoading;
+
+                    if (!catLoading && items.isEmpty) {
+                      return RefreshIndicator(
+                        color: AppColors.primaryPink,
+                        onRefresh: () =>
+                            controller.fetchTemplates(forceRefresh: true),
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: SizedBox(
+                            height: 0.55.sh,
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.photo_library_outlined,
+                                    size: 48.r,
+                                    color: AppColors.blackColor.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                  ),
+                                  SizedBox(height: 10.h),
+                                  CommonText.text(
+                                    title: 'No templates available',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.45,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return _buildCategoryGrid(
+                      controller: controller,
+                      items: items,
+                      isLoading: catLoading,
+                      catKey: '${controller.selectedTypeIndex.value}_${cat.id}',
+                    );
+                  }),
+                );
+              }),
             ),
           ),
         ],
@@ -392,75 +411,74 @@ class TemplatesScreen extends StatelessWidget {
             childAspectRatio: 0.76,
           ),
           itemBuilder: (context, index) {
-                    if (isLoading && items.isEmpty) {
-                      return const CommonShimmerBox();
-                    }
-                    final imageUrl =
-                        items.isNotEmpty ? items[index].image : '';
-                    final pathLower =
-                        (Uri.tryParse(imageUrl)?.path ?? imageUrl)
-                            .toLowerCase();
-                    final isVideoFile = pathLower.endsWith('.mp4') ||
-                        pathLower.endsWith('.mov') ||
-                        pathLower.endsWith('.m4v') ||
-                        pathLower.endsWith('.webm') ||
-                        pathLower.endsWith('.mkv') ||
-                        pathLower.endsWith('.avi');
+            if (isLoading && items.isEmpty) {
+              return const CommonShimmerBox();
+            }
+            final imageUrl = items.isNotEmpty ? items[index].image : '';
+            final pathLower = (Uri.tryParse(imageUrl)?.path ?? imageUrl)
+                .toLowerCase();
+            final isVideoFile =
+                pathLower.endsWith('.mp4') ||
+                pathLower.endsWith('.mov') ||
+                pathLower.endsWith('.m4v') ||
+                pathLower.endsWith('.webm') ||
+                pathLower.endsWith('.mkv') ||
+                pathLower.endsWith('.avi');
 
-                    final tag =
-                        items.isNotEmpty ? items[index].tagText : '';
-                    return GestureDetector(
-                      onTap: () => controller.onTemplateTap(index),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16.r),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            imageUrl.startsWith('http')
-                                ? (isVideoFile
-                                    ? CommonAutoPlayVideo(videoUrl: imageUrl)
-                                    : CachedNetworkImage(
-                                        imageUrl: imageUrl,
-                                        fit: BoxFit.cover,
-                                        memCacheWidth: 500,
-                                        fadeInDuration: Duration.zero,
-                                        fadeOutDuration: Duration.zero,
-                                        placeholder: (_, _) => Shimmer.fromColors(
-                                          baseColor: const Color(0xFFE6E6EC),
-                                          highlightColor:
-                                              const Color(0xFFF7F7FA),
-                                          child: Container(
-                                            color: AppColors.whiteColor,
-                                          ),
-                                        ),
-                                        errorWidget: (_, _, _) => Container(
-                                          color: AppColors.captionCardBg,
-                                          child: Icon(
-                                            Icons.image_outlined,
-                                            size: 28.r,
-                                            color: AppColors.blackColor
-                                                .withValues(alpha: 0.2),
-                                          ),
-                                        ),
-                                      ))
-                                : Container(
-                                    color: AppColors.captionCardBg,
-                                    child: Icon(
-                                      isVideo
-                                          ? Icons.videocam_outlined
-                                          : Icons.image_outlined,
-                                      size: 28.r,
-                                      color: AppColors.blackColor
-                                          .withValues(alpha: 0.2),
+            final tag = items.isNotEmpty ? items[index].tagText : '';
+            return GestureDetector(
+              onTap: () => controller.onTemplateTap(index),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16.r),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    imageUrl.startsWith('http')
+                        ? (isVideoFile
+                              ? CommonAutoPlayVideo(videoUrl: imageUrl)
+                              : CachedNetworkImage(
+                                  imageUrl: imageUrl,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 500,
+                                  fadeInDuration: Duration.zero,
+                                  fadeOutDuration: Duration.zero,
+                                  placeholder: (_, _) => Shimmer.fromColors(
+                                    baseColor: const Color(0xFFE6E6EC),
+                                    highlightColor: const Color(0xFFF7F7FA),
+                                    child: Container(
+                                      color: AppColors.whiteColor,
                                     ),
                                   ),
-                            TemplateTagBadge(tag: tag),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                                  errorWidget: (_, _, _) => Container(
+                                    color: AppColors.captionCardBg,
+                                    child: Icon(
+                                      Icons.image_outlined,
+                                      size: 28.r,
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ))
+                        : Container(
+                            color: AppColors.captionCardBg,
+                            child: Icon(
+                              isVideo
+                                  ? Icons.videocam_outlined
+                                  : Icons.image_outlined,
+                              size: 28.r,
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.2,
+                              ),
+                            ),
+                          ),
+                    TemplateTagBadge(tag: tag),
+                  ],
                 ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

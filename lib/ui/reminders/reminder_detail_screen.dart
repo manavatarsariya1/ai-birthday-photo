@@ -9,6 +9,8 @@ import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -17,14 +19,23 @@ import '../../utils/common_text.dart';
 import '../../utils/reminder_l10n.dart';
 import 'reminder_pickers.dart';
 
-class ReminderDetailScreen extends StatelessWidget {
+class ReminderDetailScreen extends StatefulWidget {
   const ReminderDetailScreen({super.key});
 
   @override
+  State<ReminderDetailScreen> createState() => _ReminderDetailScreenState();
+}
+
+class _ReminderDetailScreenState extends State<ReminderDetailScreen>
+    with ScreenAnalyticsMixin<ReminderDetailScreen> {
+  late final controller = Get.find<RemindersController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.reminderDetail;
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.find<RemindersController>();
     final reminderId = Get.arguments as String? ?? '';
-    LogEventManager.logEvent('reminder_detail_view');
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
@@ -52,7 +63,7 @@ class ReminderDetailScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        LogEventManager.logEvent('reminder_detail_back_click');
+                        logBackClick();
                         Get.back();
                       },
                       child: Padding(
@@ -74,11 +85,17 @@ class ReminderDetailScreen extends StatelessWidget {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => showDeleteReminderSheet(
-                        controller,
-                        item,
-                        _formatFullDate(item),
-                      ),
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.reminderDetail,
+                          'delete_icon',
+                        );
+                        showDeleteReminderSheet(
+                          controller,
+                          item,
+                          _formatFullDate(item),
+                        );
+                      },
                       child: Padding(
                         padding: EdgeInsets.all(6.r),
                         child: Icon(
@@ -127,8 +144,9 @@ class ReminderDetailScreen extends StatelessWidget {
                                         '${ReminderL10n.occasion(item.occasion)} • ${_formatFullDate(item)}',
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w400,
-                                    textColor: AppColors.blackColor
-                                        .withValues(alpha: 0.6),
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.6,
+                                    ),
                                   ),
                                   SizedBox(height: 3.h),
                                   CommonText.text(
@@ -137,8 +155,9 @@ class ReminderDetailScreen extends StatelessWidget {
                                         : AppStrings.daysToGo(item.daysUntil),
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
-                                    textColor: AppColors.blackColor
-                                        .withValues(alpha: 0.65),
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.65,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -173,15 +192,21 @@ class ReminderDetailScreen extends StatelessWidget {
                             ),
                             Divider(
                               height: 1,
-                              color: AppColors.blackColor.withValues(alpha: 0.06),
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.06,
+                              ),
                             ),
                             _DetailRow(
                               label: AppStrings.relationship,
-                              value: ReminderL10n.relationship(item.relationship),
+                              value: ReminderL10n.relationship(
+                                item.relationship,
+                              ),
                             ),
                             Divider(
                               height: 1,
-                              color: AppColors.blackColor.withValues(alpha: 0.06),
+                              color: AppColors.blackColor.withValues(
+                                alpha: 0.06,
+                              ),
                             ),
                             Padding(
                               padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -197,8 +222,17 @@ class ReminderDetailScreen extends StatelessWidget {
                                   ),
                                   CommonSwitch(
                                     value: item.repeatAnnually,
-                                    onChanged: (v) => controller
-                                        .toggleRepeatAnnually(item.id, v),
+                                    onChanged: (v) {
+                                      LogEventManager.logClick(
+                                        AnalyticsScreen.reminderDetail,
+                                        'repeat_switch',
+                                        {'value': v},
+                                      );
+                                      controller.toggleRepeatAnnually(
+                                        item.id,
+                                        v,
+                                      );
+                                    },
                                   ),
                                 ],
                               ),
@@ -232,11 +266,11 @@ class ReminderDetailScreen extends StatelessWidget {
                                 itemCount: item.notificationTimings.length,
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 10.w,
-                                  mainAxisSpacing: 10.h,
-                                  childAspectRatio: 2.4,
-                                ),
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 10.w,
+                                      mainAxisSpacing: 10.h,
+                                      childAspectRatio: 2.4,
+                                    ),
                                 itemBuilder: (_, i) {
                                   final key = item.notificationTimings[i];
                                   return Container(
@@ -283,8 +317,9 @@ class ReminderDetailScreen extends StatelessWidget {
                               SizedBox(height: 12.h),
                               Divider(
                                 height: 1,
-                                color: AppColors.blackColor
-                                    .withValues(alpha: 0.06),
+                                color: AppColors.blackColor.withValues(
+                                  alpha: 0.06,
+                                ),
                               ),
                               SizedBox(height: 12.h),
                             ],
@@ -305,8 +340,9 @@ class ReminderDetailScreen extends StatelessWidget {
                                   ),
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w500,
-                                  textColor: AppColors.blackColor
-                                      .withValues(alpha: 0.75),
+                                  textColor: AppColors.blackColor.withValues(
+                                    alpha: 0.75,
+                                  ),
                                 ),
                               ],
                             ),

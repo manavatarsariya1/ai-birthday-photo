@@ -12,6 +12,8 @@ import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -26,7 +28,11 @@ class CreationPreviewScreen extends StatefulWidget {
   State<CreationPreviewScreen> createState() => _CreationPreviewScreenState();
 }
 
-class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
+class _CreationPreviewScreenState extends State<CreationPreviewScreen>
+    with ScreenAnalyticsMixin<CreationPreviewScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.creationPreview;
+
   // No watermark remove option here: the watermark can only be removed
   // on the result screen (before saving). Saved photos keep theirs.
 
@@ -36,7 +42,6 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
     final controller = Get.isRegistered<CreationController>()
         ? Get.find<CreationController>()
         : Get.put(CreationController());
-    LogEventManager.logEvent('creation_preview_view');
 
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
@@ -50,7 +55,10 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -62,7 +70,13 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () => Get.offAllNamed(AppRoutes.home),
+                    onTap: () {
+                      LogEventManager.logClick(
+                        AnalyticsScreen.creationPreview,
+                        'home',
+                      );
+                      Get.offAllNamed(AppRoutes.home);
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -76,8 +90,15 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                   GestureDetector(
                     onTap: () {
                       if (item == null) return;
+                      LogEventManager.logClick(
+                        AnalyticsScreen.creationPreview,
+                        'delete',
+                        {'type': item.type},
+                      );
                       CommonBirthdayDialog.show(
                         type: BirthdayDialogType.delete,
+                        analyticsKey: 'creation_preview_delete_dialog',
+                        logButtonClicks: false,
                         title: AppStrings.deleteCreation,
                         message: AppStrings.dlgDeleteDesc,
                         confirmText: AppStrings.delete,
@@ -87,6 +108,10 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                           Get.back();
                           AppToast.showSuccess(AppStrings.deletedSuccessfully);
                         },
+                        onCancel: () => LogEventManager.logClick(
+                          AnalyticsScreen.creationPreview,
+                          'delete_cancel',
+                        ),
                       );
                     },
                     child: Padding(
@@ -156,6 +181,8 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen> {
                       File(item.path).existsSync()) {
                     controller.shareCreation(item);
                   } else {
+                    // Same event shareCreation logs for the branch above.
+                    LogEventManager.logEvent('creation_share_click');
                     ShareHelper.shareText(appShareMessage);
                   }
                 },
@@ -263,7 +290,16 @@ class _PreviewVideoState extends State<_PreviewVideo> {
     final size = _video.value.size;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _togglePlay,
+      onTap: () {
+        if (_video.value.isInitialized) {
+          LogEventManager.logClick(
+            AnalyticsScreen.creationPreview,
+            'video_toggle',
+            {'action': _video.value.isPlaying ? 'pause' : 'play'},
+          );
+        }
+        _togglePlay();
+      },
       child: Stack(
         fit: StackFit.expand,
         children: [

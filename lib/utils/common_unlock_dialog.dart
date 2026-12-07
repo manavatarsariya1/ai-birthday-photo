@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../constant/app_strings.dart';
+import '../services/log_event_manager.dart';
 import '../theme/app_colors.dart';
 import 'common_button.dart';
 import 'common_text.dart';
@@ -26,6 +27,9 @@ class CommonUnlockDialog extends StatefulWidget {
     required this.onUpgradeTap,
   });
 
+  /// Analytics key → `unlock_dialog_view`, `unlock_dialog_*_click`.
+  static const String _sheetKey = 'unlock_dialog';
+
   static void show({
     required String title,
     required String subtitle,
@@ -34,6 +38,7 @@ class CommonUnlockDialog extends StatefulWidget {
     required VoidCallback onUpgradeTap,
   }) {
     final dialogKey = GlobalKey<_CommonUnlockDialogState>();
+    LogEventManager.logEvent('${_sheetKey}_view');
     Get.dialog(
       BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
@@ -278,7 +283,13 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                       );
                     },
                     child: GestureDetector(
-                      onTap: closeWithAnimation,
+                      onTap: () {
+                        LogEventManager.logClick(
+                          CommonUnlockDialog._sheetKey,
+                          'close',
+                        );
+                        closeWithAnimation();
+                      },
                       behavior: HitTestBehavior.opaque,
                       child: Container(
                         width: 28 * s,
@@ -435,6 +446,10 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                               height: 50 * s,
                               fontSize: 15.5 * s / 1.sp,
                               onTap: () {
+                                LogEventManager.logClick(
+                                  CommonUnlockDialog._sheetKey,
+                                  'primary',
+                                );
                                 Get.back();
                                 widget.onPrimaryTap();
                               },
@@ -442,6 +457,10 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                             SizedBox(height: 20 * s),
                             GestureDetector(
                               onTap: () {
+                                LogEventManager.logClick(
+                                  CommonUnlockDialog._sheetKey,
+                                  'upgrade',
+                                );
                                 Get.back();
                                 widget.onUpgradeTap();
                               },

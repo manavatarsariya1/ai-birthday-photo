@@ -7,6 +7,8 @@ import '../../controllers/home/home_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -21,13 +23,16 @@ class UninstallRetentionScreen extends StatefulWidget {
       _UninstallRetentionScreenState();
 }
 
-class _UninstallRetentionScreenState extends State<UninstallRetentionScreen> {
+class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
+    with ScreenAnalyticsMixin<UninstallRetentionScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.uninstallRetention;
+
   bool _updateGateStarted = false;
 
   @override
   void initState() {
     super.initState();
-    LogEventManager.logEvent('uninstall_retention_view');
     // Uninstall shortcut lands here from splash without going through home.
     // Always run the update gate on this screen so force/soft cannot be skipped.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,7 +92,10 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
-                  onTap: () => Get.back(),
+                  onTap: () {
+                    logBackClick();
+                    Get.back();
+                  },
                   child: Padding(
                     padding: EdgeInsets.all(6.r),
                     child: Icon(
@@ -105,103 +113,109 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen> {
                     children: [
                       SizedBox(height: 12.h),
                       CommonText.text(
-                title: 'Wait! Before You Go...',
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                textColor: AppColors.blackColor,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 6.h),
-              CommonText.text(
-                title:
-                    "We'd hate to see you leave. Here's what\nyou'll miss out on:",
-                fontSize: 13.5,
-                fontWeight: FontWeight.w400,
-                textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 24.h),
+                        title: 'Wait! Before You Go...',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 6.h),
+                      CommonText.text(
+                        title:
+                            "We'd hate to see you leave. Here's what\nyou'll miss out on:",
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w400,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 24.h),
 
-              Container(
-                padding: EdgeInsets.all(14.r),
-                decoration: BoxDecoration(
-                  color: AppColors.reminderCardBg,
-                  borderRadius: BorderRadius.circular(18.r),
-                ),
-                child: Column(
-                  children: [
-                    _PerkRow(
-                      icon: Icons.auto_awesome_rounded,
-                      title: 'AI Birthday Photos',
-                      subtitle: 'Create studio-quality memories in seconds',
-                      onTap: () => _openTemplates(
-                        typeIndex: 0,
-                        perk: 'ai_birthday_photos',
+                      Container(
+                        padding: EdgeInsets.all(14.r),
+                        decoration: BoxDecoration(
+                          color: AppColors.reminderCardBg,
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        child: Column(
+                          children: [
+                            _PerkRow(
+                              icon: Icons.auto_awesome_rounded,
+                              title: 'AI Birthday Photos',
+                              subtitle:
+                                  'Create studio-quality memories in seconds',
+                              onTap: () => _openTemplates(
+                                typeIndex: 0,
+                                perk: 'ai_birthday_photos',
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            _PerkRow(
+                              icon: Icons.movie_creation_rounded,
+                              title: 'AI Birthday Videos',
+                              subtitle: 'Cinematic 4K celebration reels',
+                              onTap: () => _openTemplates(
+                                typeIndex: 1,
+                                perk: 'ai_birthday_videos',
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            _PerkRow(
+                              icon: Icons.notifications_active_rounded,
+                              title: 'Smart Birthday Reminders',
+                              subtitle: 'Never miss a loved one’s special day',
+                              onTap: () => _openReminders(),
+                            ),
+                            SizedBox(height: 12.h),
+                            _PerkRow(
+                              icon: Icons.card_giftcard_rounded,
+                              title: 'Personalized Greeting Cards',
+                              subtitle:
+                                  'Custom cards, wishes & captions ready to share',
+                              onTap: () => _openTemplates(
+                                typeIndex: 2,
+                                perk: 'greeting_cards',
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            _PerkRow(
+                              icon: Icons.calculate_rounded,
+                              title: 'Age Calculator',
+                              subtitle: 'Exact age, next birthday & live stats',
+                              onTap: () => _openAgeCalculator(),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 12.h),
-                    _PerkRow(
-                      icon: Icons.movie_creation_rounded,
-                      title: 'AI Birthday Videos',
-                      subtitle: 'Cinematic 4K celebration reels',
-                      onTap: () => _openTemplates(
-                        typeIndex: 1,
-                        perk: 'ai_birthday_videos',
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    _PerkRow(
-                      icon: Icons.notifications_active_rounded,
-                      title: 'Smart Birthday Reminders',
-                      subtitle: 'Never miss a loved one’s special day',
-                      onTap: () => _openReminders(),
-                    ),
-                    SizedBox(height: 12.h),
-                    _PerkRow(
-                      icon: Icons.card_giftcard_rounded,
-                      title: 'Personalized Greeting Cards',
-                      subtitle:
-                          'Custom cards, wishes & captions ready to share',
-                      onTap: () => _openTemplates(
-                        typeIndex: 2,
-                        perk: 'greeting_cards',
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    _PerkRow(
-                      icon: Icons.calculate_rounded,
-                      title: 'Age Calculator',
-                      subtitle: 'Exact age, next birthday & live stats',
-                      onTap: () => _openAgeCalculator(),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
 
-              CommonButton.primary(
-                onTap: () {
-                  LogEventManager.logEvent('uninstall_stay_click');
-                  Get.offAllNamed(AppRoutes.home);
-                },
-                title: 'Stay & Keep Creating',
-              ),
-              SizedBox(height: 12.h),
-              GestureDetector(
-                onTap: () {
-                  LogEventManager.logEvent('uninstall_continue_click');
-                  Get.toNamed(AppRoutes.uninstallReason);
-                },
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 16.w),
-                  child: CommonText.text(
-                    title: 'Continue to Uninstall',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                    textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                  ),
-                ),
-              ),
+                      CommonButton.primary(
+                        onTap: () {
+                          LogEventManager.logEvent('uninstall_stay_click');
+                          Get.offAllNamed(AppRoutes.home);
+                        },
+                        title: 'Stay & Keep Creating',
+                      ),
+                      SizedBox(height: 12.h),
+                      GestureDetector(
+                        onTap: () {
+                          LogEventManager.logEvent('uninstall_continue_click');
+                          Get.toNamed(AppRoutes.uninstallReason);
+                        },
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: 8.h,
+                            horizontal: 16.w,
+                          ),
+                          child: CommonText.text(
+                            title: 'Continue to Uninstall',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.55,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),

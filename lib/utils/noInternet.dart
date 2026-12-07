@@ -12,6 +12,8 @@ class _NoInternetState extends State<NoInternet> {
   bool isChecking = false;
 
   Future<void> _checkConnection() async {
+    // Same event as the live NoInternetScreen's "Try Again".
+    LogEventManager.logEvent('no_internet_try_again_click');
     setState(() {
       isChecking = true;
     });

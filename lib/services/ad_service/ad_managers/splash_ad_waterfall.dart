@@ -320,8 +320,11 @@ class SplashAdWaterfall {
                 debugPrint(
                     '[$_tag] Interstitial failed to show: ${error.message}');
               }
-              LogEventManager.logInterAdFailToLoad(
-                  ADHelper.splashOpenApp, error.message);
+              LogEventManager.logAdShowFailed(
+                adLabel: ADHelper.splashOpenApp,
+                adFormat: 'interstitial',
+                error: error.message,
+              );
               LogEventManager.logSplashInterstitialFailToLoad(error.message);
               shown.dispose();
               loadedAd = null;
@@ -465,8 +468,11 @@ class SplashAdWaterfall {
               if (kDebugMode) {
                 debugPrint('[$_tag] App Open failed to show: ${error.message}');
               }
-              LogEventManager.logOpenAdFailToLoad(
-                  ADHelper.splashOpenApp, error.message);
+              LogEventManager.logAdShowFailed(
+                adLabel: ADHelper.splashOpenApp,
+                adFormat: 'app_open',
+                error: error.message,
+              );
               LogEventManager.logSplashAppOpenFailToLoad(error.message);
               shown.dispose();
               loadedAd = null;

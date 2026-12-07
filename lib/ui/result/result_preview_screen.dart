@@ -8,16 +8,28 @@ import '../../constant/app_assets.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
 import '../../utils/share_helper.dart';
 
-class ResultPreviewScreen extends StatelessWidget {
+class ResultPreviewScreen extends StatefulWidget {
   final String? resultUrl;
 
   const ResultPreviewScreen({super.key, this.resultUrl});
+
+  @override
+  State<ResultPreviewScreen> createState() => _ResultPreviewScreenState();
+}
+
+class _ResultPreviewScreenState extends State<ResultPreviewScreen>
+    with ScreenAnalyticsMixin<ResultPreviewScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.resultPreview;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +47,10 @@ class ResultPreviewScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(4.r),
                       child: Icon(
@@ -46,7 +61,13 @@ class ResultPreviewScreen extends StatelessWidget {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () => Get.offAllNamed(AppRoutes.home),
+                    onTap: () {
+                      LogEventManager.logClick(
+                        AnalyticsScreen.resultPreview,
+                        'home',
+                      );
+                      Get.offAllNamed(AppRoutes.home);
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: CommonSvgImage(
@@ -68,10 +89,10 @@ class ResultPreviewScreen extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      (resultUrl != null && resultUrl!.isNotEmpty)
-                          ? (resultUrl!.toLowerCase().endsWith('.mp4')
+                      (widget.resultUrl != null && widget.resultUrl!.isNotEmpty)
+                          ? (widget.resultUrl!.toLowerCase().endsWith('.mp4')
                                 ? CommonAutoPlayVideo(
-                                    videoUrl: resultUrl!,
+                                    videoUrl: widget.resultUrl!,
                                     enableTapToToggle: true,
                                   )
                                 : InteractiveViewer(
@@ -80,7 +101,7 @@ class ResultPreviewScreen extends StatelessWidget {
                                     clipBehavior: Clip.hardEdge,
                                     child: SizedBox.expand(
                                       child: CachedNetworkImage(
-                                        imageUrl: resultUrl!,
+                                        imageUrl: widget.resultUrl!,
                                         fit: BoxFit.cover,
                                         alignment: Alignment.center,
                                         placeholder: (_, _) =>
@@ -119,6 +140,10 @@ class ResultPreviewScreen extends StatelessWidget {
               CommonButton.primary(
                 onTap: () {
                   if (ShareHelper.isSharing) return;
+                  LogEventManager.logClick(
+                    AnalyticsScreen.resultPreview,
+                    'share',
+                  );
                   ShareHelper.shareText(
                     'Check out my creation made with AI Birthday!',
                   );
@@ -135,7 +160,7 @@ class ResultPreviewScreen extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 10.w),
           child: DynamicAdWidget(
-            adLabel: (resultUrl?.toLowerCase().contains('.mp4') == true)
+            adLabel: (widget.resultUrl?.toLowerCase().contains('.mp4') == true)
                 ? ADLabelKey.videoResultDetailScreen
                 : ADLabelKey.photoResultDetailScreen,
           ),

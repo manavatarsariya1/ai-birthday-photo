@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "276285298507",
+    "project_id": "birthday-photo---2026",
+    "storage_bucket": "birthday-photo---2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:276285298507:android:3948f1b726e42fa93cbace",
+        "android_client_info": {
+          "package_name": "birthday.master.studio.birthdaycake"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPpcq5LByM1YknlQSyOYG30kfvTRv05QI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

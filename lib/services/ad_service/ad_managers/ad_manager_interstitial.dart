@@ -576,6 +576,11 @@ class AdManagerInterstitial {
             "[$_tag] AdMob Interstitial ad failed to show: ${error.message}",
           );
         }
+        LogEventManager.logAdShowFailed(
+          adLabel: adLabel,
+          adFormat: 'interstitial',
+          error: error.message,
+        );
         if (adLabel.toLowerCase().contains('splash')) {
           LogEventManager.logSplashInterstitialFailToLoad(error.message);
         }
@@ -602,6 +607,7 @@ class AdManagerInterstitial {
           adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ?? 'Admob',
           network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
         );
+        LogEventManager.logInterAdClick(adLabel);
       },
     );
     await _admobInterstitialAd!.show();

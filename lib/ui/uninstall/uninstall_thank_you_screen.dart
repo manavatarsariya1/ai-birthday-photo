@@ -9,7 +9,8 @@ import '../../constant/app_assets.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
-import '../../services/log_event_manager.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
@@ -22,7 +23,10 @@ class UninstallThankYouScreen extends StatefulWidget {
 }
 
 class _UninstallThankYouScreenState extends State<UninstallThankYouScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, ScreenAnalyticsMixin<UninstallThankYouScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.uninstallThankYou;
+
   Timer? _redirectTimer;
   bool _openedSettings = false;
 
@@ -30,7 +34,6 @@ class _UninstallThankYouScreenState extends State<UninstallThankYouScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    LogEventManager.logEvent('uninstall_thank_you_view');
     _redirectTimer = Timer(const Duration(seconds: 2), () async {
       _openedSettings = true;
       await openAppSettings();

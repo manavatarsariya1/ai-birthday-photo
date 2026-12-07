@@ -6,16 +6,27 @@ import 'package:get/get.dart';
 
 import '../../constant/app_assets.dart';
 import '../../controllers/card/card_creation_controller.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
-class CardGeneratingScreen extends StatelessWidget {
+class CardGeneratingScreen extends StatefulWidget {
   const CardGeneratingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<CardCreationController>();
+  State<CardGeneratingScreen> createState() => _CardGeneratingScreenState();
+}
 
+class _CardGeneratingScreenState extends State<CardGeneratingScreen>
+    with ScreenAnalyticsMixin<CardGeneratingScreen> {
+  late final controller = Get.find<CardCreationController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.cardGenerating;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(

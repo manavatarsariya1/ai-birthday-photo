@@ -8,19 +8,32 @@ import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
+import '../../utils/wheel_tap_item.dart';
 import '../../utils/common_text.dart';
 
-class AgeCalculatorScreen extends StatelessWidget {
+class AgeCalculatorScreen extends StatefulWidget {
   const AgeCalculatorScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(AgeCalculatorController());
-    LogEventManager.logEvent('age_calculator_view');
+  State<AgeCalculatorScreen> createState() => _AgeCalculatorScreenState();
+}
 
+class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
+    with ScreenAnalyticsMixin<AgeCalculatorScreen> {
+  late final controller = Get.put(AgeCalculatorController());
+
+  static const String _dobSheet = 'age_calculator_dob_sheet';
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.ageCalculator;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -40,9 +53,7 @@ class AgeCalculatorScreen extends StatelessWidget {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              LogEventManager.logEvent(
-                                'age_calculator_back_click',
-                              );
+                              logBackClick();
                               Get.back();
                             },
                             child: Padding(
@@ -123,7 +134,13 @@ class AgeCalculatorScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 8.h),
                     GestureDetector(
-                      onTap: () => _showDobPicker(controller),
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.ageCalculator,
+                          'dob',
+                        );
+                        _showDobPicker(controller);
+                      },
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 14.w,
@@ -285,7 +302,10 @@ class AgeCalculatorScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: () => Get.back(),
+                      onTap: () {
+                        LogEventManager.logClick(_dobSheet, 'close');
+                        Get.back();
+                      },
                       child: Container(
                         width: 28.r,
                         height: 28.r,
@@ -342,14 +362,18 @@ class AgeCalculatorScreen extends StatelessWidget {
                                     childDelegate:
                                         ListWheelChildBuilderDelegate(
                                           childCount: 31,
-                                          builder: (_, i) => Center(
-                                            child: CommonText.text(
-                                              title: '${i + 1}',
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              textColor: isFutureDay(i + 1)
-                                                  ? futureColor
-                                                  : AppColors.blackColor,
+                                          builder: (_, i) => WheelTapItem(
+                                            controller: dayCtrl,
+                                            index: i,
+                                            child: Center(
+                                              child: CommonText.text(
+                                                title: '${i + 1}',
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: isFutureDay(i + 1)
+                                                    ? futureColor
+                                                    : AppColors.blackColor,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -366,15 +390,19 @@ class AgeCalculatorScreen extends StatelessWidget {
                                     childDelegate:
                                         ListWheelChildBuilderDelegate(
                                           childCount: 12,
-                                          builder: (_, i) => Center(
-                                            child: CommonText.text(
-                                              title: AgeCalculatorController
-                                                  .shortMonths[i],
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              textColor: isFutureMonth(i + 1)
-                                                  ? futureColor
-                                                  : AppColors.blackColor,
+                                          builder: (_, i) => WheelTapItem(
+                                            controller: monthCtrl,
+                                            index: i,
+                                            child: Center(
+                                              child: CommonText.text(
+                                                title: AgeCalculatorController
+                                                    .shortMonths[i],
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: isFutureMonth(i + 1)
+                                                    ? futureColor
+                                                    : AppColors.blackColor,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -395,14 +423,19 @@ class AgeCalculatorScreen extends StatelessWidget {
                                           // below the current one.
                                           childCount:
                                               endYear - startYear + 1 + 5,
-                                          builder: (_, i) => Center(
-                                            child: CommonText.text(
-                                              title: '${startYear + i}',
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              textColor: startYear + i > endYear
-                                                  ? futureColor
-                                                  : AppColors.blackColor,
+                                          builder: (_, i) => WheelTapItem(
+                                            controller: yearCtrl,
+                                            index: i,
+                                            child: Center(
+                                              child: CommonText.text(
+                                                title: '${startYear + i}',
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                                textColor:
+                                                    startYear + i > endYear
+                                                    ? futureColor
+                                                    : AppColors.blackColor,
+                                              ),
                                             ),
                                           ),
                                         ),

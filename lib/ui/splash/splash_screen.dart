@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/splash/splash_controller.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
@@ -18,7 +20,10 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ScreenAnalyticsMixin<SplashScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.splash;
+
   late final AnimationController _animController;
 
   // Staggered animations
@@ -305,13 +310,13 @@ class _SplashScreenState extends State<SplashScreen>
                                   child: ShaderMask(
                                     shaderCallback: (bounds) =>
                                         AppColors.primaryGradient.createShader(
-                                      Rect.fromLTWH(
-                                        0,
-                                        0,
-                                        bounds.width,
-                                        bounds.height,
-                                      ),
-                                    ),
+                                          Rect.fromLTWH(
+                                            0,
+                                            0,
+                                            bounds.width,
+                                            bounds.height,
+                                          ),
+                                        ),
                                     child: CommonText.text(
                                       title: AppStrings.splashTitle,
                                       fontSize: 44 * s / 1.sp,
@@ -341,8 +346,9 @@ class _SplashScreenState extends State<SplashScreen>
                                     title: AppStrings.splashSubtitle,
                                     fontSize: 20 * s / 1.sp,
                                     fontWeight: FontWeight.w500,
-                                    textColor: AppColors.blackColor
-                                        .withValues(alpha: 0.72),
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.72,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -392,7 +398,8 @@ class _SplashScreenState extends State<SplashScreen>
                           child: Obx(
                             () => AnimatedContainer(
                               duration: const Duration(milliseconds: 250),
-                              width: barConstraints.maxWidth *
+                              width:
+                                  barConstraints.maxWidth *
                                   controller.progress.value.clamp(0.0, 1.0),
                               height: 4.h,
                               decoration: BoxDecoration(
@@ -462,10 +469,7 @@ class _SplashPhotoCard extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(radius - borderWidth),
-          child: Image.asset(
-            assetPath,
-            fit: BoxFit.cover,
-          ),
+          child: Image.asset(assetPath, fit: BoxFit.cover),
         ),
       ),
     );

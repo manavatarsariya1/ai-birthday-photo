@@ -11,6 +11,9 @@ import '../../constant/app_strings.dart';
 import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../routes/app_routes.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
@@ -20,8 +23,21 @@ import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import 'caption_detail_screen.dart';
 
-class CaptionScreen extends StatelessWidget {
+class CaptionScreen extends StatefulWidget {
   const CaptionScreen({super.key});
+
+  @override
+  State<CaptionScreen> createState() => _CaptionScreenState();
+}
+
+class _CaptionScreenState extends State<CaptionScreen>
+    with ScreenAnalyticsMixin<CaptionScreen> {
+  late final controller = Get.put(CaptionController());
+
+  static const String _nameSheet = 'caption_name_sheet';
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.caption;
 
   void _showPersonalizeSheet(
     BuildContext context,
@@ -97,7 +113,10 @@ class CaptionScreen extends StatelessWidget {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () => Get.back(),
+                          onTap: () {
+                            LogEventManager.logClick(_nameSheet, 'close');
+                            Get.back();
+                          },
                           child: Container(
                             width: 28.r,
                             height: 28.r,
@@ -182,6 +201,9 @@ class CaptionScreen extends StatelessWidget {
                     CommonButton.primary(
                       title: AppStrings.generateCaption,
                       onTap: () {
+                        LogEventManager.logClick(_nameSheet, 'generate', {
+                          'category': category.id,
+                        });
                         final trimmed = nameController.text.trim();
                         if (trimmed.isEmpty) {
                           setModalState(
@@ -203,6 +225,7 @@ class CaptionScreen extends StatelessWidget {
                     SizedBox(height: 12.h),
                     GestureDetector(
                       onTap: () {
+                        LogEventManager.logClick(_nameSheet, 'upgrade');
                         Get.back();
                         PaywallFlowService.openInApp();
                       },
@@ -306,8 +329,6 @@ class CaptionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(CaptionController());
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -321,7 +342,10 @@ class CaptionScreen extends StatelessWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(4.r),
                       child: Icon(
@@ -524,11 +548,18 @@ class CaptionScreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final cat = controller.categories[index];
                       return GestureDetector(
-                        onTap: () => ADService.showInterstitialOnCondition(
-                          adLabel: ADLabelKey.captionToolTap,
-                          onProceed: () =>
-                              _showPersonalizeSheet(context, controller, cat),
-                        ),
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.caption,
+                            'category_item',
+                            {'category': cat.id, 'index': index},
+                          );
+                          ADService.showInterstitialOnCondition(
+                            adLabel: ADLabelKey.captionToolTap,
+                            onProceed: () =>
+                                _showPersonalizeSheet(context, controller, cat),
+                          );
+                        },
                         child: Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: 6.w,

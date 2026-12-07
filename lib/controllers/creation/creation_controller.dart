@@ -154,9 +154,14 @@ class CreationController extends GetxController {
     }
   }
 
-  Future<void> shareCreation(CreationItemModel item) async {
+  /// [logEvent] false when the caller logs its own share click
+  /// (e.g. the saved-media screen), so one tap logs one event.
+  Future<void> shareCreation(
+    CreationItemModel item, {
+    bool logEvent = true,
+  }) async {
     if (ShareHelper.isSharing) return;
-    LogEventManager.logEvent('creation_share_click');
+    if (logEvent) LogEventManager.logEvent('creation_share_click');
     if (item.path.isNotEmpty && File(item.path).existsSync()) {
       try {
         await ShareHelper.shareFiles(files: [XFile(item.path)]);

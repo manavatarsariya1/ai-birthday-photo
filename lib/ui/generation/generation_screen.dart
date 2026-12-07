@@ -20,7 +20,8 @@ import '../../controllers/home/home_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../services/api_service.dart';
 import '../../services/generation_job_poll_service.dart';
-import '../../services/log_event_manager.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_app_sheets.dart';
@@ -174,7 +175,12 @@ class GenerationScreen extends StatefulWidget {
 }
 
 class _GenerationScreenState extends State<GenerationScreen>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        ScreenAnalyticsMixin<GenerationScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.generation;
+
   int _percent = 0;
   int _targetPercent = 18;
   Timer? _timer;
@@ -189,7 +195,6 @@ class _GenerationScreenState extends State<GenerationScreen>
   @override
   void initState() {
     super.initState();
-    LogEventManager.logEvent('generation_view');
     if (widget.initialProgress > _targetPercent) {
       _targetPercent = widget.initialProgress.clamp(18, 100);
     }

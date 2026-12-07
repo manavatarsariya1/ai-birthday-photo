@@ -14,6 +14,9 @@ import '../../controllers/home/home_controller.dart';
 import '../../data/models/home_models.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_birthday_dialog.dart';
@@ -23,30 +26,51 @@ import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../templates/templates_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen>
+    with ScreenAnalyticsMixin<HomeScreen> {
+  late final controller = Get.put(HomeController());
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.home;
+
+  /// Only the Home tab logs system back; the other tabs log their own.
+  @override
+  bool get canLogSystemBack => controller.selectedTabIndex.value == 0;
+
+  static const String _exitDialog = 'home_exit_dialog';
 
   void _showExitDialog() {
     CommonBirthdayDialog.show(
       type: BirthdayDialogType.logout,
+      analyticsKey: _exitDialog,
+      logButtonClicks: false,
       title: AppStrings.dlgExitTitle,
       message: AppStrings.dlgExitDesc,
       confirmText: AppStrings.dlgExitBtn,
       cancelText: AppStrings.cancel,
-      onConfirm: () => SystemNavigator.pop(),
+      onConfirm: () {
+        LogEventManager.logClick(_exitDialog, 'confirm');
+        SystemNavigator.pop();
+      },
+      onCancel: () => LogEventManager.logClick(_exitDialog, 'cancel'),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(HomeController());
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (controller.selectedTabIndex.value != 0) {
-          controller.onTabChanged(0);
+          controller.onTabChanged(0, fromTap: false);
         } else {
           _showExitDialog();
         }

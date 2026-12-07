@@ -8,6 +8,8 @@ import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../constant/app_strings.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
@@ -21,7 +23,11 @@ class CropScreen extends StatefulWidget {
   State<CropScreen> createState() => _CropScreenState();
 }
 
-class _CropScreenState extends State<CropScreen> {
+class _CropScreenState extends State<CropScreen>
+    with ScreenAnalyticsMixin<CropScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.crop;
+
   final GlobalKey _cropBoundaryKey = GlobalKey();
 
   int _selectedRatioIndex = 3; // 4:5 default
@@ -40,7 +46,6 @@ class _CropScreenState extends State<CropScreen> {
   @override
   void initState() {
     super.initState();
-    LogEventManager.logEvent('crop_view');
     _loadImageDimensions();
   }
 
@@ -50,8 +55,7 @@ class _CropScreenState extends State<CropScreen> {
     final frame = await codec.getNextFrame();
     if (mounted) {
       setState(() {
-        _imageAspectRatio =
-            frame.image.width / frame.image.height.toDouble();
+        _imageAspectRatio = frame.image.width / frame.image.height.toDouble();
       });
       _onSelectRatio(_selectedRatioIndex);
     }
@@ -65,8 +69,9 @@ class _CropScreenState extends State<CropScreen> {
       if (ratio == null) {
         _cropRect = const Rect.fromLTWH(0.0, 0.0, 1.0, 1.0);
       } else {
-        final imgAspect =
-            _quarterTurns.isOdd ? (1 / _imageAspectRatio) : _imageAspectRatio;
+        final imgAspect = _quarterTurns.isOdd
+            ? (1 / _imageAspectRatio)
+            : _imageAspectRatio;
         double h = 1.0;
         double w = (h * ratio) / imgAspect;
         if (w > 1.0) {
@@ -111,8 +116,9 @@ class _CropScreenState extends State<CropScreen> {
     LogEventManager.logEvent('crop_done_click');
 
     try {
-      final boundary = _cropBoundaryKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
+      final boundary =
+          _cropBoundaryKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary != null) {
         final ui.Image fullImage = await boundary.toImage(pixelRatio: 2.0);
         final imgW = fullImage.width.toDouble();
@@ -134,11 +140,12 @@ class _CropScreenState extends State<CropScreen> {
           Paint(),
         );
         final croppedImage = await recorder.endRecording().toImage(
-              srcRect.width.round().clamp(1, 4096),
-              srcRect.height.round().clamp(1, 4096),
-            );
-        final byteData =
-            await croppedImage.toByteData(format: ui.ImageByteFormat.png);
+          srcRect.width.round().clamp(1, 4096),
+          srcRect.height.round().clamp(1, 4096),
+        );
+        final byteData = await croppedImage.toByteData(
+          format: ui.ImageByteFormat.png,
+        );
 
         if (byteData != null) {
           final dir = await getTemporaryDirectory();
@@ -165,10 +172,8 @@ class _CropScreenState extends State<CropScreen> {
     final dx = details.delta.dx / boxSize.width;
     final dy = details.delta.dy / boxSize.height;
     setState(() {
-      final newLeft =
-          (_cropRect.left + dx).clamp(0.0, 1.0 - _cropRect.width);
-      final newTop =
-          (_cropRect.top + dy).clamp(0.0, 1.0 - _cropRect.height);
+      final newLeft = (_cropRect.left + dx).clamp(0.0, 1.0 - _cropRect.width);
+      final newTop = (_cropRect.top + dy).clamp(0.0, 1.0 - _cropRect.height);
       _cropRect = Rect.fromLTWH(
         newLeft,
         newTop,
@@ -224,7 +229,10 @@ class _CropScreenState extends State<CropScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(4.r),
                       child: Icon(
@@ -391,7 +399,12 @@ class _CropScreenState extends State<CropScreen> {
                 return Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4.w),
                   child: GestureDetector(
-                    onTap: () => _onSelectRatio(index),
+                    onTap: () {
+                      LogEventManager.logClick(AnalyticsScreen.crop, 'ratio', {
+                        'ratio': _ratios[index],
+                      });
+                      _onSelectRatio(index);
+                    },
                     child: Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 13.w,
@@ -454,7 +467,13 @@ class _CropScreenState extends State<CropScreen> {
                           child: _CropToolButton(
                             icon: Icons.crop,
                             label: 'Crop',
-                            onTap: () => setState(() => _activeToolIndex = 0),
+                            onTap: () {
+                              LogEventManager.logClick(
+                                AnalyticsScreen.crop,
+                                'crop_tool',
+                              );
+                              setState(() => _activeToolIndex = 0);
+                            },
                           ),
                         ),
                         Expanded(
@@ -520,10 +539,7 @@ class _CornerHandle extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.primaryPink,
-                width: 2.r,
-              ),
+              border: Border.all(color: AppColors.primaryPink, width: 2.r),
             ),
           ),
         ),

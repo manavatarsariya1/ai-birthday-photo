@@ -101,8 +101,9 @@ class LanguageController extends GetxController {
         .map((code) => byCode[code])
         .whereType<LanguageModel>()
         .toList();
-    final remaining =
-        allLanguages.where((item) => !codes.contains(item.code)).toList();
+    final remaining = allLanguages
+        .where((item) => !codes.contains(item.code))
+        .toList();
     return [...ordered, ...remaining];
   }
 
@@ -134,7 +135,6 @@ class LanguageController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logEvent('language_view');
     if (isFirstTimeFlow) {
       selectedCode.value = autoSelectDefault ? defaultLanguageCode : '';
     } else {
@@ -161,10 +161,9 @@ class LanguageController extends GetxController {
 
   Future<void> onDoneTap() async {
     if (!isConfirmEnabled) return;
-    LogEventManager.logEvent(
-      'language_done_click',
-      {'language': selectedCode.value},
-    );
+    LogEventManager.logEvent('language_done_click', {
+      'language': selectedCode.value,
+    });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefSelectedLanguage, selectedCode.value);
     await PrefService.setValue(PrefService.isLanguageDone, true);

@@ -7,19 +7,31 @@ import '../../controllers/onboarding/onboarding_controller.dart';
 import '../../data/models/onboarding_page_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/double_back_to_exit.dart';
 import '../../utils/status_bar_color.dart';
 import '../../utils/common_text.dart';
 
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(OnboardingController());
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
 
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with ScreenAnalyticsMixin<OnboardingScreen> {
+  late final controller = Get.put(OnboardingController());
+
+  @override
+  String get analyticsScreenName =>
+      AnalyticsScreen.onboardingPage(controller.currentIndex.value + 1);
+
+  @override
+  Widget build(BuildContext context) {
     // Pink status bar strip (matches this screen's background).
     return StatusBarColor(
       color: AppColors.backgroundColor,

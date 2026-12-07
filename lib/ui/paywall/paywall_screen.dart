@@ -5,6 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../controllers/paywall/paywall_controller.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/remote_config_service.dart';
 import '../../services/revenue_cat_service.dart';
 import '../../data/models/paywall_config_model.dart';
 import '../../data/models/paywall_plan_model.dart';
@@ -19,20 +22,36 @@ class PaywallScreen extends StatefulWidget {
   State<PaywallScreen> createState() => _PaywallScreenState();
 }
 
-class _PaywallScreenState extends State<PaywallScreen> {
+class _PaywallScreenState extends State<PaywallScreen>
+    with ScreenAnalyticsMixin<PaywallScreen> {
   final ScrollController _carouselController = ScrollController();
   Timer? _autoScrollTimer;
   bool _isCarouselPaused = false;
 
-  late final PaywallController _controller;
+  /// Created on first read — the mixin's view event reads it from
+  /// super.initState(), so it must exist before that.
+  late final PaywallController _controller = _createController();
+
+  PaywallController _createController() {
+    if (Get.isRegistered<PaywallController>()) {
+      Get.delete<PaywallController>(force: true);
+    }
+    return Get.put(PaywallController());
+  }
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.paywall;
+
+  @override
+  Map<String, dynamic>? get analyticsViewParams => {
+    'paywall_id': _controller.config.value.paywallId,
+    'rc_key': RemoteConfigService.resolvePaywallConfigKey(),
+    'flow_source': _controller.routeArgs.source.name,
+  };
 
   @override
   void initState() {
     super.initState();
-    if (Get.isRegistered<PaywallController>()) {
-      Get.delete<PaywallController>(force: true);
-    }
-    _controller = Get.put(PaywallController());
     // Pull latest RC in case console was updated after app start.
     unawaited(_controller.reloadFromRemote());
 

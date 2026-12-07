@@ -36,6 +36,9 @@ class PermissionDialogUI extends StatelessWidget {
                   child: CommonWidgets.cupertinoButton(
                     color: AppColors.primaryColor,
                     onTap: () async {
+                      LogEventManager.logPermissionDialogOpenSettingsClick(
+                        permission: type,
+                      );
                       Get.back();
                       openAppSettings();
                     },
@@ -50,6 +53,9 @@ class PermissionDialogUI extends StatelessWidget {
                   child: CommonWidgets.cupertinoButton(
                     color: AppColors.blackColor,
                     onTap: () {
+                      LogEventManager.logPermissionDialogCancelClick(
+                        permission: type,
+                      );
                       Get.back();
                     },
                     height: Get.height * 0.06,
@@ -69,6 +75,9 @@ class PermissionDialogUI extends StatelessWidget {
 
 class AppLockDialogUI extends StatelessWidget {
   const AppLockDialogUI({super.key});
+
+  /// Analytics key → `app_lock_dialog_*_click`.
+  static const String _sheetKey = 'app_lock_dialog';
 
   Future<void> _openSecuritySettings() async {
     // Open app settings natively
@@ -105,6 +114,7 @@ class AppLockDialogUI extends StatelessWidget {
                   child: CommonWidgets.cupertinoButton(
                     color: AppColors.blackColor,
                     onTap: () {
+                      LogEventManager.logClick(_sheetKey, 'cancel');
                       Get.back();
                     },
                     height: Get.height * 0.06,
@@ -118,6 +128,7 @@ class AppLockDialogUI extends StatelessWidget {
                   child: CommonWidgets.cupertinoButton(
                     color: AppColors.primaryColor,
                     onTap: () async {
+                      LogEventManager.logClick(_sheetKey, 'open_settings');
                       Get.back();
                       await _openSecuritySettings();
                     },

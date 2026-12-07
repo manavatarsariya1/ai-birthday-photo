@@ -12,19 +12,29 @@ import '../../data/models/reminder_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 
-class RemindersScreen extends StatelessWidget {
+class RemindersScreen extends StatefulWidget {
   const RemindersScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(RemindersController());
-    LogEventManager.logEvent('reminders_view');
+  State<RemindersScreen> createState() => _RemindersScreenState();
+}
 
+class _RemindersScreenState extends State<RemindersScreen>
+    with ScreenAnalyticsMixin<RemindersScreen> {
+  late final controller = Get.put(RemindersController());
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.reminders;
+
+  @override
+  Widget build(BuildContext context) {
     return SafeArea(
       child: Stack(
         children: [
@@ -177,9 +187,7 @@ class _EmptyRemindersView extends StatelessWidget {
             title: AppStrings.createReminder,
           ),
           SizedBox(height: 20.h),
-          const DynamicAdWidget(
-            adLabel: ADLabelKey.reminderListMiddleAd,
-          ),
+          const DynamicAdWidget(adLabel: ADLabelKey.reminderListMiddleAd),
         ],
       ),
     );
@@ -253,15 +261,15 @@ class _ReminderCard extends StatelessWidget {
   final ReminderModel item;
   final bool showWishButton;
 
-  const _ReminderCard({
-    required this.item,
-    required this.showWishButton,
-  });
+  const _ReminderCard({required this.item, required this.showWishButton});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Get.toNamed(AppRoutes.reminderDetail, arguments: item.id),
+      onTap: () {
+        LogEventManager.logClick(AnalyticsScreen.reminders, 'reminder_item');
+        Get.toNamed(AppRoutes.reminderDetail, arguments: item.id);
+      },
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         decoration: BoxDecoration(
@@ -307,8 +315,10 @@ class _ReminderCard extends StatelessWidget {
                   }
                 },
                 child: Container(
-                  padding:
-                      EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 7.h,
+                  ),
                   decoration: BoxDecoration(
                     gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(9999.r),

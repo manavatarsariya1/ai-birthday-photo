@@ -11,6 +11,8 @@ import '../../controllers/settings/settings_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -20,14 +22,22 @@ import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/rate_us_sheet.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(SettingsController());
-    LogEventManager.logEvent('settings_view');
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
 
+class _SettingsScreenState extends State<SettingsScreen>
+    with ScreenAnalyticsMixin<SettingsScreen> {
+  late final controller = Get.put(SettingsController());
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.settings;
+
+  @override
+  Widget build(BuildContext context) {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 28.h),
@@ -112,7 +122,13 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.photo_library_outlined,
                   title: AppStrings.creation,
                   subtitle: AppStrings.creationSubtitle,
-                  onTap: () => Get.toNamed(AppRoutes.creation),
+                  onTap: () {
+                    LogEventManager.logClick(
+                      AnalyticsScreen.settings,
+                      'creations',
+                    );
+                    Get.toNamed(AppRoutes.creation);
+                  },
                 ),
                 _divider(),
                 _SettingsTile(
@@ -209,13 +225,25 @@ class SettingsScreen extends StatelessWidget {
                 _SettingsTile(
                   icon: Icons.verified_user_outlined,
                   title: AppStrings.privacyPolicy,
-                  onTap: () => AppToast.showInfo(AppStrings.privacyPolicy),
+                  onTap: () {
+                    LogEventManager.logClick(
+                      AnalyticsScreen.settings,
+                      'privacy_policy',
+                    );
+                    openExternalUrl(privacyPolicyUrl);
+                  },
                 ),
                 _divider(),
                 _SettingsTile(
                   icon: Icons.gavel_rounded,
                   title: AppStrings.termsOfUse,
-                  onTap: () => AppToast.showInfo(AppStrings.termsOfUse),
+                  onTap: () {
+                    LogEventManager.logClick(
+                      AnalyticsScreen.settings,
+                      'terms_of_use',
+                    );
+                    openExternalUrl(termsAndConditionsUrl);
+                  },
                 ),
               ],
             ),
@@ -242,6 +270,8 @@ class SettingsScreen extends StatelessWidget {
 
   Widget _divider() =>
       Divider(height: 1, color: AppColors.blackColor.withValues(alpha: 0.06));
+
+  static const String _testLoginSheet = 'test_login_sheet';
 
   void _showTestLoginSheet(BuildContext context) {
     LogEventManager.logEvent('settings_test_login_click');
@@ -289,7 +319,10 @@ class SettingsScreen extends StatelessWidget {
                         textColor: AppColors.blackColor,
                       ),
                       GestureDetector(
-                        onTap: () => Get.back(),
+                        onTap: () {
+                          LogEventManager.logClick(_testLoginSheet, 'close');
+                          Get.back();
+                        },
                         child: Container(
                           width: 28.r,
                           height: 28.r,
@@ -396,9 +429,15 @@ class SettingsScreen extends StatelessWidget {
                           size: 18.r,
                           color: AppColors.blackColor.withValues(alpha: 0.5),
                         ),
-                        onPressed: () => setModalState(
-                          () => obscurePassword = !obscurePassword,
-                        ),
+                        onPressed: () {
+                          LogEventManager.logClick(
+                            _testLoginSheet,
+                            'password_toggle',
+                          );
+                          setModalState(
+                            () => obscurePassword = !obscurePassword,
+                          );
+                        },
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
@@ -430,6 +469,7 @@ class SettingsScreen extends StatelessWidget {
                     isLoading: isLoading,
                     onTap: () async {
                       if (isLoading) return;
+                      LogEventManager.logClick(_testLoginSheet, 'login');
                       final email = emailController.text.trim();
                       final password = passwordController.text.trim();
                       if (email.isEmpty) {

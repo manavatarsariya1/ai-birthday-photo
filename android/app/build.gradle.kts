@@ -20,8 +20,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.aibirthdayphoto.ai_birthday_photo"
+        // Live Play Store package (release builds). Debug / profile builds
+        // switch back to the dev package below — see androidComponents.
+        applicationId = "birthday.master.studio.birthdaycake"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -36,6 +37,20 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+}
+
+// Firebase per build type (google-services plugin picks the file by variant):
+//   debug / profile → dev package  + android/app/google-services.json
+//                     (current project: ai-birthday-photo-app-dev)
+//   release         → live package + android/app/src/release/google-services.json
+//                     (live project: birthday-photo---2026)
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.applicationId.set("com.aibirthdayphoto.ai_birthday_photo")
+    }
+    onVariants(selector().withBuildType("profile")) { variant ->
+        variant.applicationId.set("com.aibirthdayphoto.ai_birthday_photo")
     }
 }
 

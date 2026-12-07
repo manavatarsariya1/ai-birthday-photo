@@ -13,20 +13,34 @@ import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 
-class CreationScreen extends StatelessWidget {
+class CreationScreen extends StatefulWidget {
   const CreationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(CreationController());
-    LogEventManager.logEvent('creation_view');
+  State<CreationScreen> createState() => _CreationScreenState();
+}
 
+class _CreationScreenState extends State<CreationScreen>
+    with ScreenAnalyticsMixin<CreationScreen> {
+  late final controller = Get.put(CreationController());
+
+  /// Multi-select "Delete Creation?" dialog and single-item delete sheet.
+  static const String _deleteDialog = 'creation_delete_dialog';
+  static const String _deleteSheet = 'creation_delete_sheet';
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.creation;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -46,7 +60,7 @@ class CreationScreen extends StatelessWidget {
                     children: [
                       GestureDetector(
                         onTap: () {
-                          LogEventManager.logEvent('creation_back_click');
+                          logBackClick();
                           Get.back();
                         },
                         child: Padding(
@@ -110,13 +124,22 @@ class CreationScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.creation,
+                          'delete_selected',
+                          {'count': controller.selectedIds.length},
+                        );
                         CommonBirthdayDialog.show(
                           type: BirthdayDialogType.delete,
+                          analyticsKey: 'creation_delete_dialog',
+                          logButtonClicks: false,
                           title: AppStrings.deleteCreation,
                           message: AppStrings.dlgDeleteDesc,
                           confirmText: AppStrings.delete,
                           cancelText: AppStrings.cancel,
                           onConfirm: controller.deleteSelected,
+                          onCancel: () =>
+                              LogEventManager.logClick(_deleteDialog, 'cancel'),
                         );
                       },
                       child: Container(
@@ -144,7 +167,13 @@ class CreationScreen extends StatelessWidget {
                     ),
                     SizedBox(width: 18.w),
                     GestureDetector(
-                      onTap: controller.clearSelection,
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.creation,
+                          'clear_selection',
+                        );
+                        controller.clearSelection();
+                      },
                       child: Container(
                         width: 50.r,
                         height: 50.r,
@@ -217,7 +246,10 @@ class CreationScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: () => Get.back(),
+                      onTap: () {
+                        LogEventManager.logClick(_deleteSheet, 'close');
+                        Get.back();
+                      },
                       child: Container(
                         width: 28.r,
                         height: 28.r,
@@ -266,7 +298,10 @@ class CreationScreen extends StatelessWidget {
               ),
               SizedBox(height: 10.h),
               GestureDetector(
-                onTap: () => Get.back(),
+                onTap: () {
+                  LogEventManager.logClick(_deleteSheet, 'cancel');
+                  Get.back();
+                },
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     vertical: 6.h,
@@ -309,11 +344,26 @@ class _CreationTile extends StatelessWidget {
       final inSelectionMode = controller.isSelectionMode.value;
 
       return GestureDetector(
-        onLongPress: () => controller.toggleSelection(item.id),
+        onLongPress: () {
+          LogEventManager.logClick(
+            AnalyticsScreen.creation,
+            'item_long_press',
+            {'type': item.type},
+          );
+          controller.toggleSelection(item.id);
+        },
         onTap: () {
           if (inSelectionMode) {
+            LogEventManager.logClick(
+              AnalyticsScreen.creation,
+              'select_toggle',
+              {'type': item.type},
+            );
             controller.toggleSelection(item.id);
           } else {
+            LogEventManager.logClick(AnalyticsScreen.creation, 'item', {
+              'type': item.type,
+            });
             // Start decoding the full photo now so the detail screen
             // usually shows it at once (no blank flash).
             if (item.type != 'video' &&
@@ -401,7 +451,14 @@ class _CreationTile extends StatelessWidget {
                         ),
                         SizedBox(width: 6.w),
                         GestureDetector(
-                          onTap: onDeleteTap,
+                          onTap: () {
+                            LogEventManager.logClick(
+                              AnalyticsScreen.creation,
+                              'item_delete',
+                              {'type': item.type},
+                            );
+                            onDeleteTap();
+                          },
                           child: Container(
                             width: 28.r,
                             height: 28.r,
@@ -562,7 +619,14 @@ class _CreationTabBar extends StatelessWidget {
                   return Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () => controller.onTabChanged(i),
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.creation,
+                          'tab',
+                          {'tab': CreationController.typeForTab(i)},
+                        );
+                        controller.onTabChanged(i);
+                      },
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 9.h),
                         child: Center(

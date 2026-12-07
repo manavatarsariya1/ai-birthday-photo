@@ -1,8 +1,9 @@
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'dart:async';
+import 'dart:io';
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
-import 'routes/app_routes.dart';
 import 'services/notification_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -16,6 +17,7 @@ import 'constant/app_constant.dart';
 import 'firebase_options.dart';
 import 'localization/app_translations.dart';
 import 'routes/app_pages.dart';
+import 'services/connectivity_service.dart';
 import 'services/generation_job_poll_service.dart';
 import 'services/log_event_manager.dart';
 import 'theme/app_colors.dart';
@@ -64,7 +66,12 @@ Future<void> main() async {
   // 2. Initialize Firebase & SharedPreferences
   try {
     await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+      // Android: no options → Firebase reads the google-services.json of
+      // the build type (debug = current dev project, release = live
+      // project birthday-photo---2026). iOS still uses firebase_options.
+      options: Platform.isAndroid
+          ? null
+          : DefaultFirebaseOptions.currentPlatform,
     );
     await FirebaseAppCheck.instance.activate(
       providerAndroid: kDebugMode
@@ -113,22 +120,8 @@ Future<void> main() async {
   await NotificationService().initialize();
   await GenerationJobPollService.init();
 
-  Connectivity().onConnectivityChanged.listen((
-    List<ConnectivityResult> results,
-  ) {
-    final hasInternet =
-        results.isNotEmpty &&
-        !results.every((r) => r == ConnectivityResult.none);
-    if (!hasInternet) {
-      if (Get.currentRoute != AppRoutes.noInternet) {
-        Get.toNamed(AppRoutes.noInternet);
-      }
-    } else {
-      if (Get.currentRoute == AppRoutes.noInternet) {
-        Get.back();
-      }
-    }
-  });
+  // No internet → the No Internet screen blocks the app until it is back.
+  unawaited(ConnectivityService.init());
 
   runApp(const MyApp());
 }
@@ -162,6 +155,9 @@ class MyApp extends StatelessWidget {
               fallbackLocale: const Locale('en', 'US'),
               initialRoute: AppPages.initial,
               getPages: AppPages.pages,
+              // Keeps the No Internet screen on top if something navigates
+              // (e.g. offAllNamed) while offline.
+              routingCallback: (_) => ConnectivityService.onRouteChanged(),
               navigatorObservers: [
                 AppRouteObserver.instance,
                 if (LogEventManager.observer != null) LogEventManager.observer!,

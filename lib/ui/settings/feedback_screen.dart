@@ -5,19 +5,29 @@ import 'package:get/get.dart';
 
 import '../../constant/app_strings.dart';
 import '../../controllers/settings/settings_controller.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 
-class FeedbackScreen extends StatelessWidget {
+class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<SettingsController>();
-    LogEventManager.logEvent('feedback_view');
+  State<FeedbackScreen> createState() => _FeedbackScreenState();
+}
 
+class _FeedbackScreenState extends State<FeedbackScreen>
+    with ScreenAnalyticsMixin<FeedbackScreen> {
+  late final controller = Get.find<SettingsController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.feedback;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -30,7 +40,7 @@ class FeedbackScreen extends StatelessWidget {
                 children: [
                   GestureDetector(
                     onTap: () {
-                      LogEventManager.logEvent('feedback_back_click');
+                      logBackClick();
                       Get.back();
                     },
                     child: Padding(
@@ -90,8 +100,14 @@ class FeedbackScreen extends StatelessWidget {
                                 final isSelected =
                                     controller.selectedMoodIndex.value == i;
                                 return GestureDetector(
-                                  onTap: () =>
-                                      controller.selectedMoodIndex.value = i,
+                                  onTap: () {
+                                    LogEventManager.logClick(
+                                      AnalyticsScreen.feedback,
+                                      'mood',
+                                      {'rating': i + 1},
+                                    );
+                                    controller.selectedMoodIndex.value = i;
+                                  },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       vertical: 8.h,
@@ -152,7 +168,14 @@ class FeedbackScreen extends StatelessWidget {
                           final isSelected =
                               controller.selectedTopic.value == topic;
                           return GestureDetector(
-                            onTap: () => controller.selectedTopic.value = topic,
+                            onTap: () {
+                              LogEventManager.logClick(
+                                AnalyticsScreen.feedback,
+                                'topic_chip',
+                                {'topic': topic},
+                              );
+                              controller.selectedTopic.value = topic;
+                            },
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 14.w,

@@ -14,8 +14,8 @@ import '../../data/models/guest_login_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_managers/splash_ad_waterfall.dart';
 import '../../services/api_service.dart';
+import '../../services/connectivity_service.dart';
 import '../../services/consent_service.dart';
-import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../services/revenue_cat_service.dart';
@@ -30,7 +30,6 @@ class SplashController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logSplashView();
     _startInitFlow();
   }
 
@@ -44,6 +43,9 @@ class SplashController extends GetxController {
 
   Future<void> _startInitFlow() async {
     await PrefService.recordAppOpen();
+    // Offline → the No Internet screen is shown; nothing loads until the
+    // connection is back.
+    await ConnectivityService.waitUntilOnline();
     progress.value = 0.2;
     await RemoteConfigService.init();
     await RemoteConfigService.fetchLatestConfig();
@@ -89,8 +91,7 @@ class SplashController extends GetxController {
   Future<void> _navigateAfterSplash() async {
     // Hard gate again right before leaving splash (ads may have covered UI;
     // uninstall shortcut must still honor force update).
-    final canContinue =
-        await ForceUpdateDialog.checkAndPrompt(forceOnly: true);
+    final canContinue = await ForceUpdateDialog.checkAndPrompt(forceOnly: true);
     if (!canContinue) {
       if (kDebugMode) {
         debugPrint('🛑 [Splash] Blocked by force update before navigate');
@@ -157,8 +158,9 @@ class SplashController extends GetxController {
     try {
       final deviceId = await _getRealDeviceId();
       final packageInfo = await PackageInfo.fromPlatform();
-      final realAppVersion =
-          packageInfo.version.isNotEmpty ? packageInfo.version : appVersion;
+      final realAppVersion = packageInfo.version.isNotEmpty
+          ? packageInfo.version
+          : appVersion;
       final rawCountry = PlatformDispatcher.instance.locale.countryCode ?? '';
       final countryCode = rawCountry.isNotEmpty ? rawCountry : 'US';
 

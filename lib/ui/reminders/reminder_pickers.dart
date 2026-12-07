@@ -8,10 +8,18 @@ import 'package:get/get.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../data/models/reminder_model.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../utils/wheel_tap_item.dart';
 import '../../utils/reminder_l10n.dart';
+
+// Analytics sheet keys → `{sheet}_{element}_click`.
+const String _dateSheet = 'add_reminder_date_sheet';
+const String _yearSheet = 'add_reminder_year_sheet';
+const String _timeSheet = 'add_reminder_time_sheet';
+const String _deleteSheet = 'reminder_delete_sheet';
 
 Future<void> showSelectDateSheet(RemindersController controller) async {
   var tempDay = controller.selectedDay.value;
@@ -24,6 +32,7 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
     _PickerSheetContainer(
       title: AppStrings.selectDate,
       onClose: () {
+        LogEventManager.logClick(_dateSheet, 'close');
         controller.updateSelectedDate(tempMonth, tempDay);
         Get.back();
       },
@@ -42,8 +51,10 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempDay = i + 1,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 31,
-                    builder: (_, i) => _WheelItem(
-                      label: '${i + 1}',
+                    builder: (_, i) => WheelTapItem(
+                      controller: dayCtrl,
+                      index: i,
+                      child: _WheelItem(label: '${i + 1}'),
                     ),
                   ),
                 ),
@@ -57,8 +68,12 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempMonth = i + 1,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 12,
-                    builder: (_, i) => _WheelItem(
-                      label: ReminderL10n.shortMonthName(i + 1),
+                    builder: (_, i) => WheelTapItem(
+                      controller: monthCtrl,
+                      index: i,
+                      child: _WheelItem(
+                        label: ReminderL10n.shortMonthName(i + 1),
+                      ),
                     ),
                   ),
                 ),
@@ -79,13 +94,15 @@ Future<void> showSelectYearSheet(RemindersController controller) async {
   final endYear = DateTime.now().year;
   var tempYear = controller.selectedYear.value.clamp(startYear, endYear);
 
-  final yearCtrl =
-      FixedExtentScrollController(initialItem: tempYear - startYear);
+  final yearCtrl = FixedExtentScrollController(
+    initialItem: tempYear - startYear,
+  );
 
   await Get.bottomSheet(
     _PickerSheetContainer(
       title: AppStrings.selectYear,
       onClose: () {
+        LogEventManager.logClick(_yearSheet, 'close');
         controller.selectedYear.value = tempYear;
         Get.back();
       },
@@ -101,7 +118,11 @@ Future<void> showSelectYearSheet(RemindersController controller) async {
             onSelectedItemChanged: (i) => tempYear = startYear + i,
             childDelegate: ListWheelChildBuilderDelegate(
               childCount: endYear - startYear + 1,
-              builder: (_, i) => _WheelItem(label: '${startYear + i}'),
+              builder: (_, i) => WheelTapItem(
+                controller: yearCtrl,
+                index: i,
+                child: _WheelItem(label: '${startYear + i}'),
+              ),
             ),
           ),
         ],
@@ -126,6 +147,7 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
     _PickerSheetContainer(
       title: AppStrings.reminderTime,
       onClose: () {
+        LogEventManager.logClick(_timeSheet, 'close');
         controller.reminderHour.value = tempHour;
         controller.reminderMinute.value = tempMinute;
         controller.isAm.value = tempIsAm;
@@ -146,8 +168,13 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempHour = i + 1,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 12,
-                    builder: (_, i) =>
-                        _WheelItem(label: (i + 1).toString().padLeft(2, '0')),
+                    builder: (_, i) => WheelTapItem(
+                      controller: hourCtrl,
+                      index: i,
+                      child: _WheelItem(
+                        label: (i + 1).toString().padLeft(2, '0'),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -166,8 +193,11 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempMinute = i,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 60,
-                    builder: (_, i) =>
-                        _WheelItem(label: i.toString().padLeft(2, '0')),
+                    builder: (_, i) => WheelTapItem(
+                      controller: minCtrl,
+                      index: i,
+                      child: _WheelItem(label: i.toString().padLeft(2, '0')),
+                    ),
                   ),
                 ),
               ),
@@ -180,8 +210,10 @@ Future<void> showReminderTimeSheet(RemindersController controller) async {
                   onSelectedItemChanged: (i) => tempIsAm = i == 0,
                   childDelegate: ListWheelChildBuilderDelegate(
                     childCount: 2,
-                    builder: (_, i) => _WheelItem(
-                      label: ReminderL10n.period(i == 0),
+                    builder: (_, i) => WheelTapItem(
+                      controller: periodCtrl,
+                      index: i,
+                      child: _WheelItem(label: ReminderL10n.period(i == 0)),
                     ),
                   ),
                 ),
@@ -344,7 +376,10 @@ Future<void> showDeleteReminderSheet(
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      LogEventManager.logClick(_deleteSheet, 'close');
+                      Get.back();
+                    },
                     child: Container(
                       width: 28.r,
                       height: 28.r,
@@ -374,9 +409,7 @@ Future<void> showDeleteReminderSheet(
                   height: 1.4,
                 ),
                 children: [
-                  TextSpan(
-                    text: AppStrings.deleteReminderConfirmPrefix,
-                  ),
+                  TextSpan(text: AppStrings.deleteReminderConfirmPrefix),
                   TextSpan(
                     text: item.fullName,
                     style: const TextStyle(
@@ -438,7 +471,9 @@ Future<void> showDeleteReminderSheet(
                               '${ReminderL10n.occasion(item.occasion)} • $formattedDate',
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
-                          textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                          textColor: AppColors.blackColor.withValues(
+                            alpha: 0.55,
+                          ),
                         ),
                       ],
                     ),
@@ -456,7 +491,10 @@ Future<void> showDeleteReminderSheet(
             ),
             SizedBox(height: 12.h),
             GestureDetector(
-              onTap: () => Get.back(),
+              onTap: () {
+                LogEventManager.logClick(_deleteSheet, 'cancel');
+                Get.back();
+              },
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
                 child: CommonText.text(

@@ -598,7 +598,11 @@ class ADService {
         isOpenAdLoaded = false;
         openAd = null;
         markFullScreenAdDismissed();
-        LogEventManager.logOpenAdFailToLoad(adLabel, error.message);
+        LogEventManager.logAdShowFailed(
+          adLabel: adLabel,
+          adFormat: 'app_open',
+          error: error.message,
+        );
       },
       onAdClicked: (ad) {
         _logFullScreenAdClick(ad, adLabel, 'app_open');
@@ -834,7 +838,11 @@ class ADService {
         isInterLoaded = false;
         interstitialAd = null;
         markFullScreenAdDismissed();
-        LogEventManager.logInterAdFailToLoad(adLabel, error.message);
+        LogEventManager.logAdShowFailed(
+          adLabel: adLabel,
+          adFormat: 'interstitial',
+          error: error.message,
+        );
         callback();
       },
       onAdClicked: (ad) {
@@ -1112,7 +1120,11 @@ class ADService {
       onAdFailedToShowFullScreenContent: (ad, error) {
         dismissLoadingDialog();
         isFullScreenAdShowing = false;
-        LogEventManager.logRewardAdFailToLoad(adLabel, error.message);
+        LogEventManager.logAdShowFailed(
+          adLabel: adLabel,
+          adFormat: 'rewarded',
+          error: error.message,
+        );
         isRewardedLoaded = false;
         rewardedAd = null;
         markFullScreenAdDismissed();

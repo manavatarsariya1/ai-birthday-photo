@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../services/log_event_manager.dart';
 import '../theme/app_colors.dart';
 import '../ui/camera/in_app_camera_screen.dart';
 import 'common_text.dart';
@@ -15,6 +16,7 @@ class CommonPhotoPickerSheet {
   static Future<String?> show() async {
     String? source;
 
+    LogEventManager.logMediaPickerShow();
     await Get.bottomSheet(
       Container(
         decoration: BoxDecoration(
@@ -39,6 +41,7 @@ class CommonPhotoPickerSheet {
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
+                      LogEventManager.logMediaPickerCameraClick();
                       source = 'camera';
                       Get.back();
                     },
@@ -53,6 +56,7 @@ class CommonPhotoPickerSheet {
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
+                      LogEventManager.logMediaPickerGalleryClick();
                       source = 'gallery';
                       Get.back();
                     },

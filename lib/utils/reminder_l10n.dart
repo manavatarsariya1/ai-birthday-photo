@@ -20,6 +20,57 @@ class ReminderL10n {
     }
   }
 
+  /// Date field label for the occasion ("Birthday Date", "Wedding Date", …).
+  static String dateLabel(String occasion) {
+    switch (occasion) {
+      case 'Anniversary':
+        return 'anniversaryDate'.tr;
+      case 'Wedding':
+        return 'weddingDate'.tr;
+      case 'Graduation':
+        return 'graduationDate'.tr;
+      default:
+        return 'birthdayDate'.tr;
+    }
+  }
+
+  /// Year field label ("Include birth year", "Include wedding year", …).
+  static String yearLabel(String occasion) {
+    switch (occasion) {
+      case 'Anniversary':
+        return 'includeAnniversaryYear'.tr;
+      case 'Wedding':
+        return 'includeWeddingYear'.tr;
+      case 'Graduation':
+        return 'includeGraduationYear'.tr;
+      default:
+        return 'includeBirthYear'.tr;
+    }
+  }
+
+  /// Badge next to the year: how many years this occasion marks this year
+  /// ("Turning 28 this year", "5 years married this year", …).
+  static String yearBadge(String occasion, int years) {
+    final n = years < 0 ? 0 : years;
+    final params = {'years': '$n', 'age': '$n'};
+    switch (occasion) {
+      case 'Anniversary':
+        return n == 0
+            ? 'anniversaryFirstYear'.tr
+            : 'anniversaryYearsThisYear'.trFill(params);
+      case 'Wedding':
+        return n == 0
+            ? 'weddingThisYear'.tr
+            : 'weddingYearsThisYear'.trFill(params);
+      case 'Graduation':
+        return n == 0
+            ? 'graduatedThisYear'.tr
+            : 'graduationYearsThisYear'.trFill(params);
+      default:
+        return n == 0 ? 'bornThisYear'.tr : 'turningAgeThisYear'.trFill(params);
+    }
+  }
+
   static String relationship(String value) {
     switch (value) {
       case 'Best Friend':

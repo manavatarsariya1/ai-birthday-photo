@@ -1,5 +1,8 @@
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../services/ad_service/ad_services.dart';
 
 const String appFontFamily = 'Poppins';
 
@@ -55,7 +58,7 @@ class AppConstant {
 }
 
 const String appShareLink =
-    'https://play.google.com/store/apps/details?id=com.aibirthdayphoto.ai_birthday_photo';
+    'https://play.google.com/store/apps/details?id=birthday.master.studio.birthdaycake';
 const String appShareMessage =
     'Check out AI Birthday Photo & Video! Create stunning birthday photos, videos & cards:\n$appShareLink';
 
@@ -67,4 +70,16 @@ String shareTextWithLink([String? message]) {
       ? 'shareCreationText'.tr
       : message.trim();
   return base.contains(appShareLink) ? base : '$base\n\n$appShareLink';
+}
+
+const String privacyPolicyUrl =
+    'https://birthday-photo-video-maker.blogspot.com/2026/12/privacy-policy.html';
+const String termsAndConditionsUrl =
+    'https://birthday-photo-video-maker.blogspot.com/2026/12/terms-and-conditions.html';
+
+Future<void> openExternalUrl(String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  ADService.suppressBackgroundOpenAdFor();
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
 }

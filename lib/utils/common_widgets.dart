@@ -308,7 +308,11 @@ class CommonWidgets {
     );
   }
 
+  /// Analytics key → `exit_app_dialog_view`, `exit_app_dialog_*_click`.
+  static const String _exitAppDialog = 'exit_app_dialog';
+
   static Future<bool?> showExitConfirmationDialog(BuildContext context) async {
+    LogEventManager.logEvent('${_exitAppDialog}_view');
     return await Get.dialog<bool>(
       Dialog(
         shape: RoundedRectangleBorder(
@@ -352,6 +356,7 @@ class CommonWidgets {
                   Expanded(
                     child: CommonWidgets.cupertinoButton(
                       onTap: () {
+                        LogEventManager.logClick(_exitAppDialog, 'cancel');
                         Get.back(result: false);
                       },
                       height: 44.h,
@@ -369,6 +374,7 @@ class CommonWidgets {
                   Expanded(
                     child: CommonWidgets.cupertinoButton(
                       onTap: () {
+                        LogEventManager.logClick(_exitAppDialog, 'confirm');
                         Get.back(result: true);
                       },
                       height: 44.h,
@@ -396,6 +402,7 @@ class CommonWidgets {
     required String description,
     required VoidCallback onConfirm,
   }) async {
+    LogEventManager.logPermissionDialogShow(permission: permissionName);
     await Get.dialog(
       Dialog(
         shape: RoundedRectangleBorder(
@@ -441,7 +448,12 @@ class CommonWidgets {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Get.back(),
+                      onPressed: () {
+                        LogEventManager.logPermissionDialogCancelClick(
+                          permission: permissionName,
+                        );
+                        Get.back();
+                      },
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: AppColors.getBorderColor(context)),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -463,6 +475,9 @@ class CommonWidgets {
                   Expanded(
                     child: CommonWidgets.cupertinoButton(
                       onTap: () {
+                        LogEventManager.logPermissionDialogOpenSettingsClick(
+                          permission: permissionName,
+                        );
                         Get.back();
                         onConfirm();
                       },
@@ -545,7 +560,10 @@ class ImageSourceBottomSheet extends StatelessWidget {
               // Camera Card
               Expanded(
                 child: GestureDetector(
-                  onTap: () => onSelect(ImageSource.camera),
+                  onTap: () {
+                    LogEventManager.logMediaPickerCameraClick();
+                    onSelect(ImageSource.camera);
+                  },
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     decoration: BoxDecoration(
@@ -594,7 +612,10 @@ class ImageSourceBottomSheet extends StatelessWidget {
               // Gallery Card
               Expanded(
                 child: GestureDetector(
-                  onTap: () => onSelect(ImageSource.gallery),
+                  onTap: () {
+                    LogEventManager.logMediaPickerGalleryClick();
+                    onSelect(ImageSource.gallery);
+                  },
                   child: Container(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     decoration: BoxDecoration(

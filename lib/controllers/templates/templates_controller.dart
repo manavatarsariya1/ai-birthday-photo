@@ -59,7 +59,6 @@ class TemplatesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logEvent('templates_view');
     fetchTemplates();
   }
 
@@ -70,9 +69,7 @@ class TemplatesController extends GetxController {
       apiCategories.assignAll(cached);
       isLoading.value = false;
       if (_pendingCategoryId != null) {
-        final idx = apiCategories.indexWhere(
-          (c) => c.id == _pendingCategoryId,
-        );
+        final idx = apiCategories.indexWhere((c) => c.id == _pendingCategoryId);
         selectedCategoryIndex.value = idx >= 0 ? idx : 0;
         _pendingCategoryId = null;
       }
@@ -95,8 +92,9 @@ class TemplatesController extends GetxController {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         final parsed = TemplatesApiResponse.fromJson(decoded);
         if (parsed.success) {
-          _cachedByType[typeIndex] =
-              List<TemplateCategoryModel>.from(parsed.data);
+          _cachedByType[typeIndex] = List<TemplateCategoryModel>.from(
+            parsed.data,
+          );
           apiCategories.assignAll(parsed.data);
           if (_pendingCategoryId != null) {
             final idx = apiCategories.indexWhere(
@@ -117,10 +115,7 @@ class TemplatesController extends GetxController {
           if (apiCategories.isNotEmpty) {
             final selected = apiCategories[selectedCategoryIndex.value];
             _markCategoryVisited(selected.id);
-            await fetchCategoryAssets(
-              selected,
-              forceRefresh: forceRefresh,
-            );
+            await fetchCategoryAssets(selected, forceRefresh: forceRefresh);
           }
         }
       }
@@ -140,8 +135,8 @@ class TemplatesController extends GetxController {
     final typeIndex = normalized == 'video'
         ? 1
         : normalized == 'card'
-            ? 2
-            : 0;
+        ? 2
+        : 0;
 
     if (selectedTypeIndex.value == typeIndex && apiCategories.isNotEmpty) {
       final idx = apiCategories.indexWhere((c) => c.id == categoryId);
@@ -172,12 +167,16 @@ class TemplatesController extends GetxController {
     }
   }
 
-  void onTypeChanged(int index) {
+  /// [fromTap] is true only for the user's tap on the type tab, so
+  /// switches made from code (Home shortcuts) are not counted as clicks.
+  void onTypeChanged(int index, {bool fromTap = false}) {
     if (selectedTypeIndex.value == index) return;
     selectedTypeIndex.value = index;
     selectedCategoryIndex.value = 0;
     visitedCategoryIds.clear();
-    LogEventManager.logEvent('templates_type_click', {'type': types[index]});
+    if (fromTap) {
+      LogEventManager.logEvent('templates_type_click', {'type': types[index]});
+    }
     final cached = _cachedByType[index];
     if (cached != null && cached.isNotEmpty) {
       apiCategories.assignAll(cached);
@@ -243,8 +242,7 @@ class TemplatesController extends GetxController {
           final meta = decoded['meta'] as Map<String, dynamic>?;
           final page = (meta?['page'] as num?)?.toInt() ?? 1;
           final totalPages = (meta?['totalPages'] as num?)?.toInt() ?? 1;
-          final hasNextPage =
-              meta?['hasNextPage'] == true || page < totalPages;
+          final hasNextPage = meta?['hasNextPage'] == true || page < totalPages;
 
           cat.templates
             ..clear()
@@ -252,8 +250,9 @@ class TemplatesController extends GetxController {
           cat.page = page;
           cat.totalPages = totalPages;
           cat.hasNextPage = hasNextPage;
-          _cachedAssetsByCatId[cat.id] =
-              List<TemplateItemModel>.from(parsedAssets);
+          _cachedAssetsByCatId[cat.id] = List<TemplateItemModel>.from(
+            parsedAssets,
+          );
           apiCategories.refresh();
           _prefetchVideoAssets(parsedAssets);
         }
@@ -269,7 +268,10 @@ class TemplatesController extends GetxController {
 
   Future<void> loadMoreTemplatesForCurrentCategory() async {
     if (isLoadingMore.value || apiCategories.isEmpty) return;
-    final catIdx = selectedCategoryIndex.value.clamp(0, apiCategories.length - 1);
+    final catIdx = selectedCategoryIndex.value.clamp(
+      0,
+      apiCategories.length - 1,
+    );
     final cat = apiCategories[catIdx];
     if (!cat.hasNextPage) return;
 
@@ -293,18 +295,19 @@ class TemplatesController extends GetxController {
           final page = (meta?['page'] as num?)?.toInt() ?? nextPage;
           final totalPages =
               (meta?['totalPages'] as num?)?.toInt() ?? cat.totalPages;
-          final hasNextPage =
-              meta?['hasNextPage'] == true || page < totalPages;
+          final hasNextPage = meta?['hasNextPage'] == true || page < totalPages;
 
           final existingIds = cat.templates.map((t) => t.id).toSet();
-          final newItems =
-              parsedAssets.where((t) => !existingIds.contains(t.id)).toList();
+          final newItems = parsedAssets
+              .where((t) => !existingIds.contains(t.id))
+              .toList();
           cat.templates.addAll(newItems);
           cat.page = page;
           cat.totalPages = totalPages;
           cat.hasNextPage = hasNextPage;
-          _cachedAssetsByCatId[cat.id] =
-              List<TemplateItemModel>.from(cat.templates);
+          _cachedAssetsByCatId[cat.id] = List<TemplateItemModel>.from(
+            cat.templates,
+          );
           apiCategories.refresh();
           _prefetchVideoAssets(newItems);
         }

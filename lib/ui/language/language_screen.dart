@@ -9,17 +9,30 @@ import '../../controllers/language/language_controller.dart';
 import '../../data/models/language_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/double_back_to_exit.dart';
 import '../../utils/common_text.dart';
 
-class LanguageScreen extends StatelessWidget {
+class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(LanguageController());
+  State<LanguageScreen> createState() => _LanguageScreenState();
+}
 
+class _LanguageScreenState extends State<LanguageScreen>
+    with ScreenAnalyticsMixin<LanguageScreen> {
+  late final controller = Get.put(LanguageController());
+
+  @override
+  String get analyticsScreenName => controller.isFirstTimeFlow
+      ? AnalyticsScreen.firstTimeLanguage
+      : AnalyticsScreen.settingsLanguage;
+
+  @override
+  Widget build(BuildContext context) {
     final fromSettings =
         Get.arguments is Map && Get.arguments['fromSettings'] == true;
     return DoubleBackToExit(

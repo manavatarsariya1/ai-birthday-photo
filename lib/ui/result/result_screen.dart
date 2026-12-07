@@ -22,6 +22,8 @@ import '../../controllers/templates/templates_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../routes/app_routes.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -63,7 +65,10 @@ class ResultScreen extends StatefulWidget {
 }
 
 class _ResultScreenState extends State<ResultScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ScreenAnalyticsMixin<ResultScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.result;
+
   bool _showAfter = true;
   String? _reaction;
   int _reactionRequestId = 0;
@@ -88,6 +93,9 @@ class _ResultScreenState extends State<ResultScreen>
 
   bool _isSharing = false;
   late final AnimationController _panController;
+
+  /// "Leave Without Saving?" dialog clicks.
+  static const String _leaveDialog = 'result_leave_dialog';
   late final Animation<Alignment> _afterAlignmentAnim;
 
   Future<void> _fetchMoreSubcategories() async {
@@ -199,7 +207,6 @@ class _ResultScreenState extends State<ResultScreen>
       });
     }
 
-    LogEventManager.logEvent('result_view');
     _fetchMoreSubcategories();
   }
 
@@ -254,20 +261,31 @@ class _ResultScreenState extends State<ResultScreen>
     }
   }
 
-  void _handleBack() => _confirmLeaveWithoutSaving(() => Get.back());
+  void _handleBack() =>
+      _confirmLeaveWithoutSaving(() => Get.back(), source: 'back');
 
   /// "Leave Without Saving?" — the result on screen is not saved yet (saving
   /// moves to the Download screen). "Keep Editing" just closes the dialog;
   /// "Leave Without Saving" runs [onLeave] (go back, or regenerate).
-  void _confirmLeaveWithoutSaving(VoidCallback onLeave) {
+  void _confirmLeaveWithoutSaving(
+    VoidCallback onLeave, {
+    required String source,
+  }) {
     CommonBirthdayDialog.show(
       type: BirthdayDialogType.confirm,
+      analyticsKey: 'result_leave_dialog',
+      logButtonClicks: false,
       title: AppStrings.dlgLeaveTitle,
       message: AppStrings.dlgLeaveDesc,
       confirmText: AppStrings.dlgKeepEditing,
       cancelText: AppStrings.dlgLeaveBtn,
-      onConfirm: () {},
-      onCancel: onLeave,
+      onConfirm: () => LogEventManager.logClick(_leaveDialog, 'keep_editing', {
+        'source': source,
+      }),
+      onCancel: () {
+        LogEventManager.logClick(_leaveDialog, 'leave', {'source': source});
+        onLeave();
+      },
     );
   }
 
@@ -294,7 +312,10 @@ class _ResultScreenState extends State<ResultScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           GestureDetector(
-                            onTap: _handleBack,
+                            onTap: () {
+                              logBackClick();
+                              _handleBack();
+                            },
                             child: Padding(
                               padding: EdgeInsets.all(4.r),
                               child: Icon(
@@ -307,10 +328,17 @@ class _ResultScreenState extends State<ResultScreen>
                           Row(
                             children: [
                               GestureDetector(
-                                onTap: () => Get.to(
-                                  () =>
-                                      ReportProblemScreen(jobId: widget.jobId),
-                                ),
+                                onTap: () {
+                                  LogEventManager.logClick(
+                                    AnalyticsScreen.result,
+                                    'report',
+                                  );
+                                  Get.to(
+                                    () => ReportProblemScreen(
+                                      jobId: widget.jobId,
+                                    ),
+                                  );
+                                },
                                 child: Padding(
                                   padding: EdgeInsets.all(6.r),
                                   child: SvgPicture.asset(
@@ -322,11 +350,17 @@ class _ResultScreenState extends State<ResultScreen>
                               ),
                               SizedBox(width: 6.w),
                               GestureDetector(
-                                onTap: () => Get.until(
-                                  (route) =>
-                                      route.settings.name == AppRoutes.home ||
-                                      route.isFirst,
-                                ),
+                                onTap: () {
+                                  LogEventManager.logClick(
+                                    AnalyticsScreen.result,
+                                    'home',
+                                  );
+                                  Get.until(
+                                    (route) =>
+                                        route.settings.name == AppRoutes.home ||
+                                        route.isFirst,
+                                  );
+                                },
                                 child: Padding(
                                   padding: EdgeInsets.all(6.r),
                                   child: SvgPicture.asset(
@@ -517,16 +551,30 @@ class _ResultScreenState extends State<ResultScreen>
                                                 _ToggleChip(
                                                   title: 'Before',
                                                   isSelected: !_showAfter,
-                                                  onTap: () => setState(
-                                                    () => _showAfter = false,
-                                                  ),
+                                                  onTap: () {
+                                                    LogEventManager.logClick(
+                                                      AnalyticsScreen.result,
+                                                      'before_after_toggle',
+                                                      {'view': 'before'},
+                                                    );
+                                                    setState(
+                                                      () => _showAfter = false,
+                                                    );
+                                                  },
                                                 ),
                                                 _ToggleChip(
                                                   title: 'After',
                                                   isSelected: _showAfter,
-                                                  onTap: () => setState(
-                                                    () => _showAfter = true,
-                                                  ),
+                                                  onTap: () {
+                                                    LogEventManager.logClick(
+                                                      AnalyticsScreen.result,
+                                                      'before_after_toggle',
+                                                      {'view': 'after'},
+                                                    );
+                                                    setState(
+                                                      () => _showAfter = true,
+                                                    );
+                                                  },
                                                 ),
                                               ],
                                             ),
@@ -678,7 +726,7 @@ class _ResultScreenState extends State<ResultScreen>
                                               }
                                             },
                                           );
-                                        });
+                                        }, source: 'regenerate');
                                       },
                                     ),
                                   ),

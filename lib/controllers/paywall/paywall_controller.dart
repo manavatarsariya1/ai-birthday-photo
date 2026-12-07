@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../constant/app_constant.dart';
 import '../../data/models/paywall_config_model.dart';
 import '../../data/models/paywall_flow_model.dart';
 import '../../data/models/paywall_plan_model.dart';
 import '../../data/models/subscription_offer_info.dart';
 import '../../routes/app_routes.dart';
+import '../../services/analytics/analytics_screen.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../services/remote_config_service.dart';
@@ -88,11 +90,6 @@ class PaywallController extends GetxController {
     _loadConfig(forceRefresh: true);
     _scheduleCloseButton();
     unawaited(_refreshStore());
-    LogEventManager.logEvent('paywall_view', {
-      'paywall_id': config.value.paywallId,
-      'rc_key': RemoteConfigService.resolvePaywallConfigKey(),
-      'flow_source': routeArgs.source.name,
-    });
   }
 
   @override
@@ -163,19 +160,26 @@ class PaywallController extends GetxController {
   bool get canSystemBack => !flow.isHardPaywall && !flow.blockSystemBack;
 
   void onCloseTap() {
-    if (flow.isHardPaywall || !isCloseVisible.value) return;
-    LogEventManager.logEvent('paywall_back_click');
+    if (!_canClose) return;
+    LogEventManager.logBackClick(AnalyticsScreen.paywall);
+    _close();
+  }
+
+  /// System back is logged by the screen (source=system), not here.
+  void onSystemBack() {
+    if (!canSystemBack || !_canClose) return;
+    _close();
+  }
+
+  bool get _canClose => !flow.isHardPaywall && isCloseVisible.value;
+
+  void _close() {
     unawaited(
       PaywallFlowService.handleClose(
         args: routeArgs,
         onPurchaseContinue: onContinueTap,
       ),
     );
-  }
-
-  void onSystemBack() {
-    if (!canSystemBack) return;
-    onCloseTap();
   }
 
   void onRestoreTap() {
@@ -222,11 +226,15 @@ class PaywallController extends GetxController {
 
   void onTermsTap() {
     LogEventManager.logEvent('paywall_terms_click');
+    openExternalUrl(termsAndConditionsUrl);
   }
 
   void onPrivacyTap() {
     LogEventManager.logEvent('paywall_privacy_click');
+    openExternalUrl(privacyPolicyUrl);
   }
+
+  static const String _plansSheet = 'paywall_plans_sheet';
 
   void onViewAllTap() {
     LogEventManager.logEvent('paywall_view_all_plans_click');
@@ -280,7 +288,10 @@ class PaywallController extends GetxController {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () => Get.back(),
+                          onTap: () {
+                            LogEventManager.logClick(_plansSheet, 'close');
+                            Get.back();
+                          },
                           // No close text in RC → plain × icon.
                           child: viewAll.closeText.isNotEmpty
                               ? CommonText.text(
@@ -332,6 +343,9 @@ class PaywallController extends GetxController {
                         ),
                         child: GestureDetector(
                           onTap: () {
+                            LogEventManager.logClick(_plansSheet, 'plan', {
+                              'plan': plan.planId,
+                            });
                             setModalState(() => sheetSelected = plan.planId);
                           },
                           child: Stack(

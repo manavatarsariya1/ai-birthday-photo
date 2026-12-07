@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 
 import '../../constant/app_constant.dart';
 import '../../routes/app_routes.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -23,7 +25,11 @@ class ReportProblemScreen extends StatefulWidget {
   State<ReportProblemScreen> createState() => _ReportProblemScreenState();
 }
 
-class _ReportProblemScreenState extends State<ReportProblemScreen> {
+class _ReportProblemScreenState extends State<ReportProblemScreen>
+    with ScreenAnalyticsMixin<ReportProblemScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.reportProblem;
+
   final TextEditingController _otherController = TextEditingController();
   int _selectedIndex = 0;
   String? _errorText;
@@ -49,8 +55,6 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
 
   @override
   Widget build(BuildContext context) {
-    LogEventManager.logEvent('report_problem_view');
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -62,7 +66,10 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -94,10 +101,17 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                     final isOther = _issues[i] == 'Other Issue';
 
                     return GestureDetector(
-                      onTap: () => setState(() {
-                        _selectedIndex = i;
-                        _errorText = null;
-                      }),
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.reportProblem,
+                          'issue_item',
+                          {'index': i},
+                        );
+                        setState(() {
+                          _selectedIndex = i;
+                          _errorText = null;
+                        });
+                      },
                       child: Container(
                         margin: EdgeInsets.only(bottom: 10.h),
                         padding: EdgeInsets.symmetric(
@@ -180,8 +194,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                                     hintText: 'Describe the issue...',
                                     hintStyle: TextStyle(
                                       fontSize: 12.5.sp,
-                                      color: AppColors.blackColor
-                                          .withValues(alpha: 0.35),
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.35,
+                                      ),
                                     ),
                                     border: InputBorder.none,
                                     contentPadding: EdgeInsets.all(12.r),

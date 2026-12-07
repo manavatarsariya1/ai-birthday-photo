@@ -7,6 +7,8 @@ import '../../constant/app_constant.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
@@ -20,7 +22,11 @@ class UninstallReasonScreen extends StatefulWidget {
   State<UninstallReasonScreen> createState() => _UninstallReasonScreenState();
 }
 
-class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
+class _UninstallReasonScreenState extends State<UninstallReasonScreen>
+    with ScreenAnalyticsMixin<UninstallReasonScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.uninstallReason;
+
   final TextEditingController _noteController = TextEditingController();
   int _selectedIndex = 0;
   String? _errorText;
@@ -44,8 +50,6 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    LogEventManager.logEvent('uninstall_reason_view');
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       bottomNavigationBar: SafeArea(
@@ -64,7 +68,10 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -110,10 +117,17 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
                     ...List.generate(_reasons.length, (i) {
                       final isSelected = _selectedIndex == i;
                       return GestureDetector(
-                        onTap: () => setState(() {
-                          _selectedIndex = i;
-                          _errorText = null;
-                        }),
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.uninstallReason,
+                            'reason_item',
+                            {'index': i},
+                          );
+                          setState(() {
+                            _selectedIndex = i;
+                            _errorText = null;
+                          });
+                        },
                         child: Container(
                           margin: EdgeInsets.only(bottom: 10.h),
                           padding: EdgeInsets.symmetric(
@@ -240,7 +254,13 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen> {
                   ),
                   SizedBox(height: 10.h),
                   GestureDetector(
-                    onTap: () => Get.offAllNamed(AppRoutes.home),
+                    onTap: () {
+                      LogEventManager.logClick(
+                        AnalyticsScreen.uninstallReason,
+                        'back_to_home',
+                      );
+                      Get.offAllNamed(AppRoutes.home);
+                    },
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: 6.h,

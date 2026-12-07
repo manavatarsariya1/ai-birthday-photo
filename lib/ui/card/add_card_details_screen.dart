@@ -9,25 +9,37 @@ import 'package:get/get.dart';
 import '../../controllers/card/card_creation_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../utils/wheel_tap_item.dart';
 
-class AddCardDetailsScreen extends StatelessWidget {
+class AddCardDetailsScreen extends StatefulWidget {
   const AddCardDetailsScreen({super.key});
 
   @override
+  State<AddCardDetailsScreen> createState() => _AddCardDetailsScreenState();
+}
+
+class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
+    with ScreenAnalyticsMixin<AddCardDetailsScreen> {
+  late final controller = Get.put(CardCreationController());
+
+  static const String _dateSheet = 'add_card_details_date_sheet';
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.addCardDetails;
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.put(CardCreationController());
     final args = Get.arguments;
-    final argUrl = args is Map
-        ? args['imageUrl']?.toString()
-        : args as String?;
+    final argUrl = args is Map ? args['imageUrl']?.toString() : args as String?;
     if (argUrl != null && argUrl.isNotEmpty) {
       controller.templateImageUrl.value = argUrl;
     }
-    LogEventManager.logEvent('add_card_details_view');
 
     return Obx(
       () => PopScope(
@@ -39,13 +51,19 @@ class AddCardDetailsScreen extends StatelessWidget {
               children: [
                 // ── AppBar ────────────────────────────────────────────────
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 10.h,
+                  ),
                   child: Row(
                     children: [
                       GestureDetector(
                         onTap: controller.isGenerating.value
                             ? null
-                            : () => Get.back(),
+                            : () {
+                                logBackClick();
+                                Get.back();
+                              },
                         child: Padding(
                           padding: EdgeInsets.all(6.r),
                           child: Icon(
@@ -80,328 +98,355 @@ class AddCardDetailsScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             GestureDetector(
-                              onTap: controller.pickPhoto,
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.addCardDetails,
+                                  'add_photo',
+                                );
+                                controller.pickPhoto();
+                              },
                               child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Obx(() {
-                            final path = controller.selectedPhotoPath.value;
-                            return Container(
-                              width: 84.r,
-                              height: 84.r,
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryPink.withValues(
-                                  alpha: 0.1,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  Obx(() {
+                                    final path =
+                                        controller.selectedPhotoPath.value;
+                                    return Container(
+                                      width: 84.r,
+                                      height: 84.r,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryPink.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        image: path.isNotEmpty
+                                            ? DecorationImage(
+                                                image: FileImage(File(path)),
+                                                fit: BoxFit.cover,
+                                              )
+                                            : null,
+                                      ),
+                                      child: path.isEmpty
+                                          ? Icon(
+                                              Icons.add_a_photo_outlined,
+                                              size: 30.r,
+                                              color: AppColors.primaryPink,
+                                            )
+                                          : null,
+                                    );
+                                  }),
+                                  Positioned(
+                                    right: -2.r,
+                                    bottom: -2.r,
+                                    child: Container(
+                                      width: 28.r,
+                                      height: 28.r,
+                                      decoration: const BoxDecoration(
+                                        gradient: AppColors.primaryGradient,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.edit_outlined,
+                                        size: 15.r,
+                                        color: AppColors.whiteColor,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 10.h),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CommonText.text(
+                                  title: 'Add Photo',
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  textColor: AppColors.blackColor,
                                 ),
-                                shape: BoxShape.circle,
-                                image: path.isNotEmpty
-                                    ? DecorationImage(
-                                        image: FileImage(File(path)),
-                                        fit: BoxFit.cover,
-                                      )
-                                    : null,
-                              ),
-                              child: path.isEmpty
-                                  ? Icon(
-                                      Icons.add_a_photo_outlined,
-                                      size: 30.r,
-                                      color: AppColors.primaryPink,
-                                    )
-                                  : null,
-                            );
-                          }),
-                          Positioned(
-                            right: -2.r,
-                            bottom: -2.r,
-                            child: Container(
-                              width: 28.r,
-                              height: 28.r,
-                              decoration: const BoxDecoration(
-                                gradient: AppColors.primaryGradient,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.edit_outlined,
-                                size: 15.r,
-                                color: AppColors.whiteColor,
-                              ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 10.h),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CommonText.text(
-                          title: 'Add Photo',
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          textColor: AppColors.blackColor,
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 2.h),
-                    CommonText.text(
-                      title: 'Used for celebration cards & avatars',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w400,
-                      textColor: AppColors.blackColor.withValues(alpha: 0.45),
-                    ),
-                    Obx(() {
-                      if (controller.photoErrorText.value.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return Padding(
-                        padding: EdgeInsets.only(top: 6.h),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              size: 14.r,
-                              color: AppColors.errorColor,
-                            ),
-                            SizedBox(width: 4.w),
+                            SizedBox(height: 2.h),
                             CommonText.text(
-                              title: controller.photoErrorText.value,
+                              title: 'Used for celebration cards & avatars',
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              textColor: AppColors.errorColor,
+                              fontWeight: FontWeight.w400,
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.45,
+                              ),
                             ),
-                          ],
-                        ),
-                      );
-                    }),
-                    SizedBox(height: 18.h),
+                            Obx(() {
+                              if (controller.photoErrorText.value.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: EdgeInsets.only(top: 6.h),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline,
+                                      size: 14.r,
+                                      color: AppColors.errorColor,
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    CommonText.text(
+                                      title: controller.photoErrorText.value,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                      textColor: AppColors.errorColor,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                            SizedBox(height: 18.h),
 
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(14.r),
-                      decoration: BoxDecoration(
-                        color: AppColors.reminderCardBg,
-                        borderRadius: BorderRadius.circular(18.r),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CommonText.text(
-                            title: 'Full Name',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.75,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.whiteColor,
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            child: TextField(
-                              controller: controller.nameController,
-                              focusNode: controller.nameFocusNode,
-                              readOnly: controller.isGenerating.value,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.deny(
-                                  RegExp(r'^\s+'),
-                                ),
-                              ],
-                              onChanged: (_) {
-                                if (controller.nameErrorText.value.isNotEmpty) {
-                                  controller.nameErrorText.value = '';
-                                }
-                              },
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.blackColor,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Sophia Martinez',
-                                hintStyle: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: AppColors.blackColor.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                ),
-                                prefixIcon: Icon(
-                                  Icons.person_outline_rounded,
-                                  size: 20.r,
-                                  color: AppColors.blackColor.withValues(
-                                    alpha: 0.55,
-                                  ),
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14.w,
-                                  vertical: 14.h,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Obx(() {
-                            if (controller.nameErrorText.value.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: EdgeInsets.only(top: 6.h),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.error_outline,
-                                    size: 14.r,
-                                    color: AppColors.errorColor,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  CommonText.text(
-                                    title: controller.nameErrorText.value,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w500,
-                                    textColor: AppColors.errorColor,
-                                  ),
-                                ],
-                              ),
-                            );
-                          }),
-                          SizedBox(height: 16.h),
-                          CommonText.text(
-                            title: 'Celebration Date',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.75,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          GestureDetector(
-                            onTap: () => _showDatePicker(controller),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 12.h,
-                              ),
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(14.r),
                               decoration: BoxDecoration(
-                                color: AppColors.whiteColor,
-                                borderRadius: BorderRadius.circular(14.r),
+                                color: AppColors.reminderCardBg,
+                                borderRadius: BorderRadius.circular(18.r),
                               ),
-                              child: Row(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 32.r,
-                                    height: 32.r,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryPink.withValues(
-                                        alpha: 0.12,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.r),
-                                    ),
-                                    child: Icon(
-                                      Icons.calendar_today_rounded,
-                                      size: 16.r,
-                                      color: AppColors.primaryPink,
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  Expanded(
-                                    child: Obx(
-                                      () => CommonText.text(
-                                        title: controller.formattedDate,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w600,
-                                        textColor: AppColors.blackColor,
-                                      ),
-                                    ),
-                                  ),
                                   CommonText.text(
-                                    title: 'Change ›',
-                                    fontSize: 13,
+                                    title: 'Full Name',
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
-                                    textColor: AppColors.primaryPink,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.75,
+                                    ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 16.h),
-                          CommonText.text(
-                            title: 'Venue',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.75,
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.whiteColor,
-                              borderRadius: BorderRadius.circular(14.r),
-                            ),
-                            child: TextField(
-                              controller: controller.venueController,
-                              focusNode: controller.venueFocusNode,
-                              maxLines: 3,
-                              readOnly: controller.isGenerating.value,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.deny(
-                                  RegExp(r'^\s+'),
-                                ),
-                              ],
-                              onChanged: (_) {
-                                if (controller
-                                    .venueErrorText.value.isNotEmpty) {
-                                  controller.venueErrorText.value = '';
-                                }
-                              },
-                              style: TextStyle(
-                                fontSize: 13.5.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.blackColor,
-                              ),
-                              decoration: InputDecoration(
-                                hintText:
-                                    'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
-                                hintStyle: TextStyle(
-                                  fontSize: 13.sp,
-                                  color: AppColors.blackColor.withValues(
-                                    alpha: 0.35,
+                                  SizedBox(height: 8.h),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(14.r),
+                                    ),
+                                    child: TextField(
+                                      controller: controller.nameController,
+                                      focusNode: controller.nameFocusNode,
+                                      readOnly: controller.isGenerating.value,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.deny(
+                                          RegExp(r'^\s+'),
+                                        ),
+                                      ],
+                                      onChanged: (_) {
+                                        if (controller
+                                            .nameErrorText
+                                            .value
+                                            .isNotEmpty) {
+                                          controller.nameErrorText.value = '';
+                                        }
+                                      },
+                                      style: TextStyle(
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.blackColor,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: 'Sophia Martinez',
+                                        hintStyle: TextStyle(
+                                          fontSize: 14.sp,
+                                          color: AppColors.blackColor
+                                              .withValues(alpha: 0.35),
+                                        ),
+                                        prefixIcon: Icon(
+                                          Icons.person_outline_rounded,
+                                          size: 20.r,
+                                          color: AppColors.blackColor
+                                              .withValues(alpha: 0.55),
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: 14.w,
+                                          vertical: 14.h,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.all(14.r),
-                              ),
-                            ),
-                          ),
-                          Obx(() {
-                            if (controller.venueErrorText.value.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: EdgeInsets.only(top: 6.h),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.error_outline,
-                                    size: 14.r,
-                                    color: AppColors.errorColor,
-                                  ),
-                                  SizedBox(width: 4.w),
+                                  Obx(() {
+                                    if (controller
+                                        .nameErrorText
+                                        .value
+                                        .isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Padding(
+                                      padding: EdgeInsets.only(top: 6.h),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline,
+                                            size: 14.r,
+                                            color: AppColors.errorColor,
+                                          ),
+                                          SizedBox(width: 4.w),
+                                          CommonText.text(
+                                            title:
+                                                controller.nameErrorText.value,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                            textColor: AppColors.errorColor,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
+                                  SizedBox(height: 16.h),
                                   CommonText.text(
-                                    title: controller.venueErrorText.value,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w500,
-                                    textColor: AppColors.errorColor,
+                                    title: 'Celebration Date',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.75,
+                                    ),
                                   ),
+                                  SizedBox(height: 8.h),
+                                  GestureDetector(
+                                    onTap: () {
+                                      LogEventManager.logClick(
+                                        AnalyticsScreen.addCardDetails,
+                                        'date',
+                                      );
+                                      _showDatePicker(controller);
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 12.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.whiteColor,
+                                        borderRadius: BorderRadius.circular(
+                                          14.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 32.r,
+                                            height: 32.r,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryPink
+                                                  .withValues(alpha: 0.12),
+                                              borderRadius:
+                                                  BorderRadius.circular(8.r),
+                                            ),
+                                            child: Icon(
+                                              Icons.calendar_today_rounded,
+                                              size: 16.r,
+                                              color: AppColors.primaryPink,
+                                            ),
+                                          ),
+                                          SizedBox(width: 12.w),
+                                          Expanded(
+                                            child: Obx(
+                                              () => CommonText.text(
+                                                title: controller.formattedDate,
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: AppColors.blackColor,
+                                              ),
+                                            ),
+                                          ),
+                                          CommonText.text(
+                                            title: 'Change ›',
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            textColor: AppColors.primaryPink,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 16.h),
+                                  CommonText.text(
+                                    title: 'Venue',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.75,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      borderRadius: BorderRadius.circular(14.r),
+                                    ),
+                                    child: TextField(
+                                      controller: controller.venueController,
+                                      focusNode: controller.venueFocusNode,
+                                      maxLines: 3,
+                                      readOnly: controller.isGenerating.value,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.deny(
+                                          RegExp(r'^\s+'),
+                                        ),
+                                      ],
+                                      onChanged: (_) {
+                                        if (controller
+                                            .venueErrorText
+                                            .value
+                                            .isNotEmpty) {
+                                          controller.venueErrorText.value = '';
+                                        }
+                                      },
+                                      style: TextStyle(
+                                        fontSize: 13.5.sp,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.blackColor,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText:
+                                            'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
+                                        hintStyle: TextStyle(
+                                          fontSize: 13.sp,
+                                          color: AppColors.blackColor
+                                              .withValues(alpha: 0.35),
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.all(14.r),
+                                      ),
+                                    ),
+                                  ),
+                                  Obx(() {
+                                    if (controller
+                                        .venueErrorText
+                                        .value
+                                        .isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return Padding(
+                                      padding: EdgeInsets.only(top: 6.h),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline,
+                                            size: 14.r,
+                                            color: AppColors.errorColor,
+                                          ),
+                                          SizedBox(width: 4.w),
+                                          CommonText.text(
+                                            title:
+                                                controller.venueErrorText.value,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                            textColor: AppColors.errorColor,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
                                 ],
                               ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
+                            ),
                           ],
                         ),
                       ),
@@ -485,7 +530,10 @@ class AddCardDetailsScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: () => Get.back(),
+                      onTap: () {
+                        LogEventManager.logClick(_dateSheet, 'close');
+                        Get.back();
+                      },
                       child: Container(
                         width: 28.r,
                         height: 28.r,
@@ -530,12 +578,16 @@ class AddCardDetailsScreen extends StatelessWidget {
                             onSelectedItemChanged: (i) => tempDay = i + 1,
                             childDelegate: ListWheelChildBuilderDelegate(
                               childCount: 31,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: '${i + 1}',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                              builder: (_, i) => WheelTapItem(
+                                controller: dayCtrl,
+                                index: i,
+                                child: Center(
+                                  child: CommonText.text(
+                                    title: '${i + 1}',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor,
+                                  ),
                                 ),
                               ),
                             ),
@@ -550,12 +602,17 @@ class AddCardDetailsScreen extends StatelessWidget {
                             onSelectedItemChanged: (i) => tempMonth = i + 1,
                             childDelegate: ListWheelChildBuilderDelegate(
                               childCount: 12,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: CardCreationController.shortMonths[i],
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                              builder: (_, i) => WheelTapItem(
+                                controller: monthCtrl,
+                                index: i,
+                                child: Center(
+                                  child: CommonText.text(
+                                    title:
+                                        CardCreationController.shortMonths[i],
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor,
+                                  ),
                                 ),
                               ),
                             ),
@@ -571,12 +628,16 @@ class AddCardDetailsScreen extends StatelessWidget {
                                 tempYear = startYear + i,
                             childDelegate: ListWheelChildBuilderDelegate(
                               childCount: endYear - startYear + 1,
-                              builder: (_, i) => Center(
-                                child: CommonText.text(
-                                  title: '${startYear + i}',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                              builder: (_, i) => WheelTapItem(
+                                controller: yearCtrl,
+                                index: i,
+                                child: Center(
+                                  child: CommonText.text(
+                                    title: '${startYear + i}',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor,
+                                  ),
                                 ),
                               ),
                             ),

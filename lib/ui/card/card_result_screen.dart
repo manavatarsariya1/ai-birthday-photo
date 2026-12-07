@@ -8,6 +8,8 @@ import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
@@ -24,14 +26,16 @@ class CardResultScreen extends StatefulWidget {
   State<CardResultScreen> createState() => _CardResultScreenState();
 }
 
-class _CardResultScreenState extends State<CardResultScreen> {
+class _CardResultScreenState extends State<CardResultScreen>
+    with ScreenAnalyticsMixin<CardResultScreen> {
   bool? _liked;
+  late final controller = Get.find<CardCreationController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.cardResult;
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CardCreationController>();
-    LogEventManager.logEvent('card_result_view');
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -44,7 +48,10 @@ class _CardResultScreenState extends State<CardResultScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -57,7 +64,13 @@ class _CardResultScreenState extends State<CardResultScreen> {
                   Row(
                     children: [
                       GestureDetector(
-                        onTap: () => Get.to(() => const ReportProblemScreen()),
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.cardResult,
+                            'report',
+                          );
+                          Get.to(() => const ReportProblemScreen());
+                        },
                         child: Padding(
                           padding: EdgeInsets.all(6.r),
                           child: CommonSvgImage(
@@ -69,11 +82,17 @@ class _CardResultScreenState extends State<CardResultScreen> {
                       ),
                       SizedBox(width: 6.w),
                       GestureDetector(
-                        onTap: () => Get.until(
-                          (route) =>
-                              route.settings.name == AppRoutes.home ||
-                              route.isFirst,
-                        ),
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.cardResult,
+                            'home',
+                          );
+                          Get.until(
+                            (route) =>
+                                route.settings.name == AppRoutes.home ||
+                                route.isFirst,
+                          );
+                        },
                         child: Padding(
                           padding: EdgeInsets.all(6.r),
                           child: CommonSvgImage(
@@ -129,20 +148,37 @@ class _CardResultScreenState extends State<CardResultScreen> {
                           children: [
                             _ActionCircle(
                               icon: Icons.visibility_outlined,
-                              onTap: () =>
-                                  Get.toNamed(AppRoutes.cardFullPreview),
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.cardResult,
+                                  'full_preview',
+                                );
+                                Get.toNamed(AppRoutes.cardFullPreview);
+                              },
                             ),
                             SizedBox(height: 8.h),
                             _ActionCircle(
                               icon: Icons.thumb_up_alt_outlined,
                               isActive: _liked == true,
-                              onTap: () => setState(() => _liked = true),
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.cardResult,
+                                  'like',
+                                );
+                                setState(() => _liked = true);
+                              },
                             ),
                             SizedBox(height: 8.h),
                             _ActionCircle(
                               icon: Icons.thumb_down_alt_outlined,
                               isActive: _liked == false,
-                              onTap: () => setState(() => _liked = false),
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.cardResult,
+                                  'dislike',
+                                );
+                                setState(() => _liked = false);
+                              },
                             ),
                           ],
                         ),
@@ -155,7 +191,10 @@ class _CardResultScreenState extends State<CardResultScreen> {
 
               // ── Save Card + Regenerate & Share ──────────────────────
               CommonButton.primary(
-                onTap: () => AppToast.showSuccess('Card saved!'),
+                onTap: () {
+                  LogEventManager.logClick(AnalyticsScreen.cardResult, 'save');
+                  AppToast.showSuccess('Card saved!');
+                },
                 title: 'Save Card',
               ),
               SizedBox(height: 10.h),
@@ -198,6 +237,10 @@ class _CardResultScreenState extends State<CardResultScreen> {
                     child: GestureDetector(
                       onTap: () {
                         if (ShareHelper.isSharing) return;
+                        LogEventManager.logClick(
+                          AnalyticsScreen.cardResult,
+                          'share',
+                        );
                         ShareHelper.shareText(
                           'Check out my Birthday Card created with AI Birthday!',
                         );

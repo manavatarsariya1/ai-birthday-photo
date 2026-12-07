@@ -7,6 +7,9 @@ import '../../controllers/card/card_creation_controller.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
@@ -19,11 +22,15 @@ class CardFullPreviewScreen extends StatefulWidget {
   State<CardFullPreviewScreen> createState() => _CardFullPreviewScreenState();
 }
 
-class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
+class _CardFullPreviewScreenState extends State<CardFullPreviewScreen>
+    with ScreenAnalyticsMixin<CardFullPreviewScreen> {
+  late final controller = Get.find<CardCreationController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.cardFullPreview;
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<CardCreationController>();
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -34,7 +41,10 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -46,7 +56,13 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
                   ),
                   const Spacer(),
                   GestureDetector(
-                    onTap: () => Get.offAllNamed(AppRoutes.home),
+                    onTap: () {
+                      LogEventManager.logClick(
+                        AnalyticsScreen.cardFullPreview,
+                        'home',
+                      );
+                      Get.offAllNamed(AppRoutes.home);
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: CommonSvgImage(
@@ -86,6 +102,10 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen> {
               child: CommonButton.primary(
                 onTap: () {
                   if (ShareHelper.isSharing) return;
+                  LogEventManager.logClick(
+                    AnalyticsScreen.cardFullPreview,
+                    'share',
+                  );
                   ShareHelper.shareText(
                     'Check out my Birthday Card created with AI Birthday!',
                   );

@@ -7,18 +7,57 @@ import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/settings/transactions_controller.dart';
 import '../../data/models/credit_transaction_model.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
 /// Credit history: balance card, All / Credited / Debited tabs, and a
 /// date-grouped list that loads 20 rows at a time as you scroll.
-class TransactionsScreen extends StatelessWidget {
+class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = Get.put(TransactionsController());
+  State<TransactionsScreen> createState() => _TransactionsScreenState();
 
+  /// Date headers ("Today", "Yesterday", "04/12/2026") between rows.
+  static List<Object> _buildRows(List<CreditTransaction> items) {
+    final rows = <Object>[];
+    String? lastLabel;
+    for (final t in items) {
+      final label = _dateLabel(t.createdAt);
+      if (label != lastLabel) {
+        rows.add(label);
+        lastLabel = label;
+      }
+      rows.add(t);
+    }
+    return rows;
+  }
+
+  static String _dateLabel(DateTime? d) {
+    if (d == null) return '';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return AppStrings.today;
+    if (diff == 1) return AppStrings.yesterday;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year}';
+  }
+}
+
+class _TransactionsScreenState extends State<TransactionsScreen>
+    with ScreenAnalyticsMixin<TransactionsScreen> {
+  late final c = Get.put(TransactionsController());
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.transactions;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -32,7 +71,10 @@ class TransactionsScreen extends StatelessWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
                       child: Icon(
@@ -84,33 +126,6 @@ class TransactionsScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  /// Date headers ("Today", "Yesterday", "04/12/2026") between rows.
-  static List<Object> _buildRows(List<CreditTransaction> items) {
-    final rows = <Object>[];
-    String? lastLabel;
-    for (final t in items) {
-      final label = _dateLabel(t.createdAt);
-      if (label != lastLabel) {
-        rows.add(label);
-        lastLabel = label;
-      }
-      rows.add(t);
-    }
-    return rows;
-  }
-
-  static String _dateLabel(DateTime? d) {
-    if (d == null) return '';
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = today.difference(day).inDays;
-    if (diff == 0) return AppStrings.today;
-    if (diff == 1) return AppStrings.yesterday;
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${two(d.day)}/${two(d.month)}/${d.year}';
   }
 }
 
@@ -325,7 +340,14 @@ class _TxnTabPageState extends State<_TxnTabPage>
                 icon: Icons.wifi_off_rounded,
                 title: AppStrings.somethingWentWrong,
                 buttonText: AppStrings.retry,
-                onTap: () => c.refreshTab(f),
+                onTap: () {
+                  LogEventManager.logClick(
+                    AnalyticsScreen.transactions,
+                    'retry',
+                    {'filter': f.name},
+                  );
+                  c.refreshTab(f);
+                },
               )
             : const _ListSkeleton(key: ValueKey('skeleton'));
       } else {

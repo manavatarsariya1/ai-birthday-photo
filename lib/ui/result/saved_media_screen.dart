@@ -11,6 +11,8 @@ import '../../controllers/home/home_controller.dart';
 import '../../constant/app_strings.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -29,7 +31,14 @@ class SavedMediaScreen extends StatefulWidget {
   State<SavedMediaScreen> createState() => _SavedMediaScreenState();
 }
 
-class _SavedMediaScreenState extends State<SavedMediaScreen> {
+class _SavedMediaScreenState extends State<SavedMediaScreen>
+    with ScreenAnalyticsMixin<SavedMediaScreen> {
+  @override
+  String get analyticsScreenName => AnalyticsScreen.savedMedia;
+
+  @override
+  Map<String, dynamic>? get analyticsViewParams => {'type': widget.item.type};
+
   VideoPlayerController? _video;
 
   bool get _isVideo => widget.item.type == 'video';
@@ -37,7 +46,6 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
   @override
   void initState() {
     super.initState();
-    LogEventManager.logEvent('saved_media_view', {'type': widget.item.type});
     if (_isVideo && File(widget.item.path).existsSync()) {
       _video = VideoPlayerController.file(File(widget.item.path))
         ..setLooping(true)
@@ -78,7 +86,8 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
     final controller = Get.isRegistered<CreationController>()
         ? Get.find<CreationController>()
         : Get.put(CreationController());
-    controller.shareCreation(widget.item);
+    // This screen logs its own share event above.
+    controller.shareCreation(widget.item, logEvent: false);
   }
 
   @override
@@ -98,7 +107,10 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: _goHome,
+                    onTap: () {
+                      logBackClick();
+                      _goHome();
+                    },
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
@@ -119,7 +131,13 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: _goHome,
+                    onTap: () {
+                      LogEventManager.logClick(
+                        AnalyticsScreen.savedMedia,
+                        'home',
+                      );
+                      _goHome();
+                    },
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: EdgeInsets.all(6.r),
@@ -197,10 +215,7 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
   Widget _buildPreview() {
     final file = File(widget.item.path);
     if (!file.existsSync()) {
-      return Container(
-        color: AppColors.reminderCardBg,
-        width: double.infinity,
-      );
+      return Container(color: AppColors.reminderCardBg, width: double.infinity);
     }
     if (_isVideo) {
       final video = _video;
@@ -216,9 +231,14 @@ class _SavedMediaScreenState extends State<SavedMediaScreen> {
         );
       }
       return GestureDetector(
-        onTap: () => setState(() {
-          video.value.isPlaying ? video.pause() : video.play();
-        }),
+        onTap: () {
+          LogEventManager.logClick(AnalyticsScreen.savedMedia, 'video_toggle', {
+            'action': video.value.isPlaying ? 'pause' : 'play',
+          });
+          setState(() {
+            video.value.isPlaying ? video.pause() : video.play();
+          });
+        },
         child: AspectRatio(
           aspectRatio: video.value.aspectRatio,
           child: Stack(

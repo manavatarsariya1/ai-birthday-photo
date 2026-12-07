@@ -21,6 +21,10 @@ class AppStrings {
   static String get no => 'no'.tr;
   static String get exit => 'exit'.tr;
   static String get noInternet => 'noInternet'.tr;
+  static String get noInternetConnection => 'noInternetConnection'.tr;
+  static String get noInternetDesc => 'noInternetDesc'.tr;
+  static String get stillNoInternet => 'stillNoInternet'.tr;
+  static String get tryAgain => 'tryAgain'.tr;
   static String get somethingWentWrong => 'somethingWentWrong'.tr;
   static String get loadingAd => 'loadingAd'.tr;
   static String get pleaseWait => 'pleaseWait'.tr;

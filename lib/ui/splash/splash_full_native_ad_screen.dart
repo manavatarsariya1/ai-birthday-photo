@@ -67,6 +67,7 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen> {
   void _finishSuccess() {
     if (_closed) return;
     _closed = true;
+    LogEventManager.logNativeAdClose(widget.adLabel);
     if (!_isOnboarding) {
       LogEventManager.logSplashFullNativeAdClose();
     }

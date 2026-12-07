@@ -8,6 +8,7 @@ class NoInternetDialog extends StatefulWidget {
   static Future<void> show() async {
     if (isShowing) return;
     isShowing = true;
+    LogEventManager.logNoInternetDialogShow();
     await Get.dialog(
       const NoInternetDialog(),
       barrierDismissible: false,
@@ -26,11 +27,11 @@ class _NoInternetDialogState extends State<NoInternetDialog> {
       _isChecking = true;
     });
 
+    bool hasInternet = false;
     try {
       final List<ConnectivityResult> results = await Connectivity().checkConnectivity();
       final bool hasNetwork = results.isNotEmpty && results.first != ConnectivityResult.none;
-      
-      bool hasInternet = false;
+
       if (hasNetwork) {
         hasInternet = await InternetConnectionChecker.instance.hasConnection;
       }
@@ -48,6 +49,8 @@ class _NoInternetDialogState extends State<NoInternetDialog> {
     } catch (e) {
       AppToast.showErrorSnackbar("Error", "Unable to verify internet connection. Please try again.");
     } finally {
+      // Try Again tap; logged once the result is known.
+      LogEventManager.logNoInternetRetryClick(hasInternet: hasInternet);
       if (mounted) {
         setState(() {
           _isChecking = false;

@@ -128,7 +128,6 @@ class CaptionController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logEvent('caption_view');
     fetchCategories();
   }
 

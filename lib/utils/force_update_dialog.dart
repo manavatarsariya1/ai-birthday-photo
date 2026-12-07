@@ -202,6 +202,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
   }
 
   void _onLater() {
+    LogEventManager.logAppUpdateSkipClick(
+      currentVersion: widget.info.currentVersion,
+      latestVersion: widget.info.latestVersion,
+    );
     if (_isForce) {
       _nudge();
       return;
@@ -210,6 +214,11 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
   }
 
   void _onCloseTap() {
+    // → `force_update_dialog_close_click` / `soft_update_dialog_close_click`
+    LogEventManager.logClick(
+      _isForce ? 'force_update_dialog' : 'soft_update_dialog',
+      'close',
+    );
     if (_isForce) {
       _nudge();
       return;
@@ -219,6 +228,10 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
 
   Future<void> _onUpdateNow() async {
     if (_openingStore) return;
+    LogEventManager.logAppUpdateClick(
+      updateType: _isForce ? 'force' : 'soft',
+      targetVersion: widget.info.latestVersion,
+    );
     setState(() => _openingStore = true);
     try {
       final uri = Uri.tryParse(widget.info.updateUrl);

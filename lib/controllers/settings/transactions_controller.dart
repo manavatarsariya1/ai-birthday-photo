@@ -66,7 +66,6 @@ class TransactionsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    LogEventManager.logEvent('transactions_view');
     // Show the last known balance at once; the API refreshes it.
     credits.value = PrefService.getInt(PrefService.userCredits);
     for (final f in TxnFilter.values) {

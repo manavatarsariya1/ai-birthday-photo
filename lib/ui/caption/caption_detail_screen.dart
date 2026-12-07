@@ -7,18 +7,29 @@ import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_text.dart';
 
-class CaptionDetailScreen extends StatelessWidget {
+class CaptionDetailScreen extends StatefulWidget {
   final String title;
 
   const CaptionDetailScreen({super.key, required this.title});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<CaptionController>();
+  State<CaptionDetailScreen> createState() => _CaptionDetailScreenState();
+}
 
+class _CaptionDetailScreenState extends State<CaptionDetailScreen>
+    with ScreenAnalyticsMixin<CaptionDetailScreen> {
+  late final controller = Get.find<CaptionController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.captionDetail;
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
@@ -33,7 +44,10 @@ class CaptionDetailScreen extends StatelessWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      logBackClick();
+                      Get.back();
+                    },
                     child: Padding(
                       padding: EdgeInsets.all(4.r),
                       child: Icon(
@@ -45,7 +59,7 @@ class CaptionDetailScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: title,
+                    title: widget.title,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -81,7 +95,8 @@ class CaptionDetailScreen extends StatelessWidget {
                   child: ListView.separated(
                     padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
                     physics: const ClampingScrollPhysics(),
-                    itemCount: controller.generatedCaptions.length +
+                    itemCount:
+                        controller.generatedCaptions.length +
                         1 +
                         (controller.isLoadingMoreCaptions.value ? 1 : 0),
                     separatorBuilder: (_, _) => SizedBox(height: 12.h),
@@ -93,7 +108,9 @@ class CaptionDetailScreen extends StatelessWidget {
                           adLabel: ADLabelKey.captionDetailBottomAd,
                         );
                       }
-                      final itemIndex = index > adInsertIndex ? index - 1 : index;
+                      final itemIndex = index > adInsertIndex
+                          ? index - 1
+                          : index;
                       if (itemIndex >= total) {
                         return Padding(
                           padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -152,7 +169,9 @@ class CaptionCardWidget extends StatelessWidget {
           Row(
             children: [
               _ActionIconCircle(
-                icon: item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                icon: item.isFavorite
+                    ? Icons.star_rounded
+                    : Icons.star_border_rounded,
                 iconColor: item.isFavorite
                     ? AppColors.primaryPink
                     : AppColors.blackColor.withValues(alpha: 0.7),

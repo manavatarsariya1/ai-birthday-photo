@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../constant/app_assets.dart';
 import '../constant/app_strings.dart';
+import '../services/log_event_manager.dart';
 import '../theme/app_colors.dart';
 import 'common_text.dart';
 
@@ -43,7 +44,18 @@ class CommonBirthdayDialog extends StatefulWidget {
     this.cancelText,
     required this.onConfirm,
     this.onCancel,
+    this.analyticsKey,
+    this.logButtonClicks = true,
   });
+
+  /// Analytics prefix, e.g. `home_exit_dialog` → `home_exit_dialog_view`,
+  /// `home_exit_dialog_confirm_click`. Defaults to the dialog type
+  /// (`delete_dialog`, `nsfw_dialog`, …).
+  final String? analyticsKey;
+
+  /// False when the caller already logs its own confirm / cancel events
+  /// (the dialog still logs its view and the × close).
+  final bool logButtonClicks;
 
   static Future<T?> show<T>({
     required BirthdayDialogType type,
@@ -55,7 +67,10 @@ class CommonBirthdayDialog extends StatefulWidget {
     required VoidCallback onConfirm,
     VoidCallback? onCancel,
     bool barrierDismissible = true,
+    String? analyticsKey,
+    bool logButtonClicks = true,
   }) {
+    LogEventManager.logEvent('${analyticsKey ?? _sheetKey(type)}_view');
     return Get.dialog<T>(
       CommonBirthdayDialog(
         type: type,
@@ -66,10 +81,22 @@ class CommonBirthdayDialog extends StatefulWidget {
         cancelText: cancelText,
         onConfirm: onConfirm,
         onCancel: onCancel,
+        analyticsKey: analyticsKey,
+        logButtonClicks: logButtonClicks,
       ),
       barrierDismissible: barrierDismissible,
       barrierColor: Colors.black.withValues(alpha: 0.5),
     );
+  }
+
+  /// Analytics key for [type], e.g. `delete_dialog` → events
+  /// `delete_dialog_view`, `delete_dialog_confirm_click`, …
+  static String _sheetKey(BirthdayDialogType type) {
+    final snake = type.name.replaceAllMapped(
+      RegExp(r'[A-Z]'),
+      (m) => '_${m[0]!.toLowerCase()}',
+    );
+    return '${snake}_dialog';
   }
 
   /// Backend rejected the photo (`errorCode: NSFW_IMAGE_DETECTED`).
@@ -90,6 +117,9 @@ class CommonBirthdayDialog extends StatefulWidget {
 
 class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
     with SingleTickerProviderStateMixin {
+  String get _analyticsKey =>
+      widget.analyticsKey ?? CommonBirthdayDialog._sheetKey(widget.type);
+
   late final AnimationController _anim = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 560),
@@ -294,6 +324,12 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                 // Main gradient button.
                                 GestureDetector(
                                   onTap: () {
+                                    if (widget.logButtonClicks) {
+                                      LogEventManager.logClick(
+                                        _analyticsKey,
+                                        'confirm',
+                                      );
+                                    }
                                     Get.back();
                                     widget.onConfirm();
                                   },
@@ -329,6 +365,12 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () {
+                                      if (widget.logButtonClicks) {
+                                        LogEventManager.logClick(
+                                          _analyticsKey,
+                                          'cancel',
+                                        );
+                                      }
                                       Get.back();
                                       widget.onCancel?.call();
                                     },
@@ -364,7 +406,10 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                       right: w * 0.11 + 10 * s,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => Get.back(),
+                        onTap: () {
+                          LogEventManager.logClick(_analyticsKey, 'close');
+                          Get.back();
+                        },
                         child: Container(
                           width: 28 * s,
                           height: 28 * s,

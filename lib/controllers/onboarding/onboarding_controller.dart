@@ -6,6 +6,7 @@ import '../../constant/app_strings.dart';
 import '../../data/models/onboarding_page_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
+import '../../services/analytics/analytics_screen.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../utils/pref_service.dart';
@@ -17,33 +18,27 @@ class OnboardingController extends GetxController {
   bool _isNavigatingFromNext = false;
 
   List<OnboardingPageModel> get pages => [
-        OnboardingPageModel(
-          imagePath: AppAssets.onboarding1,
-          titlePrefix: AppStrings.onboarding1TitlePrefix,
-          titleHighlight: AppStrings.onboarding1TitleHighlight,
-          titleSuffix: AppStrings.onboarding1TitleSuffix,
-          description: AppStrings.onboarding1Desc,
-        ),
-        OnboardingPageModel(
-          imagePath: AppAssets.onboarding2,
-          titlePrefix: AppStrings.onboarding2TitlePrefix,
-          titleHighlight: AppStrings.onboarding2TitleHighlight,
-          titleSuffix: AppStrings.onboarding2TitleSuffix,
-          description: AppStrings.onboarding2Desc,
-        ),
-        OnboardingPageModel(
-          imagePath: AppAssets.onboarding3,
-          titlePrefix: AppStrings.onboarding3TitlePrefix,
-          titleHighlight: AppStrings.onboarding3TitleHighlight,
-          description: AppStrings.onboarding3Desc,
-        ),
-      ];
-
-  @override
-  void onInit() {
-    super.onInit();
-    LogEventManager.logEvent('onboarding_1_view');
-  }
+    OnboardingPageModel(
+      imagePath: AppAssets.onboarding1,
+      titlePrefix: AppStrings.onboarding1TitlePrefix,
+      titleHighlight: AppStrings.onboarding1TitleHighlight,
+      titleSuffix: AppStrings.onboarding1TitleSuffix,
+      description: AppStrings.onboarding1Desc,
+    ),
+    OnboardingPageModel(
+      imagePath: AppAssets.onboarding2,
+      titlePrefix: AppStrings.onboarding2TitlePrefix,
+      titleHighlight: AppStrings.onboarding2TitleHighlight,
+      titleSuffix: AppStrings.onboarding2TitleSuffix,
+      description: AppStrings.onboarding2Desc,
+    ),
+    OnboardingPageModel(
+      imagePath: AppAssets.onboarding3,
+      titlePrefix: AppStrings.onboarding3TitlePrefix,
+      titleHighlight: AppStrings.onboarding3TitleHighlight,
+      description: AppStrings.onboarding3Desc,
+    ),
+  ];
 
   void onPageChanged(int index) {
     final prevIndex = _lastIndex;
@@ -55,10 +50,7 @@ class OnboardingController extends GetxController {
       final swipeAdLabel = prevIndex == 0
           ? ADLabelKey.onboarding1NextPage
           : ADLabelKey.onboarding2NextPage;
-      ADService.showActionAd(
-        adLabel: swipeAdLabel,
-        onProceed: () {},
-      );
+      ADService.showActionAd(adLabel: swipeAdLabel, onProceed: () {});
     }
     _isNavigatingFromNext = false;
   }
@@ -93,7 +85,7 @@ class OnboardingController extends GetxController {
 
   void onBackTap() {
     final idx = currentIndex.value;
-    LogEventManager.logEvent('onboarding_${idx + 1}_back_click');
+    LogEventManager.logBackClick(AnalyticsScreen.onboardingPage(idx + 1));
     if (idx > 0) {
       pageController.previousPage(
         duration: const Duration(milliseconds: 300),

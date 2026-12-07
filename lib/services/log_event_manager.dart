@@ -55,6 +55,16 @@ class LogEventManager {
   }
 
   static void _logEvent(String name, [Map<String, dynamic>? parameters]) {
+    // Firebase silently drops event names over 40 characters.
+    if (name.length > 40) {
+      if (kDebugMode) {
+        log(
+          '⚠️ Event name "$name" is ${name.length} chars; trimmed to 40.',
+          name: 'LOGEVENTMANAGER',
+        );
+      }
+      name = name.substring(0, 40);
+    }
     try {
       if (Firebase.apps.isEmpty) {
         if (kDebugMode) {
@@ -98,6 +108,36 @@ class LogEventManager {
       }
     }
   }
+
+  // ---------------------------------------------------------------------------
+  // Screen View & Back
+  //
+  // One naming rule for every screen (keys live in AnalyticsScreen):
+  //   {screen}_view        — once, from the screen's initState
+  //   {screen}_{element}_click — any tap on the screen (logClick)
+  //   {screen}_back_click  — source=button (app-bar back / close) or
+  //                          source=system (Android back button / gesture)
+  // Screens get both through ScreenAnalyticsMixin; call these directly only
+  // for places that are not a State (e.g. a controller).
+  // ---------------------------------------------------------------------------
+  static void logScreenView(String screen, [Map<String, dynamic>? params]) =>
+      _logEvent('${screen}_view', params);
+
+  /// Tap on a screen element: `{screen}_{element}_click`
+  /// (e.g. `logClick(AnalyticsScreen.creation, 'share')` → `creation_share_click`).
+  /// [element] is lowercase snake_case describing what was tapped.
+  static void logClick(
+    String screen,
+    String element, [
+    Map<String, dynamic>? params,
+  ]) =>
+      _logEvent('${screen}_${element}_click', params);
+
+  static void logBackClick(
+    String screen, {
+    BackSource source = BackSource.button,
+  }) =>
+      _logEvent('${screen}_back_click', {'source': source.name});
 
   // ---------------------------------------------------------------------------
   // Event Constants & Helpers
@@ -1242,96 +1282,169 @@ class LogEventManager {
     _logEvent('ads_click', params);
   }
 
+  // ---------------------------------------------------------------------------
+  // Ad Lifecycle Events
+  //
+  // Every ad callback goes through one of the format helpers below, and each
+  // helper logs three levels so dashboards can slice the same way:
+  //   1. Format     inter_ad_show, native_ad_click, …     (param: ad_label)
+  //   2. Placement  {placement}_ad_load / _ad_show / _ad_click / _ad_failed /
+  //                 _ad_close / _ad_show_failed
+  //                 e.g. photo_generate_button_ad_show, home_above_tools_ad_click
+  //   3. Common     ad_load, ad_show, ad_failed, ad_show_failed, ad_close
+  //                 (params: ad_label, ad_format)
+  // Placement names are built from the ad label (trailing `_ad` dropped,
+  // capped at Firebase's 40-character event name limit).
+  // ---------------------------------------------------------------------------
+  static const int _maxEventNameLength = 40;
+
+  /// Ad label → event-safe placement key (`home_above_tools_ad` → `home_above_tools`).
+  static String _placementKey(String adLabel) {
+    var key = adLabel
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9_]'), '_')
+        .replaceAll(RegExp(r'_+'), '_');
+    if (key.endsWith('_ad')) key = key.substring(0, key.length - 3);
+    if (key.startsWith('_')) key = key.substring(1);
+    if (key.isEmpty || !RegExp(r'^[a-z]').hasMatch(key)) key = 'ad_$key';
+    return key;
+  }
+
+  static void _logAdPlacement(String adLabel, String action, String format) {
+    final suffix = '_ad_$action';
+    var key = _placementKey(adLabel);
+    if (key.length + suffix.length > _maxEventNameLength) {
+      key = key.substring(0, _maxEventNameLength - suffix.length);
+    }
+    _logEvent('$key$suffix', {'ad_label': adLabel, 'ad_format': format});
+  }
+
+  static void _logAdCommon(
+    String action,
+    String adLabel,
+    String format, [
+    String? error,
+  ]) {
+    _logEvent('ad_$action', {
+      'ad_label': adLabel,
+      'ad_format': format,
+      if (error != null && error.isNotEmpty) 'error': error,
+    });
+  }
+
+  static void _adLoad(String eventName, String adLabel, String format) {
+    AdsLogger.loaded(placement: adLabel, format: format);
+    _logEvent(eventName, {'ad_label': adLabel});
+    _logAdPlacement(adLabel, 'load', format);
+    _logAdCommon('load', adLabel, format);
+  }
+
+  static void _adFailToLoad(
+    String eventName,
+    String adLabel,
+    String format,
+    String error,
+  ) {
+    AdsLogger.failed(placement: adLabel, format: format, reason: error);
+    _logEvent(eventName, {'ad_label': adLabel, 'error': error});
+    _logAdPlacement(adLabel, 'failed', format);
+    _logAdCommon('failed', adLabel, format, error);
+  }
+
+  static void _adShow(String eventName, String adLabel, String format) {
+    AdsLogger.shown(placement: adLabel, format: format);
+    _logEvent(eventName, {'ad_label': adLabel});
+    _logAdPlacement(adLabel, 'show', format);
+    _logAdCommon('show', adLabel, format);
+  }
+
+  static void _adClick(String eventName, String adLabel, String format) {
+    AdsLogger.click(placement: adLabel, format: format);
+    _logEvent(eventName, {'ad_label': adLabel});
+    _logAdPlacement(adLabel, 'click', format);
+  }
+
+  static void _adClose(String eventName, String adLabel, String format) {
+    AdsLogger.dismiss(placement: adLabel, format: format);
+    _logEvent(eventName, {'ad_label': adLabel});
+    _logAdPlacement(adLabel, 'close', format);
+    _logAdCommon('close', adLabel, format);
+  }
+
+  /// A loaded full-screen ad (interstitial / app open / rewarded) that could
+  /// not be shown.
+  static void logAdShowFailed({
+    required String adLabel,
+    required String adFormat,
+    required String error,
+  }) {
+    AdsLogger.failed(
+      placement: adLabel,
+      format: adFormat,
+      reason: 'show failed: $error',
+    );
+    _logAdPlacement(adLabel, 'show_failed', adFormat);
+    _logAdCommon('show_failed', adLabel, adFormat, error);
+  }
+
   // Interstitial Ad Events
   static void logInterAdLoad(String adLabel) =>
-      _logEvent('inter_ad_load', {'ad_label': adLabel});
-  static void logInterAdFailToLoad(String adLabel, String error) {
-    AdsLogger.failed(placement: adLabel, format: 'interstitial', reason: error);
-    _logEvent(
-      'inter_ad_fail_to_load',
-      {'ad_label': adLabel, 'error': error},
-    );
-  }
-  static void logInterAdShow(String adLabel) {
-    AdsLogger.shown(placement: adLabel, format: 'interstitial');
-    _logEvent('inter_ad_show', {'ad_label': adLabel});
-  }
+      _adLoad('inter_ad_load', adLabel, 'interstitial');
+  static void logInterAdFailToLoad(String adLabel, String error) =>
+      _adFailToLoad('inter_ad_fail_to_load', adLabel, 'interstitial', error);
+  static void logInterAdShow(String adLabel) =>
+      _adShow('inter_ad_show', adLabel, 'interstitial');
   static void logInterAdClick(String adLabel) =>
-      _logEvent('inter_ad_click', {'ad_label': adLabel});
+      _adClick('inter_ad_click', adLabel, 'interstitial');
   static void logInterAdClose(String adLabel) =>
-      _logEvent('inter_ad_close', {'ad_label': adLabel});
+      _adClose('inter_ad_close', adLabel, 'interstitial');
 
   // App Open Ad Events
   static void logOpenAdLoad(String adLabel) =>
-      _logEvent('open_ad_load', {'ad_label': adLabel});
-  static void logOpenAdFailToLoad(String adLabel, String error) {
-    AdsLogger.failed(placement: adLabel, format: 'app_open', reason: error);
-    _logEvent(
-      'open_ad_fail_to_load',
-      {'ad_label': adLabel, 'error': error},
-    );
-  }
-  static void logOpenAdShow(String adLabel) {
-    AdsLogger.shown(placement: adLabel, format: 'app_open');
-    _logEvent('open_ad_show', {'ad_label': adLabel});
-  }
+      _adLoad('open_ad_load', adLabel, 'app_open');
+  static void logOpenAdFailToLoad(String adLabel, String error) =>
+      _adFailToLoad('open_ad_fail_to_load', adLabel, 'app_open', error);
+  static void logOpenAdShow(String adLabel) =>
+      _adShow('open_ad_show', adLabel, 'app_open');
   static void logOpenAdClick(String adLabel) =>
-      _logEvent('open_ad_click', {'ad_label': adLabel});
+      _adClick('open_ad_click', adLabel, 'app_open');
   static void logOpenAdClose(String adLabel) =>
-      _logEvent('open_ad_close', {'ad_label': adLabel});
+      _adClose('open_ad_close', adLabel, 'app_open');
 
   // Native Ad Events
   static void logNativeAdLoad(String adLabel) =>
-      _logEvent('native_ad_load', {'ad_label': adLabel});
-  static void logNativeAdFailToLoad(String adLabel, String error) {
-    AdsLogger.failed(placement: adLabel, format: 'native', reason: error);
-    _logEvent(
-      'native_ad_fail_to_load',
-      {'ad_label': adLabel, 'error': error},
-    );
-  }
-  static void logNativeAdShow(String adLabel) {
-    AdsLogger.shown(placement: adLabel, format: 'native');
-    _logEvent('native_ad_show', {'ad_label': adLabel});
-  }
+      _adLoad('native_ad_load', adLabel, 'native');
+  static void logNativeAdFailToLoad(String adLabel, String error) =>
+      _adFailToLoad('native_ad_fail_to_load', adLabel, 'native', error);
+  static void logNativeAdShow(String adLabel) =>
+      _adShow('native_ad_show', adLabel, 'native');
   static void logNativeAdClick(String adLabel) =>
-      _logEvent('native_ad_click', {'ad_label': adLabel});
+      _adClick('native_ad_click', adLabel, 'native');
+  static void logNativeAdClose(String adLabel) =>
+      _adClose('native_ad_close', adLabel, 'native');
 
   // Banner Ad Events
   static void logBannerAdLoad(String adLabel) =>
-      _logEvent('banner_ad_load', {'ad_label': adLabel});
-  static void logBannerAdFailToLoad(String adLabel, String error) {
-    AdsLogger.failed(placement: adLabel, format: 'banner', reason: error);
-    _logEvent(
-      'banner_ad_fail_to_load',
-      {'ad_label': adLabel, 'error': error},
-    );
-  }
-  static void logBannerAdShow(String adLabel) {
-    AdsLogger.shown(placement: adLabel, format: 'banner');
-    _logEvent('banner_ad_show', {'ad_label': adLabel});
-  }
+      _adLoad('banner_ad_load', adLabel, 'banner');
+  static void logBannerAdFailToLoad(String adLabel, String error) =>
+      _adFailToLoad('banner_ad_fail_to_load', adLabel, 'banner', error);
+  static void logBannerAdShow(String adLabel) =>
+      _adShow('banner_ad_show', adLabel, 'banner');
   static void logBannerAdClick(String adLabel) =>
-      _logEvent('banner_ad_click', {'ad_label': adLabel});
+      _adClick('banner_ad_click', adLabel, 'banner');
 
   // Rewarded Ad Events
   static void logRewardAdLoad(String adLabel) =>
-      _logEvent('reward_ad_load', {'ad_label': adLabel});
-  static void logRewardAdFailToLoad(String adLabel, String error) {
-    AdsLogger.failed(placement: adLabel, format: 'rewarded', reason: error);
-    _logEvent(
-      'reward_ad_fail_to_load',
-      {'ad_label': adLabel, 'error': error},
-    );
-  }
-  static void logRewardAdShow(String adLabel) {
-    AdsLogger.shown(placement: adLabel, format: 'rewarded');
-    _logEvent('reward_ad_show', {'ad_label': adLabel});
-  }
+      _adLoad('reward_ad_load', adLabel, 'rewarded');
+  static void logRewardAdFailToLoad(String adLabel, String error) =>
+      _adFailToLoad('reward_ad_fail_to_load', adLabel, 'rewarded', error);
+  static void logRewardAdShow(String adLabel) =>
+      _adShow('reward_ad_show', adLabel, 'rewarded');
   static void logRewardAdClick(String adLabel) =>
-      _logEvent('reward_ad_click', {'ad_label': adLabel});
+      _adClick('reward_ad_click', adLabel, 'rewarded');
   static void logRewardAdClose(String adLabel) =>
-      _logEvent('reward_ad_close', {'ad_label': adLabel});
+      _adClose('reward_ad_close', adLabel, 'rewarded');
   static void logRewardAdEarned(String adLabel) =>
       _logEvent('reward_ad_earned', {'ad_label': adLabel});
 
@@ -1616,5 +1729,11 @@ class LogEventManager {
   static void logShortcutUninstallClick() => _logEvent(shortcutUninstallClick);
 }
 
+/// What triggered a back event.
+enum BackSource {
+  /// App-bar back / close button on the screen.
+  button,
 
-
+  /// Android system back button or back gesture.
+  system,
+}

@@ -9,6 +9,8 @@ import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/analytics/analytics_screen.dart';
+import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
@@ -17,14 +19,22 @@ import '../../utils/common_text.dart';
 import '../../utils/reminder_l10n.dart';
 import 'reminder_pickers.dart';
 
-class AddReminderScreen extends StatelessWidget {
+class AddReminderScreen extends StatefulWidget {
   const AddReminderScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.find<RemindersController>();
-    LogEventManager.logEvent('add_reminder_view');
+  State<AddReminderScreen> createState() => _AddReminderScreenState();
+}
 
+class _AddReminderScreenState extends State<AddReminderScreen>
+    with ScreenAnalyticsMixin<AddReminderScreen> {
+  late final controller = Get.find<RemindersController>();
+
+  @override
+  String get analyticsScreenName => AnalyticsScreen.addReminder;
+
+  @override
+  Widget build(BuildContext context) {
     return PopScope(
       // Leaving the screen clears the "Please enter full name" error.
       onPopInvokedWithResult: (didPop, _) {
@@ -46,7 +56,7 @@ class AddReminderScreen extends StatelessWidget {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        LogEventManager.logEvent('add_reminder_back_click');
+                        logBackClick();
                         FocusManager.instance.primaryFocus?.unfocus();
                         if (Get.key.currentState?.canPop() ?? false) {
                           Get.back();
@@ -83,7 +93,13 @@ class AddReminderScreen extends StatelessWidget {
                     children: [
                       // Avatar Photo Picker
                       GestureDetector(
-                        onTap: controller.pickPhoto,
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.addReminder,
+                            'photo',
+                          );
+                          controller.pickPhoto();
+                        },
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
@@ -253,19 +269,28 @@ class AddReminderScreen extends StatelessWidget {
                                 itemCount: RemindersController.occasions.length,
                                 separatorBuilder: (_, _) =>
                                     SizedBox(width: 8.w),
-                                itemBuilder: (_, index) {
+                                itemBuilder: (itemContext, index) {
                                   final item =
                                       RemindersController.occasions[index];
                                   return Obx(() {
                                     final isSelected =
                                         controller.selectedOccasion.value ==
                                         item;
-                                    return _ChoiceChip(
-                                      label: ReminderL10n.occasion(item),
-                                      isSelected: isSelected,
-                                      onTap: () =>
+                                    return Builder(
+                                      builder: (chipContext) => _ChoiceChip(
+                                        label: ReminderL10n.occasion(item),
+                                        isSelected: isSelected,
+                                        onTap: () {
+                                          LogEventManager.logClick(
+                                            AnalyticsScreen.addReminder,
+                                            'occasion_chip',
+                                            {'occasion': item},
+                                          );
                                           controller.selectedOccasion.value =
-                                              item,
+                                              item;
+                                          _scrollChipIntoView(chipContext);
+                                        },
+                                      ),
                                     );
                                   });
                                 },
@@ -283,21 +308,28 @@ class AddReminderScreen extends StatelessWidget {
                                     RemindersController.relationships.length,
                                 separatorBuilder: (_, _) =>
                                     SizedBox(width: 8.w),
-                                itemBuilder: (_, index) {
+                                itemBuilder: (itemContext, index) {
                                   final item =
                                       RemindersController.relationships[index];
                                   return Obx(() {
                                     final isSelected =
                                         controller.selectedRelationship.value ==
                                         item;
-                                    return _ChoiceChip(
-                                      label: ReminderL10n.relationship(item),
-                                      isSelected: isSelected,
-                                      onTap: () =>
-                                          controller
-                                                  .selectedRelationship
-                                                  .value =
-                                              item,
+                                    return Builder(
+                                      builder: (chipContext) => _ChoiceChip(
+                                        label: ReminderL10n.relationship(item),
+                                        isSelected: isSelected,
+                                        onTap: () {
+                                          LogEventManager.logClick(
+                                            AnalyticsScreen.addReminder,
+                                            'relationship_chip',
+                                            {'relationship': item},
+                                          );
+                                          controller.selectedRelationship
+                                              .value = item;
+                                          _scrollChipIntoView(chipContext);
+                                        },
+                                      ),
                                     );
                                   });
                                 },
@@ -308,15 +340,27 @@ class AddReminderScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 14.h),
 
-                      // ── Card 2: Birthday Date, Birth Year, Repeat ─────
+                      // ── Card 2: Date, Year, Repeat (text per occasion) ─
                       _SectionCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _FieldLabel(AppStrings.birthdayDate),
+                            Obx(
+                              () => _FieldLabel(
+                                ReminderL10n.dateLabel(
+                                  controller.selectedOccasion.value,
+                                ),
+                              ),
+                            ),
                             SizedBox(height: 8.h),
                             GestureDetector(
-                              onTap: () => showSelectDateSheet(controller),
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.addReminder,
+                                  'date_field',
+                                );
+                                showSelectDateSheet(controller);
+                              },
                               child: Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 12.w,
@@ -368,10 +412,22 @@ class AddReminderScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 16.h),
-                            _FieldLabel(AppStrings.includeBirthYear),
+                            Obx(
+                              () => _FieldLabel(
+                                ReminderL10n.yearLabel(
+                                  controller.selectedOccasion.value,
+                                ),
+                              ),
+                            ),
                             SizedBox(height: 8.h),
                             GestureDetector(
-                              onTap: () => showSelectYearSheet(controller),
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.addReminder,
+                                  'year_field',
+                                );
+                                showSelectYearSheet(controller);
+                              },
                               child: Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 14.w,
@@ -393,30 +449,38 @@ class AddReminderScreen extends StatelessWidget {
                                       ),
                                     ),
                                     SizedBox(width: 10.w),
-                                    Obx(
-                                      () => Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.w,
-                                          vertical: 4.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primaryPink
-                                              .withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(
-                                            9999.r,
+                                    Expanded(
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Obx(
+                                          () => Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10.w,
+                                              vertical: 4.h,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryPink
+                                                  .withValues(alpha: 0.12),
+                                              borderRadius:
+                                                  BorderRadius.circular(9999.r),
+                                            ),
+                                            child: CommonText.text(
+                                              title: ReminderL10n.yearBadge(
+                                                controller
+                                                    .selectedOccasion
+                                                    .value,
+                                                controller.turningAge,
+                                              ),
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: AppColors.primaryPink,
+                                              maxLines: 1,
+                                            ),
                                           ),
-                                        ),
-                                        child: CommonText.text(
-                                          title: AppStrings.turningAgeThisYear(
-                                            controller.turningAge,
-                                          ),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          textColor: AppColors.primaryPink,
                                         ),
                                       ),
                                     ),
-                                    const Spacer(),
+                                    SizedBox(width: 8.w),
                                     CommonText.text(
                                       title: AppStrings.editYear,
                                       fontSize: 12.5,
@@ -466,7 +530,14 @@ class AddReminderScreen extends StatelessWidget {
                                 Obx(
                                   () => CommonSwitch(
                                     value: controller.repeatAnnually.value,
-                                    onChanged: controller.setRepeatAnnually,
+                                    onChanged: (v) {
+                                      LogEventManager.logClick(
+                                        AnalyticsScreen.addReminder,
+                                        'repeat_switch',
+                                        {'value': v},
+                                      );
+                                      controller.setRepeatAnnually(v);
+                                    },
                                   ),
                                 ),
                               ],
@@ -559,8 +630,13 @@ class AddReminderScreen extends StatelessWidget {
                                   ),
                                 ),
                                 GestureDetector(
-                                  onTap: () =>
-                                      showReminderTimeSheet(controller),
+                                  onTap: () {
+                                    LogEventManager.logClick(
+                                      AnalyticsScreen.addReminder,
+                                      'time_field',
+                                    );
+                                    showReminderTimeSheet(controller);
+                                  },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: 14.w,
@@ -709,7 +785,12 @@ class _TimingTile extends StatelessWidget {
       return Opacity(
         opacity: isAvailable ? 1.0 : 0.42,
         child: GestureDetector(
-          onTap: () => controller.toggleTiming(timingKey),
+          onTap: () {
+            LogEventManager.logClick(AnalyticsScreen.addReminder, 'timing', {
+              'timing': timingKey,
+            });
+            controller.toggleTiming(timingKey);
+          },
           child: Container(
             padding: EdgeInsets.all(12.r),
             decoration: BoxDecoration(
@@ -764,4 +845,22 @@ class _TimingTile extends StatelessWidget {
       );
     });
   }
+}
+
+/// Slides the tapped chip to the middle of its horizontal row so a chip
+/// that was cut off at the edge (e.g. "Graduation") comes fully into view.
+/// Only the chip row scrolls, not the page.
+void _scrollChipIntoView(BuildContext chipContext) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!chipContext.mounted) return;
+    final scrollable = Scrollable.maybeOf(chipContext);
+    final renderObject = chipContext.findRenderObject();
+    if (scrollable == null || renderObject == null) return;
+    scrollable.position.ensureVisible(
+      renderObject,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  });
 }

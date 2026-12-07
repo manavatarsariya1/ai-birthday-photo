@@ -168,7 +168,6 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     coinsCount.value = PrefService.getInt(PrefService.userCredits);
-    LogEventManager.logEvent('home_view');
     _applyLaunchIntent();
     _fetchHomeSections();
     Future.microtask(ShortcutService.init);
@@ -429,9 +428,13 @@ class HomeController extends GetxController {
     }
   }
 
-  void onTabChanged(int index) {
+  /// [fromTap] is false when code switches the tab (e.g. system back
+  /// returning to Home), so that is not counted as a click.
+  void onTabChanged(int index, {bool fromTap = true}) {
     if (selectedTabIndex.value == index) return;
-    LogEventManager.logEvent('home_bottom_tab_click', {'index': index});
+    if (fromTap) {
+      LogEventManager.logEvent('home_bottom_tab_click', {'index': index});
+    }
     ADService.showInterstitialOnCondition(
       adLabel: ADLabelKey.homeBottomNavTap,
       onProceed: () {

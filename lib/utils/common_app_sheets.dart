@@ -15,15 +15,23 @@ import 'common_text.dart';
 class CommonAppSheets {
   CommonAppSheets._();
 
+  // Analytics sheet keys (match the existing `{key}_view` events).
+  static const String _insufficientCreditsSheet = 'insufficient_credits_sheet';
+  static const String _photoAccessSheet = 'photo_access_sheet';
+  static const String _notificationSheet = 'notification_sheet';
+  static const String _exactAlarmSheet = 'exact_alarm_sheet';
+
   static Future<void> showInsufficientCredits() {
     LogEventManager.logEvent('insufficient_credits_sheet_view');
     return _showIllustrationSheet(
+      sheetKey: _insufficientCreditsSheet,
       title: AppStrings.insufficientCredits,
       subtitle: AppStrings.insufficientCreditsSubtitle,
       imagePath: AppAssets.imgInsufficientCoins,
       primaryTitle: AppStrings.getMoreCredits,
       secondaryTitle: AppStrings.cancel,
       onPrimaryTap: () {
+        LogEventManager.logClick(_insufficientCreditsSheet, 'buy');
         Get.back();
         PaywallFlowService.openInApp();
       },
@@ -33,12 +41,14 @@ class CommonAppSheets {
   static Future<void> showPhotoAccess({VoidCallback? onAllow}) {
     LogEventManager.logEvent('photo_access_sheet_view');
     return _showIllustrationSheet(
+      sheetKey: _photoAccessSheet,
       title: AppStrings.allowPhotoAccess,
       subtitle: AppStrings.allowPhotoAccessSubtitle,
       imagePath: AppAssets.imgGalleryAccess,
       primaryTitle: AppStrings.allowAccess,
       secondaryTitle: AppStrings.notNow,
       onPrimaryTap: () async {
+        LogEventManager.logClick(_photoAccessSheet, 'allow');
         Get.back();
         if (onAllow != null) {
           onAllow();
@@ -52,12 +62,14 @@ class CommonAppSheets {
   static Future<void> showNotificationPermission({VoidCallback? onAllow}) {
     LogEventManager.logEvent('notification_sheet_view');
     return _showIllustrationSheet(
+      sheetKey: _notificationSheet,
       title: AppStrings.stayUpdated,
       subtitle: AppStrings.stayUpdatedSubtitle,
       imagePath: AppAssets.imgNotification,
       primaryTitle: AppStrings.allowNotification,
       secondaryTitle: AppStrings.notNow,
       onPrimaryTap: () async {
+        LogEventManager.logClick(_notificationSheet, 'allow');
         Get.back();
         if (onAllow != null) {
           onAllow();
@@ -77,6 +89,7 @@ class CommonAppSheets {
   }) {
     LogEventManager.logEvent('exact_alarm_sheet_view');
     return _showIllustrationSheet(
+      sheetKey: _exactAlarmSheet,
       title: AppStrings.remindersOnTime,
       subtitle: AppStrings.remindersOnTimeSubtitle,
       imagePath: AppAssets.imgNotification,
@@ -90,7 +103,10 @@ class CommonAppSheets {
     );
   }
 
+  /// [sheetKey] prefixes the close / cancel click events
+  /// (e.g. `photo_access_sheet` → `photo_access_sheet_close_click`).
   static Future<void> _showIllustrationSheet({
+    required String sheetKey,
     required String title,
     required String subtitle,
     required String imagePath,
@@ -131,7 +147,10 @@ class CommonAppSheets {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () => Get.back(),
+                    onTap: () {
+                      LogEventManager.logClick(sheetKey, 'close');
+                      Get.back();
+                    },
                     child: Container(
                       width: 28.r,
                       height: 28.r,
@@ -168,7 +187,10 @@ class CommonAppSheets {
             CommonButton.primary(onTap: onPrimaryTap, title: primaryTitle),
             SizedBox(height: 10.h),
             GestureDetector(
-              onTap: () => Get.back(),
+              onTap: () {
+                LogEventManager.logClick(sheetKey, 'cancel');
+                Get.back();
+              },
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
                 child: CommonText.text(
