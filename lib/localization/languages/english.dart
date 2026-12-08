@@ -109,6 +109,8 @@ const Map<String, String> en = {
   'toolCreations': 'Creations',
   'toolCreationsSub': 'Saved 4K',
   'trendingTemplates': 'TRENDING TEMPLATES',
+  'upcomingEvents': 'UPCOMING EVENTS',
+  'noUpcomingEventsThisMonth': 'No upcoming events this month',
   'upcomingBirthdays': 'UPCOMING BIRTHDAYS',
   'addNew': '+ Add New',
   'wishLabel': 'Wish ✨',
@@ -144,6 +146,12 @@ const Map<String, String> en = {
   'generate': 'Generate',
   'creatingAnniversaryMagic': 'Creating Your Anniversary Magic',
   'creatingAnniversaryMagicSub': 'Your special love story is coming to life',
+  'creatingPhoto': 'Creating Your Photo',
+  'creatingPhotoSub': 'Your AI photo is almost ready',
+  'creatingVideo': 'Creating Your Video',
+  'creatingVideoSub': 'Your AI video is coming to life',
+  'creatingCard': 'Creating Your Card',
+  'creatingCardSub': 'Your personalized card is almost ready',
   'creatingBirthdayMagic': 'Creating Your Birthday Magic',
   'creatingBirthdayMagicSub':
       'Your personalized celebration is coming to life',
@@ -713,6 +721,7 @@ const Map<String, String> en = {
   'detailsTitle': '{name} Details',
   'enableRepeatOrFutureDate':
       'Enable Repeat Annually or choose a future date for this timing',
+  'pleaseEnterVenue': 'Please enter venue',
   'pleaseEnterFullName': 'Please enter full name',
   'selectAtLeastOneTiming': 'Please select at least one notification timing',
   'reminderTimePassed':

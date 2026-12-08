@@ -45,6 +45,7 @@ abstract final class AnalyticsScreen {
 
   // ── Account & settings ──────────────────────────────────────────────────
   static const String paywall = 'paywall';
+  static const String coinPaywall = 'coin_paywall';
   static const String feedback = 'feedback';
   static const String transactions = 'transactions';
 

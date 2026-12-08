@@ -89,9 +89,7 @@ class AdManagerAppOpen with WidgetsBindingObserver {
     final suppress = !ADService.isAppReadyForResumeAds;
     final suppressPerm = ADService.isBackgroundOpenAdSuppressed();
     final isFullScreen =
-        ADService.isFullScreenAdShowing ||
-        ADService.isInterShowing ||
-        ADService.isOpenAdShowing ||
+        ADService.isAnyFullScreenAdShowing ||
         ADService.isFullScreenAdCooldownActive();
     final isPremium =
         ADService.isPremiumScreenShowing ||
@@ -161,9 +159,7 @@ class AdManagerAppOpen with WidgetsBindingObserver {
     }
 
     // 3. Check if a full-screen ad is showing or cooldown is active (5s cooldown)
-    if (ADService.isFullScreenAdShowing ||
-        ADService.isInterShowing ||
-        ADService.isOpenAdShowing ||
+    if (ADService.isAnyFullScreenAdShowing ||
         ADService.isFullScreenAdCooldownActive() ||
         ADService.isOpenAdCooldownActive()) {
       if (kDebugMode) {

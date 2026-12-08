@@ -70,6 +70,9 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
       return;
     }
     WidgetsBinding.instance.addObserver(this);
+    // Counts as a full-screen ad: no interstitial / app open / other full
+    // native may show on top of this screen.
+    ADService.isFullNativeShowing = true;
     if (widget.preloadedAd != null) {
       _nativeAd = widget.preloadedAd;
       _isLoaded = true;
@@ -86,6 +89,12 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (ADService.isFullNativeShowing) {
+      ADService.isFullNativeShowing = false;
+      // Same 5 s cooldown as after any full-screen ad (no app open right
+      // after closing it).
+      ADService.markFullScreenAdDismissed();
+    }
     if (SplashFullNativeAdScreen._preloadedClickHandler == _onAdClicked) {
       SplashFullNativeAdScreen._preloadedClickHandler = null;
     }

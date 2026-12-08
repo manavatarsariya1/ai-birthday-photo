@@ -24,18 +24,19 @@ class CreationItemModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'path': path,
-        'type': type,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'path': path,
+    'type': type,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory CreationItemModel.fromJson(Map<String, dynamic> json) {
     return CreationItemModel(
       id: json['id']?.toString() ?? '',
       path: json['path']?.toString() ?? '',
       type: json['type']?.toString() ?? 'photo',
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
     );
   }

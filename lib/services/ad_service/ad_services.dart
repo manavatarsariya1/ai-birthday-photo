@@ -69,6 +69,17 @@ class ADService {
   static bool suppressBackgroundOpenAd = false;
   static DateTime? _suppressBackgroundOpenAdUntil;
   static bool isFullScreenAdShowing = false;
+
+  /// Our own full-screen native ad screen (SplashFullNativeAdScreen) is open.
+  static bool isFullNativeShowing = false;
+
+  /// Any full-screen ad on screen right now: interstitial, rewarded, app open
+  /// or full native. No other full-screen ad may show on top of it.
+  static bool get isAnyFullScreenAdShowing =>
+      isFullScreenAdShowing ||
+      isInterShowing ||
+      isOpenAdShowing ||
+      isFullNativeShowing;
   static bool isAppReadyForResumeAds = false;
   static DateTime? _lastFullScreenAdDismissedTime;
   static const int _fullScreenAdCooldownMs = 5000;
@@ -509,8 +520,7 @@ class ADService {
         !getAdShowStatus() ||
         !ADHelper.isAdEnable(adLabel) ||
         isBackgroundOpenAdSuppressed() ||
-        isFullScreenAdShowing ||
-        isInterShowing ||
+        isAnyFullScreenAdShowing ||
         isFullScreenAdCooldownActive() ||
         isPremiumScreenShowing ||
         isPremiumScreenCooldownActive() ||
@@ -614,9 +624,7 @@ class ADService {
         !isOpenAdLoaded ||
         openAd == null ||
         openAdBlock ||
-        isOpenAdShowing ||
-        isInterShowing ||
-        isFullScreenAdShowing ||
+        isAnyFullScreenAdShowing ||
         isFullScreenAdCooldownActive() ||
         isOpenAdCooldownActive() ||
         isPremiumScreenShowing ||
@@ -857,7 +865,7 @@ class ADService {
         (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel)) ||
         !isInterLoaded ||
         interstitialAd == null ||
-        isInterShowing) {
+        isAnyFullScreenAdShowing) {
       dismissLoadingDialog();
       callback();
       return;
@@ -937,6 +945,11 @@ class ADService {
     required String adLabel,
     required VoidCallback onProceed,
   }) {
+    // Never a full-screen ad on top of another one.
+    if (isAnyFullScreenAdShowing) {
+      onProceed();
+      return;
+    }
     if (GetPlatform.isIOS ||
         isSubscribed() ||
         !getAdShowStatus() ||
@@ -1136,7 +1149,8 @@ class ADService {
         isSubscribed() ||
         !getAdShowStatus() ||
         !isRewardedLoaded ||
-        rewardedAd == null) {
+        rewardedAd == null ||
+        isAnyFullScreenAdShowing) {
       dismissLoadingDialog();
       onDismissed();
       return;
@@ -1239,6 +1253,15 @@ class ADService {
     required VoidCallback onProceed,
     bool ignoreInterstitialGap = false,
   }) {
+    // Never a full-screen ad (interstitial / rewarded / app open / full
+    // native) on top of another one.
+    if (isAnyFullScreenAdShowing) {
+      if (kDebugMode) {
+        debugPrint('⏭️ [ADService] $adLabel skipped: full-screen ad on screen');
+      }
+      onProceed();
+      return;
+    }
     if (GetPlatform.isIOS ||
         isSubscribed() ||
         !getAdShowStatus() ||

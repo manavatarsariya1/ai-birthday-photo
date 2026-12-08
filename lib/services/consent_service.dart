@@ -55,11 +55,19 @@ class ConsentService {
   static Future<void> _initMobileAdsInternal() async {
     if (_isMobileAdsInitialized) return;
     try {
-      await MobileAds.instance.initialize();
+      // Also starts the mediation adapters (Meta Audience Network via
+      // gma_mediation_meta); ad sources are set up in AdMob → Mediation.
+      final status = await MobileAds.instance.initialize();
       _isMobileAdsInitialized = true;
       ADService.isSdkInitialized = true;
       if (kDebugMode) {
         debugPrint('[ConsentService] MobileAds initialized successfully');
+        status.adapterStatuses.forEach((name, adapter) {
+          debugPrint(
+            '[ConsentService] adapter $name: ${adapter.state.name} '
+            '(${adapter.latency}s) ${adapter.description}',
+          );
+        });
       }
     } catch (e) {
       if (kDebugMode) {

@@ -11,6 +11,7 @@ import '../data/models/subscription_offer_info.dart';
 import '../controllers/home/home_controller.dart';
 import 'ad_service/ad_services.dart';
 import 'api_service.dart';
+import 'log_event_manager.dart';
 import '../utils/pref_service.dart';
 
 /// RevenueCat billing layer.
@@ -153,12 +154,31 @@ class RevenueCatService {
       if (current == id) return;
       final result = await Purchases.logIn(id);
       _applyCustomerInfo(result.customerInfo);
+      LogEventManager.logRevenueCatLoginSuccess(
+        userId: id,
+        created: result.created,
+        isPremium: isPremium.value,
+      );
       if (kDebugMode) {
         debugPrint(
           '💎 [RevenueCat] logIn userId=$id created=${result.created}',
         );
       }
+    } on PlatformException catch (e) {
+      LogEventManager.logRevenueCatLoginFail(
+        userId: id,
+        reason: PurchasesErrorHelper.getErrorCode(e).name,
+        errorMessage: e.message,
+      );
+      if (kDebugMode) {
+        debugPrint('💎 [RevenueCat] logIn error: $e');
+      }
     } catch (e) {
+      LogEventManager.logRevenueCatLoginFail(
+        userId: id,
+        reason: 'exception',
+        errorMessage: e.runtimeType.toString(),
+      );
       if (kDebugMode) {
         debugPrint('💎 [RevenueCat] logIn error: $e');
       }
@@ -198,6 +218,42 @@ class RevenueCatService {
     isPremium.value = active;
     ADService.isPremiumRx.value = active;
     if (save) unawaited(PrefService.setValue(PrefService.isPremium, active));
+  }
+
+  /// Offerings resolved by RevenueCat Targeting, per placement id
+  /// (e.g. `paywall1_placement` → `paywall1_offering`).
+  static final RxMap<String, Offering> offeringsByPlacement =
+      <String, Offering>{}.obs;
+
+  /// The offering RevenueCat Targeting serves for [placementId]. Its
+  /// packages (in dashboard order) are the plans on that paywall; prices
+  /// come from the store products. Cached copy is returned on error.
+  static Future<Offering?> loadPlacement(String placementId) async {
+    final id = placementId.trim();
+    if (id.isEmpty || !_configured) return offeringsByPlacement[id];
+    try {
+      final offering = await Purchases.getCurrentOfferingForPlacement(id);
+      if (offering != null) {
+        // Make each package buyable by its product id / package id.
+        for (final p in offering.availablePackages) {
+          final productId = p.storeProduct.identifier.trim();
+          if (productId.isNotEmpty) packagesByPlanId[productId] = p;
+        }
+        offeringsByPlacement[id] = offering;
+      }
+      if (kDebugMode) {
+        debugPrint(
+          '💎 [RevenueCat] placement=$id offering=${offering?.identifier} '
+          'packages=${offering?.availablePackages.map((p) => p.storeProduct.identifier).join(', ')}',
+        );
+      }
+      return offering ?? offeringsByPlacement[id];
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('💎 [RevenueCat] placement $id error: $e');
+      }
+      return offeringsByPlacement[id];
+    }
   }
 
   static Package? packageForPlan(String planId) {

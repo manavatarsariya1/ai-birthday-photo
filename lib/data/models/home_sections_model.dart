@@ -16,9 +16,9 @@ class HomeSectionsResponse {
       message: json['message']?.toString() ?? '',
       data: rawList is List
           ? rawList
-              .whereType<Map<String, dynamic>>()
-              .map(HomeSectionModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(HomeSectionModel.fromJson)
+                .toList()
           : [],
     );
   }
@@ -45,9 +45,9 @@ class HomeSectionModel {
       categoryId: json['categoryId']?.toString() ?? '',
       items: rawItems is List
           ? rawItems
-              .whereType<Map<String, dynamic>>()
-              .map(HomeSectionItemModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(HomeSectionItemModel.fromJson)
+                .toList()
           : [],
     );
   }

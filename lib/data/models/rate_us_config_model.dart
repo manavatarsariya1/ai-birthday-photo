@@ -70,8 +70,7 @@ class RateUsConfig {
     return RateUsConfig(
       enabled: flag(json['enabled'], true),
       sessionTriggerCountsShow: flag(
-        json['session_trigger_counts_show'] ??
-            json['sessionTriggerCountsShow'],
+        json['session_trigger_counts_show'] ?? json['sessionTriggerCountsShow'],
         true,
       ),
       sessionTriggerCounts: intList(

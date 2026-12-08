@@ -8,8 +8,10 @@ import '../../constant/app_constant.dart';
 import '../../data/models/paywall_config_model.dart';
 import '../../data/models/paywall_flow_model.dart';
 import '../../data/models/paywall_plan_model.dart';
+import '../../data/models/revenuecat_plans.dart';
 import '../../data/models/subscription_offer_info.dart';
 import '../../routes/app_routes.dart';
+import '../../controllers/home/home_controller.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/paywall_flow_service.dart';
@@ -19,6 +21,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../../utils/paywall_offer_text.dart';
+import '../../utils/pref_service.dart';
 
 class PaywallController extends GetxController {
   final RxString selectedPlanId = ''.obs;
@@ -26,11 +29,30 @@ class PaywallController extends GetxController {
   final RxBool isCloseVisible = false.obs;
   final RxBool isPurchasing = false.obs;
 
+  /// Plans of the RevenueCat offering for [PaywallConfig.placementId] — which
+  /// plans, their order and prices all come from RevenueCat.
+  final RxList<PaywallPlanConfig> rcPlans = <PaywallPlanConfig>[].obs;
+
+  /// "View all" sheet plans (offering for `view_all.placement_id`).
+  final RxList<PaywallPlanConfig> viewAllPlans = <PaywallPlanConfig>[].obs;
+  String _viewAllDefault = '';
+
+  /// True until the placement's offering has been fetched once.
+  final RxBool isLoadingPlans = true.obs;
+
   late final PaywallRouteArgs routeArgs;
   PaywallFlowContext get flow => routeArgs.flow;
 
   /// Coin paywall (subscribed users buying coins).
   bool get isCoin => routeArgs.isCoin;
+
+  /// Event prefix: coin paywall has its own events (`coin_paywall_*`).
+  String get _ev => isCoin ? 'coin_paywall' : 'paywall';
+
+  /// Current coin balance (coin paywall analytics).
+  int get coinBalance => Get.isRegistered<HomeController>()
+      ? Get.find<HomeController>().coinsCount.value
+      : PrefService.getInt(PrefService.userCredits);
 
   /// RC key this screen reads (for analytics).
   String get rcKey => isCoin
@@ -46,11 +68,11 @@ class PaywallController extends GetxController {
   List<PaywallPlanModel> get plans {
     // Depend on packages map so UI rebuilds when offerings load.
     final _ = RevenueCatService.packagesByPlanId.length;
-    return config.value.orderedPlans.map(_toUiPlan).toList();
+    return rcPlans.map(_toUiPlan).toList();
   }
 
   PaywallPlanConfig? get selectedPlanConfig =>
-      config.value.planById(selectedPlanId.value);
+      _planConfig(selectedPlanId.value);
 
   SubscriptionOfferInfo offerFor(String planId) =>
       RevenueCatService.offerInfoForPlan(planId);
@@ -111,12 +133,55 @@ class PaywallController extends GetxController {
   Future<void> _refreshStore() async {
     await RevenueCatService.init();
     await RevenueCatService.refreshOfferings();
-    if (isCoin) {
-      await RevenueCatService.refreshCoinProducts(
-        config.value.plans.map((p) => p.planId).toList(),
-      );
-    }
+    await _loadPlans();
     if (!isClosed) update();
+  }
+
+  /// Plans from RevenueCat Targeting: the offering served for the config's
+  /// placement id. Order = package order in the dashboard; prices from the
+  /// store products. Keeps the last plans if RevenueCat can't be reached.
+  Future<void> _loadPlans() async {
+    final cfg = config.value;
+    final offering = await RevenueCatService.loadPlacement(cfg.placementId);
+    if (isClosed) return;
+    if (offering != null) {
+      final list = RevenueCatPlans.fromOffering(
+        offering,
+        config: cfg,
+        isCoin: isCoin,
+        planTexts: cfg.planTexts,
+      );
+      rcPlans.assignAll(list);
+      if (!list.any((p) => p.planId == selectedPlanId.value)) {
+        selectedPlanId.value = RevenueCatPlans.defaultSelected(
+          offering,
+          list,
+          preferred: cfg.defaultSelectedPlan,
+          isCoin: isCoin,
+        );
+      }
+    }
+    if (!isCoin && cfg.viewAll.enabled && cfg.viewAll.placementId.isNotEmpty) {
+      final viewAll = await RevenueCatService.loadPlacement(
+        cfg.viewAll.placementId,
+      );
+      if (isClosed) return;
+      if (viewAll != null) {
+        final list = RevenueCatPlans.fromOffering(
+          viewAll,
+          config: cfg,
+          isCoin: false,
+          planTexts: cfg.viewAll.planTexts,
+        );
+        viewAllPlans.assignAll(list);
+        _viewAllDefault = RevenueCatPlans.defaultSelected(
+          viewAll,
+          list,
+          preferred: cfg.viewAll.defaultSelectedPlan,
+        );
+      }
+    }
+    isLoadingPlans.value = false;
   }
 
   PaywallRouteArgs _resolveRouteArgs() {
@@ -151,12 +216,8 @@ class PaywallController extends GetxController {
   Future<void> reloadFromRemote() async {
     await RemoteConfigService.fetchLatestConfig();
     _loadConfig(forceRefresh: true);
-    if (isCoin) {
-      // RC may have brought new coin product ids.
-      await RevenueCatService.refreshCoinProducts(
-        config.value.plans.map((p) => p.planId).toList(),
-      );
-    }
+    // RC may have brought a new placement id.
+    await _loadPlans();
   }
 
   void _loadConfig({bool forceRefresh = false}) {
@@ -164,21 +225,11 @@ class PaywallController extends GetxController {
         ? RemoteConfigService.getCoinPaywallConfig(forceRefresh: forceRefresh)
         : RemoteConfigService.getPaywallConfig(forceRefresh: forceRefresh);
     config.value = loaded;
-
-    final preferred = loaded.defaultSelectedPlan.trim();
-    final ordered = loaded.orderedPlans;
-    if (preferred.isNotEmpty && ordered.any((p) => p.planId == preferred)) {
-      selectedPlanId.value = preferred;
-    } else if (ordered.isNotEmpty) {
-      selectedPlanId.value = ordered.first.planId;
-    } else {
-      selectedPlanId.value = '';
-    }
   }
 
   void selectPlan(String planId) {
     selectedPlanId.value = planId;
-    LogEventManager.logEvent('paywall_plan_select_click', {'plan': planId});
+    LogEventManager.logEvent('${_ev}_plan_select_click', planDetails(planId));
   }
 
   bool get canSystemBack =>
@@ -186,13 +237,33 @@ class PaywallController extends GetxController {
 
   void onCloseTap() {
     if (!_canClose) return;
-    LogEventManager.logBackClick(AnalyticsScreen.paywall);
+    if (isCoin) {
+      LogEventManager.logEvent(
+        'coin_paywall_close_click',
+        planDetails(selectedPlanId.value),
+      );
+    } else {
+      LogEventManager.logBackClick(AnalyticsScreen.paywall);
+    }
     _close();
   }
 
-  /// System back is logged by the screen (source=system), not here.
+  /// Android back / back gesture. Does nothing until the close button is
+  /// visible (and never on a hard paywall or when RC blocks system back);
+  /// then it closes exactly like the close button.
   void onSystemBack() {
     if (!canSystemBack || !_canClose) return;
+    if (isCoin) {
+      LogEventManager.logEvent('coin_paywall_close_click', {
+        ...planDetails(selectedPlanId.value),
+        'source': BackSource.system.name,
+      });
+    } else {
+      LogEventManager.logBackClick(
+        AnalyticsScreen.paywall,
+        source: BackSource.system,
+      );
+    }
     _close();
   }
 
@@ -213,7 +284,7 @@ class PaywallController extends GetxController {
   }
 
   void onRestoreTap() {
-    LogEventManager.logEvent('paywall_restore_click');
+    LogEventManager.logEvent('${_ev}_restore_click');
     unawaited(_restore());
   }
 
@@ -235,10 +306,10 @@ class PaywallController extends GetxController {
   /// Continue / Subscribe on the paywall ([purchaseSource] `paywall`) or in
   /// the "View all" sheet (`plans_sheet`). Buys the selected plan.
   void onContinueTap({String purchaseSource = 'paywall'}) {
-    LogEventManager.logEvent('paywall_subscribe_click', {
-      'plan': selectedPlanId.value,
-      'purchase_source': purchaseSource,
-    });
+    LogEventManager.logEvent(
+      isCoin ? 'coin_paywall_buy_click' : 'paywall_subscribe_click',
+      {...planDetails(selectedPlanId.value), 'purchase_source': purchaseSource},
+    );
     unawaited(_purchase(selectedPlanId.value, purchaseSource: purchaseSource));
   }
 
@@ -251,32 +322,63 @@ class PaywallController extends GetxController {
     unawaited(_purchase(planId, purchaseSource: 'offer_dialog'));
   }
 
-  /// Plan params shared by every purchase event of one attempt.
-  Map<String, Object> _purchaseParams(String planId, String purchaseSource) {
+  /// The plan's RC config, also from the "View all" sheet list.
+  PaywallPlanConfig? _planConfig(String planId) {
+    for (final p in rcPlans) {
+      if (p.planId == planId) return p;
+    }
+    for (final p in viewAllPlans) {
+      if (p.planId == planId) return p;
+    }
+    return null;
+  }
+
+  /// Full plan details for analytics (plan select / buy / purchase).
+  Map<String, Object> planDetails(String planId) {
     final product = RevenueCatService.productForPlan(planId);
+    final plan = _planConfig(planId);
     final offer = offerFor(planId);
+    final common = <String, Object>{
+      'plan_id': planId,
+      'plan_title': plan?.planTitle ?? '',
+      'product_id': product?.identifier ?? '',
+      'price': product?.price ?? 0,
+      'currency': product?.currencyCode ?? '',
+      'price_string': product?.priceString ?? '',
+      if (plan != null && plan.showBadge && plan.badgeText.trim().isNotEmpty)
+        'badge': plan.badgeText.trim(),
+    };
+    if (isCoin) {
+      return {
+        ...common,
+        'coins': plan?.coins ?? 0,
+        'entry': routeArgs.entry.isNotEmpty ? routeArgs.entry : 'unknown',
+        'coin_balance': coinBalance,
+      };
+    }
     final offerType = offer.hasTrial
         ? 'trial'
         : offer.hasIntro
         ? 'intro'
         : 'none';
     return {
-      'plan_id': planId,
-      'product_id': product?.identifier ?? '',
-      'price': product?.price ?? 0,
-      'currency': product?.currencyCode ?? '',
-      'price_string': product?.priceString ?? '',
+      ...common,
+      if (plan != null && plan.planSubtitle.isNotEmpty)
+        'plan_subtitle': plan.planSubtitle,
       if (offer.hasIntro) 'intro_price': offer.introPrice,
       if (offer.hasTrial && offer.trialDays.isNotEmpty)
         'trial_days': offer.trialDays,
       'offer_type': offerType,
       'is_trial': offer.hasTrial,
-      'purchase_source': purchaseSource,
       'paywall_source': routeArgs.source.name,
-      'paywall_kind': isCoin ? 'coins' : 'subscription',
-      if (isCoin) 'coins': config.value.planById(planId)?.coins ?? 0,
     };
   }
+
+  /// Plan params shared by every purchase event of one attempt.
+  Map<String, Object> _purchaseParams(String planId, String purchaseSource) => {
+    ...planDetails(planId),
+    'purchase_source': purchaseSource,
+  };
 
   Future<void> _purchase(
     String planId, {
@@ -286,7 +388,11 @@ class PaywallController extends GetxController {
     isPurchasing.value = true;
     final params = _purchaseParams(planId, purchaseSource);
     final clock = Stopwatch()..start();
-    LogEventManager.logPaywallPurchaseStarted(params);
+    if (isCoin) {
+      LogEventManager.logEvent('coin_paywall_purchase_started', params);
+    } else {
+      LogEventManager.logPaywallPurchaseStarted(params);
+    }
     try {
       final outcome = isCoin
           ? await RevenueCatService.purchaseCoinPack(planId)
@@ -295,20 +401,41 @@ class PaywallController extends GetxController {
       switch (outcome.status) {
         case PurchaseStatus.success:
           final txId = outcome.transactionId ?? '';
-          LogEventManager.logPaywallPurchaseSuccess({
+          final success = {
             ...result,
             if (txId.isNotEmpty) 'transaction_id': txId,
-          });
+          };
+          if (isCoin) {
+            LogEventManager.logEvent('coin_paywall_purchase_success', success);
+          } else {
+            LogEventManager.logPaywallPurchaseSuccess(success);
+          }
           _logCommonPurchaseSuccess(params);
           _leaveAfterPurchase();
         case PurchaseStatus.cancelled:
-          LogEventManager.logPaywallPurchaseCancelled(result);
+          if (isCoin) {
+            LogEventManager.logEvent('coin_paywall_purchase_cancelled', {
+              ...result,
+              'reason': 'user_cancelled',
+            });
+          } else {
+            LogEventManager.logPaywallPurchaseCancelled(result);
+          }
         case PurchaseStatus.failed:
-          LogEventManager.logPaywallPurchaseFailed(
-            result,
-            reason: outcome.reason,
-            errorMessage: outcome.errorMessage,
-          );
+          if (isCoin) {
+            LogEventManager.logEvent('coin_paywall_purchase_failed', {
+              ...result,
+              'reason': outcome.reason,
+              if ((outcome.errorMessage ?? '').isNotEmpty)
+                'error_message': outcome.errorMessage!,
+            });
+          } else {
+            LogEventManager.logPaywallPurchaseFailed(
+              result,
+              reason: outcome.reason,
+              errorMessage: outcome.errorMessage,
+            );
+          }
       }
     } finally {
       if (!isClosed) isPurchasing.value = false;
@@ -327,7 +454,7 @@ class PaywallController extends GetxController {
         purchaseType: 'coins',
         value: product?.price ?? 0,
         currency: product?.currencyCode ?? '',
-        coins: config.value.planById(planId)?.coins ?? 0,
+        coins: _planConfig(planId)?.coins ?? 0,
         isTrial: false,
         source: params['purchase_source'] as String,
       );
@@ -346,6 +473,7 @@ class PaywallController extends GetxController {
       coins: 0,
       isTrial: offer.hasTrial,
       source: params['purchase_source'] as String,
+      regularPrice: product?.price ?? 0,
     );
   }
 
@@ -359,12 +487,12 @@ class PaywallController extends GetxController {
   }
 
   void onTermsTap() {
-    LogEventManager.logEvent('paywall_terms_click');
+    LogEventManager.logEvent('${_ev}_terms_click');
     openExternalUrl(termsAndConditionsUrl);
   }
 
   void onPrivacyTap() {
-    LogEventManager.logEvent('paywall_privacy_click');
+    LogEventManager.logEvent('${_ev}_privacy_click');
     openExternalUrl(privacyPolicyUrl);
   }
 
@@ -375,9 +503,9 @@ class PaywallController extends GetxController {
     final viewAll = config.value.viewAll;
     if (!viewAll.enabled) return;
 
-    final sheetPlans = viewAll.orderedPlans;
-    var sheetSelected = viewAll.defaultSelectedPlan.trim().isNotEmpty
-        ? viewAll.defaultSelectedPlan
+    final sheetPlans = viewAllPlans.toList();
+    var sheetSelected = _viewAllDefault.isNotEmpty
+        ? _viewAllDefault
         : (sheetPlans.isNotEmpty
               ? sheetPlans.first.planId
               : selectedPlanId.value);

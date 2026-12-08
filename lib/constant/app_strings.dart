@@ -113,6 +113,9 @@ class AppStrings {
   static String get toolCreationsSub => 'toolCreationsSub'.tr;
   static String get trendingTemplates => 'trendingTemplates'.tr;
   static String get viewAll => 'viewAll'.tr;
+  static String get upcomingEvents => 'upcomingEvents'.tr;
+  static String get noUpcomingEventsThisMonth =>
+      'noUpcomingEventsThisMonth'.tr;
   static String get upcomingBirthdays => 'upcomingBirthdays'.tr;
   static String get addNew => 'addNew'.tr;
   static String get wishLabel => 'wishLabel'.tr;
@@ -154,6 +157,12 @@ class AppStrings {
   static String get gallery => 'gallery'.tr;
   static String get chooseExisting => 'chooseExisting'.tr;
   static String get generate => 'generate'.tr;
+  static String get creatingPhoto => 'creatingPhoto'.tr;
+  static String get creatingPhotoSub => 'creatingPhotoSub'.tr;
+  static String get creatingVideo => 'creatingVideo'.tr;
+  static String get creatingVideoSub => 'creatingVideoSub'.tr;
+  static String get creatingCard => 'creatingCard'.tr;
+  static String get creatingCardSub => 'creatingCardSub'.tr;
   static String get creatingBirthdayMagic => 'creatingBirthdayMagic'.tr;
   static String get creatingBirthdayMagicSub => 'creatingBirthdayMagicSub'.tr;
   static String get creatingAnniversaryMagic => 'creatingAnniversaryMagic'.tr;
@@ -331,6 +340,7 @@ class AppStrings {
   static String detailsTitle(String name) =>
       'detailsTitle'.trFill({'name': name});
   static String get enableRepeatOrFutureDate => 'enableRepeatOrFutureDate'.tr;
+  static String get pleaseEnterVenue => 'pleaseEnterVenue'.tr;
   static String get pleaseEnterFullName => 'pleaseEnterFullName'.tr;
   static String get selectAtLeastOneTiming => 'selectAtLeastOneTiming'.tr;
   static String get reminderTimePassed => 'reminderTimePassed'.tr;

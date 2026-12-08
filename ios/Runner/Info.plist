@@ -7,6 +7,17 @@
 		<!-- Google AdMob Official Test App ID -->
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-3940256099942544~1458783208</string>
+		<!-- Meta (Facebook) SDK -->
+		<key>FacebookAppID</key>
+		<string>1803224237641038</string>
+		<key>FacebookClientToken</key>
+		<string>4a41e2c9687c4037f6d4519449268461</string>
+		<key>FacebookDisplayName</key>
+		<string>Birthday Photo &amp; Video Maker</string>
+		<key>FacebookAutoLogAppEventsEnabled</key>
+		<true/>
+		<key>FacebookAdvertiserIDCollectionEnabled</key>
+		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
@@ -184,5 +195,21 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<!-- SKAdNetwork IDs: Google (AdMob) + Meta Audience Network (mediation). -->
+		<key>SKAdNetworkItems</key>
+		<array>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>cstr6suwn9.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>v9wttpbfk9.skadnetwork</string>
+			</dict>
+			<dict>
+				<key>SKAdNetworkIdentifier</key>
+				<string>n38lu8286q.skadnetwork</string>
+			</dict>
+		</array>
 	</dict>
 </plist>

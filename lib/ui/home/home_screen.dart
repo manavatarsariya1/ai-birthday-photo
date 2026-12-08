@@ -478,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen>
                         );
                       }),
 
-                      // ── Upcoming Birthdays ────────────────────────────
+                      // ── Upcoming Events ───────────────────────────────
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Column(
@@ -488,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen>
                               children: [
                                 Expanded(
                                   child: CommonText.text(
-                                    title: AppStrings.upcomingBirthdays,
+                                    title: AppStrings.upcomingEvents,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.8,
@@ -499,21 +499,15 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                                 SizedBox(width: 8.w),
                                 GestureDetector(
-                                  onTap: controller.onAddNewBirthdayTap,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
-                                      vertical: 4.h,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.backgroundColor,
-                                      borderRadius: BorderRadius.circular(14.r),
-                                    ),
-                                    child: CommonText.text(
-                                      title: AppStrings.addNew,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.primaryPink,
+                                  // Same plain "View All" as the template
+                                  // sections above.
+                                  onTap: controller.onUpcomingViewAllTap,
+                                  child: CommonText.text(
+                                    title: AppStrings.viewAll,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.55,
                                     ),
                                   ),
                                 ),
@@ -543,7 +537,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                                   child: Center(
                                     child: CommonText.text(
-                                      title: 'noUpcomingBirthdaysThisMonth'.tr,
+                                      title: AppStrings.noUpcomingEventsThisMonth,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
                                       textColor: AppColors.blackColor

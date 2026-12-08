@@ -422,8 +422,20 @@ class RemindersController extends GetxController {
   Future<void> _ensureNotificationPermission() async {
     try {
       final status = await Permission.notification.status;
-      if (status.isGranted) return;
+      if (status.isGranted) {
+        LogEventManager.logReminderNotificationPermission(
+          result: 'already_allowed',
+        );
+        return;
+      }
       final result = await Permission.notification.request();
+      LogEventManager.logReminderNotificationPermission(
+        result: result.isGranted
+            ? 'allowed'
+            : result.isPermanentlyDenied
+            ? 'permanently_denied'
+            : 'denied',
+      );
       if (result.isGranted) {
         await NotificationService().rescheduleSavedReminders();
       }

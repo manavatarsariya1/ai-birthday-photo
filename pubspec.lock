@@ -608,6 +608,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.7.3"
+  gma_mediation_meta:
+    dependency: "direct main"
+    description:
+      name: gma_mediation_meta
+      sha256: "1fe5ef088a0c7767db3d2b008d353f1001a5ddf0f3211260caaa663193ad9664"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.7.2"
   google_mlkit_commons:
     dependency: transitive
     description:

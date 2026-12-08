@@ -101,16 +101,28 @@ class CardCreationController extends GetxController {
     }
   }
 
+  /// Field text with runs of spaces / new lines collapsed to one space.
+  static String _clean(String value) =>
+      value.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  String get cleanName => _clean(nameController.text);
+  String get cleanVenue => _clean(venueController.text);
+
   bool validateCardInputs() {
     if (isGenerating.value) return false;
     if (selectedPhotoPath.value.isEmpty) {
       photoErrorText.value = AppStrings.pleaseAddAPhoto;
       return false;
     }
-    final name = nameController.text.trim();
-    if (name.isEmpty) {
+    if (cleanName.isEmpty) {
       nameErrorText.value = AppStrings.pleaseEnterFullName;
       nameFocusNode.requestFocus();
+      return false;
+    }
+    // Venue is required; only spaces / new lines count as empty.
+    if (cleanVenue.isEmpty) {
+      venueErrorText.value = AppStrings.pleaseEnterVenue;
+      venueFocusNode.requestFocus();
       return false;
     }
     // Insufficient credits: backend returns INSUFFICIENT_CREDITS
@@ -120,8 +132,8 @@ class CardCreationController extends GetxController {
 
   Future<void> generateCard() async {
     if (!validateCardInputs()) return;
-    final name = nameController.text.trim();
-    final venue = venueController.text.trim();
+    final name = cleanName;
+    final venue = cleanVenue;
     LogEventManager.logEvent('card_generate_click');
     nameFocusNode.unfocus();
     venueFocusNode.unfocus();

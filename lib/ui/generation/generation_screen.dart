@@ -196,6 +196,14 @@ class GenerationScreen extends StatefulWidget {
         );
         if (response == null && noResponseRetries < _maxNoResponseRetries) {
           noResponseRetries++;
+          LogEventManager.logGenerationStartRetry(
+            type: meta.type,
+            reason: 'no_response',
+            attempt: noResponseRetries,
+            sameKey: true,
+            templateId: meta.templateId,
+            failReason: ApiService.lastFailure(url)?.reason,
+          );
           await Future.delayed(const Duration(seconds: 3));
           continue; // same key
         }
@@ -203,6 +211,14 @@ class GenerationScreen extends StatefulWidget {
             !keyReusedRetried &&
             _errorCodeOf(response!) == 'IDEMPOTENCY_KEY_REUSED') {
           keyReusedRetried = true;
+          LogEventManager.logGenerationStartRetry(
+            type: meta.type,
+            reason: 'key_reused',
+            attempt: 1,
+            sameKey: false,
+            templateId: meta.templateId,
+            statusCode: 409,
+          );
           idempotencyKey = _generateUuidV4();
           continue; // new key
         }
@@ -579,6 +595,14 @@ class _GenerationScreenState extends State<GenerationScreen>
             // No auto-retry: show the server's (user-friendly) error with
             // Try again (new key) / Go back.
             final errText = data['error']?.toString().trim() ?? '';
+            LogEventManager.logGenerationFailedView(
+              type: widget.generationType,
+              jobId: jobId,
+              templateId: widget.template?.id ?? '',
+              templateName: widget.template?.name ?? '',
+              errorCode: data['errorCode']?.toString(),
+              errorMessage: errText,
+            );
             setState(() {
               _failedMessage = errText.isNotEmpty
                   ? errText
@@ -592,6 +616,33 @@ class _GenerationScreenState extends State<GenerationScreen>
           debugPrint('Job poll error: $e');
         }
       }
+    }
+  }
+
+  /// Status text under the percentage, per generation type.
+  String get _statusTitle {
+    switch (widget.generationType) {
+      case 'card':
+        return AppStrings.creatingCard;
+      case 'anniversary':
+        return AppStrings.creatingAnniversaryMagic;
+      case 'video':
+        return AppStrings.creatingVideo;
+      default:
+        return AppStrings.creatingPhoto;
+    }
+  }
+
+  String get _statusSubtitle {
+    switch (widget.generationType) {
+      case 'card':
+        return AppStrings.creatingCardSub;
+      case 'anniversary':
+        return AppStrings.creatingAnniversaryMagicSub;
+      case 'video':
+        return AppStrings.creatingVideoSub;
+      default:
+        return AppStrings.creatingPhotoSub;
     }
   }
 
@@ -742,9 +793,7 @@ class _GenerationScreenState extends State<GenerationScreen>
                           SizedBox(height: 8.h),
 
                           CommonText.text(
-                            title: widget.generationType == 'anniversary'
-                                ? AppStrings.creatingAnniversaryMagic
-                                : AppStrings.creatingBirthdayMagic,
+                            title: _statusTitle,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             textColor: AppColors.blackColor,
@@ -754,9 +803,7 @@ class _GenerationScreenState extends State<GenerationScreen>
                           SizedBox(height: 6.h),
 
                           CommonText.text(
-                            title: widget.generationType == 'anniversary'
-                                ? AppStrings.creatingAnniversaryMagicSub
-                                : AppStrings.creatingBirthdayMagicSub,
+                            title: _statusSubtitle,
                             fontSize: 13,
                             fontWeight: FontWeight.w400,
                             textColor: AppColors.blackColor.withValues(

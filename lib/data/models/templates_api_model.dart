@@ -16,9 +16,9 @@ class TemplatesApiResponse {
       message: json['message']?.toString() ?? '',
       data: rawList is List
           ? rawList
-              .whereType<Map<String, dynamic>>()
-              .map(TemplateCategoryModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(TemplateCategoryModel.fromJson)
+                .toList()
           : [],
     );
   }
@@ -52,9 +52,9 @@ class TemplateCategoryModel {
       name: json['name']?.toString() ?? '',
       templates: rawTemplates is List
           ? rawTemplates
-              .whereType<Map<String, dynamic>>()
-              .map(TemplateItemModel.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(TemplateItemModel.fromJson)
+                .toList()
           : [],
       page: page,
       totalPages: totalPages,
@@ -72,6 +72,7 @@ class TemplateItemModel {
   final int imageCount;
   final List<String> imageGenders;
   final bool singleFace;
+
   /// Nullable for hot-reload / older cached instances safety.
   final String? tag;
 
@@ -99,9 +100,7 @@ class TemplateItemModel {
       isPremium: json['isPremium'] == true,
       imageCount: (json['imageCount'] as num?)?.toInt() ?? 1,
       imageGenders: json['imageGenders'] is List
-          ? (json['imageGenders'] as List)
-              .map((e) => e.toString())
-              .toList()
+          ? (json['imageGenders'] as List).map((e) => e.toString()).toList()
           : const ['any'],
       singleFace: json['singleFace'] != false,
       tag: rawTag == null ? '' : rawTag.toString().trim(),

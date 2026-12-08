@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme/app_colors.dart';
 import 'app_route_observer.dart';
@@ -33,8 +34,32 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   /// True while another full screen is on top of this one.
   bool _covered = false;
 
-  void _apply() => statusBarBgColor.value = widget.color;
-  void _reset() => statusBarBgColor.value = AppColors.whiteColor;
+  void _apply() => _setStripColor(widget.color);
+  void _reset() => _setStripColor(AppColors.whiteColor);
+
+  /// initState / dispose run while Flutter is building a frame. Changing the
+  /// colour then would rebuild the strip in main.dart (an ancestor) during
+  /// that build, which Flutter rejects for any screen pushed after the first
+  /// frame (e.g. Paywall opened from Home) — the strip stayed white. So
+  /// during a build the change waits for the end of the frame (same frame,
+  /// no visible delay); otherwise it applies at once.
+  static void _setStripColor(Color color) {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    final building =
+        phase == SchedulerPhase.persistentCallbacks ||
+        phase == SchedulerPhase.midFrameMicrotasks;
+    if (!building) {
+      statusBarBgColor.value = color;
+      return;
+    }
+    final ticket = ++_pendingTicket;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // A later change in the same frame wins.
+      if (ticket == _pendingTicket) statusBarBgColor.value = color;
+    });
+  }
+
+  static int _pendingTicket = 0;
 
   @override
   void initState() {

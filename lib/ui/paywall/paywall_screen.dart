@@ -41,15 +41,26 @@ class _PaywallScreenState extends State<PaywallScreen>
   }
 
   @override
-  String get analyticsScreenName => AnalyticsScreen.paywall;
+  String get analyticsScreenName => _controller.isCoin
+      ? AnalyticsScreen.coinPaywall
+      : AnalyticsScreen.paywall;
 
   @override
-  Map<String, dynamic>? get analyticsViewParams => {
-    'paywall_id': _controller.config.value.paywallId,
-    'rc_key': _controller.rcKey,
-    'flow_source': _controller.routeArgs.source.name,
-    'paywall_kind': _controller.isCoin ? 'coins' : 'subscription',
-  };
+  Map<String, dynamic>? get analyticsViewParams => _controller.isCoin
+      ? {
+          'paywall_id': _controller.config.value.paywallId,
+          'rc_key': _controller.rcKey,
+          'entry': _controller.routeArgs.entry.isNotEmpty
+              ? _controller.routeArgs.entry
+              : 'unknown',
+          'coin_balance': _controller.coinBalance,
+          'plan_count': _controller.rcPlans.length,
+        }
+      : {
+          'paywall_id': _controller.config.value.paywallId,
+          'rc_key': _controller.rcKey,
+          'flow_source': _controller.routeArgs.source.name,
+        };
 
   @override
   void initState() {
@@ -131,7 +142,10 @@ class _PaywallScreenState extends State<PaywallScreen>
     return StatusBarColor(
       color: AppColors.backgroundColor,
       child: PopScope(
-        canPop: controller.canSystemBack,
+        // Never pop directly: system back goes through the controller, which
+        // only closes once the close button is visible (same flow as tapping
+        // it — offer dialog, close ad, next screen).
+        canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
           controller.onSystemBack();
@@ -321,6 +335,19 @@ class _PaywallScreenState extends State<PaywallScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // Plans come from RevenueCat (placement offering).
+                        if (plans.isEmpty && controller.isLoadingPlans.value)
+                          Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24.h),
+                            child: SizedBox(
+                              width: 28.r,
+                              height: 28.r,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: AppColors.primaryPink,
+                              ),
+                            ),
+                          ),
                         ...plans.map((plan) {
                           return Padding(
                             padding: EdgeInsets.only(bottom: 8.h),
@@ -366,7 +393,7 @@ class _PaywallScreenState extends State<PaywallScreen>
                         }),
                         if (cfg.viewAll.enabled &&
                             cfg.viewAll.buttonText.isNotEmpty &&
-                            cfg.viewAll.orderedPlans.isNotEmpty) ...[
+                            controller.viewAllPlans.isNotEmpty) ...[
                           SizedBox(height: 6.h),
                           GestureDetector(
                             onTap: controller.onViewAllTap,

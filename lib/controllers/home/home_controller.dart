@@ -245,18 +245,40 @@ class HomeController extends GetxController {
     );
   }
 
+  /// One prompt at a time: our "Stay Updated" sheet first; the system
+  /// permission dialog opens only when the user taps "Allow Notification".
+  /// Returns once the user has answered, so the "Alarms & reminders" sheet
+  /// never opens behind (or together with) the notification prompt.
   Future<void> _checkNotificationPermission() async {
     if (PrefService.getBool(PrefService.hasAskedNotification)) return;
     final status = await Permission.notification.status;
     if (status.isGranted) return;
     await PrefService.setValue(PrefService.hasAskedNotification, true);
     await Future.delayed(const Duration(milliseconds: 800));
-    CommonAppSheets.showNotificationPermission();
-    await Future.delayed(const Duration(milliseconds: 350));
-    final result = await Permission.notification.request();
-    if (result.isGranted && (Get.isBottomSheetOpen ?? false)) {
-      Get.back();
-    }
+
+    final answered = Completer<void>();
+    var allowTapped = false;
+    await CommonAppSheets.showNotificationPermission(
+      onAllow: () async {
+        allowTapped = true;
+        try {
+          final result = await Permission.notification.request();
+          LogEventManager.logEvent('home_notification_permission', {
+            'result': result.isGranted
+                ? 'allowed'
+                : result.isPermanentlyDenied
+                ? 'permanently_denied'
+                : 'denied',
+          });
+          if (result.isPermanentlyDenied) await openAppSettings();
+        } finally {
+          if (!answered.isCompleted) answered.complete();
+        }
+      },
+    );
+    // Sheet closed: wait for the system dialog only if "Allow" was tapped
+    // ("Not now" / close / swipe down skip it).
+    if (allowTapped) await answered.future;
   }
 
   Future<void> refreshHomeSections() async {
@@ -419,7 +441,7 @@ class HomeController extends GetxController {
 
   void onCoinsTap() {
     LogEventManager.logEvent('home_coins_click');
-    PaywallFlowService.openForCoins();
+    PaywallFlowService.openForCoins(entry: 'coin_icon');
   }
 
   void onBirthdayPhotoTap() {
@@ -488,8 +510,11 @@ class HomeController extends GetxController {
     selectedTabIndex.value = 1;
   }
 
-  void onAddNewBirthdayTap() {
-    LogEventManager.logEvent('home_add_birthday_click');
+  /// "View All" next to Upcoming Events → Reminders tab.
+  void onUpcomingViewAllTap() {
+    LogEventManager.logEvent('home_upcoming_events_view_all_click', {
+      'upcoming_count': upcomingBirthdays.length,
+    });
     selectedTabIndex.value = 2;
   }
 

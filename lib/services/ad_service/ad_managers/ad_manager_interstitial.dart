@@ -480,7 +480,8 @@ class AdManagerInterstitial {
     if (ADService.isSubscribed() ||
         !connected ||
         !ADService.getAdShowStatus() ||
-        _isShowing) {
+        _isShowing ||
+        ADService.isAnyFullScreenAdShowing) {
       onAdDismissed();
       return;
     }

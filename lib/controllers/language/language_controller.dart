@@ -1,4 +1,6 @@
-import 'dart:ui';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -184,13 +186,50 @@ class LanguageController extends GetxController {
       adLabel: fromSettings
           ? ADLabelKey.settingLanguage
           : ADLabelKey.languageScreen,
-      onProceed: () {
-        if (fromSettings) {
-          Get.back();
-        } else {
-          Get.offAllNamed(AppRoutes.onboarding);
-        }
-      },
+      onProceed: () => unawaited(_leave(fromSettings: fromSettings)),
     );
   }
+
+  /// Leaves the Language screen once the app is back in front.
+  ///
+  /// After a force ad closes, Android brings the app back a moment later.
+  /// Changing route before that (right after Get.updateLocale rebuilt the
+  /// whole app) can leave the Navigator's internal tap blocker on, so nothing
+  /// on the next screen reacts to taps until another route opens (e.g. the
+  /// exit dialog). Waiting for resume + a frame, then one more rebuild after
+  /// the route change, clears it.
+  Future<void> _leave({required bool fromSettings}) async {
+    await _waitUntilResumed();
+    if (fromSettings) {
+      Get.back();
+    } else {
+      Get.offAllNamed(AppRoutes.onboarding);
+    }
+    await _nextFrame();
+    await Get.forceAppUpdate();
+  }
+
+  static Future<void> _waitUntilResumed() async {
+    final binding = WidgetsBinding.instance;
+    if (binding.lifecycleState != AppLifecycleState.resumed) {
+      final resumed = Completer<void>();
+      final listener = AppLifecycleListener(
+        onResume: () {
+          if (!resumed.isCompleted) resumed.complete();
+        },
+      );
+      try {
+        await resumed.future.timeout(
+          const Duration(seconds: 3),
+          onTimeout: () {},
+        );
+      } finally {
+        listener.dispose();
+      }
+    }
+    await _nextFrame();
+  }
+
+  static Future<void> _nextFrame() => WidgetsBinding.instance.endOfFrame
+      .timeout(const Duration(milliseconds: 500), onTimeout: () {});
 }

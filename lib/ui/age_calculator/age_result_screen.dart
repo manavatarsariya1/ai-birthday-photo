@@ -214,37 +214,51 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                             children: [
                               _InfoRow(
                                 label: AppStrings.inYears,
-                                value: '${controller.totalYears.value}',
+                                value: controller.totalText(
+                                  controller.totalYears.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inMonths,
-                                value: '${controller.totalMonths.value}',
+                                value: controller.totalText(
+                                  controller.totalMonths.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inWeeks,
-                                value: '${controller.totalWeeks.value}',
+                                value: controller.totalText(
+                                  controller.totalWeeks.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inDays,
-                                value: '${controller.totalDays.value}',
+                                value: controller.totalText(
+                                  controller.totalDays.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inHours,
-                                value: '${controller.totalHours.value}',
+                                value: controller.totalText(
+                                  controller.totalHours.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inMinutes,
-                                value: '${controller.totalMinutes.value}',
+                                value: controller.totalText(
+                                  controller.totalMinutes.value,
+                                ),
                               ),
                               _divider(),
                               _InfoRow(
                                 label: AppStrings.inSeconds,
-                                value: '${controller.totalSeconds.value}',
+                                value: controller.totalText(
+                                  controller.totalSeconds.value,
+                                ),
                               ),
                             ],
                           ),

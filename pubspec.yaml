@@ -92,6 +92,7 @@ dependencies:
   flutter_foreground_task: ^11.0.3
   purchases_flutter: ^12.1.0
   no_screenshot: ^2.0.1
+  gma_mediation_meta: ^1.7.2
 
 dev_dependencies:
   flutter_test:

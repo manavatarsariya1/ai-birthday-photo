@@ -897,11 +897,9 @@ class RemoteConfigService {
 
     final config = PaywallConfig.fromJson(decoded);
     if (kDebugMode) {
-      final plansRaw = decoded['plans'];
       debugPrint(
-        '💳 [PaywallConfig] key=$key source=$sourceLabel '
-        'rawLen=$rawLen plansRaw=${plansRaw is List ? plansRaw.length : plansRaw} '
-        'id=${config.paywallId} plans=${config.orderedPlans.length}',
+        '💳 [PaywallConfig] key=$key source=$sourceLabel rawLen=$rawLen '
+        'id=${config.paywallId} placement=${config.placementId}',
       );
     }
     return config;

@@ -106,10 +106,11 @@ class AppConstant {
   static const String playStoreUrl = appShareLink;
   static const String appStoreUrl = 'https://apps.apple.com/app/id0000000000';
 
-  /// RevenueCat public SDK keys — fill later (leave empty until ready).
-  /// Android: Google Play app public API key from RevenueCat dashboard.
-  /// iOS: App Store app public API key from RevenueCat dashboard.
-  static const String revenueCatAndroidApiKey = '';
+  /// RevenueCat public SDK keys (dashboard → API keys).
+  /// Android: Google Play app public API key.
+  /// iOS: App Store app public API key (empty until the iOS app is added).
+  static const String revenueCatAndroidApiKey =
+      'goog_NjmqGmSxHsETPqiCQSxwdgLYTix';
   static const String revenueCatIosApiKey = '';
 }
 

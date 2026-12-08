@@ -65,9 +65,10 @@ class PaywallFlowService {
 
   /// Coin icon / insufficient coins: subscribed users get the coin paywall
   /// (buy coins); everyone else gets the normal subscription paywall.
-  static Future<void> openForCoins() async {
+  /// [entry] (analytics): `coin_icon` or `insufficient_coins`.
+  static Future<void> openForCoins({required String entry}) async {
     if (ADService.isSubscribed()) {
-      await openCoinPaywall();
+      await openCoinPaywall(entry: entry);
     } else {
       await openInApp();
     }
@@ -75,7 +76,7 @@ class PaywallFlowService {
 
   /// Coin paywall — content from RC `*_coin_paywall_config_v1_0_1`.
   /// Close button shows at once; no offer dialog, no close ad.
-  static Future<void> openCoinPaywall() async {
+  static Future<void> openCoinPaywall({String entry = ''}) async {
     await _open(
       source: PaywallFlowSource.inapp,
       flow: const PaywallFlowContext(
@@ -87,6 +88,7 @@ class PaywallFlowService {
       ),
       replaceStack: false,
       isCoin: true,
+      entry: entry,
     );
   }
 
@@ -95,6 +97,7 @@ class PaywallFlowService {
     required PaywallFlowContext flow,
     required bool replaceStack,
     bool isCoin = false,
+    String entry = '',
   }) async {
     if (kDebugMode) {
       debugPrint(
@@ -103,7 +106,12 @@ class PaywallFlowService {
       );
     }
 
-    final args = PaywallRouteArgs(source: source, flow: flow, isCoin: isCoin);
+    final args = PaywallRouteArgs(
+      source: source,
+      flow: flow,
+      isCoin: isCoin,
+      entry: entry,
+    );
     if (replaceStack) {
       await Get.offAllNamed(AppRoutes.paywall, arguments: args);
     } else if (Get.currentRoute == AppRoutes.paywall) {

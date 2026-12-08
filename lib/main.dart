@@ -28,6 +28,7 @@ import 'theme/app_theme.dart';
 import 'utils/app_route_observer.dart';
 import 'utils/pref_service.dart';
 import 'utils/status_bar_color.dart';
+import 'services/meta_sdk_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -151,6 +152,9 @@ Future<void> main() async {
 
   // No internet → the No Internet screen blocks the app until it is back.
   unawaited(ConnectivityService.init());
+
+  // Meta (Facebook) SDK — app open / install events for Meta Ads.
+  await MetaSdkService.init();
 
   runApp(const MyApp());
 }

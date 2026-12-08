@@ -145,9 +145,14 @@ class PaywallRouteArgs {
   /// content, close shown at once, no offer dialog / close ad.
   final bool isCoin;
 
+  /// Coin paywall analytics: what opened it (`coin_icon`,
+  /// `insufficient_coins`).
+  final String entry;
+
   const PaywallRouteArgs({
     required this.source,
     required this.flow,
     this.isCoin = false,
+    this.entry = '',
   });
 }

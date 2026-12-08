@@ -99,85 +99,96 @@ class PaywallCarouselConfig {
   }
 }
 
+/// `plans` / `view_all_plans` → plan text keyed by `plan_id`. Only the
+/// keys present in the JSON are kept, so a missing field still gets the
+/// RevenueCat-based default. Which plans show, their order and their price
+/// never come from here.
+Map<String, Map<String, dynamic>> parsePlanTexts(dynamic raw) {
+  final out = <String, Map<String, dynamic>>{};
+  if (raw is! List) return out;
+  for (final item in raw) {
+    if (item is! Map) continue;
+    final map = Map<String, dynamic>.from(item);
+    final id = map['plan_id']?.toString().trim() ?? '';
+    if (id.isEmpty) continue;
+    map.remove('plan_id');
+    out[id] = map;
+  }
+  return out;
+}
+
+/// "View all plans" sheet. Its plans (and their order / prices) come from
+/// the RevenueCat offering served for [placementId]; [planTexts] only
+/// supplies their text.
 class PaywallViewAllConfig {
   final bool enabled;
+  final String placementId;
+
+  /// Preferred selected plan (`plan_id`), used when it is in the offering.
+  final String defaultSelectedPlan;
+
+  /// `view_all_plans` text keyed by `plan_id`.
+  final Map<String, Map<String, dynamic>> planTexts;
   final String buttonText;
   final String sheetTitle;
   final String sheetSubtitle;
-  final String defaultSelectedPlan;
   final String restoreText;
   final String termsText;
   final String privacyText;
   final String closeText;
-  final List<String> planOrder;
-  final List<PaywallPlanConfig> plans;
 
   const PaywallViewAllConfig({
     this.enabled = false,
+    this.placementId = '',
+    this.defaultSelectedPlan = '',
+    this.planTexts = const {},
     this.buttonText = '',
     this.sheetTitle = '',
     this.sheetSubtitle = '',
-    this.defaultSelectedPlan = '',
     this.restoreText = '',
     this.termsText = '',
     this.privacyText = '',
     this.closeText = '',
-    this.planOrder = const [],
-    this.plans = const [],
   });
 
   factory PaywallViewAllConfig.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const PaywallViewAllConfig();
-    final plansRaw = json['view_all_plans'];
-    final plans = <PaywallPlanConfig>[];
-    if (plansRaw is List) {
-      for (final item in plansRaw) {
-        if (item is Map<String, dynamic>) {
-          plans.add(PaywallPlanConfig.fromJson(item));
-        } else if (item is Map) {
-          plans.add(
-            PaywallPlanConfig.fromJson(Map<String, dynamic>.from(item)),
-          );
-        }
-      }
-    }
-    final orderRaw = json['plan_order'];
-    final order = orderRaw is List
-        ? orderRaw.map((e) => e.toString()).toList()
-        : plans.map((p) => p.planId).toList();
-
+    String str(String key) => json[key]?.toString().trim() ?? '';
     return PaywallViewAllConfig(
       enabled:
           json['enabled'] == true ||
           json['enabled']?.toString().toLowerCase() == 'true',
-      buttonText: json['button_text']?.toString() ?? '',
-      sheetTitle: json['sheet_title']?.toString() ?? '',
-      sheetSubtitle: json['sheet_subtitle']?.toString() ?? '',
-      defaultSelectedPlan: json['default_selected_plan']?.toString() ?? '',
-      restoreText: json['restore_text']?.toString() ?? '',
-      termsText: json['terms_text']?.toString() ?? '',
-      privacyText: json['privacy_text']?.toString() ?? '',
-      closeText: json['close_text']?.toString() ?? '',
-      planOrder: order,
-      plans: plans,
+      placementId: str('placement_id'),
+      defaultSelectedPlan: str('default_selected_plan'),
+      planTexts: parsePlanTexts(json['view_all_plans'] ?? json['plans']),
+      buttonText: str('button_text'),
+      sheetTitle: str('sheet_title'),
+      sheetSubtitle: str('sheet_subtitle'),
+      restoreText: str('restore_text'),
+      termsText: str('terms_text'),
+      privacyText: str('privacy_text'),
+      closeText: str('close_text'),
     );
-  }
-
-  List<PaywallPlanConfig> get orderedPlans {
-    if (planOrder.isEmpty) return plans;
-    final byId = {for (final p in plans) p.planId: p};
-    final ordered = <PaywallPlanConfig>[];
-    for (final id in planOrder) {
-      final plan = byId[id];
-      if (plan != null) ordered.add(plan);
-    }
-    if (ordered.isEmpty) return plans;
-    return ordered;
   }
 }
 
+/// Paywall screen content from Remote Config.
+///
+/// Which plans show, their order and their prices come from the RevenueCat
+/// offering served for [placementId] (Targeting). This JSON holds the
+/// screen text, plan text keyed by `plan_id` ([planTexts]) and the
+/// preferred selected plan.
 class PaywallConfig {
   final String paywallId;
+
+  /// RevenueCat placement id (e.g. `paywall1_placement`, `coin_placement`).
+  final String placementId;
+
+  /// Preferred selected plan (`plan_id`), used when it is in the offering.
+  final String defaultSelectedPlan;
+
+  /// `plans` text keyed by `plan_id`.
+  final Map<String, Map<String, dynamic>> planTexts;
   final String screenTitle;
   final String screenSubtitle;
   final String restoreText;
@@ -185,11 +196,16 @@ class PaywallConfig {
   final String privacyText;
   final String ctaButtonText;
   final String footerText;
-  final String defaultSelectedPlan;
-  final List<String> planOrder;
+
+  /// Plan text templates (tokens: {price}, {intro_price}, {trial_text},
+  /// {trial_days}). A plan can override them via RevenueCat offering
+  /// metadata.
+  final String trialPlanSubtitle;
+  final String introPlanSubtitle;
+  final String trialCtaButtonText;
+  final String introCtaButtonText;
   final List<String> benefits;
   final List<PaywallCarouselConfig> carousel;
-  final List<PaywallPlanConfig> plans;
   final PaywallViewAllConfig viewAll;
 
   /// Content comes from Remote Config; when RC has no value the in-app
@@ -197,6 +213,9 @@ class PaywallConfig {
   /// Anything still missing stays empty and the paywall hides that part.
   const PaywallConfig({
     this.paywallId = '',
+    this.placementId = '',
+    this.defaultSelectedPlan = '',
+    this.planTexts = const {},
     this.screenTitle = '',
     this.screenSubtitle = '',
     this.restoreText = '',
@@ -204,29 +223,16 @@ class PaywallConfig {
     this.privacyText = '',
     this.ctaButtonText = '',
     this.footerText = '',
-    this.defaultSelectedPlan = '',
-    this.planOrder = const [],
+    this.trialPlanSubtitle = '',
+    this.introPlanSubtitle = '',
+    this.trialCtaButtonText = '',
+    this.introCtaButtonText = '',
     this.benefits = const [],
     this.carousel = const [],
-    this.plans = const [],
     this.viewAll = const PaywallViewAllConfig(),
   });
 
   factory PaywallConfig.fromJson(Map<String, dynamic> json) {
-    final plansRaw = json['plans'];
-    final plans = <PaywallPlanConfig>[];
-    if (plansRaw is List) {
-      for (final item in plansRaw) {
-        if (item is Map<String, dynamic>) {
-          plans.add(PaywallPlanConfig.fromJson(item));
-        } else if (item is Map) {
-          plans.add(
-            PaywallPlanConfig.fromJson(Map<String, dynamic>.from(item)),
-          );
-        }
-      }
-    }
-
     final carouselRaw = json['carousel'];
     final carousel = <PaywallCarouselConfig>[];
     if (carouselRaw is List) {
@@ -249,11 +255,6 @@ class PaywallConfig {
               .toList()
         : <String>[];
 
-    final orderRaw = json['plan_order'];
-    final order = orderRaw is List
-        ? orderRaw.map((e) => e.toString()).toList()
-        : plans.map((p) => p.planId).toList();
-
     final viewAllRaw = json['view_all'];
     final viewAll = viewAllRaw is Map<String, dynamic>
         ? PaywallViewAllConfig.fromJson(viewAllRaw)
@@ -265,6 +266,9 @@ class PaywallConfig {
 
     return PaywallConfig(
       paywallId: str('paywall_id'),
+      placementId: str('placement_id'),
+      defaultSelectedPlan: str('default_selected_plan'),
+      planTexts: parsePlanTexts(json['plans']),
       screenTitle: str('screen_title'),
       screenSubtitle: str('screen_subtitle'),
       restoreText: str('restore_text'),
@@ -272,32 +276,14 @@ class PaywallConfig {
       privacyText: str('privacy_text'),
       ctaButtonText: str('cta_button_text'),
       footerText: str('footer_text'),
-      defaultSelectedPlan: str('default_selected_plan'),
-      planOrder: order,
+      trialPlanSubtitle: str('trial_plan_subtitle'),
+      introPlanSubtitle: str('intro_plan_subtitle'),
+      trialCtaButtonText: str('trial_cta_button_text'),
+      introCtaButtonText: str('intro_cta_button_text'),
       benefits: benefits,
       carousel: carousel,
-      plans: plans,
       viewAll: viewAll,
     );
-  }
-
-  List<PaywallPlanConfig> get orderedPlans {
-    if (plans.isEmpty) return const [];
-    if (planOrder.isEmpty) return plans;
-    final byId = {for (final p in plans) p.planId: p};
-    final ordered = <PaywallPlanConfig>[];
-    for (final id in planOrder) {
-      final plan = byId[id];
-      if (plan != null) ordered.add(plan);
-    }
-    return ordered.isNotEmpty ? ordered : plans;
-  }
-
-  PaywallPlanConfig? planById(String id) {
-    for (final plan in plans) {
-      if (plan.planId == id) return plan;
-    }
-    return null;
   }
 
   List<PaywallCarouselModel> toCarouselUiModels() {
@@ -318,10 +304,5 @@ class PaywallConfig {
         isVideo: item.isVideo,
       );
     });
-  }
-
-  List<PaywallPlanModel> toUiPlans() {
-    // Prices are filled by PaywallController from RevenueCat only.
-    return orderedPlans.map((p) => p.toUiPlan()).toList();
   }
 }

@@ -6,6 +6,7 @@ import 'package:facebook_app_events/facebook_app_events.dart';
 import 'ad_service/ad_label_key.dart';
 import 'ad_service/ads_logger.dart';
 import 'ad_service/ad_managers/revenue_threshold_manager.dart';
+import 'meta_sdk_service.dart';
 
 class LogEventManager {
   LogEventManager._();
@@ -1007,7 +1008,8 @@ class LogEventManager {
     }
   }
 
-  /// Common success event for every purchase (coins + subscriptions). Kept as
+  /// Firebase: success event for every purchase (coins + subscriptions).
+  /// Meta: subscriptions only. Kept as
   /// a custom name so GA4 does not add it to revenue on top of the automatic
   /// in_app_purchase event.
   static void logPurchaseSuccess({
@@ -1018,15 +1020,28 @@ class LogEventManager {
     required int coins,
     required bool isTrial,
     required String source,
-  }) => _logEvent('purchase_success', {
-    "plan_id": planId,
-    "purchase_type": purchaseType,
-    "value": value,
-    "currency": currency,
-    "coins": coins,
-    "is_trial": isTrial,
-    "source": source,
-  });
+    /// The plan's normal price (Meta StartTrial value on a free trial).
+    double regularPrice = 0,
+  }) {
+    _logEvent('purchase_success', {
+      "plan_id": planId,
+      "purchase_type": purchaseType,
+      "value": value,
+      "currency": currency,
+      "coins": coins,
+      "is_trial": isTrial,
+      "source": source,
+    });
+    // Meta Ads gets subscriptions only (Purchase, or StartTrial on a free
+    // trial). Coin packs go to Firebase only.
+    if (purchaseType != 'subscription') return;
+    MetaSdkService.logPurchase(
+      planId: planId,
+      amount: value,
+      regularPrice: regularPrice > 0 ? regularPrice : value,
+      currency: currency,
+    );
+  }
 
   /// [params] from the started event, plus `duration_sec` / `transaction_id`.
   static void logPaywallPurchaseSuccess(Map<String, Object> params) =>
@@ -1190,6 +1205,81 @@ class LogEventManager {
       adSource: adSource,
     );
   }
+
+  // ── Generation start retry / failed panel ────────────────────────────────
+
+  /// Start call resent: [reason] `no_response` (same Idempotency-Key) or
+  /// `key_reused` (409 IDEMPOTENCY_KEY_REUSED → new key).
+  static void logGenerationStartRetry({
+    required String type,
+    required String reason,
+    required int attempt,
+    required bool sameKey,
+    String templateId = '',
+    int? statusCode,
+    String? failReason,
+  }) => _logEvent('generation_start_retry', {
+    'type': type,
+    'reason': reason,
+    'attempt': attempt,
+    'same_key': sameKey,
+    if (templateId.isNotEmpty) 'template_id': templateId,
+    'status_code': ?statusCode,
+    if (failReason != null && failReason.isNotEmpty) 'fail_reason': failReason,
+  });
+
+  /// "Generation Failed" panel (Try again / Go back) shown to the user.
+  static void logGenerationFailedView({
+    required String type,
+    required String jobId,
+    String templateId = '',
+    String templateName = '',
+    String? errorCode,
+    String? errorMessage,
+  }) => _logEvent('generation_failed_view', {
+    'type': type,
+    'job_id': jobId,
+    if (templateId.isNotEmpty) 'template_id': templateId,
+    if (templateName.isNotEmpty) 'template_name': templateName,
+    if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage.length > 100
+          ? errorMessage.substring(0, 100)
+          : errorMessage,
+  });
+
+  // ── RevenueCat user login ────────────────────────────────────────────────
+
+  /// RevenueCat `logIn` with the backend guest `userId`.
+  static void logRevenueCatLoginSuccess({
+    required String userId,
+    required bool created,
+    required bool isPremium,
+  }) => _logEvent('revenuecat_login_success', {
+    'user_id': userId,
+    'created': created,
+    'is_premium': isPremium,
+  });
+
+  static void logRevenueCatLoginFail({
+    required String userId,
+    required String reason,
+    String? errorMessage,
+  }) => _logEvent('revenuecat_login_fail', {
+    'user_id': userId,
+    'reason': reason,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage.length > 100
+          ? errorMessage.substring(0, 100)
+          : errorMessage,
+  });
+
+  // ── Reminder notification permission ─────────────────────────────────────
+
+  /// Asked after a reminder is saved. [result]: `allowed`, `denied`,
+  /// `permanently_denied`, `already_allowed`.
+  static void logReminderNotificationPermission({required String result}) =>
+      _logEvent('reminder_notification_permission', {'result': result});
 
   static void logPaidAdEvent({
     required double revenue,

@@ -1,8 +1,4 @@
-enum UpdateType {
-  none,
-  soft,
-  force,
-}
+enum UpdateType { none, soft, force }
 
 class AppUpdateConfig {
   final String minVersion;
@@ -35,15 +31,19 @@ class AppUpdateConfig {
     // Supports both schemas:
     //   update_config → { force_update_required, min_app_version }
     //   android/ios_update_config → { is_force_update, min_version, ... }
-    final minVersion = json['min_app_version']?.toString() ??
+    final minVersion =
+        json['min_app_version']?.toString() ??
         json['min_version']?.toString() ??
         '1.0.0';
-    final latestVersion = json['latest_version']?.toString() ??
+    final latestVersion =
+        json['latest_version']?.toString() ??
         json['latest_app_version']?.toString() ??
         minVersion;
-    final force = parseBoolFlag(json['force_update_required']) ||
+    final force =
+        parseBoolFlag(json['force_update_required']) ||
         parseBoolFlag(json['is_force_update']);
-    final soft = parseBoolFlag(json['is_soft_update']) ||
+    final soft =
+        parseBoolFlag(json['is_soft_update']) ||
         parseBoolFlag(json['soft_update_required']);
 
     return AppUpdateConfig(
@@ -69,14 +69,14 @@ class AppUpdateConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'min_version': minVersion,
-        'latest_version': latestVersion,
-        'is_force_update': isForceUpdate,
-        'is_soft_update': isSoftUpdate,
-        'update_url': updateUrl,
-        'title': title,
-        'message': message,
-      };
+    'min_version': minVersion,
+    'latest_version': latestVersion,
+    'is_force_update': isForceUpdate,
+    'is_soft_update': isSoftUpdate,
+    'update_url': updateUrl,
+    'title': title,
+    'message': message,
+  };
 }
 
 class AppUpdateInfo {
