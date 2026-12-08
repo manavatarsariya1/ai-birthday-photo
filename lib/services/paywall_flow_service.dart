@@ -21,7 +21,8 @@ class PaywallFlowService {
   /// After onboarding finish / skip.
   static Future<void> openAfterOnboarding() async {
     final ctx = _flow.onboarding;
-    if (!ctx.enabled) {
+    // Active subscription (e.g. reinstall / restored) → straight to home.
+    if (!ctx.enabled || ADService.isSubscribed()) {
       Get.offAllNamed(AppRoutes.home);
       return;
     }
@@ -51,9 +52,13 @@ class PaywallFlowService {
   }
 
   /// In-app entry (coins, premium, unlock CTAs, etc.).
+  /// Never for an active subscriber (they already have everything).
   static Future<void> openInApp() async {
     if (ADService.isSubscribed()) {
-      // Still allow screen if needed later; for now open soft paywall.
+      if (kDebugMode) {
+        debugPrint('💳 [PaywallFlow] in-app skipped — already subscribed');
+      }
+      return;
     }
     final ctx = _flow.inapp;
     await _open(
@@ -99,6 +104,15 @@ class PaywallFlowService {
     bool isCoin = false,
     String entry = '',
   }) async {
+    // Final guard for every path: an active subscriber never sees the
+    // subscription paywall (only the coin paywall, to buy extra coins).
+    if (!isCoin && ADService.isSubscribed()) {
+      if (kDebugMode) {
+        debugPrint('💳 [PaywallFlow] skipped source=$source — subscribed');
+      }
+      if (replaceStack) Get.offAllNamed(AppRoutes.home);
+      return;
+    }
     if (kDebugMode) {
       debugPrint(
         '💳 [PaywallFlow] open source=$source type=${flow.paywallType} '

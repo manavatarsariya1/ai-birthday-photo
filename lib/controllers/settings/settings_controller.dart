@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../../services/notification_service.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/pref_service.dart';
+import '../../utils/restore_purchase_helper.dart';
 
 class SettingsController extends GetxController with WidgetsBindingObserver {
   final RxBool notificationsEnabled = true.obs;
@@ -220,9 +222,21 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void restorePurchases() {
+  /// Real RevenueCat restore (loader + result message). Success turns
+  /// premium on everywhere (ads off, Pro banner hidden) at once.
+  Future<void> restorePurchases() async {
+    if (RestorePurchaseHelper.isBusy) return;
     LogEventManager.logEvent('settings_restore_purchases_click');
-    AppToast.showInfo('Checking for existing purchases...');
+    final outcome = await RestorePurchaseHelper.run();
+    if (outcome == null) return;
+    if (outcome.isSuccess) {
+      LogEventManager.logSettingsRestorePurchaseSuccess();
+      if (Get.isRegistered<HomeController>()) {
+        unawaited(Get.find<HomeController>().fetchCredits());
+      }
+    } else {
+      LogEventManager.logSettingsRestorePurchaseFailed(error: outcome.reason);
+    }
   }
 
   @override

@@ -22,6 +22,7 @@ import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../../utils/paywall_offer_text.dart';
 import '../../utils/pref_service.dart';
+import '../../utils/restore_purchase_helper.dart';
 
 class PaywallController extends GetxController {
   final RxString selectedPlanId = ''.obs;
@@ -128,6 +129,32 @@ class PaywallController extends GetxController {
     _loadConfig(forceRefresh: true);
     _scheduleCloseButton();
     unawaited(_refreshStore());
+    // Subscription paywall: leave as soon as the user is (or becomes) an
+    // active subscriber — e.g. the store answers late, or a renewal /
+    // restore lands while this screen is open. Purchase / restore started
+    // here leave by themselves after their analytics.
+    if (!isCoin) {
+      _premiumWorker = ever<bool>(RevenueCatService.isPremium, (active) {
+        if (active && !isPurchasing.value && !_isRestoring) {
+          _leaveAfterPurchase();
+        }
+      });
+      if (RevenueCatService.isPremium.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!isClosed) _leaveAfterPurchase();
+        });
+      }
+    }
+  }
+
+  Worker? _premiumWorker;
+  bool _isRestoring = false;
+  bool _hasLeft = false;
+
+  @override
+  void onClose() {
+    _premiumWorker?.dispose();
+    super.onClose();
   }
 
   @override
@@ -296,9 +323,19 @@ class PaywallController extends GetxController {
     unawaited(_restore());
   }
 
+  /// Shared restore flow: loader, then a success / "nothing found" / error
+  /// message. Repeat taps while it runs are ignored.
   Future<void> _restore() async {
+    if (RestorePurchaseHelper.isBusy) return;
     final paywallSource = routeArgs.source.name;
-    final outcome = await RevenueCatService.restorePurchases();
+    _isRestoring = true;
+    final PurchaseOutcome? outcome;
+    try {
+      outcome = await RestorePurchaseHelper.run();
+    } finally {
+      _isRestoring = false;
+    }
+    if (outcome == null || isClosed) return;
     if (outcome.isSuccess) {
       LogEventManager.logPaywallRestoreSuccess(paywallSource: paywallSource);
       _leaveAfterPurchase();
@@ -488,6 +525,12 @@ class PaywallController extends GetxController {
   }
 
   void _leaveAfterPurchase() {
+    // Purchase / restore / premium listener may all ask — leave only once.
+    if (_hasLeft) return;
+    _hasLeft = true;
+    // Restore / premium can land while the "View all" sheet is open:
+    // close it first so the paywall itself is what we leave.
+    if (Get.isBottomSheetOpen ?? false) Get.back();
     if (routeArgs.source == PaywallFlowSource.inapp &&
         (Get.key.currentState?.canPop() ?? false)) {
       Get.back();

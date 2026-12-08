@@ -366,6 +366,9 @@ class AppStrings {
       'deleteCreationPermanentDesc'.tr;
   static String get deletedSuccessfully => 'deletedSuccessfully'.tr;
   static String get failedToShare => 'failedToShare'.tr;
+  static String get restorePurchaseSuccess => 'restorePurchaseSuccess'.tr;
+  static String get noPurchasesToRestore => 'noPurchasesToRestore'.tr;
+  static String get restorePurchaseFailed => 'restorePurchaseFailed'.tr;
   static String get fileNotFound => 'fileNotFound'.tr;
   static const String watermarkLabel = appName;
   static String get sectionToday => 'sectionToday'.tr;

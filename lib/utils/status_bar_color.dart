@@ -34,29 +34,36 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   /// True while another full screen is on top of this one.
   bool _covered = false;
 
-  void _apply() => _setStripColor(widget.color);
-  void _reset() => _setStripColor(AppColors.whiteColor);
+  /// From initState / didUpdateWidget / dispose: always inside a build.
+  void _apply({bool inBuild = false}) =>
+      _setStripColor(widget.color, inBuild: inBuild);
+  void _reset({bool inBuild = false}) =>
+      _setStripColor(AppColors.whiteColor, inBuild: inBuild);
 
-  /// initState / dispose run while Flutter is building a frame. Changing the
-  /// colour then would rebuild the strip in main.dart (an ancestor) during
-  /// that build, which Flutter rejects for any screen pushed after the first
-  /// frame (e.g. Paywall opened from Home) — the strip stayed white. So
-  /// during a build the change waits for the end of the frame (same frame,
-  /// no visible delay); otherwise it applies at once.
-  static void _setStripColor(Color color) {
+  /// Changing the colour during a build would rebuild the strip in main.dart
+  /// (an ancestor) mid-build, which Flutter rejects ("markNeedsBuild called
+  /// during build"). initState / didUpdateWidget / dispose always run inside
+  /// a build — also the very first one (Splash), which happens outside a
+  /// frame, so the scheduler phase alone can't tell. Those calls (and any
+  /// call during a frame build) wait for the end of the frame, with no
+  /// visible delay; other calls (route push / pop callbacks) apply at once.
+  static void _setStripColor(Color color, {bool inBuild = false}) {
     final phase = SchedulerBinding.instance.schedulerPhase;
     final building =
+        inBuild ||
         phase == SchedulerPhase.persistentCallbacks ||
         phase == SchedulerPhase.midFrameMicrotasks;
+    // Newest request wins, deferred or not.
+    final ticket = ++_pendingTicket;
     if (!building) {
       statusBarBgColor.value = color;
       return;
     }
-    final ticket = ++_pendingTicket;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // A later change in the same frame wins.
       if (ticket == _pendingTicket) statusBarBgColor.value = color;
     });
+    // Make sure a frame (and so the callback) actually comes.
+    SchedulerBinding.instance.ensureVisualUpdate();
   }
 
   static int _pendingTicket = 0;
@@ -65,7 +72,7 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   void initState() {
     super.initState();
     _alive.add(this);
-    _apply();
+    _apply(inBuild: true);
   }
 
   @override
@@ -83,7 +90,7 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   void didUpdateWidget(covariant StatusBarColor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.color != widget.color && (_route?.isCurrent ?? true)) {
-      _apply();
+      _apply(inBuild: true);
     }
   }
 
@@ -115,9 +122,9 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
       }
     }
     if (visible != null) {
-      visible._apply();
+      visible._apply(inBuild: true);
     } else {
-      _reset();
+      _reset(inBuild: true);
     }
     super.dispose();
   }

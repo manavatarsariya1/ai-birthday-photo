@@ -160,13 +160,15 @@ class _AgeResultScreenState extends State<AgeResultScreen>
               // ── Content ───────────────────────────────────────────────
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(18.w, 6.h, 18.w, 24.h),
                   physics: const ClampingScrollPhysics(),
                   // Captured (whole, even the scrolled-off part) for share.
+                  // The padding is inside the capture, so the shared image
+                  // has the same white margins as the screen.
                   child: RepaintBoundary(
                     key: _shareKey,
-                    child: ColoredBox(
+                    child: Container(
                       color: AppColors.whiteColor,
+                      padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 24.h),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
