@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 
 class CardFullPreviewScreen extends StatefulWidget {
   const CardFullPreviewScreen({super.key});
@@ -106,8 +107,11 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen>
                     AnalyticsScreen.cardFullPreview,
                     'share',
                   );
-                  ShareHelper.shareText(
-                    'shareBirthdayCardText'.tr,
+                  // Card image + card message + the app link.
+                  ShareHelper.shareNetworkMedia(
+                    url: controller.templateImageUrl.value,
+                    isVideo: false,
+                    text: ShareTexts.card,
                   );
                 },
                 title: 'Share',

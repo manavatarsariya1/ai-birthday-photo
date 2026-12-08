@@ -29,7 +29,8 @@ class PaywallOfferText {
         .replaceAll('{trial_days}', trialDays);
   }
 
-  /// Plan card subtitle / credits line.
+  /// Line above the Continue button: trial subtitle for a trial plan, intro
+  /// subtitle for an intro plan, else `plan_subtitle`.
   static String planSubtitle(
     PaywallPlanConfig plan,
     SubscriptionOfferInfo offer,
@@ -40,7 +41,23 @@ class PaywallOfferText {
     if (offer.hasIntro && plan.introPlanSubtitle.trim().isNotEmpty) {
       return applyTokens(plan.introPlanSubtitle, offer: offer);
     }
-    return plan.planSubtitle;
+    return applyTokens(plan.planSubtitle, offer: offer);
+  }
+
+  /// Credits line on the plan card: `trial_credits` for a trial plan,
+  /// `intro_credits` for an intro plan, else `credits`. An empty trial /
+  /// intro value falls back to `credits`.
+  static String planCredits(
+    PaywallPlanConfig plan,
+    SubscriptionOfferInfo offer,
+  ) {
+    if (offer.hasTrial && plan.trialCredits.trim().isNotEmpty) {
+      return applyTokens(plan.trialCredits, offer: offer).trim();
+    }
+    if (offer.hasIntro && plan.introCredits.trim().isNotEmpty) {
+      return applyTokens(plan.introCredits, offer: offer).trim();
+    }
+    return applyTokens(plan.credits, offer: offer).trim();
   }
 
   /// Visible price on plan card — RevenueCat only.
@@ -51,12 +68,20 @@ class PaywallOfferText {
     return offer.price.trim();
   }
 
-  /// Period / pricing subtext next to price.
+  /// Text next to the price: `trial_pricing_subtext` for a trial plan,
+  /// `intro_pricing_subtext` for an intro plan, else `pricing_subtext`.
+  /// An empty trial / intro value falls back to `pricing_subtext`.
   static String planPeriod(
     PaywallPlanConfig plan,
     SubscriptionOfferInfo offer,
   ) {
-    return applyTokens(plan.pricingSubtext, offer: offer);
+    if (offer.hasTrial && plan.trialPricingSubtext.trim().isNotEmpty) {
+      return applyTokens(plan.trialPricingSubtext, offer: offer).trim();
+    }
+    if (offer.hasIntro && plan.introPricingSubtext.trim().isNotEmpty) {
+      return applyTokens(plan.introPricingSubtext, offer: offer).trim();
+    }
+    return applyTokens(plan.pricingSubtext, offer: offer).trim();
   }
 
   static String planCta(

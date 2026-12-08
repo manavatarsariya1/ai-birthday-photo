@@ -484,7 +484,6 @@ const Map<String, String> ru = {
   'failedToSavePhoto': 'Не удалось сохранить фото',
   'failedToSaveVideo': 'Не удалось сохранить видео',
   'failedToSaveCard': 'Не удалось сохранить открытку',
-  'shareCreationText': 'Посмотрите моё творение, созданное в Birthday Photo & Video Maker!',
   'removeWatermarkAd': 'Убрать водяной знак (Реклама)',
   'reportProblemTitle': 'Сообщить о проблеме',
   'reportIssueInappropriate': 'Неприемлемый или сексуальный контент',
@@ -764,8 +763,6 @@ const Map<String, String> ru = {
       'Банкетный зал Royal Orchid, 125 Rosewood Avenue, Беверли-Хиллз...',
   'pleaseAddAPhoto': 'Пожалуйста, добавьте фото',
   'cardSavedToast': 'Открытка сохранена!',
-  'shareBirthdayCardText':
-      'Посмотрите мою открытку ко дню рождения, созданную в Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'Лицо не обнаружено. Пожалуйста, загрузите чёткое фото лица.',
   'multipleFacesDetectedUpload':

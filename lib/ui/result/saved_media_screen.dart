@@ -18,6 +18,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../../utils/social_share_helper.dart';
+import '../../utils/share_texts.dart';
 
 /// Shown right after a photo / video / card is saved: preview plus quick
 /// share to Instagram, Facebook, WhatsApp or the system sheet.
@@ -78,6 +79,7 @@ class _SavedMediaScreenState extends State<SavedMediaScreen>
       app: app,
       path: widget.item.path,
       isVideo: _isVideo,
+      text: ShareTexts.forCreation(widget.item),
     );
   }
 

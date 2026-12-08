@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_button.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 
 class ResultPreviewScreen extends StatefulWidget {
   final String? resultUrl;
@@ -21,10 +22,16 @@ class ResultPreviewScreen extends StatefulWidget {
   /// Opened from an anniversary result → anni_result_detail_screen ad.
   final bool isAnniversary;
 
+  /// Picks the share message (and the file type for a video).
+  final bool isVideo;
+  final bool isCard;
+
   const ResultPreviewScreen({
     super.key,
     this.resultUrl,
     this.isAnniversary = false,
+    this.isVideo = false,
+    this.isCard = false,
   });
 
   @override
@@ -133,8 +140,18 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
                     AnalyticsScreen.resultPreview,
                     'share',
                   );
-                  ShareHelper.shareText(
-                    'shareCreationText'.tr,
+                  final url = widget.resultUrl ?? '';
+                  final isVideo =
+                      widget.isVideo || url.toLowerCase().endsWith('.mp4');
+                  // The result file + its feature message + the app link.
+                  ShareHelper.shareNetworkMedia(
+                    url: url,
+                    isVideo: isVideo,
+                    text: ShareTexts.forResult(
+                      isVideo: isVideo,
+                      isCard: widget.isCard,
+                      isAnniversary: widget.isAnniversary,
+                    ),
                   );
                 },
                 title: 'Share',

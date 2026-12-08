@@ -8,11 +8,16 @@ class CreationItemModel {
   final String type; // 'photo', 'video', 'card'
   final DateTime createdAt;
 
+  /// Made in the anniversary flow (stays in the Photo tab; only the share
+  /// message differs). Older saved items have no flag → false.
+  final bool isAnniversary;
+
   const CreationItemModel({
     required this.id,
     required this.path,
     required this.type,
     required this.createdAt,
+    this.isAnniversary = false,
   });
 
   String get sectionLabel {
@@ -28,6 +33,7 @@ class CreationItemModel {
     'path': path,
     'type': type,
     'createdAt': createdAt.toIso8601String(),
+    if (isAnniversary) 'isAnniversary': true,
   };
 
   factory CreationItemModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +44,7 @@ class CreationItemModel {
       createdAt:
           DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
+      isAnniversary: json['isAnniversary'] == true,
     );
   }
 }

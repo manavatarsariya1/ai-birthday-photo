@@ -88,6 +88,14 @@ class PaywallController extends GetxController {
     );
   }
 
+  /// Line above Continue for the selected plan: trial / intro subtitle when
+  /// the store offers one, else `plan_subtitle`. Empty → nothing shown.
+  String get selectedSubtitleText {
+    final plan = selectedPlanConfig;
+    if (plan == null) return '';
+    return PaywallOfferText.planSubtitle(plan, offerFor(plan.planId)).trim();
+  }
+
   /// Per-selected-plan CTA (trial/intro templates from RC when applicable).
   String get selectedCtaText {
     final plan = selectedPlanConfig;
@@ -106,7 +114,7 @@ class PaywallController extends GetxController {
       title: plan.planTitle,
       price: PaywallOfferText.planPrice(plan, offer),
       period: PaywallOfferText.planPeriod(plan, offer),
-      credits: PaywallOfferText.planSubtitle(plan, offer),
+      credits: PaywallOfferText.planCredits(plan, offer),
       discountBadge: plan.showBadge && plan.badgeText.trim().isNotEmpty
           ? plan.badgeText
           : null,
@@ -365,6 +373,8 @@ class PaywallController extends GetxController {
       ...common,
       if (plan != null && plan.planSubtitle.isNotEmpty)
         'plan_subtitle': plan.planSubtitle,
+      if (plan != null && PaywallOfferText.planCredits(plan, offer).isNotEmpty)
+        'plan_credits': PaywallOfferText.planCredits(plan, offer),
       if (offer.hasIntro) 'intro_price': offer.introPrice,
       if (offer.hasTrial && offer.trialDays.isNotEmpty)
         'trial_days': offer.trialDays,
@@ -518,12 +528,31 @@ class PaywallController extends GetxController {
             for (final p in sheetPlans) {
               if (p.planId == sheetSelected) selected = p;
             }
-            final footer = (selected?.footerText.trim().isNotEmpty ?? false)
-                ? selected!.footerText
-                : config.value.footerText;
-            final cta = (selected?.ctaButtonText.trim().isNotEmpty ?? false)
-                ? selected!.ctaButtonText
-                : config.value.ctaButtonText;
+            // Same rules as the main screen: trial / intro aware subtitle
+            // above the button, CTA from the offer, footer below the button.
+            final selectedOffer = selected == null
+                ? null
+                : offerFor(selected.planId);
+            final subtitle = selected == null
+                ? ''
+                : PaywallOfferText.planSubtitle(
+                    selected,
+                    selectedOffer!,
+                  ).trim();
+            final footer = selected == null
+                ? config.value.footerText.trim()
+                : PaywallOfferText.planFooter(
+                    selected,
+                    selectedOffer!,
+                    screenFooter: config.value.footerText,
+                  ).trim();
+            final cta = selected == null
+                ? config.value.ctaButtonText
+                : PaywallOfferText.planCta(
+                    selected,
+                    selectedOffer!,
+                    screenCta: config.value.ctaButtonText,
+                  );
 
             return Container(
               padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
@@ -599,9 +628,17 @@ class PaywallController extends GetxController {
                     ...sheetPlans.map((plan) {
                       final isSelected = sheetSelected == plan.planId;
                       // Prices only from RevenueCat — never RC display_price.
-                      final price = PaywallOfferText.planPrice(
+                      final planOffer = offerFor(plan.planId);
+                      final price = PaywallOfferText.planPrice(plan, planOffer);
+                      // Trial / intro credits when that offer is active.
+                      final planCredits = PaywallOfferText.planCredits(
                         plan,
-                        offerFor(plan.planId),
+                        planOffer,
+                      );
+                      // Trial / intro text next to the price when active.
+                      final planPeriod = PaywallOfferText.planPeriod(
+                        plan,
+                        planOffer,
                       );
                       final hasBadge =
                           plan.showBadge && plan.badgeText.trim().isNotEmpty;
@@ -659,12 +696,10 @@ class PaywallController extends GetxController {
                                               fontWeight: FontWeight.w600,
                                               textColor: AppColors.blackColor,
                                             ),
-                                            if (plan
-                                                .planSubtitle
-                                                .isNotEmpty) ...[
+                                            if (planCredits.isNotEmpty) ...[
                                               SizedBox(height: 2.h),
                                               CommonText.text(
-                                                title: plan.planSubtitle,
+                                                title: planCredits,
                                                 fontSize: 12,
                                                 textColor: AppColors.blackColor
                                                     .withValues(alpha: 0.55),
@@ -695,12 +730,10 @@ class PaywallController extends GetxController {
                                                 maxLines: 1,
                                                 textColor: AppColors.blackColor,
                                               ),
-                                              if (plan
-                                                  .pricingSubtext
-                                                  .isNotEmpty) ...[
+                                              if (planPeriod.isNotEmpty) ...[
                                                 SizedBox(width: 2.w),
                                                 CommonText.text(
-                                                  title: plan.pricingSubtext,
+                                                  title: planPeriod,
                                                   fontSize: 12,
                                                   fontWeight: FontWeight.w400,
                                                   maxLines: 1,
@@ -751,31 +784,37 @@ class PaywallController extends GetxController {
                         ),
                       );
                     }),
-                    // Footer / button / links: only what RC gives.
-                    if ((selected?.footerText.isNotEmpty == true
-                            ? selected!.footerText
-                            : footer)
-                        .trim()
-                        .isNotEmpty) ...[
+                    // Subtitle / button / footer / links: only what RC gives.
+                    if (subtitle.isNotEmpty) ...[
                       SizedBox(height: 4.h),
                       CommonText.text(
-                        title: selected?.footerText.isNotEmpty == true
-                            ? selected!.footerText
-                            : footer,
-                        fontSize: 11,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                        title: subtitle,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.7),
                         textAlign: TextAlign.center,
+                        maxLines: 2,
                       ),
                     ],
                     if (cta.trim().isNotEmpty) ...[
-                      SizedBox(height: 12.h),
+                      SizedBox(height: subtitle.isNotEmpty ? 8.h : 12.h),
                       CommonButton.primary(
-                        title: cta,
+                        title: cta.trim(),
                         onTap: () {
                           selectPlan(sheetSelected);
                           Get.back();
                           onContinueTap(purchaseSource: 'plans_sheet');
                         },
+                      ),
+                    ],
+                    if (footer.isNotEmpty) ...[
+                      SizedBox(height: 8.h),
+                      CommonText.text(
+                        title: footer,
+                        fontSize: 11,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
                       ),
                     ],
                     Builder(

@@ -362,17 +362,21 @@ class _PaywallScreenState extends State<PaywallScreen>
                             }),
                           );
                         }),
+                        // Selected plan's subtitle (trial / intro aware),
+                        // just above Continue. Empty → nothing.
                         Obx(() {
-                          final footer = controller.selectedFooterText.trim();
-                          if (footer.isEmpty) return const SizedBox.shrink();
+                          final subtitle = controller.selectedSubtitleText;
+                          if (subtitle.isEmpty || plans.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
                           return Padding(
                             padding: EdgeInsets.only(top: 2.h, bottom: 6.h),
                             child: CommonText.text(
-                              title: footer,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
+                              title: subtitle,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
                               textColor: AppColors.blackColor.withValues(
-                                alpha: 0.55,
+                                alpha: 0.7,
                               ),
                               textAlign: TextAlign.center,
                               maxLines: 2,
@@ -410,6 +414,25 @@ class _PaywallScreenState extends State<PaywallScreen>
                             ),
                           ),
                         ],
+                        // Footer text below View all (below Continue when
+                        // there is no View all). Empty → nothing.
+                        Obx(() {
+                          final footer = controller.selectedFooterText.trim();
+                          if (footer.isEmpty) return const SizedBox.shrink();
+                          return Padding(
+                            padding: EdgeInsets.only(top: 6.h),
+                            child: CommonText.text(
+                              title: footer,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                            ),
+                          );
+                        }),
                         ..._buildFooterLinks(cfg),
                       ],
                     ),

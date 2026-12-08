@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -549,8 +550,11 @@ class RevenueCatService {
         if (kDebugMode) {
           debugPrint('💎 [PurchaseSync] synced $cleanProductId ($cleanTxId)');
         }
+        // Then GET credits/me so the new balance shows everywhere.
         if (Get.isRegistered<HomeController>()) {
           unawaited(Get.find<HomeController>().fetchCredits());
+        } else {
+          unawaited(_fetchCreditsDirect());
         }
         return true;
       }
@@ -564,6 +568,26 @@ class RevenueCatService {
       debugPrint('💎 [PurchaseSync] failed for $cleanProductId ($cleanTxId)');
     }
     return false;
+  }
+
+  /// GET `credits/me` when Home is not open yet (e.g. onboarding paywall):
+  /// saves the balance so Home shows it when it opens.
+  static Future<void> _fetchCreditsDirect() async {
+    try {
+      final response = await ApiService.get(url: '${baseUrl}credits/me');
+      if (response == null || response.statusCode != 200) return;
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map &&
+          decoded['success'] == true &&
+          decoded['data'] is Map) {
+        final credits = (decoded['data']['credits'] as num?)?.toInt();
+        if (credits != null) {
+          await PrefService.setValue(PrefService.userCredits, credits);
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('💎 [PurchaseSync] credits/me error: $e');
+    }
   }
 
   /// Restores purchases. Success only when an entitlement is active after it.

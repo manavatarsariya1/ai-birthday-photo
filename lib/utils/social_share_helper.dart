@@ -52,18 +52,18 @@ class SocialShareHelper {
     required SocialApp app,
     required String path,
     required bool isVideo,
+    String? text,
   }) async {
     if (ShareHelper.isSharing) return;
+    // Feature message (or the app line) + the app link.
+    final message = shareTextWithLink(text);
     if (path.isEmpty || !File(path).existsSync()) {
       AppToast.showError(AppStrings.fileNotFound);
       return;
     }
 
     if (!Platform.isAndroid) {
-      await ShareHelper.shareFiles(
-        files: [XFile(path)],
-        text: shareTextWithLink(),
-      );
+      await ShareHelper.shareFiles(files: [XFile(path)], text: message);
       return;
     }
 
@@ -72,7 +72,7 @@ class SocialShareHelper {
         'path': path,
         'packages': app.androidPackages,
         'mime': isVideo ? 'video/*' : 'image/*',
-        'text': shareTextWithLink(),
+        'text': message,
       });
       if (status == 'not_installed') {
         AppToast.showError(AppStrings.appNotInstalled(app.label));

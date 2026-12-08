@@ -4,11 +4,28 @@ import 'paywall_plan_model.dart';
 class PaywallPlanConfig {
   final String planId;
   final String planTitle;
+  /// Line above the Continue button for the selected plan (a trial / intro
+  /// plan uses [trialPlanSubtitle] / [introPlanSubtitle] instead).
   final String planSubtitle;
   final String trialPlanSubtitle;
   final String introPlanSubtitle;
   final String pricingSubtext;
+
+  /// Text next to the price while the store gives this plan a free trial /
+  /// an intro price. Empty → [pricingSubtext] is shown.
+  final String trialPricingSubtext;
+  final String introPricingSubtext;
+
+  /// Line under "View all plans" (or under Continue when there is none).
   final String footerText;
+
+  /// Credits line on the plan card, above the badge. Empty → not shown.
+  final String credits;
+
+  /// Card credits while the store gives this plan a free trial / an intro
+  /// price. Empty → [credits] is shown.
+  final String trialCredits;
+  final String introCredits;
   final bool showBadge;
   final String badgeText;
   final String ctaButtonText;
@@ -28,7 +45,12 @@ class PaywallPlanConfig {
     this.trialPlanSubtitle = '',
     this.introPlanSubtitle = '',
     this.pricingSubtext = '',
+    this.trialPricingSubtext = '',
+    this.introPricingSubtext = '',
     this.footerText = '',
+    this.credits = '',
+    this.trialCredits = '',
+    this.introCredits = '',
     this.showBadge = false,
     this.badgeText = '',
     this.ctaButtonText = '',
@@ -46,7 +68,12 @@ class PaywallPlanConfig {
       trialPlanSubtitle: json['trial_plan_subtitle']?.toString() ?? '',
       introPlanSubtitle: json['intro_plan_subtitle']?.toString() ?? '',
       pricingSubtext: json['pricing_subtext']?.toString() ?? '',
+      trialPricingSubtext: json['trial_pricing_subtext']?.toString() ?? '',
+      introPricingSubtext: json['intro_pricing_subtext']?.toString() ?? '',
       footerText: json['footer_text']?.toString() ?? '',
+      credits: json['credits']?.toString() ?? '',
+      trialCredits: json['trial_credits']?.toString() ?? '',
+      introCredits: json['intro_credits']?.toString() ?? '',
       showBadge:
           json['show_badge'] == true ||
           json['show_badge']?.toString().toLowerCase() == 'true',
@@ -69,7 +96,7 @@ class PaywallPlanConfig {
       title: planTitle,
       price: '',
       period: pricingSubtext,
-      credits: planSubtitle,
+      credits: credits,
       discountBadge: showBadge && badgeText.trim().isNotEmpty
           ? badgeText
           : null,

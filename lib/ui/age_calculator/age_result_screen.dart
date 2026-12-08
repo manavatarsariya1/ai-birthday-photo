@@ -1,6 +1,13 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
@@ -8,8 +15,12 @@ import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
+import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/app_toast.dart';
 import '../../utils/common_text.dart';
+import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 
 class AgeResultScreen extends StatefulWidget {
   const AgeResultScreen({super.key});
@@ -24,6 +35,59 @@ class _AgeResultScreenState extends State<AgeResultScreen>
 
   @override
   String get analyticsScreenName => AnalyticsScreen.ageResult;
+
+  final GlobalKey _shareKey = GlobalKey();
+  bool _isPreparingShare = false;
+
+  /// Captures the result card as a PNG and shares it with a short message
+  /// (years / months / days) + the app link.
+  Future<void> _shareResult() async {
+    if (_isPreparingShare || ShareHelper.isSharing) return;
+    LogEventManager.logClick(AnalyticsScreen.ageResult, 'share', {
+      'years': controller.years.value,
+    });
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context).clamp(2.0, 3.0);
+    setState(() => _isPreparingShare = true);
+    try {
+      // Let the current frame finish so the capture is fully painted.
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary =
+          _shareKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) throw StateError('no boundary');
+      final image = await boundary.toImage(pixelRatio: pixelRatio);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (bytes == null) throw StateError('no bytes');
+
+      final dir = await getTemporaryDirectory();
+      final file = File(
+        '${dir.path}/age_result_${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+
+      final text = ShareTexts.ageResult(
+        years: controller.years.value,
+        months: controller.months.value,
+        days: controller.days.value,
+      );
+      if (mounted) setState(() => _isPreparingShare = false);
+      // shareFiles adds the app link to the text.
+      await ShareHelper.shareFiles(
+        files: [
+          XFile(file.path, mimeType: 'image/png', name: 'age_result.png'),
+        ],
+        text: text,
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('Age result share error: $e');
+      AppToast.showInfo(AppStrings.failedToShare);
+    } finally {
+      if (mounted && _isPreparingShare) {
+        setState(() => _isPreparingShare = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +121,7 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Flexible(
+                    Expanded(
                       child: CommonText.text(
                         title: AppStrings.result,
                         fontSize: 18,
@@ -65,6 +129,28 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                         textColor: AppColors.blackColor,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    // Share: result as an image + text + app link.
+                    GestureDetector(
+                      onTap: _shareResult,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: EdgeInsets.all(6.r),
+                        child: _isPreparingShare
+                            ? SizedBox(
+                                width: 20.r,
+                                height: 20.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primaryPink,
+                                ),
+                              )
+                            : Icon(
+                                Icons.share_rounded,
+                                size: 22.r,
+                                color: AppColors.blackColor,
+                              ),
                       ),
                     ),
                   ],
@@ -76,195 +162,209 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(18.w, 6.h, 18.w, 24.h),
                   physics: const ClampingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Dates Card
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.reminderCardBg,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Column(
-                          children: [
-                            _InfoRow(
-                              label: AppStrings.currentDate,
-                              value: controller.formatDate(
-                                controller.currentDate,
-                              ),
+                  // Captured (whole, even the scrolled-off part) for share.
+                  child: RepaintBoundary(
+                    key: _shareKey,
+                    child: ColoredBox(
+                      color: AppColors.whiteColor,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Dates Card
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 4.h,
                             ),
-                            Divider(
-                              height: 1,
-                              color: AppColors.blackColor.withValues(
-                                alpha: 0.06,
-                              ),
+                            decoration: BoxDecoration(
+                              color: AppColors.reminderCardBg,
+                              borderRadius: BorderRadius.circular(16.r),
                             ),
-                            Obx(
-                              () => _InfoRow(
-                                label: AppStrings.dateOfBirthTitleCase,
-                                value: controller.formatDate(
-                                  controller.dob.value,
+                            child: Column(
+                              children: [
+                                _InfoRow(
+                                  label: AppStrings.currentDate,
+                                  value: controller.formatDate(
+                                    controller.currentDate,
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 18.h),
-
-                      // YOUR AGE IS
-                      CommonText.text(
-                        title: AppStrings.yourAgeIs,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.75),
-                      ),
-                      SizedBox(height: 10.h),
-                      Obx(
-                        () => Row(
-                          children: [
-                            Expanded(
-                              child: _AgeStatBox(
-                                value: '${controller.years.value}',
-                                label: AppStrings.years,
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: _AgeStatBox(
-                                value: '${controller.months.value}',
-                                label: AppStrings.months,
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: _AgeStatBox(
-                                value: '${controller.days.value}',
-                                label: AppStrings.days,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 18.h),
-
-                      // NEXT BIRTHDAY
-                      CommonText.text(
-                        title: AppStrings.nextBirthday,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.75),
-                      ),
-                      SizedBox(height: 10.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.reminderCardBg,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Obx(
-                          () => Column(
-                            children: [
-                              _InfoRow(
-                                label: AppStrings.birthdayLabel,
-                                value: controller.nextBirthdayFormatted.value,
-                              ),
-                              Divider(
-                                height: 1,
-                                color: AppColors.blackColor.withValues(
-                                  alpha: 0.06,
+                                Divider(
+                                  height: 1,
+                                  color: AppColors.blackColor.withValues(
+                                    alpha: 0.06,
+                                  ),
                                 ),
-                              ),
-                              _InfoRow(
-                                label: AppStrings.dayOfTheWeek,
-                                value: controller.nextBirthdayWeekday.value,
-                              ),
-                            ],
+                                Obx(
+                                  () => _InfoRow(
+                                    label: AppStrings.dateOfBirthTitleCase,
+                                    value: controller.formatDate(
+                                      controller.dob.value,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                      SizedBox(height: 18.h),
+                          SizedBox(height: 18.h),
 
-                      // YOU ALREADY LIVED
-                      CommonText.text(
-                        title: AppStrings.youAlreadyLived,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.75),
-                      ),
-                      SizedBox(height: 10.h),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.reminderCardBg,
-                          borderRadius: BorderRadius.circular(16.r),
-                        ),
-                        child: Obx(
-                          () => Column(
-                            children: [
-                              _InfoRow(
-                                label: AppStrings.inYears,
-                                value: controller.totalText(
-                                  controller.totalYears.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inMonths,
-                                value: controller.totalText(
-                                  controller.totalMonths.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inWeeks,
-                                value: controller.totalText(
-                                  controller.totalWeeks.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inDays,
-                                value: controller.totalText(
-                                  controller.totalDays.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inHours,
-                                value: controller.totalText(
-                                  controller.totalHours.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inMinutes,
-                                value: controller.totalText(
-                                  controller.totalMinutes.value,
-                                ),
-                              ),
-                              _divider(),
-                              _InfoRow(
-                                label: AppStrings.inSeconds,
-                                value: controller.totalText(
-                                  controller.totalSeconds.value,
-                                ),
-                              ),
-                            ],
+                          // YOUR AGE IS
+                          CommonText.text(
+                            title: AppStrings.yourAgeIs,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.75,
+                            ),
                           ),
-                        ),
+                          SizedBox(height: 10.h),
+                          Obx(
+                            () => Row(
+                              children: [
+                                Expanded(
+                                  child: _AgeStatBox(
+                                    value: '${controller.years.value}',
+                                    label: AppStrings.years,
+                                  ),
+                                ),
+                                SizedBox(width: 10.w),
+                                Expanded(
+                                  child: _AgeStatBox(
+                                    value: '${controller.months.value}',
+                                    label: AppStrings.months,
+                                  ),
+                                ),
+                                SizedBox(width: 10.w),
+                                Expanded(
+                                  child: _AgeStatBox(
+                                    value: '${controller.days.value}',
+                                    label: AppStrings.days,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 18.h),
+
+                          // NEXT BIRTHDAY
+                          CommonText.text(
+                            title: AppStrings.nextBirthday,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.75,
+                            ),
+                          ),
+                          SizedBox(height: 10.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 4.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.reminderCardBg,
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: Obx(
+                              () => Column(
+                                children: [
+                                  _InfoRow(
+                                    label: AppStrings.birthdayLabel,
+                                    value:
+                                        controller.nextBirthdayFormatted.value,
+                                  ),
+                                  Divider(
+                                    height: 1,
+                                    color: AppColors.blackColor.withValues(
+                                      alpha: 0.06,
+                                    ),
+                                  ),
+                                  _InfoRow(
+                                    label: AppStrings.dayOfTheWeek,
+                                    value: controller.nextBirthdayWeekday.value,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 18.h),
+
+                          // YOU ALREADY LIVED
+                          CommonText.text(
+                            title: AppStrings.youAlreadyLived,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.75,
+                            ),
+                          ),
+                          SizedBox(height: 10.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 4.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.reminderCardBg,
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                            child: Obx(
+                              () => Column(
+                                children: [
+                                  _InfoRow(
+                                    label: AppStrings.inYears,
+                                    value: controller.totalText(
+                                      controller.totalYears.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inMonths,
+                                    value: controller.totalText(
+                                      controller.totalMonths.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inWeeks,
+                                    value: controller.totalText(
+                                      controller.totalWeeks.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inDays,
+                                    value: controller.totalText(
+                                      controller.totalDays.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inHours,
+                                    value: controller.totalText(
+                                      controller.totalHours.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inMinutes,
+                                    value: controller.totalText(
+                                      controller.totalMinutes.value,
+                                    ),
+                                  ),
+                                  _divider(),
+                                  _InfoRow(
+                                    label: AppStrings.inSeconds,
+                                    value: controller.totalText(
+                                      controller.totalSeconds.value,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

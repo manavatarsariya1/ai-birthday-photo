@@ -537,7 +537,6 @@ const Map<String, String> hi = {
   'failedToSavePhoto': 'फ़ोटो सहेजने में विफल',
   'failedToSaveVideo': 'वीडियो सहेजने में विफल',
   'failedToSaveCard': 'कार्ड सहेजने में विफल',
-  'shareCreationText': 'Birthday Photo & Video Maker से बनाया गया मेरा क्रिएशन देखें!',
   'removeWatermarkAd': 'वॉटरमार्क हटाएं (विज्ञापन)',
 
   // ── Report Problem ────────────────────────────────────────
@@ -835,8 +834,6 @@ const Map<String, String> hi = {
       'द रॉयल ऑर्किड बैंक्वेट हॉल, 125 रोज़वुड एवेन्यू, बेवर्ली हिल्स...',
   'pleaseAddAPhoto': 'कृपया एक फ़ोटो जोड़ें',
   'cardSavedToast': 'कार्ड सहेजा गया!',
-  'shareBirthdayCardText':
-      'Birthday Photo & Video Maker से बनाया गया मेरा जन्मदिन कार्ड देखें!',
   'noFaceDetectedUpload':
       'कोई चेहरा नहीं मिला। कृपया स्पष्ट चेहरे वाली फ़ोटो अपलोड करें।',
   'multipleFacesDetectedUpload':

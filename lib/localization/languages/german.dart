@@ -484,7 +484,6 @@ const Map<String, String> de = {
   'failedToSavePhoto': 'Foto konnte nicht gespeichert werden',
   'failedToSaveVideo': 'Video konnte nicht gespeichert werden',
   'failedToSaveCard': 'Karte konnte nicht gespeichert werden',
-  'shareCreationText': 'Schau dir meine Kreation mit Birthday Photo & Video Maker an!',
   'removeWatermarkAd': 'Wasserzeichen entfernen (Anzeige)',
   'reportProblemTitle': 'Problem melden',
   'reportIssueInappropriate': 'Unangemessene oder sexuelle Inhalte',
@@ -763,8 +762,6 @@ const Map<String, String> de = {
       'The Royal Orchid Festsaal, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Bitte füge ein Foto hinzu',
   'cardSavedToast': 'Karte gespeichert!',
-  'shareBirthdayCardText':
-      'Schau dir meine Geburtstagskarte an, erstellt mit Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'Kein Gesicht erkannt. Bitte lade ein klares Gesichtsfoto hoch.',
   'multipleFacesDetectedUpload':

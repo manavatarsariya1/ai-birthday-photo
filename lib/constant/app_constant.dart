@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/ad_service/ad_services.dart';
 import '../utils/pref_service.dart';
+import '../utils/share_texts.dart';
 
 const String appFontFamily = 'Poppins';
 
@@ -128,15 +129,14 @@ const String playStoreWebUrl =
 const String playStoreMarketUrl = 'market://details?id=$livePackageName';
 
 const String appShareLink = playStoreWebUrl;
-const String appShareMessage =
-    'Check out Birthday Photo & Video Maker! Create stunning birthday photos, videos & cards:\n$appShareLink';
 
 /// Text sent with EVERY share (share sheet, WhatsApp, Facebook, Instagram):
-/// [message] — or the default "Check out my creation…" line — plus the live
-/// app link. Change [appShareLink] above and every share picks it up.
+/// [message] (the feature's English text, see ShareTexts) — or the general
+/// app line — plus the live app link. Change [appShareLink] above and every
+/// share picks it up.
 String shareTextWithLink([String? message]) {
   final base = (message == null || message.trim().isEmpty)
-      ? 'shareCreationText'.tr
+      ? ShareTexts.app
       : message.trim();
   return base.contains(appShareLink) ? base : '$base\n\n$appShareLink';
 }

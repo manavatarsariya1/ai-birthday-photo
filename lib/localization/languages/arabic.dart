@@ -484,7 +484,6 @@ const Map<String, String> ar = {
   'failedToSavePhoto': 'فشل حفظ الصورة',
   'failedToSaveVideo': 'فشل حفظ الفيديو',
   'failedToSaveCard': 'فشل حفظ البطاقة',
-  'shareCreationText': 'شاهد إبداعي المصنوع باستخدام Birthday Photo & Video Maker!',
   'removeWatermarkAd': 'إزالة العلامة المائية (إعلان)',
   'reportProblemTitle': 'الإبلاغ عن مشكلة',
   'reportIssueInappropriate': 'محتوى غير لائق أو جنسي',
@@ -761,8 +760,6 @@ const Map<String, String> ar = {
       'قاعة رويال أوركيد للاحتفالات، 125 شارع روزوود، بيفرلي هيلز...',
   'pleaseAddAPhoto': 'يرجى إضافة صورة',
   'cardSavedToast': 'تم حفظ البطاقة!',
-  'shareBirthdayCardText':
-      'شاهد بطاقة عيد الميلاد الخاصة بي المصنوعة باستخدام Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'لم يتم اكتشاف وجه. يرجى رفع صورة وجه واضحة.',
   'multipleFacesDetectedUpload':

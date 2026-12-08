@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
@@ -19,7 +18,6 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
-import '../../utils/share_helper.dart';
 
 class CreationPreviewScreen extends StatefulWidget {
   const CreationPreviewScreen({super.key});
@@ -176,14 +174,14 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen>
               padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
               child: CommonButton.primary(
                 onTap: () {
-                  if (item != null &&
-                      item.path.isNotEmpty &&
-                      File(item.path).existsSync()) {
+                  // The file is required: shareCreation sends it with its
+                  // feature message + link, or shows "file not found".
+                  if (item != null) {
                     controller.shareCreation(item);
                   } else {
                     // Same event shareCreation logs for the branch above.
                     LogEventManager.logEvent('creation_share_click');
-                    ShareHelper.shareText(appShareMessage);
+                    AppToast.showError(AppStrings.fileNotFound);
                   }
                 },
                 title: AppStrings.share,

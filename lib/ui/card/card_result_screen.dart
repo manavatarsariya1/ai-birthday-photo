@@ -17,6 +17,7 @@ import '../../utils/common_button.dart';
 import '../../utils/common_svg_image.dart';
 import '../../utils/common_text.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 import '../result/report_problem_screen.dart';
 
 class CardResultScreen extends StatefulWidget {
@@ -241,8 +242,11 @@ class _CardResultScreenState extends State<CardResultScreen>
                           AnalyticsScreen.cardResult,
                           'share',
                         );
-                        ShareHelper.shareText(
-                          'shareBirthdayCardText'.tr,
+                        // Card image + card message + the app link.
+                        ShareHelper.shareNetworkMedia(
+                          url: controller.templateImageUrl.value,
+                          isVideo: false,
+                          text: ShareTexts.card,
                         );
                       },
                       child: Container(

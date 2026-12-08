@@ -15,6 +15,7 @@ import '../../services/log_event_manager.dart';
 import '../../utils/pref_service.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 
 class CreationController extends GetxController {
   static const String _storageKey = 'saved_creations_v1';
@@ -87,6 +88,7 @@ class CreationController extends GetxController {
     required String url,
     required String type,
     required String id,
+    bool isAnniversary = false,
   }) async {
     try {
       final response = await http.get(Uri.parse(url));
@@ -125,6 +127,7 @@ class CreationController extends GetxController {
         path: filePath,
         type: type,
         createdAt: DateTime.now(),
+        isAnniversary: isAnniversary,
       );
 
       final existingRaw = PrefService.getString(_storageKey);
@@ -164,7 +167,11 @@ class CreationController extends GetxController {
     if (logEvent) LogEventManager.logEvent('creation_share_click');
     if (item.path.isNotEmpty && File(item.path).existsSync()) {
       try {
-        await ShareHelper.shareFiles(files: [XFile(item.path)]);
+        // File + the message for its feature + the app link.
+        await ShareHelper.shareFiles(
+          files: [XFile(item.path)],
+          text: ShareTexts.forCreation(item),
+        );
       } catch (e) {
         if (kDebugMode) {
           debugPrint('Share creation error: $e');

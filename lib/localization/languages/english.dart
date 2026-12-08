@@ -583,7 +583,6 @@ const Map<String, String> en = {
   'failedToSavePhoto': 'Failed to save photo',
   'failedToSaveVideo': 'Failed to save video',
   'failedToSaveCard': 'Failed to save card',
-  'shareCreationText': 'Check out my creation made with Birthday Photo & Video Maker!',
   'removeWatermarkAd': 'Remove Watermark (Ad)',
 
   // ── Report Problem ────────────────────────────────────────
@@ -877,8 +876,6 @@ const Map<String, String> en = {
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Please add a photo',
   'cardSavedToast': 'Card saved!',
-  'shareBirthdayCardText':
-      'Check out my Birthday Card created with Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'No face detected. Please upload a clear face photo.',
   'multipleFacesDetectedUpload':

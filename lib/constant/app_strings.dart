@@ -114,8 +114,7 @@ class AppStrings {
   static String get trendingTemplates => 'trendingTemplates'.tr;
   static String get viewAll => 'viewAll'.tr;
   static String get upcomingEvents => 'upcomingEvents'.tr;
-  static String get noUpcomingEventsThisMonth =>
-      'noUpcomingEventsThisMonth'.tr;
+  static String get noUpcomingEventsThisMonth => 'noUpcomingEventsThisMonth'.tr;
   static String get upcomingBirthdays => 'upcomingBirthdays'.tr;
   static String get addNew => 'addNew'.tr;
   static String get wishLabel => 'wishLabel'.tr;

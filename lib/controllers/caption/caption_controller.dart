@@ -10,6 +10,7 @@ import '../../constant/app_constant.dart';
 import '../../data/models/caption_models.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
+import '../../utils/share_texts.dart';
 
 class CaptionController extends GetxController {
   final RxInt selectedTabIndex = 0.obs;
@@ -187,7 +188,7 @@ class CaptionController extends GetxController {
     try {
       LogEventManager.logEvent('caption_share_click');
       await SharePlus.instance.share(
-        ShareParams(text: shareTextWithLink(text)),
+        ShareParams(text: shareTextWithLink(ShareTexts.captionMessage(text))),
       );
     } finally {
       _isSharing = false;
@@ -200,7 +201,7 @@ class CaptionController extends GetxController {
     try {
       LogEventManager.logEvent('caption_whatsapp_click');
       final uri = Uri.parse(
-        'whatsapp://send?text=${Uri.encodeComponent(shareTextWithLink(text))}',
+        'whatsapp://send?text=${Uri.encodeComponent(shareTextWithLink(ShareTexts.captionMessage(text)))}',
       );
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);

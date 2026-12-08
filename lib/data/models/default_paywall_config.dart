@@ -38,8 +38,13 @@ const String defaultPaywallConfigJson = r'''
     {
       "plan_id": "yearly",
       "plan_title": "Yearly",
-      "plan_subtitle": "1200 Credits",
+      "credits": "1200 Credits",
+      "intro_credits": "600 Credits",
+      "trial_credits": "100 Credits",
+      "plan_subtitle": "Best value – celebrate every special day all year",
       "pricing_subtext": "/Year",
+      "intro_pricing_subtext": "/1st year",
+      "trial_pricing_subtext": "/year after trial",
       "footer_text": "Cancel anytime. Billed yearly.",
       "show_badge": true,
       "badge_text": "50% Off"
@@ -47,8 +52,13 @@ const String defaultPaywallConfigJson = r'''
     {
       "plan_id": "monthly",
       "plan_title": "Monthly",
-      "plan_subtitle": "600 Credits",
+      "credits": "600 Credits",
+      "intro_credits": "300 Credits",
+      "trial_credits": "50 Credits",
+      "plan_subtitle": "Perfect for regular birthday & anniversary creations",
       "pricing_subtext": "/month",
+      "intro_pricing_subtext": "/1st month",
+      "trial_pricing_subtext": "/month after trial",
       "footer_text": "Cancel anytime. Billed monthly.",
       "show_badge": true,
       "badge_text": "30% Off"
@@ -56,8 +66,13 @@ const String defaultPaywallConfigJson = r'''
     {
       "plan_id": "weekly",
       "plan_title": "Weekly",
-      "plan_subtitle": "200 Credits",
+      "credits": "200 Credits",
+      "intro_credits": "100 Credits",
+      "trial_credits": "20 Credits",
+      "plan_subtitle": "Great for a quick celebration this week",
       "pricing_subtext": "/Week",
+      "intro_pricing_subtext": "/1st week",
+      "trial_pricing_subtext": "/week after trial",
       "footer_text": "Cancel anytime. Billed weekly.",
       "show_badge": false,
       "badge_text": ""
@@ -78,8 +93,13 @@ const String defaultPaywallConfigJson = r'''
       {
         "plan_id": "weekly",
         "plan_title": "Weekly Plan",
-        "plan_subtitle": "200 Credits",
+        "credits": "200 Credits",
+        "intro_credits": "100 Credits",
+        "trial_credits": "20 Credits",
+        "plan_subtitle": "Great for a quick celebration this week",
         "pricing_subtext": "/Week",
+        "intro_pricing_subtext": "/1st week",
+        "trial_pricing_subtext": "/week after trial",
         "footer_text": "Cancel anytime. Billed weekly.",
         "show_badge": false,
         "badge_text": ""
@@ -87,8 +107,13 @@ const String defaultPaywallConfigJson = r'''
       {
         "plan_id": "monthly",
         "plan_title": "Monthly Plan",
-        "plan_subtitle": "600 Credits",
+        "credits": "600 Credits",
+        "intro_credits": "300 Credits",
+        "trial_credits": "50 Credits",
+        "plan_subtitle": "Perfect for regular birthday & anniversary creations",
         "pricing_subtext": "/month",
+        "intro_pricing_subtext": "/1st month",
+        "trial_pricing_subtext": "/month after trial",
         "footer_text": "Cancel anytime. Billed monthly.",
         "show_badge": true,
         "badge_text": "30% Off"
@@ -96,8 +121,13 @@ const String defaultPaywallConfigJson = r'''
       {
         "plan_id": "yearly",
         "plan_title": "Yearly Plan",
-        "plan_subtitle": "1200 Credits",
+        "credits": "1200 Credits",
+        "intro_credits": "600 Credits",
+        "trial_credits": "100 Credits",
+        "plan_subtitle": "Best value – celebrate every special day all year",
         "pricing_subtext": "/Year",
+        "intro_pricing_subtext": "/1st year",
+        "trial_pricing_subtext": "/year after trial",
         "footer_text": "Cancel anytime. Billed yearly.",
         "show_badge": true,
         "badge_text": "50% Off"
@@ -134,7 +164,8 @@ const String defaultCoinPaywallConfigJson = r'''
     {
       "plan_id": "coins_100",
       "plan_title": "Starter Pack",
-      "plan_subtitle": "100 Coins",
+      "credits": "100 Coins",
+      "plan_subtitle": "A quick top-up for your next few creations",
       "coins": 100,
       "show_badge": false,
       "badge_text": ""
@@ -142,7 +173,8 @@ const String defaultCoinPaywallConfigJson = r'''
     {
       "plan_id": "coins_500",
       "plan_title": "Popular Pack",
-      "plan_subtitle": "500 Coins",
+      "credits": "500 Coins",
+      "plan_subtitle": "Plenty of coins for photos, videos and cards",
       "coins": 500,
       "show_badge": true,
       "badge_text": "Most Popular"
@@ -150,7 +182,8 @@ const String defaultCoinPaywallConfigJson = r'''
     {
       "plan_id": "coins_1000",
       "plan_title": "Mega Pack",
-      "plan_subtitle": "1000 Coins",
+      "credits": "1000 Coins",
+      "plan_subtitle": "Best value for nonstop celebrations",
       "coins": 1000,
       "show_badge": true,
       "badge_text": "Best Value"

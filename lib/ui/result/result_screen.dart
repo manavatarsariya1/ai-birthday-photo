@@ -34,6 +34,7 @@ import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/share_helper.dart';
+import '../../utils/share_texts.dart';
 import '../generation/generation_screen.dart';
 import 'report_problem_screen.dart';
 import 'result_preview_screen.dart';
@@ -236,6 +237,7 @@ class _ResultScreenState extends State<ResultScreen>
         url: url,
         type: mediaType,
         id: widget.jobId ?? '',
+        isAnniversary: widget.isAnniversary,
       );
       if (!mounted) return savedItem != null;
       if (savedItem != null) {
@@ -708,6 +710,8 @@ class _ResultScreenState extends State<ResultScreen>
                                                     resultUrl: widget.resultUrl,
                                                     isAnniversary:
                                                         widget.isAnniversary,
+                                                    isVideo: widget.isVideo,
+                                                    isCard: widget.isCard,
                                                   ),
                                                 );
                                               },
@@ -989,7 +993,12 @@ class _ResultScreenState extends State<ResultScreen>
                                           await ShareHelper.shareNetworkMedia(
                                             url: url,
                                             isVideo: widget.isVideo,
-                                            fallbackText: appShareMessage,
+                                            text: ShareTexts.forResult(
+                                              isVideo: widget.isVideo,
+                                              isCard: widget.isCard,
+                                              isAnniversary:
+                                                  widget.isAnniversary,
+                                            ),
                                           );
                                         } catch (_) {
                                           if (mounted) {

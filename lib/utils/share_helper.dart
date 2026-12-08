@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../constant/app_constant.dart';
+import '../constant/app_strings.dart';
+import 'app_toast.dart';
 
 /// Single entry-point for shares. Blocks repeat taps until the sheet flow
 /// finishes (+ short cooldown), so one tap = one share sheet.
@@ -48,17 +50,17 @@ class ShareHelper {
     });
   }
 
-  /// Download [url] once, then share the local file. Falls back to [fallbackText].
+  /// Downloads [url], then shares the file with [text] + the app link.
+  /// The media is required: if it can't be downloaded nothing is shared
+  /// and a "failed to share" toast shows.
   static Future<void> shareNetworkMedia({
     required String url,
     required bool isVideo,
-    required String fallbackText,
+    required String text,
   }) {
     return _runGuarded(() async {
       if (url.isEmpty) {
-        await SharePlus.instance.share(
-          ShareParams(text: shareTextWithLink(fallbackText)),
-        );
+        AppToast.showInfo(AppStrings.failedToShare);
         return;
       }
       try {
@@ -79,7 +81,7 @@ class ShareHelper {
               files: [
                 XFile(file.path, mimeType: mime, name: 'ai_birthday.$ext'),
               ],
-              text: shareTextWithLink(),
+              text: shareTextWithLink(text),
             ),
           );
           return;
@@ -94,9 +96,7 @@ class ShareHelper {
           debugPrint('ShareHelper: shareNetworkMedia error: $e');
         }
       }
-      await SharePlus.instance.share(
-        ShareParams(text: shareTextWithLink(fallbackText)),
-      );
+      AppToast.showInfo(AppStrings.failedToShare);
     });
   }
 }
