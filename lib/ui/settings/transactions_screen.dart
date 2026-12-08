@@ -85,11 +85,15 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  CommonText.text(
-                    title: AppStrings.transactions,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
+                  Flexible(
+                    child: CommonText.text(
+                      title: AppStrings.transactions,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.blackColor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -280,14 +284,23 @@ class _FilterTabs extends StatelessWidget {
                           padding: EdgeInsets.symmetric(vertical: 9.h),
                           child: Center(
                             // Label colour blends as the pill passes.
-                            child: CommonText.text(
-                              title: _label(f),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              textColor: Color.lerp(
-                                AppColors.blackColor,
-                                AppColors.blackColor.withValues(alpha: 0.5),
-                                (page - f.index).abs().clamp(0.0, 1.0),
+                            // Long labels (e.g. de "Gutgeschrieben") shrink
+                            // to fit instead of wrapping.
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 6.w),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: CommonText.text(
+                                  title: _label(f),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  maxLines: 1,
+                                  textColor: Color.lerp(
+                                    AppColors.blackColor,
+                                    AppColors.blackColor.withValues(alpha: 0.5),
+                                    (page - f.index).abs().clamp(0.0, 1.0),
+                                  ),
+                                ),
                               ),
                             ),
                           ),

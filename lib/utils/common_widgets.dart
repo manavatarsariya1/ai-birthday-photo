@@ -49,11 +49,19 @@ class CommonWidgets {
                       height: imgSize ?? Get.height * 0.02,
                     ),
             if (flag) SizedBox(width: Get.width * .03),
-            CommonText.text(
-              title: title,
-              color: titleColor ?? AppColors.whiteColor,
-              fontWeight: fontWeight ?? FontWeight.w600,
-              fontSize: fontSize ?? FontSizes.text18,
+            // Flexible + scaleDown: long translated labels shrink to fit
+            // the fixed-size button instead of overflowing the Row.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CommonText.text(
+                  title: title,
+                  color: titleColor ?? AppColors.whiteColor,
+                  fontWeight: fontWeight ?? FontWeight.w600,
+                  fontSize: fontSize ?? FontSizes.text18,
+                  maxLines: 1,
+                ),
+              ),
             ),
           ],
         ),
@@ -342,6 +350,7 @@ class CommonWidgets {
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: AppColors.getTextColor(context),
+                textAlign: TextAlign.center,
               ),
               SizedBox(height: 12.h),
               CommonText.text(

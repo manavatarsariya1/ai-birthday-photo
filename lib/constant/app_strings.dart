@@ -245,10 +245,15 @@ class AppStrings {
   static String get submitFeedback => 'submitFeedback'.tr;
   static String get optional => 'optional'.tr;
   static String get feedbackSpacesWarning => 'feedbackSpacesWarning'.tr;
-  static String get rateAppSubtitle => 'rateAppSubtitle'.tr;
+  // Store name follows the platform: App Store on iOS, Play Store on Android.
+  static String get rateAppSubtitle => GetPlatform.isIOS
+      ? 'rateAppSubtitle'.tr
+      : 'rateAppSubtitlePlayStore'.tr;
   static String get premiumAndCredits => 'premiumAndCredits'.tr;
   static String get restorePurchases => 'restorePurchases'.tr;
-  static String get restorePurchasesSubtitle => 'restorePurchasesSubtitle'.tr;
+  static String get restorePurchasesSubtitle => GetPlatform.isIOS
+      ? 'restorePurchasesSubtitle'.tr
+      : 'restorePurchasesSubtitlePlayStore'.tr;
   static String get testLogin => 'testLogin'.tr;
   static String get testLoginSubtitle => 'testLoginSubtitle'.tr;
   static String get legalContent => 'legalContent'.tr;
@@ -333,6 +338,10 @@ class AppStrings {
   static String get yesDelete => 'yesDelete'.tr;
   static String get deletePhoto => 'deletePhoto'.tr;
   static String get removeThisImageConfirm => 'removeThisImageConfirm'.tr;
+  static String get deleteVideo => 'deleteVideo'.tr;
+  static String get deleteCard => 'deleteCard'.tr;
+  static String get removeThisVideoConfirm => 'removeThisVideoConfirm'.tr;
+  static String get removeThisCardConfirm => 'removeThisCardConfirm'.tr;
   static String get deleteCreationPermanentDesc =>
       'deleteCreationPermanentDesc'.tr;
   static String get deletedSuccessfully => 'deletedSuccessfully'.tr;
@@ -416,6 +425,10 @@ class AppStrings {
   static String get dlgLeaveDesc => 'dlgLeaveDesc'.tr;
   static String get dlgKeepEditing => 'dlgKeepEditing'.tr;
   static String get dlgLeaveBtn => 'dlgLeaveBtn'.tr;
+  static String get dlgSaveBeforeTitle => 'dlgSaveBeforeTitle'.tr;
+  static String get dlgSaveBeforeDesc => 'dlgSaveBeforeDesc'.tr;
+  static String get dlgSaveAndContinue => 'dlgSaveAndContinue'.tr;
+  static String get dlgGoAnyway => 'dlgGoAnyway'.tr;
   static String get dlgNsfwTitle => 'dlgNsfwTitle'.tr;
   static String get dlgNsfwDesc => 'dlgNsfwDesc'.tr;
   static String get dlgNsfwBtn => 'dlgNsfwBtn'.tr;

@@ -230,44 +230,51 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.edit_note_rounded,
-                                    size: 18.r,
-                                    color: AppColors.primaryPink,
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  CommonText.text(
-                                    title: 'Detailed Feedback',
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor,
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  // Not required — can be sent empty.
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 7.w,
-                                      vertical: 2.h,
+                              Flexible(
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.edit_note_rounded,
+                                      size: 18.r,
+                                      color: AppColors.primaryPink,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryPink.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        9999.r,
+                                    SizedBox(width: 6.w),
+                                    Flexible(
+                                      child: CommonText.text(
+                                        title: 'Detailed Feedback',
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        textColor: AppColors.blackColor,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    child: CommonText.text(
-                                      title: AppStrings.optional,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.primaryPink,
+                                    SizedBox(width: 6.w),
+                                    // Not required — can be sent empty.
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 7.w,
+                                        vertical: 2.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primaryPink.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          9999.r,
+                                        ),
+                                      ),
+                                      child: CommonText.text(
+                                        title: AppStrings.optional,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        textColor: AppColors.primaryPink,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
+                              SizedBox(width: 8.w),
                               Obx(
                                 () => CommonText.text(
                                   title:

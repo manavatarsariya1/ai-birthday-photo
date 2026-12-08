@@ -375,6 +375,7 @@ class PaywallController extends GetxController {
                             ),
                           ),
                         ),
+                        SizedBox(width: 8.w),
                         GestureDetector(
                           onTap: () {
                             LogEventManager.logClick(_plansSheet, 'close');
@@ -382,12 +383,18 @@ class PaywallController extends GetxController {
                           },
                           // No close text in RC → plain × icon.
                           child: viewAll.closeText.isNotEmpty
-                              ? CommonText.text(
-                                  title: viewAll.closeText,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  textColor: AppColors.blackColor.withValues(
-                                    alpha: 0.55,
+                              ? ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: 110.w),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: CommonText.text(
+                                      title: viewAll.closeText,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      maxLines: 1,
+                                      textColor: AppColors.blackColor
+                                          .withValues(alpha: 0.55),
+                                    ),
                                   ),
                                 )
                               : Icon(
@@ -492,30 +499,45 @@ class PaywallController extends GetxController {
                                           ],
                                         ),
                                       ),
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          CommonText.text(
-                                            title: price,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                            textColor: AppColors.blackColor,
+                                      SizedBox(width: 8.w),
+                                      // Price + period: capped width, shrinks
+                                      // to fit instead of squeezing the title.
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: 140.w,
+                                        ),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.baseline,
+                                            textBaseline:
+                                                TextBaseline.alphabetic,
+                                            children: [
+                                              CommonText.text(
+                                                title: price,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w700,
+                                                maxLines: 1,
+                                                textColor: AppColors.blackColor,
+                                              ),
+                                              if (plan
+                                                  .pricingSubtext
+                                                  .isNotEmpty) ...[
+                                                SizedBox(width: 2.w),
+                                                CommonText.text(
+                                                  title: plan.pricingSubtext,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w400,
+                                                  maxLines: 1,
+                                                  textColor: AppColors
+                                                      .blackColor
+                                                      .withValues(alpha: 0.5),
+                                                ),
+                                              ],
+                                            ],
                                           ),
-                                          if (plan
-                                              .pricingSubtext
-                                              .isNotEmpty) ...[
-                                            SizedBox(width: 2.w),
-                                            CommonText.text(
-                                              title: plan.pricingSubtext,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w400,
-                                              textColor: AppColors.blackColor
-                                                  .withValues(alpha: 0.5),
-                                            ),
-                                          ],
-                                        ],
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -595,25 +617,28 @@ class PaywallController extends GetxController {
                         if (links.isEmpty) return const SizedBox.shrink();
                         return Padding(
                           padding: EdgeInsets.only(top: 10.h),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              for (var i = 0; i < links.length; i++) ...[
-                                if (i > 0)
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 8.w,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 0; i < links.length; i++) ...[
+                                  if (i > 0)
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.w,
+                                      ),
+                                      child: CommonText.text(
+                                        title: '|',
+                                        fontSize: 11,
+                                        textColor: AppColors.blackColor
+                                            .withValues(alpha: 0.35),
+                                      ),
                                     ),
-                                    child: CommonText.text(
-                                      title: '|',
-                                      fontSize: 11,
-                                      textColor: AppColors.blackColor
-                                          .withValues(alpha: 0.35),
-                                    ),
-                                  ),
-                                links[i],
+                                  links[i],
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                         );
                       },

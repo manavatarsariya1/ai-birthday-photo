@@ -58,11 +58,15 @@ class _CaptionDetailScreenState extends State<CaptionDetailScreen>
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  CommonText.text(
-                    title: widget.title,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
+                  Flexible(
+                    child: CommonText.text(
+                      title: widget.title,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.blackColor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

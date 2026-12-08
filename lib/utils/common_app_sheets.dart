@@ -136,12 +136,19 @@ class CommonAppSheets {
             Stack(
               alignment: Alignment.center,
               children: [
-                Center(
-                  child: CommonText.text(
-                    title: title,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
+                // Side padding keeps long (translated) titles clear of the ×.
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 34.r),
+                  child: Center(
+                    child: CommonText.text(
+                      title: title,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.blackColor,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
                 Align(
@@ -198,6 +205,7 @@ class CommonAppSheets {
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ),

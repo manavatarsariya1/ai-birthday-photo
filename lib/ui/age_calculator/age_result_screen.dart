@@ -57,11 +57,15 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    CommonText.text(
-                      title: AppStrings.result,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
+                    Flexible(
+                      child: CommonText.text(
+                        title: AppStrings.result,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -290,11 +294,15 @@ class _AgeStatBox extends StatelessWidget {
             textColor: AppColors.primaryPink,
           ),
           SizedBox(height: 4.h),
-          CommonText.text(
-            title: label,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
-            textColor: AppColors.blackColor.withValues(alpha: 0.7),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4.w),
+            child: CommonText.text(
+              title: label,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              textColor: AppColors.blackColor.withValues(alpha: 0.7),
+              textAlign: TextAlign.center,
+            ),
           ),
         ],
       ),
@@ -315,17 +323,23 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CommonText.text(
-            title: label,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            textColor: AppColors.blackColor,
+          Flexible(
+            child: CommonText.text(
+              title: label,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              textColor: AppColors.blackColor,
+            ),
           ),
-          CommonText.text(
-            title: value,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            textColor: AppColors.blackColor.withValues(alpha: 0.75),
+          SizedBox(width: 12.w),
+          Flexible(
+            child: CommonText.text(
+              title: value,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              textColor: AppColors.blackColor.withValues(alpha: 0.75),
+              textAlign: TextAlign.end,
+            ),
           ),
         ],
       ),

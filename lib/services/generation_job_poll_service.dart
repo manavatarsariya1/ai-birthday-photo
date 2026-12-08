@@ -220,6 +220,10 @@ class GenerationJobPollTaskHandler extends TaskHandler {
 
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
+    // A (re)started service is for a new job: don't let the previous job's
+    // "finished" state stop this one from being polled.
+    _busy = false;
+    _finished = false;
     await PrefService.init();
     final jobId = await _resolveJobId();
     if (jobId == null || jobId.isEmpty) {

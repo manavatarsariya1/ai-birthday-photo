@@ -1,0 +1,8 @@
+# Copy this file to android/key.properties (git-ignored) and fill in your
+# upload keystore details. Never commit key.properties or the .jks file.
+#
+# storeFile: absolute path, or a path relative to android/app/
+storePassword=YOUR_STORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=C:/keys/birthday-upload-keystore.jks

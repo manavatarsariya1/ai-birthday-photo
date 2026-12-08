@@ -301,13 +301,17 @@ class _TipPhotoCard extends StatelessWidget {
           ],
         ),
         SizedBox(height: 4.h),
-        CommonText.text(
-          title: label,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w500,
-          textColor: AppColors.blackColor.withValues(alpha: 0.8),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        // Long translations (e.g. "Verschwommenes Gesicht") shrink to fit
+        // instead of being cut off.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: CommonText.text(
+            title: label,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w500,
+            textColor: AppColors.blackColor.withValues(alpha: 0.8),
+            maxLines: 1,
+          ),
         ),
       ],
     );
@@ -470,11 +474,17 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                       ],
                     ),
                     SizedBox(height: 12.h),
-                    CommonText.text(
-                      title: AppStrings.addImage,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      child: CommonText.text(
+                        title: AppStrings.addImage,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     SizedBox(height: 6.h),
                     Container(
@@ -494,10 +504,16 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                       ),
                     ),
                     SizedBox(height: 6.h),
-                    CommonText.text(
-                      title: AppStrings.supportedFormats,
-                      fontSize: 9.5,
-                      textColor: AppColors.blackColor.withValues(alpha: 0.45),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      child: CommonText.text(
+                        title: AppStrings.supportedFormats,
+                        fontSize: 9.5,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.45),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -707,11 +723,15 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                             children: [
                               Row(
                                 children: [
-                                  CommonText.text(
-                                    title: AppStrings.upgradeToPro,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    textColor: AppColors.blackColor,
+                                  Flexible(
+                                    child: CommonText.text(
+                                      title: AppStrings.upgradeToPro,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      textColor: AppColors.blackColor,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                   SizedBox(width: 6.w),
                                   Container(
@@ -740,6 +760,8 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                                 textColor: AppColors.blackColor.withValues(
                                   alpha: 0.55,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),

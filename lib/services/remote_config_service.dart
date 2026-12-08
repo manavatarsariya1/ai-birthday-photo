@@ -532,6 +532,9 @@ class RemoteConfigService {
   // ── Attribution & Marketing Check ──────────────────────────────────────────
   /// Returns "meta", "marketing", or "organic"
   static String getAttributionType() {
+    // Debug builds always run the organic flow (ads config, paywall, offer
+    // dialog), whatever the install referrer says.
+    if (kDebugMode) return 'organic';
     if (!GetPlatform.isAndroid) return 'organic';
     try {
       if (PrefService.containsKey(PrefService.userAttributionType)) {
@@ -572,10 +575,9 @@ class RemoteConfigService {
     _cachedRateUsConfig = null;
   }
 
-  /// Debug → always organic paywall config (ads stay on their own test flow).
+  /// Debug → always organic (see getAttributionType).
   /// Release → organic / meta / marketing by install attribution.
   static String resolvePaywallConfigKey() {
-    if (kDebugMode) return keyOrganicPaywallConfig;
     final attribution = getAttributionType();
     if (attribution == 'meta') return keyMetaPaywallConfig;
     if (attribution == 'marketing') return keyMarketingPaywallConfig;
@@ -583,7 +585,6 @@ class RemoteConfigService {
   }
 
   static String resolvePaywallFlowKey() {
-    if (kDebugMode) return keyOrganicPaywallFlow;
     final attribution = getAttributionType();
     if (attribution == 'meta') return keyMetaPaywallFlow;
     if (attribution == 'marketing') return keyMarketingPaywallFlow;
@@ -591,7 +592,6 @@ class RemoteConfigService {
   }
 
   static String resolveOfferDialogConfigKey() {
-    if (kDebugMode) return keyOrganicOfferDialogConfig;
     final attribution = getAttributionType();
     if (attribution == 'meta') return keyMetaOfferDialogConfig;
     if (attribution == 'marketing') return keyMarketingOfferDialogConfig;
@@ -878,6 +878,8 @@ class RemoteConfigService {
       }
       parsed = firebaseAdConfigModelFromJson(defaultFirebaseAdConfigJson);
     }
+    // Ad unit IDs are used exactly as set in Remote Config (debug and
+    // release alike) — no build-type override.
     _cachedAdConfigRaw = jsonStr;
     _cachedAdConfig = parsed;
     return parsed;
@@ -886,11 +888,17 @@ class RemoteConfigService {
   static String _resolveRemoteConfigJson() {
     final attribution = getAttributionType();
 
+    // Debug reads the same organic config as release (attribution is forced
+    // to organic in debug). test_ads is a last resort before the shared
+    // firebase_ad_config.
     final List<String> candidateKeys;
-    if (isTestMode) {
-      candidateKeys = [keyTestAds, keyFirebaseAdConfig];
-    } else if (GetPlatform.isIOS) {
-      candidateKeys = [keyLiveAds, 'live_ads', keyFirebaseAdConfig];
+    if (GetPlatform.isIOS) {
+      candidateKeys = [
+        keyLiveAds,
+        'live_ads',
+        if (isTestMode) keyTestAds,
+        keyFirebaseAdConfig,
+      ];
     } else {
       final prefix = attribution == 'meta'
           ? 'meta_ads'
@@ -910,6 +918,7 @@ class RemoteConfigService {
         ],
         keyLiveAds,
         'live_ads',
+        if (isTestMode) keyTestAds,
         keyFirebaseAdConfig,
       ];
     }

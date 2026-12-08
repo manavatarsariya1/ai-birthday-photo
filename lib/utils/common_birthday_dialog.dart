@@ -34,6 +34,17 @@ class CommonBirthdayDialog extends StatefulWidget {
   final VoidCallback onConfirm;
   final VoidCallback? onCancel;
 
+  /// Optional async actions. When set, the tapped button shows a spinner and
+  /// the dialog stays on screen until the work finishes; then the dialog
+  /// closes itself and the returned callback (if any) runs, e.g. to open the
+  /// next screen. Used instead of [onConfirm] / [onCancel] for that button.
+  final Future<VoidCallback?> Function()? onConfirmAsync;
+  final Future<VoidCallback?> Function()? onCancelAsync;
+
+  /// True: system back / tapping outside never closes this dialog (only its
+  /// buttons or ×). While an async action runs, back is always blocked.
+  final bool blockBack;
+
   const CommonBirthdayDialog({
     super.key,
     required this.type,
@@ -44,6 +55,9 @@ class CommonBirthdayDialog extends StatefulWidget {
     this.cancelText,
     required this.onConfirm,
     this.onCancel,
+    this.onConfirmAsync,
+    this.onCancelAsync,
+    this.blockBack = false,
     this.analyticsKey,
     this.logButtonClicks = true,
   });
@@ -66,6 +80,9 @@ class CommonBirthdayDialog extends StatefulWidget {
     String? cancelText,
     required VoidCallback onConfirm,
     VoidCallback? onCancel,
+    Future<VoidCallback?> Function()? onConfirmAsync,
+    Future<VoidCallback?> Function()? onCancelAsync,
+    bool blockBack = false,
     bool barrierDismissible = true,
     String? analyticsKey,
     bool logButtonClicks = true,
@@ -81,10 +98,13 @@ class CommonBirthdayDialog extends StatefulWidget {
         cancelText: cancelText,
         onConfirm: onConfirm,
         onCancel: onCancel,
+        onConfirmAsync: onConfirmAsync,
+        onCancelAsync: onCancelAsync,
+        blockBack: blockBack,
         analyticsKey: analyticsKey,
         logButtonClicks: logButtonClicks,
       ),
-      barrierDismissible: barrierDismissible,
+      barrierDismissible: barrierDismissible && !blockBack,
       barrierColor: Colors.black.withValues(alpha: 0.5),
     );
   }
@@ -169,14 +189,70 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
     }
   }
 
+  /// 'confirm' / 'cancel' while that button's async action runs.
+  String? _loading;
+
   @override
   void dispose() {
     _anim.dispose();
     super.dispose();
   }
 
+  /// Runs a button: async actions keep the dialog open with a spinner, then
+  /// close it and run what they return; plain ones close first, then run.
+  Future<void> _runButton({
+    required String which,
+    required Future<VoidCallback?> Function()? asyncAction,
+    required VoidCallback? action,
+  }) async {
+    if (_loading != null) return;
+    if (widget.logButtonClicks) {
+      LogEventManager.logClick(_analyticsKey, which);
+    }
+    if (asyncAction == null) {
+      Get.back();
+      action?.call();
+      return;
+    }
+    setState(() => _loading = which);
+    VoidCallback? next;
+    try {
+      next = await asyncAction();
+    } finally {
+      _closeSelf();
+    }
+    next?.call();
+  }
+
+  /// Closes this dialog even if another popup (e.g. an ad loader or the
+  /// credits sheet) is on top of it.
+  void _closeSelf() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null) return;
+    final nav = Navigator.of(context);
+    if (route.isCurrent) {
+      nav.pop();
+    } else if (route.isActive) {
+      nav.removeRoute(route);
+    }
+  }
+
+  Widget _spinner(Color color, double s) => SizedBox(
+    width: 22 * s,
+    height: 22 * s,
+    child: CircularProgressIndicator(strokeWidth: 2.4 * s, color: color),
+  );
+
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !widget.blockBack && _loading == null,
+      child: _buildDialog(context),
+    );
+  }
+
+  Widget _buildDialog(BuildContext context) {
     return Dialog(
       backgroundColor: AppColors.transparentColor,
       elevation: 0,
@@ -309,6 +385,7 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                   textColor: _titleColor,
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 SizedBox(height: 6 * s),
                                 CommonText.text(
@@ -317,22 +394,18 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                   fontWeight: FontWeight.w400,
                                   textColor: _messageColor,
                                   textAlign: TextAlign.center,
-                                  maxLines: 2,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 SizedBox(height: 22 * s),
 
                                 // Main gradient button.
                                 GestureDetector(
-                                  onTap: () {
-                                    if (widget.logButtonClicks) {
-                                      LogEventManager.logClick(
-                                        _analyticsKey,
-                                        'confirm',
-                                      );
-                                    }
-                                    Get.back();
-                                    widget.onConfirm();
-                                  },
+                                  onTap: () => _runButton(
+                                    which: 'confirm',
+                                    asyncAction: widget.onConfirmAsync,
+                                    action: widget.onConfirm,
+                                  ),
                                   child: Container(
                                     width: double.infinity,
                                     height: 48 * s,
@@ -349,14 +422,22 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                         ),
                                       ],
                                     ),
-                                    child: CommonText.text(
-                                      title: widget.confirmText,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: AppColors.whiteColor,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16 * s,
                                     ),
+                                    // Scale down so long labels show in full.
+                                    child: _loading == 'confirm'
+                                        ? _spinner(AppColors.whiteColor, s)
+                                        : FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: CommonText.text(
+                                              title: widget.confirmText,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: AppColors.whiteColor,
+                                              maxLines: 1,
+                                            ),
+                                          ),
                                   ),
                                 ),
 
@@ -364,16 +445,11 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                 if (widget.cancelText != null)
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      if (widget.logButtonClicks) {
-                                        LogEventManager.logClick(
-                                          _analyticsKey,
-                                          'cancel',
-                                        );
-                                      }
-                                      Get.back();
-                                      widget.onCancel?.call();
-                                    },
+                                    onTap: () => _runButton(
+                                      which: 'cancel',
+                                      asyncAction: widget.onCancelAsync,
+                                      action: widget.onCancel,
+                                    ),
                                     child: Container(
                                       width: double.infinity,
                                       padding: EdgeInsets.only(
@@ -381,14 +457,18 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                                         bottom: 4 * s,
                                       ),
                                       alignment: Alignment.center,
-                                      child: CommonText.text(
-                                        title: widget.cancelText!,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        textColor: _titleColor,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                      child: _loading == 'cancel'
+                                          ? _spinner(_titleColor, s)
+                                          : FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: CommonText.text(
+                                                title: widget.cancelText!,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: _titleColor,
+                                                maxLines: 1,
+                                              ),
+                                            ),
                                     ),
                                   ),
                               ],
@@ -407,6 +487,8 @@ class _CommonBirthdayDialogState extends State<CommonBirthdayDialog>
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () {
+                          // Busy: the action is already running.
+                          if (_loading != null) return;
                           LogEventManager.logClick(_analyticsKey, 'close');
                           Get.back();
                         },

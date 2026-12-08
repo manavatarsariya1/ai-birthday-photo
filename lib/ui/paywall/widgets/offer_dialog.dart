@@ -345,21 +345,28 @@ class _OfferDialogState extends State<OfferDialog>
                                       color: const Color(0xFFFFE5F4),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
-                                    child: CommonText.text(
-                                      title: _config.headerBadgeText.trim(),
-                                      fontSize: 10 * s / 1.sp,
-                                      fontWeight: FontWeight.w600,
-                                      textColor: const Color(0xFFE6228F),
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: CommonText.text(
+                                        title: _config.headerBadgeText.trim(),
+                                        fontSize: 10 * s / 1.sp,
+                                        fontWeight: FontWeight.w600,
+                                        textColor: const Color(0xFFE6228F),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(height: 8 * s),
                                 ],
                                 if (_config.titleHighlight.isNotEmpty ||
                                     _config.titleSuffix.isNotEmpty)
+                                  // Letter card has a fixed height: cap the
+                                  // title so long RC text can't overflow it.
                                   RichText(
                                     textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     text: TextSpan(
                                       style: TextStyle(
                                         fontFamily: 'Inter',
@@ -412,6 +419,7 @@ class _OfferDialogState extends State<OfferDialog>
                                     textColor: const Color(0xFF5C5C5C),
                                     textAlign: TextAlign.center,
                                     maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                                 SizedBox(height: 8 * s),
@@ -446,11 +454,17 @@ class _OfferDialogState extends State<OfferDialog>
                                         if (_config
                                             .timerPrefixText
                                             .isNotEmpty) ...[
-                                          CommonText.text(
-                                            title: _config.timerPrefixText,
-                                            fontSize: 14 * s / 1.sp,
-                                            fontWeight: FontWeight.w600,
-                                            textColor: const Color(0xFF111111),
+                                          Flexible(
+                                            child: CommonText.text(
+                                              title: _config.timerPrefixText,
+                                              fontSize: 14 * s / 1.sp,
+                                              fontWeight: FontWeight.w600,
+                                              textColor: const Color(
+                                                0xFF111111,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
                                           SizedBox(width: 4 * s),
                                         ],
@@ -563,19 +577,28 @@ class _OfferDialogState extends State<OfferDialog>
                                                     textColor: const Color(
                                                       0xFF1F1F1F,
                                                     ),
+                                                    textAlign: TextAlign.center,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                   SizedBox(height: 4 * s),
                                                 ],
                                                 if (_oldPrice.isNotEmpty)
-                                                  CommonText.text(
-                                                    title: _oldPrice,
-                                                    fontSize: 21 * s / 1.sp,
-                                                    fontWeight: FontWeight.w700,
-                                                    textColor: const Color(
-                                                      0xFF6B6B6B,
+                                                  FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: CommonText.text(
+                                                      title: _oldPrice,
+                                                      fontSize: 21 * s / 1.sp,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      textColor: const Color(
+                                                        0xFF6B6B6B,
+                                                      ),
+                                                      decoration: TextDecoration
+                                                          .lineThrough,
+                                                      maxLines: 1,
                                                     ),
-                                                    decoration: TextDecoration
-                                                        .lineThrough,
                                                   ),
                                               ],
                                             ),
@@ -606,16 +629,25 @@ class _OfferDialogState extends State<OfferDialog>
                                                     textColor: const Color(
                                                       0xFF1F1F1F,
                                                     ),
+                                                    textAlign: TextAlign.center,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                   SizedBox(height: 4 * s),
                                                 ],
                                                 if (_newPrice.isNotEmpty)
-                                                  CommonText.text(
-                                                    title: _newPrice,
-                                                    fontSize: 21 * s / 1.sp,
-                                                    fontWeight: FontWeight.w600,
-                                                    textColor: const Color(
-                                                      0xFF111111,
+                                                  FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: CommonText.text(
+                                                      title: _newPrice,
+                                                      fontSize: 21 * s / 1.sp,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      textColor: const Color(
+                                                        0xFF111111,
+                                                      ),
+                                                      maxLines: 1,
                                                     ),
                                                   ),
                                                 // e.g. trial: "then ₹999/year"
@@ -727,6 +759,7 @@ class _OfferDialogState extends State<OfferDialog>
                                     fontSize: 14.5 * s / 1.sp,
                                     fontWeight: FontWeight.w500,
                                     textColor: const Color(0xFF5C5C5C),
+                                    textAlign: TextAlign.center,
                                   ),
                                 ),
                               ),
@@ -802,6 +835,7 @@ class _OfferFeatureItem extends StatelessWidget {
           textColor: const Color(0xFF1F1F1F),
           textAlign: TextAlign.center,
           maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

@@ -75,12 +75,26 @@ Future<void> main() async {
           ? null
           : DefaultFirebaseOptions.currentPlatform,
     );
+    // App Check:
+    //  • Play Store builds → Play Integrity (Android) / App Attest (iOS).
+    //  • debug builds → debug provider (token printed in logcat, add it in
+    //    Firebase console → App Check → Manage debug tokens).
+    //  • A release APK installed outside Play (adb / file) can never pass
+    //    Play Integrity. To test one, build it with a registered debug token:
+    //      flutter build apk --release --dart-define=APP_CHECK_DEBUG_TOKEN=<token>
+    //    Never upload a build made with that flag to the Play Store.
+    const appCheckDebugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
+    const useAppCheckDebug = kDebugMode || appCheckDebugToken != '';
     await FirebaseAppCheck.instance.activate(
-      providerAndroid: kDebugMode
-          ? const AndroidDebugProvider()
+      providerAndroid: useAppCheckDebug
+          ? AndroidDebugProvider(
+              debugToken: appCheckDebugToken.isEmpty ? null : appCheckDebugToken,
+            )
           : const AndroidPlayIntegrityProvider(),
-      providerApple: kDebugMode
-          ? const AppleDebugProvider()
+      providerApple: useAppCheckDebug
+          ? AppleDebugProvider(
+              debugToken: appCheckDebugToken.isEmpty ? null : appCheckDebugToken,
+            )
           : const AppleAppAttestProvider(),
     );
     FlutterError.onError = (FlutterErrorDetails details) {

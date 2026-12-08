@@ -1,22 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
-import 'package:mobile_device_identifier/mobile_device_identifier.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
-import '../../constant/app_constant.dart';
-import '../../data/models/guest_login_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_managers/splash_ad_waterfall.dart';
-import '../../services/api_service.dart';
 import '../../services/connectivity_service.dart';
+import '../../services/guest_login_service.dart';
 import '../../services/consent_service.dart';
-import '../../services/log_event_manager.dart';
 import '../../services/remote_config_service.dart';
 import '../../services/paywall_flow_service.dart';
 import '../../services/revenue_cat_service.dart';
@@ -78,7 +70,7 @@ class SplashController extends GetxController {
     await ConsentService.initializeMobileAds();
 
     progress.value = 0.6;
-    await _performGuestLogin();
+    await GuestLoginService.login();
     progress.value = 1.0;
 
     await SplashAdWaterfall.run(
@@ -136,116 +128,5 @@ class SplashController extends GetxController {
     if (openedReopen) return;
 
     Get.offAllNamed(AppRoutes.home);
-  }
-
-  Future<String> _getRealDeviceId() async {
-    String resolvedId = '';
-    try {
-      resolvedId = await MobileDeviceIdentifier().getDeviceId() ?? '';
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('MobileDeviceIdentifier error: $e');
-      }
-    }
-
-    if (resolvedId.isNotEmpty) {
-      await PrefService.setValue(PrefService.deviceId, resolvedId);
-      return resolvedId;
-    }
-    return PrefService.getString(PrefService.deviceId);
-  }
-
-  Future<void> _performGuestLogin() async {
-    final stopwatch = Stopwatch()..start();
-    var realAppVersion = appVersion;
-    var countryCode = 'US';
-
-    void logFail(String reason, {int? statusCode, String? message}) {
-      LogEventManager.logGuestLoginFail(
-        reason: reason,
-        durationMs: stopwatch.elapsedMilliseconds,
-        countryCode: countryCode,
-        appVersion: realAppVersion,
-        statusCode: statusCode,
-        errorMessage: message,
-      );
-    }
-
-    try {
-      final deviceId = await _getRealDeviceId();
-      final packageInfo = await PackageInfo.fromPlatform();
-      realAppVersion = packageInfo.version.isNotEmpty
-          ? packageInfo.version
-          : appVersion;
-      final rawCountry = PlatformDispatcher.instance.locale.countryCode ?? '';
-      countryCode = rawCountry.isNotEmpty ? rawCountry : 'US';
-
-      String fcmToken = '';
-      try {
-        fcmToken = await FirebaseMessaging.instance.getToken() ?? '';
-      } catch (_) {}
-
-      final url = '${baseUrl}auth/guest-login';
-      final response = await ApiService.post(
-        url: url,
-        requiresAuth: false,
-        body: {
-          'deviceId': deviceId,
-          'platform': !kIsWeb && Platform.isIOS ? 'ios' : 'android',
-          'appVersion': realAppVersion,
-          'fcmToken': fcmToken,
-          'adSource': 'organic',
-          'countryCode': countryCode,
-        },
-      );
-
-      if (response == null) {
-        final failure = ApiService.lastFailure(url);
-        logFail(failure?.reason ?? 'network', message: failure?.message);
-        return;
-      }
-      if (response.statusCode != 200) {
-        logFail(
-          'http_${response.statusCode}',
-          statusCode: response.statusCode,
-          message: ApiService.lastFailure(url)?.message,
-        );
-        return;
-      }
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final parsed = GuestLoginResponse.fromJson(decoded);
-      if (!parsed.success) {
-        logFail('api_error', statusCode: 200, message: parsed.message);
-        return;
-      }
-      if (parsed.data == null || parsed.data!.token.isEmpty) {
-        logFail('invalid_response', statusCode: 200);
-        return;
-      }
-
-      await PrefService.setValue(PrefService.accessToken, parsed.data!.token);
-      await PrefService.setValue(PrefService.userCredits, parsed.data!.credits);
-      LogEventManager.logGuestLoginSuccess(
-        credits: parsed.data!.credits,
-        durationMs: stopwatch.elapsedMilliseconds,
-        countryCode: countryCode,
-        appVersion: realAppVersion,
-      );
-      if (kDebugMode) {
-        debugPrint('Guest login success — credits: ${parsed.data!.credits}');
-      }
-    } catch (e) {
-      // Bad JSON shape or a local error before / after the request.
-      logFail(
-        e is FormatException || e is TypeError
-            ? 'invalid_response'
-            : 'exception',
-        message: e.runtimeType.toString(),
-      );
-      if (kDebugMode) {
-        debugPrint('Guest login error: $e');
-      }
-    }
   }
 }

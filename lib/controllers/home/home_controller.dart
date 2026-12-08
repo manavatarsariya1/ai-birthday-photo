@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -11,13 +10,13 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../constant/app_assets.dart';
 import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
-import '../../data/models/guest_login_model.dart';
 import '../../data/models/home_models.dart';
 import '../../data/models/home_sections_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
+import '../../services/guest_login_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/notification_service.dart';
 import '../../services/paywall_flow_service.dart';
@@ -269,46 +268,9 @@ class HomeController extends GetxController {
   }
 
   Future<void> _performGuestLogin() async {
-    try {
-      String fcmToken = '';
-      try {
-        fcmToken = await FirebaseMessaging.instance.getToken() ?? '';
-      } catch (_) {}
-
-      final response = await ApiService.post(
-        url: '${baseUrl}auth/guest-login',
-        requiresAuth: false,
-        body: {
-          'platform': Platform.isIOS ? 'ios' : 'android',
-          'appVersion': appVersion,
-          'fcmToken': fcmToken,
-          'adSource': 'organic',
-        },
-      );
-
-      if (response != null &&
-          (response.statusCode == 200 || response.statusCode == 201)) {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        final parsed = GuestLoginResponse.fromJson(decoded);
-        if (parsed.success && parsed.data != null) {
-          if (parsed.data!.token.isNotEmpty) {
-            await PrefService.setValue(
-              PrefService.accessToken,
-              parsed.data!.token,
-            );
-          }
-          await PrefService.setValue(
-            PrefService.userCredits,
-            parsed.data!.credits,
-          );
-          coinsCount.value = parsed.data!.credits;
-        }
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Home guest login error: $e');
-      }
-    }
+    // Same body as the splash login (deviceId, adSource, countryCode, ...).
+    final data = await GuestLoginService.login();
+    if (data != null) coinsCount.value = data.credits;
   }
 
   Future<void> fetchCredits() async {

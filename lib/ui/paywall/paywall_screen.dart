@@ -92,7 +92,7 @@ class _PaywallScreenState extends State<PaywallScreen>
         children: [
           for (var i = 0; i < links.length; i++) ...[
             if (i > 0) _FooterDivider(),
-            links[i],
+            Flexible(child: links[i]),
           ],
         ],
       ),
@@ -183,20 +183,25 @@ class _PaywallScreenState extends State<PaywallScreen>
                               else
                                 SizedBox(width: 28.r, height: 28.r),
                               if (cfg.restoreText.isNotEmpty)
-                                GestureDetector(
-                                  onTap: controller.onRestoreTap,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 4.w,
-                                      vertical: 4.h,
-                                    ),
-                                    child: CommonText.text(
-                                      title: cfg.restoreText,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      textColor: AppColors.blackColor
-                                          .withValues(alpha: 0.55),
+                                Flexible(
+                                  child: GestureDetector(
+                                    onTap: controller.onRestoreTap,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 4.w,
+                                        vertical: 4.h,
+                                      ),
+                                      child: CommonText.text(
+                                        title: cfg.restoreText,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        textColor: AppColors.blackColor
+                                            .withValues(alpha: 0.55),
+                                        textAlign: TextAlign.end,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -532,6 +537,8 @@ class _PlanCard extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       textColor: AppColors.blackColor,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: 3.h),
                     Row(
@@ -543,15 +550,20 @@ class _PlanCard extends StatelessWidget {
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           textColor: AppColors.blackColor,
+                          maxLines: 1,
                         ),
                         if (plan.period.isNotEmpty) ...[
                           SizedBox(width: 4.w),
-                          CommonText.text(
-                            title: plan.period,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.5,
+                          Flexible(
+                            child: CommonText.text(
+                              title: plan.period,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.5,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -560,37 +572,50 @@ class _PlanCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (plan.credits.isNotEmpty)
-                    CommonText.text(
-                      title: plan.credits,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      textColor: AppColors.blackColor,
-                    ),
-                  if (plan.discountBadge != null) ...[
-                    SizedBox(height: 4.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 3.h,
+              // Width cap + scaleDown: long credits/badge text (RC or
+              // translated) can't squeeze the title column or overflow.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 130.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (plan.credits.isNotEmpty)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CommonText.text(
+                          title: plan.credits,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          textColor: AppColors.blackColor,
+                          maxLines: 1,
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(20.r),
+                    if (plan.discountBadge != null) ...[
+                      SizedBox(height: 4.h),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 3.h,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryGradient,
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: CommonText.text(
+                            title: plan.discountBadge!,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            textColor: AppColors.whiteColor,
+                            maxLines: 1,
+                          ),
+                        ),
                       ),
-                      child: CommonText.text(
-                        title: plan.discountBadge!,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        textColor: AppColors.whiteColor,
-                      ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
               SizedBox(width: 12.w),
               Container(
@@ -636,12 +661,17 @@ class _FooterLink extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: CommonText.text(
-        title: title,
-        fontSize: 11,
-        fontWeight: FontWeight.w400,
-        textColor: AppColors.primaryPink,
-        decoration: TextDecoration.underline,
+      // Scale down (not wrap) so long translations keep the row on one line.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: CommonText.text(
+          title: title,
+          fontSize: 11,
+          fontWeight: FontWeight.w400,
+          textColor: AppColors.primaryPink,
+          decoration: TextDecoration.underline,
+          maxLines: 1,
+        ),
       ),
     );
   }

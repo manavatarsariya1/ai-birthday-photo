@@ -82,6 +82,8 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     GestureDetector(
@@ -152,6 +154,8 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                                   CommonText.text(
                                     title: item.daysUntil == 0
                                         ? AppStrings.todayExclaim
+                                        : item.daysUntil == 1
+                                        ? 'tomorrow'.tr
                                         : AppStrings.daysToGo(item.daysUntil),
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w500,
@@ -214,12 +218,15 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  CommonText.text(
-                                    title: AppStrings.repeatAnnually,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor,
+                                  Expanded(
+                                    child: CommonText.text(
+                                      title: AppStrings.repeatAnnually,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      textColor: AppColors.blackColor,
+                                    ),
                                   ),
+                                  SizedBox(width: 8.w),
                                   CommonSwitch(
                                     value: item.repeatAnnually,
                                     onChanged: (v) {
@@ -282,34 +289,55 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                                       color: AppColors.whiteColor,
                                       borderRadius: BorderRadius.circular(14.r),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        CommonText.text(
-                                          title: ReminderL10n.timingTitle(key),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                          textColor: AppColors.blackColor,
-                                        ),
-                                        SizedBox(height: 2.h),
-                                        CommonText.text(
-                                          title: ReminderL10n.timingSubtitle(
-                                            key,
-                                            onDayTime: ReminderL10n.formatTime(
-                                              item.reminderHour,
-                                              item.reminderMinute,
-                                              item.isAm,
-                                            ),
+                                    // Fixed-height grid cell: long
+                                    // translations (ru/de/fil subtitles)
+                                    // wrap, and if the text gets taller
+                                    // than the cell it scales down
+                                    // instead of overflowing.
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) => FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: SizedBox(
+                                          width: constraints.maxWidth,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              CommonText.text(
+                                                title: ReminderL10n.timingTitle(
+                                                  key,
+                                                ),
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w600,
+                                                textColor: AppColors.blackColor,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              SizedBox(height: 2.h),
+                                              CommonText.text(
+                                                title:
+                                                    ReminderL10n.timingSubtitle(
+                                                      key,
+                                                      onDayTime:
+                                                          ReminderL10n.formatTime(
+                                                            item.reminderHour,
+                                                            item.reminderMinute,
+                                                            item.isAm,
+                                                          ),
+                                                    ),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w400,
+                                                textColor: AppColors.blackColor
+                                                    .withValues(alpha: 0.55),
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
                                           ),
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w400,
-                                          textColor: AppColors.blackColor
-                                              .withValues(alpha: 0.55),
                                         ),
-                                      ],
+                                      ),
                                     ),
                                   );
                                 },
@@ -326,12 +354,15 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CommonText.text(
-                                  title: AppStrings.reminderTime,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                                Flexible(
+                                  child: CommonText.text(
+                                    title: AppStrings.reminderTime,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor,
+                                  ),
                                 ),
+                                SizedBox(width: 8.w),
                                 CommonText.text(
                                   title: ReminderL10n.formatTime(
                                     item.reminderHour,
@@ -383,33 +414,36 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
           width: 58.r,
           height: 58.r,
           fit: BoxFit.cover,
+          // Photo deleted from the phone: show the initials instead.
+          errorBuilder: (_, _, _) => _initialsAvatar(item),
         ),
       );
     }
-    return Container(
-      width: 58.r,
-      height: 58.r,
-      decoration: BoxDecoration(
-        color: item.avatarColor,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: CommonText.text(
-        title: item.initials,
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        textColor: AppColors.whiteColor,
-      ),
-    );
+    return _initialsAvatar(item);
   }
 
+  /// The upcoming date, e.g. "Mon, Jan 4, 2027". The weekday and year are
+  /// both from the next occurrence (the birth year here gave a weekday that
+  /// didn't match the year shown).
   String _formatFullDate(ReminderModel item) {
     final date = item.nextOccurrence;
     final wd = ReminderL10n.weekday(date.weekday);
-    final mon = ReminderL10n.shortMonthName(item.month);
-    final yearPart = item.birthYear != null ? ', ${item.birthYear}' : '';
-    return '$wd, $mon ${item.day}$yearPart';
+    final mon = ReminderL10n.shortMonthName(date.month);
+    return '$wd, $mon ${date.day}, ${date.year}';
   }
+
+  Widget _initialsAvatar(ReminderModel item) => Container(
+    width: 58.r,
+    height: 58.r,
+    decoration: BoxDecoration(color: item.avatarColor, shape: BoxShape.circle),
+    alignment: Alignment.center,
+    child: CommonText.text(
+      title: item.initials,
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      textColor: AppColors.whiteColor,
+    ),
+  );
 }
 
 class _DetailRow extends StatelessWidget {
@@ -425,17 +459,23 @@ class _DetailRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          CommonText.text(
-            title: label,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            textColor: AppColors.blackColor,
+          Flexible(
+            child: CommonText.text(
+              title: label,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              textColor: AppColors.blackColor,
+            ),
           ),
-          CommonText.text(
-            title: value,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w500,
-            textColor: AppColors.blackColor.withValues(alpha: 0.75),
+          SizedBox(width: 12.w),
+          Flexible(
+            child: CommonText.text(
+              title: value,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+              textColor: AppColors.blackColor.withValues(alpha: 0.75),
+              textAlign: TextAlign.end,
+            ),
           ),
         ],
       ),

@@ -312,12 +312,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CommonText.text(
-                        title: AppStrings.testLogin,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor,
+                      Flexible(
+                        child: CommonText.text(
+                          title: AppStrings.testLogin,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          textColor: AppColors.blackColor,
+                        ),
                       ),
+                      SizedBox(width: 8.w),
                       GestureDetector(
                         onTap: () {
                           LogEventManager.logClick(_testLoginSheet, 'close');
@@ -388,10 +391,12 @@ class _SettingsScreenState extends State<SettingsScreen>
                           color: AppColors.errorColor,
                         ),
                         SizedBox(width: 4.w),
-                        CommonText.text(
-                          title: emailError!,
-                          fontSize: 11.5,
-                          textColor: AppColors.errorColor,
+                        Flexible(
+                          child: CommonText.text(
+                            title: emailError!,
+                            fontSize: 11.5,
+                            textColor: AppColors.errorColor,
+                          ),
                         ),
                       ],
                     ),
@@ -455,10 +460,12 @@ class _SettingsScreenState extends State<SettingsScreen>
                           color: AppColors.errorColor,
                         ),
                         SizedBox(width: 4.w),
-                        CommonText.text(
-                          title: passwordError!,
-                          fontSize: 11.5,
-                          textColor: AppColors.errorColor,
+                        Flexible(
+                          child: CommonText.text(
+                            title: passwordError!,
+                            fontSize: 11.5,
+                            textColor: AppColors.errorColor,
+                          ),
                         ),
                       ],
                     ),

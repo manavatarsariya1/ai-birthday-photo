@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -155,7 +156,7 @@ class _ResultScreenState extends State<ResultScreen>
         AppToast.showError(AppStrings.somethingWentWrong);
         return;
       }
-      AppToast.showSuccess('Reaction saved');
+      // Saved: the highlighted like/dislike icon is the feedback — no toast.
     }
 
     if (!mounted) return;
@@ -216,12 +217,15 @@ class _ResultScreenState extends State<ResultScreen>
     super.dispose();
   }
 
-  Future<void> _saveCurrentCreation() async {
-    if (_isSaving) return;
+  /// Saves the current result. With [openDownload] (Save button) it opens
+  /// the Download screen; without it (Save & Continue from the More list)
+  /// it only saves and returns whether it worked.
+  Future<bool> _saveCurrentCreation({bool openDownload = true}) async {
+    if (_isSaving) return false;
     final url = widget.resultUrl ?? '';
     if (url.isEmpty) {
       AppToast.showError('Nothing to save');
-      return;
+      return false;
     }
     setState(() => _isSaving = true);
     try {
@@ -233,7 +237,7 @@ class _ResultScreenState extends State<ResultScreen>
         type: mediaType,
         id: widget.jobId ?? '',
       );
-      if (!mounted) return;
+      if (!mounted) return savedItem != null;
       if (savedItem != null) {
         final toast = widget.isVideo
             ? AppStrings.videoSavedToGallery
@@ -241,10 +245,12 @@ class _ResultScreenState extends State<ResultScreen>
                   ? AppStrings.cardSavedToGallery
                   : AppStrings.photoSavedToGallery);
         AppToast.showSuccess(toast);
+        if (!openDownload) return true;
         await RateUsService.maybeShowForSave();
-        if (!mounted) return;
+        if (!mounted) return true;
         // Saved: open the Download screen (its Back / Home go to Home).
         Get.off(() => SavedMediaScreen(item: savedItem));
+        return true;
       } else {
         AppToast.showError(
           widget.isVideo
@@ -253,12 +259,186 @@ class _ResultScreenState extends State<ResultScreen>
                     ? AppStrings.failedToSaveCard
                     : AppStrings.failedToSavePhoto),
         );
+        return false;
       }
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
       }
     }
+  }
+
+  // ── More list: switch to another template with the same photo ──────────
+
+  /// "Save Before You Go?" dialog clicks.
+  static const String _switchDialog = 'result_switch_template_dialog';
+
+  /// Generation type for a More item. The anniversary flow stays
+  /// anniversary; otherwise the item's category decides.
+  String _moreItemType(Map<String, dynamic> item) {
+    if (widget.isAnniversary) return 'anniversary';
+    final catName = item['categoryName']?.toString().toLowerCase() ?? '';
+    if (catName.contains('video')) return 'video';
+    if (catName.contains('card')) return 'card';
+    return 'photo';
+  }
+
+  /// Old behavior: open the item's category in the Templates tab.
+  void _openInTemplates(Map<String, dynamic> item) {
+    final type = _moreItemType(item);
+    final templatesCtrl = Get.isRegistered<TemplatesController>()
+        ? Get.find<TemplatesController>()
+        : Get.put(TemplatesController());
+    templatesCtrl.selectTypeAndCategory(
+      type == 'anniversary' ? 'photo' : type,
+      item['id']?.toString() ?? '',
+    );
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().selectedTabIndex.value = 1;
+    }
+    Get.until(
+      (route) => route.settings.name == AppRoutes.home || route.isFirst,
+    );
+  }
+
+  /// Tap on a More item: the current result is not saved yet, so ask first.
+  ///   Save & Continue → save this result, then generate the new template.
+  ///   Go Anyway       → generate the new template without saving.
+  /// Both use the photo(s) already picked and go to the Generation screen.
+  /// The dialog stays on screen (spinner on the tapped button, system back
+  /// blocked) until the new job has started, then goes straight on.
+  void _onMoreItemTap(Map<String, dynamic> item) {
+    if (_isBusy) return;
+    LogEventManager.logEvent('result_more_item_click');
+    final itemId = item['id']?.toString() ?? '';
+    CommonBirthdayDialog.show(
+      type: BirthdayDialogType.confirm,
+      analyticsKey: _switchDialog,
+      logButtonClicks: false,
+      blockBack: true,
+      title: AppStrings.dlgSaveBeforeTitle,
+      message: AppStrings.dlgSaveBeforeDesc,
+      confirmText: AppStrings.dlgSaveAndContinue,
+      cancelText: AppStrings.dlgGoAnyway,
+      onConfirm: () {},
+      onConfirmAsync: () {
+        LogEventManager.logClick(_switchDialog, 'save_and_continue', {
+          'item_id': itemId,
+        });
+        return _prepareMoreItem(item, saveFirst: true);
+      },
+      onCancelAsync: () {
+        LogEventManager.logClick(_switchDialog, 'go_anyway', {
+          'item_id': itemId,
+        });
+        return _prepareMoreItem(item, saveFirst: false);
+      },
+    );
+  }
+
+  /// First template of a More item (the items are template categories).
+  Future<TemplateItemModel?> _firstTemplateOf(String categoryId) async {
+    if (categoryId.isEmpty) return null;
+    try {
+      final response = await ApiService.get(
+        url: '${baseUrl}subcategories/app/$categoryId/assets?page=1&limit=1',
+      );
+      if (response == null || response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      if (decoded['success'] != true || decoded['data'] is! Map) return null;
+      final assets =
+          (decoded['data'] as Map<String, dynamic>)['assets'] as List? ??
+          const [];
+      final first = assets.whereType<Map<String, dynamic>>().firstOrNull;
+      if (first == null) return null;
+      final template = TemplateItemModel.fromJson(first);
+      return template.id.isEmpty ? null : template;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Runs while the "Save Before You Go?" dialog shows a spinner: saves (if
+  /// asked), gets the item's template, shows the `*_regenerate_button`
+  /// reward ad (Remote Config) and starts the job. Returns what to do once
+  /// the dialog has closed (open Generation / Templates), or null to just
+  /// close it (an error toast was already shown).
+  Future<VoidCallback?> _prepareMoreItem(
+    Map<String, dynamic> item, {
+    required bool saveFirst,
+  }) async {
+    if (saveFirst) {
+      final saved = await _saveCurrentCreation(openDownload: false);
+      if (!saved || !mounted) return null;
+    }
+
+    final template = await _firstTemplateOf(item['id']?.toString() ?? '');
+    if (!mounted) return null;
+    if (template == null) {
+      AppToast.showError(AppStrings.somethingWentWrong);
+      return null;
+    }
+    // The new template needs 2 photos but only 1 was picked: let the user
+    // pick photos for it in Templates instead.
+    if (template.imageCount > 1 && widget.imageFile2 == null) {
+      return () => _openInTemplates(item);
+    }
+
+    final type = _moreItemType(item);
+    final isCard = type == 'card';
+    final isVideo = type == 'video';
+    // Same reward-ad keys as Regenerate (managed from Remote Config).
+    final adLabel = isCard
+        ? ADLabelKey.cardRegenerateButton
+        : isVideo
+        ? ADLabelKey.videoRegenerateButton
+        : type == 'anniversary'
+        ? ADLabelKey.anniRegenerateButton
+        : ADLabelKey.photoRegenerateButton;
+    final generationAdLabel = isCard
+        ? ADLabelKey.cardGenerationScreen
+        : isVideo
+        ? ADLabelKey.videoGenerationScreen
+        : type == 'anniversary'
+        ? ADLabelKey.anniGenerationScreen
+        : ADLabelKey.photoGenerationScreen;
+    final endpoint = isCard ? 'generations/card' : 'generations/generate';
+    final imageField = isCard ? 'image1' : 'image_1';
+
+    // Wait for the ad (or its skip / failure) before starting the job.
+    final adDone = Completer<void>();
+    ADService.showActionAd(
+      adLabel: adLabel,
+      onProceed: () {
+        if (!adDone.isCompleted) adDone.complete();
+      },
+    );
+    await adDone.future;
+    if (!mounted) return null;
+
+    final imageFile2 = template.imageCount > 1 ? widget.imageFile2 : null;
+    final result = await GenerationScreen.startGenerationJob(
+      imageFile: widget.beforeImage,
+      imageFile2: imageFile2,
+      template: template,
+      customEndpoint: endpoint,
+      imageFieldName: imageField,
+      generationType: type,
+    );
+    if (!mounted || result == null) return null;
+    return () => Get.off(
+      () => GenerationScreen(
+        imageFile: widget.beforeImage,
+        imageFile2: imageFile2,
+        isVideo: isVideo,
+        template: template,
+        customEndpoint: endpoint,
+        imageFieldName: imageField,
+        initialJobId: result.jobId,
+        initialProgress: result.initialProgress,
+        adLabel: generationAdLabel,
+      ),
+    );
   }
 
   void _handleBack() =>
@@ -614,9 +794,10 @@ class _ResultScreenState extends State<ResultScreen>
                                       : (widget.isVideo
                                             ? ADLabelKey.videoResultSaveButton
                                             : (widget.isAnniversary ||
-                                                      Get.previousRoute.contains(
-                                                        'Anniversary',
-                                                      )
+                                                      Get.previousRoute
+                                                          .contains(
+                                                            'Anniversary',
+                                                          )
                                                   ? ADLabelKey
                                                         .anniResultSaveButton
                                                   : ADLabelKey
@@ -729,7 +910,8 @@ class _ResultScreenState extends State<ResultScreen>
                                                           : (widget.isVideo
                                                                 ? ADLabelKey
                                                                       .videoGenerationScreen
-                                                                : widget.isAnniversary
+                                                                : widget
+                                                                      .isAnniversary
                                                                 ? ADLabelKey
                                                                       .anniGenerationScreen
                                                                 : ADLabelKey
@@ -875,44 +1057,7 @@ class _ResultScreenState extends State<ResultScreen>
                                   final coverUrl =
                                       item['coverImage']?.toString() ?? '';
                                   return GestureDetector(
-                                    onTap: () {
-                                      LogEventManager.logEvent(
-                                        'result_more_item_click',
-                                      );
-                                      final catName =
-                                          item['categoryName']
-                                              ?.toString()
-                                              .toLowerCase() ??
-                                          '';
-                                      final type = catName.contains('video')
-                                          ? 'video'
-                                          : catName.contains('card')
-                                          ? 'card'
-                                          : 'photo';
-                                      final id = item['id']?.toString() ?? '';
-                                      final templatesCtrl =
-                                          Get.isRegistered<
-                                            TemplatesController
-                                          >()
-                                          ? Get.find<TemplatesController>()
-                                          : Get.put(TemplatesController());
-                                      templatesCtrl.selectTypeAndCategory(
-                                        type,
-                                        id,
-                                      );
-                                      if (Get.isRegistered<HomeController>()) {
-                                        Get.find<HomeController>()
-                                                .selectedTabIndex
-                                                .value =
-                                            1;
-                                      }
-                                      Get.until(
-                                        (route) =>
-                                            route.settings.name ==
-                                                AppRoutes.home ||
-                                            route.isFirst,
-                                      );
-                                    },
+                                    onTap: () => _onMoreItemTap(item),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(16.r),
                                       child: SizedBox(
@@ -1089,11 +1234,17 @@ class _SecondaryActionBtn extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 6.w),
-                CommonText.text(
-                  title: loadingText ?? title,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  textColor: AppColors.blackColor,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CommonText.text(
+                      title: loadingText ?? title,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor,
+                      maxLines: 1,
+                    ),
+                  ),
                 ),
               ] else ...[
                 if (svgPath != null)
@@ -1101,11 +1252,17 @@ class _SecondaryActionBtn extends StatelessWidget {
                 else
                   Icon(icon, size: 17.r, color: AppColors.blackColor),
                 SizedBox(width: 6.w),
-                CommonText.text(
-                  title: title,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  textColor: AppColors.blackColor,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CommonText.text(
+                      title: title,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      textColor: AppColors.blackColor,
+                      maxLines: 1,
+                    ),
+                  ),
                 ),
               ],
             ],

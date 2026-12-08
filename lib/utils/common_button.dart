@@ -261,8 +261,15 @@ class CommonButton extends StatelessWidget {
                       if (iconPosition == ButtonIconPosition.left &&
                           (iconPath != null || customIcon != null))
                         SizedBox(width: iconGap ?? 8.w),
+                      // Long translations shrink to fit on one line instead
+                      // of losing their ending to an ellipsis.
                       hasBoundedWidth
-                          ? Flexible(child: textWidget)
+                          ? Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: textWidget,
+                              ),
+                            )
                           : textWidget,
                       if (iconPosition == ButtonIconPosition.right &&
                           (iconPath != null || customIcon != null))

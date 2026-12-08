@@ -41,17 +41,26 @@ class ReminderModel {
     final parts = fullName.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return 'R';
     if (parts.length == 1) {
-      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+      return parts.first
+          .substring(0, parts.first.length >= 2 ? 2 : 1)
+          .toUpperCase();
     }
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
+  /// The day clamped to the month's length in [year], so Feb 29 falls on
+  /// Feb 28 in non-leap years instead of rolling over to Mar 1.
+  static DateTime _dateIn(int year, int month, int day) {
+    final maxDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, day.clamp(1, maxDay));
   }
 
   DateTime get nextOccurrence {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    var candidate = DateTime(now.year, month, day);
+    var candidate = _dateIn(now.year, month, day);
     if (candidate.isBefore(today)) {
-      candidate = DateTime(now.year + 1, month, day);
+      candidate = _dateIn(now.year + 1, month, day);
     }
     return candidate;
   }
@@ -62,27 +71,35 @@ class ReminderModel {
     return nextOccurrence.difference(today).inDays;
   }
 
+  /// THIS WEEK = within 7 days; THIS MONTH = later in the current calendar
+  /// month (so a Jan date never shows under December's "This Month");
+  /// everything else is LATER.
   String get section {
     final d = daysUntil;
     if (d <= 7) return 'THIS WEEK';
-    if (d <= 30) return 'THIS MONTH';
+    final now = DateTime.now();
+    final next = nextOccurrence;
+    if (next.year == now.year && next.month == now.month) return 'THIS MONTH';
     return 'LATER';
   }
 
   String get displayTitle {
     final occasionLabel = ReminderL10n.occasion(occasion);
-    if (occasion == 'Birthday' && birthYear != null) {
-      final age = nextOccurrence.year - birthYear!;
-      if (age > 0) {
-        return 'personsOrdinalBirthday'.trFill({
-          'name': fullName,
-          'ordinal': ReminderL10n.ordinal(age),
-        });
+    // Birthday / Anniversary with a year: "Neel's 27th Birthday",
+    // "Tushar's 31st Anniversary".
+    if ((occasion == 'Birthday' || occasion == 'Anniversary') &&
+        birthYear != null) {
+      final years = nextOccurrence.year - birthYear!;
+      if (years > 0) {
+        return (occasion == 'Birthday'
+                ? 'personsOrdinalBirthday'
+                : 'personsOrdinalAnniversary')
+            .trFill({'name': fullName, 'ordinal': ReminderL10n.ordinal(years)});
       }
     }
     return occasion == 'Birthday'
         ? 'personsBirthday'.trFill({'name': fullName})
-        : 'nameBulletOccasion'.trFill({
+        : 'personsOccasion'.trFill({
             'name': fullName,
             'occasion': occasionLabel,
           });
@@ -93,33 +110,30 @@ class ReminderModel {
     if (d == 0) return 'todayShort'.tr;
     if (d == 1) return 'tomorrow'.tr;
     final dateStr = '${ReminderL10n.shortMonthName(month)} $day';
+    // Within this week: the day name ("Thu, Dec 11"), not "Next Week".
     if (d <= 7) {
-      return 'nextWeekWithDate'.trFill({'date': dateStr});
+      return '${ReminderL10n.weekday(nextOccurrence.weekday)}, $dateStr';
     }
-    return occasion == 'Birthday'
-        ? dateStr
-        : 'dateBulletOccasion'.trFill({
-            'date': dateStr,
-            'occasion': ReminderL10n.occasion(occasion),
-          });
+    // The occasion is already in the title, so the subtitle is just the date.
+    return dateStr;
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'fullName': fullName,
-        'occasion': occasion,
-        'relationship': relationship,
-        'month': month,
-        'day': day,
-        'birthYear': birthYear,
-        'repeatAnnually': repeatAnnually,
-        'notificationTimings': notificationTimings,
-        'reminderHour': reminderHour,
-        'reminderMinute': reminderMinute,
-        'isAm': isAm,
-        'photoPath': photoPath,
-        'avatarColor': avatarColor.toARGB32(),
-      };
+    'id': id,
+    'fullName': fullName,
+    'occasion': occasion,
+    'relationship': relationship,
+    'month': month,
+    'day': day,
+    'birthYear': birthYear,
+    'repeatAnnually': repeatAnnually,
+    'notificationTimings': notificationTimings,
+    'reminderHour': reminderHour,
+    'reminderMinute': reminderMinute,
+    'isAm': isAm,
+    'photoPath': photoPath,
+    'avatarColor': avatarColor.toARGB32(),
+  };
 
   factory ReminderModel.fromJson(Map<String, dynamic> json) {
     return ReminderModel(
@@ -133,16 +147,14 @@ class ReminderModel {
       repeatAnnually: json['repeatAnnually'] != false,
       notificationTimings: json['notificationTimings'] is List
           ? (json['notificationTimings'] as List)
-              .map((e) => e.toString())
-              .toList()
+                .map((e) => e.toString())
+                .toList()
           : const ['on_day'],
       reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 9,
       reminderMinute: (json['reminderMinute'] as num?)?.toInt() ?? 0,
       isAm: json['isAm'] != false,
       photoPath: json['photoPath']?.toString(),
-      avatarColor: Color(
-        (json['avatarColor'] as num?)?.toInt() ?? 0xFFE91E63,
-      ),
+      avatarColor: Color((json['avatarColor'] as num?)?.toInt() ?? 0xFFE91E63),
     );
   }
 }

@@ -53,39 +53,47 @@ class _LanguageScreenState extends State<LanguageScreen>
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      // Header row is a fixed 38.h; longer titles (fr/fil
+                      // "Choisissez Votre Langue") shrink to one line
+                      // instead of wrapping out of the box.
                       Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.blackColor,
-                            ),
-                            children: [
-                              TextSpan(text: AppStrings.chooseYour),
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.baseline,
-                                baseline: TextBaseline.alphabetic,
-                                child: ShaderMask(
-                                  shaderCallback: (bounds) =>
-                                      AppColors.primaryGradient.createShader(
-                                        Rect.fromLTWH(
-                                          0,
-                                          0,
-                                          bounds.width,
-                                          bounds.height,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: RichText(
+                            maxLines: 1,
+                            text: TextSpan(
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 22.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.blackColor,
+                              ),
+                              children: [
+                                TextSpan(text: AppStrings.chooseYour),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.baseline,
+                                  baseline: TextBaseline.alphabetic,
+                                  child: ShaderMask(
+                                    shaderCallback: (bounds) =>
+                                        AppColors.primaryGradient.createShader(
+                                          Rect.fromLTWH(
+                                            0,
+                                            0,
+                                            bounds.width,
+                                            bounds.height,
+                                          ),
                                         ),
-                                      ),
-                                  child: CommonText.text(
-                                    title: AppStrings.language,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    textColor: AppColors.whiteColor,
+                                    child: CommonText.text(
+                                      title: AppStrings.language,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w700,
+                                      textColor: AppColors.whiteColor,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

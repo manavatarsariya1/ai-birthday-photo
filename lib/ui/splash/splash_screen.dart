@@ -341,13 +341,23 @@ class _SplashScreenState extends State<SplashScreen>
                                   0,
                                   16 * s * (1 - _subtitleAnim.value),
                                 ),
-                                child: Center(
-                                  child: CommonText.text(
-                                    title: AppStrings.splashSubtitle,
-                                    fontSize: 20 * s / 1.sp,
-                                    fontWeight: FontWeight.w500,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.72,
+                                // One line at a fixed position: longer
+                                // translations (fil/fr/es) shrink to fit.
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 16 * s,
+                                  ),
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: CommonText.text(
+                                        title: AppStrings.splashSubtitle,
+                                        fontSize: 20 * s / 1.sp,
+                                        fontWeight: FontWeight.w500,
+                                        maxLines: 1,
+                                        textColor: AppColors.blackColor
+                                            .withValues(alpha: 0.72),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -416,6 +426,7 @@ class _SplashScreenState extends State<SplashScreen>
                 SizedBox(height: 12.h),
                 CommonText.text(
                   title: AppStrings.initializingEngine,
+                  textAlign: TextAlign.center,
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 1.5,

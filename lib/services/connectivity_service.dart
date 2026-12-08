@@ -42,8 +42,13 @@ class ConnectivityService {
     _subscription ??= Connectivity().onConnectivityChanged.listen(
       (_) => refresh(),
     );
+    // Wi-Fi can stay "connected" while the internet drops in the background
+    // (no connectivity event fires), so re-check every time the app resumes.
+    _lifecycleListener ??= AppLifecycleListener(onResume: refresh);
     await refresh();
   }
+
+  static AppLifecycleListener? _lifecycleListener;
 
   /// Re-checks the connection and updates the gate. Concurrent calls share
   /// one check.

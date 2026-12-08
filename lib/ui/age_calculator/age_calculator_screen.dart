@@ -66,11 +66,15 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          CommonText.text(
-                            title: AppStrings.ageCalculator,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            textColor: AppColors.blackColor,
+                          Flexible(
+                            child: CommonText.text(
+                              title: AppStrings.ageCalculator,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              textColor: AppColors.blackColor,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ),
@@ -112,13 +116,15 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
                             ),
                           ),
                           SizedBox(width: 12.w),
-                          CommonText.text(
-                            title: controller.formatDate(
-                              controller.currentDate,
+                          Flexible(
+                            child: CommonText.text(
+                              title: controller.formatDate(
+                                controller.currentDate,
+                              ),
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              textColor: AppColors.blackColor,
                             ),
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            textColor: AppColors.blackColor,
                           ),
                         ],
                       ),
@@ -180,6 +186,7 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
                                 ),
                               ),
                             ),
+                            SizedBox(width: 8.w),
                             CommonText.text(
                               title: AppStrings.changeArrow,
                               fontSize: 13,
@@ -291,12 +298,17 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  Center(
-                    child: CommonText.text(
-                      title: AppStrings.selectDate,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
+                  // Side padding keeps long titles clear of the close button.
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 34.r),
+                    child: Center(
+                      child: CommonText.text(
+                        title: AppStrings.selectDate,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
                   Align(
@@ -393,15 +405,28 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
                                           builder: (_, i) => WheelTapItem(
                                             controller: monthCtrl,
                                             index: i,
+                                            // Localized month names stay on
+                                            // one line in the 44.h slot.
                                             child: Center(
-                                              child: CommonText.text(
-                                                title: AgeCalculatorController
-                                                    .shortMonths[i],
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                                textColor: isFutureMonth(i + 1)
-                                                    ? futureColor
-                                                    : AppColors.blackColor,
+                                              child: Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 4.w,
+                                                ),
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: CommonText.text(
+                                                    title:
+                                                        AgeCalculatorController
+                                                            .shortMonths[i],
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    maxLines: 1,
+                                                    textColor:
+                                                        isFutureMonth(i + 1)
+                                                        ? futureColor
+                                                        : AppColors.blackColor,
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),

@@ -439,6 +439,7 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                               textColor: const Color(0xFF6D676D),
                               textAlign: TextAlign.center,
                               maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: 24 * s),
                             CommonButton.primary(
@@ -479,12 +480,18 @@ class _CommonUnlockDialogState extends State<CommonUnlockDialog>
                                       height: 22 * s,
                                     ),
                                     SizedBox(width: 8 * s),
-                                    CommonText.text(
-                                      title: AppStrings.upgradeToPremium,
-                                      fontSize: 16.5 * s / 1.sp,
-                                      fontWeight: FontWeight.w700,
-                                      textColor: const Color(0xFF1C181C),
-                                      decoration: TextDecoration.underline,
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: CommonText.text(
+                                          title: AppStrings.upgradeToPremium,
+                                          fontSize: 16.5 * s / 1.sp,
+                                          fontWeight: FontWeight.w700,
+                                          textColor: const Color(0xFF1C181C),
+                                          decoration: TextDecoration.underline,
+                                          maxLines: 1,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),

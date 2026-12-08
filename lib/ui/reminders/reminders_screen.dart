@@ -177,6 +177,7 @@ class _EmptyRemindersView extends StatelessWidget {
           SizedBox(height: 18.h),
           CommonText.text(
             title: AppStrings.noRemindersYet,
+            textAlign: TextAlign.center,
             fontSize: 17,
             fontWeight: FontWeight.w600,
             textColor: AppColors.blackColor.withValues(alpha: 0.65),
@@ -215,12 +216,15 @@ class _ReminderSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            CommonText.text(
-              title: title,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              textColor: AppColors.blackColor.withValues(alpha: 0.75),
+            Flexible(
+              child: CommonText.text(
+                title: title,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                textColor: AppColors.blackColor.withValues(alpha: 0.75),
+              ),
             ),
+            SizedBox(width: 8.w),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
               decoration: BoxDecoration(
@@ -345,9 +349,15 @@ class _ReminderCard extends StatelessWidget {
           width: 44.r,
           height: 44.r,
           fit: BoxFit.cover,
+          // Photo deleted from the phone: show the initials instead.
+          errorBuilder: (_, _, _) => _initialsAvatar(),
         ),
       );
     }
+    return _initialsAvatar();
+  }
+
+  Widget _initialsAvatar() {
     return Container(
       width: 44.r,
       height: 44.r,

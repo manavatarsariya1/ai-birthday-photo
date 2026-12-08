@@ -191,8 +191,9 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
         body: {
           'rating': rating,
           'category': category,
-          // Sent only when the user wrote something.
-          if (message.isNotEmpty) 'message': message,
+          // What the user typed; if they typed nothing, the topic they
+          // chose (English name, so it reads the same in any app language).
+          'message': message.isNotEmpty ? message : selectedTopic.value,
         },
       );
 

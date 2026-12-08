@@ -188,11 +188,13 @@ class _CaptionScreenState extends State<CaptionScreen>
                             color: AppColors.errorColor,
                           ),
                           SizedBox(width: 4.w),
-                          CommonText.text(
-                            title: errorText!,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            textColor: AppColors.errorColor,
+                          Flexible(
+                            child: CommonText.text(
+                              title: errorText!,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              textColor: AppColors.errorColor,
+                            ),
                           ),
                         ],
                       ),
@@ -267,11 +269,13 @@ class _CaptionScreenState extends State<CaptionScreen>
                                 children: [
                                   Row(
                                     children: [
-                                      CommonText.text(
-                                        title: AppStrings.upgradeToPro,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        textColor: AppColors.blackColor,
+                                      Flexible(
+                                        child: CommonText.text(
+                                          title: AppStrings.upgradeToPro,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          textColor: AppColors.blackColor,
+                                        ),
                                       ),
                                       SizedBox(width: 6.w),
                                       Container(
@@ -304,6 +308,7 @@ class _CaptionScreenState extends State<CaptionScreen>
                                 ],
                               ),
                             ),
+                            SizedBox(width: 6.w),
                             CommonText.text(
                               title: '${AppStrings.claim} >',
                               fontSize: 11,
@@ -356,11 +361,15 @@ class _CaptionScreenState extends State<CaptionScreen>
                     ),
                   ),
                   SizedBox(width: 8.w),
-                  CommonText.text(
-                    title: AppStrings.birthdayCaptionTitle,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
+                  Flexible(
+                    child: CommonText.text(
+                      title: AppStrings.birthdayCaptionTitle,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.blackColor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -412,16 +421,27 @@ class _CaptionScreenState extends State<CaptionScreen>
                             child: GestureDetector(
                               onTap: () => controller.onTabChanged(0),
                               behavior: HitTestBehavior.opaque,
+                              // Fixed-height pill: long labels shrink to
+                              // one line instead of wrapping.
                               child: Center(
-                                child: CommonText.text(
-                                  title: AppStrings.birthdayCaptionTitle,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: selected == 0
-                                      ? AppColors.blackColor
-                                      : AppColors.blackColor.withValues(
-                                          alpha: 0.55,
-                                        ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: CommonText.text(
+                                      title: AppStrings.birthdayCaptionTitle,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      maxLines: 1,
+                                      textColor: selected == 0
+                                          ? AppColors.blackColor
+                                          : AppColors.blackColor.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -431,15 +451,24 @@ class _CaptionScreenState extends State<CaptionScreen>
                               onTap: () => controller.onTabChanged(1),
                               behavior: HitTestBehavior.opaque,
                               child: Center(
-                                child: CommonText.text(
-                                  title: AppStrings.savedCaption,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: selected == 1
-                                      ? AppColors.blackColor
-                                      : AppColors.blackColor.withValues(
-                                          alpha: 0.55,
-                                        ),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 6.w,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: CommonText.text(
+                                      title: AppStrings.savedCaption,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      maxLines: 1,
+                                      textColor: selected == 1
+                                          ? AppColors.blackColor
+                                          : AppColors.blackColor.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -465,6 +494,7 @@ class _CaptionScreenState extends State<CaptionScreen>
                           child: Center(
                             child: CommonText.text(
                               title: AppStrings.noSavedCaptions,
+                              textAlign: TextAlign.center,
                               fontSize: 14,
                               textColor: AppColors.blackColor.withValues(
                                 alpha: 0.5,
@@ -572,28 +602,32 @@ class _CaptionScreenState extends State<CaptionScreen>
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
+                              // Flexible: in the fixed-ratio grid cell the
+                              // icon shrinks if a 2-line title needs room.
                               if (cat.icon.isNotEmpty)
-                                CachedNetworkImage(
-                                  imageUrl: cat.icon,
-                                  width: 72.r,
-                                  height: 72.r,
-                                  fit: BoxFit.contain,
-                                  placeholder: (_, _) => Shimmer.fromColors(
-                                    baseColor: const Color(0xFFE6E6EC),
-                                    highlightColor: const Color(0xFFF7F7FA),
-                                    child: Container(
-                                      width: 72.r,
-                                      height: 72.r,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        shape: BoxShape.circle,
+                                Flexible(
+                                  child: CachedNetworkImage(
+                                    imageUrl: cat.icon,
+                                    width: 72.r,
+                                    height: 72.r,
+                                    fit: BoxFit.contain,
+                                    placeholder: (_, _) => Shimmer.fromColors(
+                                      baseColor: const Color(0xFFE6E6EC),
+                                      highlightColor: const Color(0xFFF7F7FA),
+                                      child: Container(
+                                        width: 72.r,
+                                        height: 72.r,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.whiteColor,
+                                          shape: BoxShape.circle,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  errorWidget: (_, _, _) => Icon(
-                                    Icons.auto_awesome,
-                                    size: 28.r,
-                                    color: AppColors.primaryPink,
+                                    errorWidget: (_, _, _) => Icon(
+                                      Icons.auto_awesome,
+                                      size: 28.r,
+                                      color: AppColors.primaryPink,
+                                    ),
                                   ),
                                 ),
                               SizedBox(height: 3.h),

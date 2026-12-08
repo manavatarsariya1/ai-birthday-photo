@@ -400,13 +400,18 @@ class _HomeScreenState extends State<HomeScreen>
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      CommonText.text(
-                                        title: sec.title.toUpperCase(),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.8,
-                                        textColor: AppColors.blackColor,
+                                      Expanded(
+                                        child: CommonText.text(
+                                          title: sec.title.toUpperCase(),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.8,
+                                          textColor: AppColors.blackColor,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
+                                      SizedBox(width: 8.w),
                                       GestureDetector(
                                         onTap: controller.onViewAllTemplatesTap,
                                         child: CommonText.text(
@@ -474,13 +479,18 @@ class _HomeScreenState extends State<HomeScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CommonText.text(
-                                  title: AppStrings.upcomingBirthdays,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  textColor: AppColors.blackColor,
+                                Expanded(
+                                  child: CommonText.text(
+                                    title: AppStrings.upcomingBirthdays,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.8,
+                                    textColor: AppColors.blackColor,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
+                                SizedBox(width: 8.w),
                                 GestureDetector(
                                   onTap: controller.onAddNewBirthdayTap,
                                   child: Container(
@@ -526,7 +536,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                                   child: Center(
                                     child: CommonText.text(
-                                      title: 'No upcoming birthdays this month',
+                                      title: 'noUpcomingBirthdaysThisMonth'.tr,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
                                       textColor: AppColors.blackColor
@@ -754,6 +764,8 @@ class _HeroFeatureCard extends StatelessWidget {
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.whiteColor,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     CommonText.text(
                       title: subtitle,
@@ -808,22 +820,28 @@ class _ToolCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: 8.h),
-            CommonText.text(
-              title: tool.title,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              textColor: AppColors.blackColor,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // Long translations (e.g. "Creador de Tarjetas") shrink to fit
+            // the tile on one line instead of being cut off.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CommonText.text(
+                title: tool.title,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                textColor: AppColors.blackColor,
+                maxLines: 1,
+              ),
             ),
             SizedBox(height: 2.h),
-            CommonText.text(
-              title: tool.subtitle,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w400,
-              textColor: AppColors.blackColor.withValues(alpha: 0.5),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CommonText.text(
+                title: tool.subtitle,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w400,
+                textColor: AppColors.blackColor.withValues(alpha: 0.5),
+                maxLines: 1,
+              ),
             ),
           ],
         ),

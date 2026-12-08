@@ -164,7 +164,9 @@ class ExitBottomSheet extends StatelessWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.whiteColor.withValues(alpha: 0.9),
-                        maxLines: 1,
+                        // 2 lines: DE/HI/FR are ~25% longer than English.
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -175,9 +177,7 @@ class ExitBottomSheet extends StatelessWidget {
             SizedBox(height: 14.h),
 
             // ── Dynamic Native Ad at Bottom ──────────────────────────────────
-            DynamicAdWidget(
-              adLabel: adLabel,
-            ),
+            DynamicAdWidget(adLabel: adLabel),
             SizedBox(height: 14.h),
 
             // ── Action Buttons ───────────────────────────────────────────────

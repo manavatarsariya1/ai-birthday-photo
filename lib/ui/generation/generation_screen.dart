@@ -178,6 +178,7 @@ class GenerationScreen extends StatefulWidget {
           // settling even if the user kills the app before the UI mounts.
           await GenerationJobPollService.start(
             jobId: jobId,
+            isVideo: generationType == 'video',
             isCard: customEndpoint == 'generations/card',
             imagePath: imageFile.path,
             endpoint: customEndpoint,

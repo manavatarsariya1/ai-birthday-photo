@@ -211,6 +211,18 @@ class _CreationScreenState extends State<CreationScreen>
     CreationController controller,
     CreationItemModel item,
   ) async {
+    final isVideo = item.type == 'video';
+    final isCard = item.type == 'card';
+    final deleteTitle = isVideo
+        ? AppStrings.deleteVideo
+        : isCard
+        ? AppStrings.deleteCard
+        : AppStrings.deletePhoto;
+    final deleteMessage = isVideo
+        ? AppStrings.removeThisVideoConfirm
+        : isCard
+        ? AppStrings.removeThisCardConfirm
+        : AppStrings.removeThisImageConfirm;
     await Get.bottomSheet(
       BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
@@ -237,7 +249,7 @@ class _CreationScreenState extends State<CreationScreen>
                 children: [
                   Center(
                     child: CommonText.text(
-                      title: AppStrings.deletePhoto,
+                      title: deleteTitle,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,
@@ -269,7 +281,7 @@ class _CreationScreenState extends State<CreationScreen>
               ),
               SizedBox(height: 6.h),
               CommonText.text(
-                title: AppStrings.removeThisImageConfirm,
+                title: deleteMessage,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w400,
                 textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -281,11 +293,7 @@ class _CreationScreenState extends State<CreationScreen>
                 child: SizedBox(
                   width: 140.w,
                   height: 170.h,
-                  child: item.path.startsWith('http')
-                      ? Image.network(item.path, fit: BoxFit.cover)
-                      : File(item.path).existsSync()
-                      ? Image.file(File(item.path), fit: BoxFit.cover)
-                      : Container(color: AppColors.reminderCardBg),
+                  child: _DeletePreview(item: item),
                 ),
               ),
               SizedBox(height: 20.h),
@@ -294,7 +302,7 @@ class _CreationScreenState extends State<CreationScreen>
                   Get.back();
                   controller.deleteSingle(item.id);
                 },
-                title: AppStrings.deletePhoto,
+                title: deleteTitle,
               ),
               SizedBox(height: 10.h),
               GestureDetector(
@@ -487,6 +495,49 @@ class _CreationTile extends StatelessWidget {
   }
 }
 
+/// Preview inside the delete sheet. Videos show their first frame (like
+/// the grid tile); photos and cards reuse the grid's image provider so the
+/// already-decoded image appears at once, with a placeholder while loading
+/// or if the file can't be read, so the box is never left blank.
+class _DeletePreview extends StatelessWidget {
+  final CreationItemModel item;
+
+  const _DeletePreview({required this.item});
+
+  Widget _placeholder() => Container(
+    color: AppColors.reminderCardBg,
+    alignment: Alignment.center,
+    child: Icon(
+      item.type == 'video' ? Icons.videocam_outlined : Icons.image_outlined,
+      size: 32.r,
+      color: AppColors.blackColor.withValues(alpha: 0.3),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final isNetwork = item.path.startsWith('http');
+    final exists = isNetwork || File(item.path).existsSync();
+    if (!exists) return _placeholder();
+    if (item.type == 'video') {
+      return _VideoThumb(key: ValueKey('delete_${item.path}'), path: item.path);
+    }
+    final ImageProvider provider = isNetwork
+        ? NetworkImage(item.path)
+        : FileImage(File(item.path));
+    return Image(
+      image: provider,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, wasSyncLoaded) {
+        if (wasSyncLoaded || frame != null) return child;
+        return _placeholder();
+      },
+      errorBuilder: (context, error, stackTrace) => _placeholder(),
+    );
+  }
+}
+
 /// Grid tile for a saved video: its first frame (paused, muted) with a
 /// small play badge, so video tiles are never blank.
 class _VideoThumb extends StatefulWidget {
@@ -630,16 +681,20 @@ class _CreationTabBar extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 9.h),
                         child: Center(
-                          child: CommonText.text(
-                            title: CreationController.tabs[i],
-                            fontSize: 13,
-                            fontWeight: t > 0.5
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            textColor: Color.lerp(
-                              AppColors.blackColor.withValues(alpha: 0.55),
-                              AppColors.blackColor,
-                              t,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: CommonText.text(
+                              title: CreationController.tabs[i],
+                              fontSize: 13,
+                              maxLines: 1,
+                              fontWeight: t > 0.5
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              textColor: Color.lerp(
+                                AppColors.blackColor.withValues(alpha: 0.55),
+                                AppColors.blackColor,
+                                t,
+                              ),
                             ),
                           ),
                         ),

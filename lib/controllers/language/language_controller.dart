@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/language_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/notification_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
 import '../../services/analytics/analytics_screen.dart';
@@ -174,6 +175,9 @@ class LanguageController extends GetxController {
     await prefs.setString(_prefSelectedLanguage, selectedCode.value);
     await PrefService.setValue(PrefService.isLanguageDone, true);
     await Get.updateLocale(Locale(selectedCode.value));
+    // Reminder notification texts are fixed when scheduled: schedule them
+    // again so they arrive in the new language.
+    NotificationService().rescheduleSavedReminders();
     final args = Get.arguments;
     final fromSettings = args is Map && args['fromSettings'] == true;
     ADService.showCtaForceAdIfEnabled(

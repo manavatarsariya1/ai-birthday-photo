@@ -451,48 +451,65 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                _Pill(
-                                                  bg: const Color(0xFFFFF0F7),
-                                                  ring: const Color(0xFFF9BADB),
-                                                  child: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Container(
-                                                        width: 6 * s,
-                                                        height: 6 * s,
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                              color: Color(
-                                                                0xFFFF1E88,
-                                                              ),
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                      ),
-                                                      SizedBox(width: 6 * s),
-                                                      Text(
-                                                        _isForce
-                                                            ? AppStrings
-                                                                  .updateRequiredBadge
-                                                            : AppStrings
-                                                                  .updateAvailableBadge,
-                                                        style: TextStyle(
-                                                          fontFamily:
-                                                              appFontFamily,
-                                                          fontSize: 11 * s,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          letterSpacing: 0.6,
-                                                          color: const Color(
-                                                            0xFFE11D74,
-                                                          ),
+                                                // Flexible + scaleDown: ES/FIL
+                                                // badge text is ~50% longer.
+                                                Flexible(
+                                                  child: _Pill(
+                                                    bg: const Color(0xFFFFF0F7),
+                                                    ring: const Color(
+                                                      0xFFF9BADB,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Container(
+                                                          width: 6 * s,
+                                                          height: 6 * s,
                                                           decoration:
-                                                              TextDecoration
-                                                                  .none,
+                                                              const BoxDecoration(
+                                                                color: Color(
+                                                                  0xFFFF1E88,
+                                                                ),
+                                                                shape: BoxShape
+                                                                    .circle,
+                                                              ),
                                                         ),
-                                                      ),
-                                                    ],
+                                                        SizedBox(width: 6 * s),
+                                                        Flexible(
+                                                          child: FittedBox(
+                                                            fit: BoxFit
+                                                                .scaleDown,
+                                                            child: Text(
+                                                              _isForce
+                                                                  ? AppStrings
+                                                                        .updateRequiredBadge
+                                                                  : AppStrings
+                                                                        .updateAvailableBadge,
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    appFontFamily,
+                                                                fontSize:
+                                                                    11 * s,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w700,
+                                                                letterSpacing:
+                                                                    0.6,
+                                                                color:
+                                                                    const Color(
+                                                                      0xFFE11D74,
+                                                                    ),
+                                                                decoration:
+                                                                    TextDecoration
+                                                                        .none,
+                                                              ),
+                                                              maxLines: 1,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                                 SizedBox(width: 8 * s),
@@ -520,6 +537,9 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                             Text(
                                               title,
                                               textAlign: TextAlign.center,
+                                              // Caps RC custom text too.
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontFamily: appFontFamily,
                                                 fontSize: 20 * s,
@@ -535,6 +555,8 @@ class _ForceUpdateDialogState extends State<ForceUpdateDialog>
                                             Text(
                                               message,
                                               textAlign: TextAlign.center,
+                                              maxLines: 7,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontFamily: appFontFamily,
                                                 fontSize: 13.5 * s,
@@ -760,16 +782,22 @@ class _UpdateCtaButtonState extends State<_UpdateCtaButton>
                         size: 20 * s,
                       ),
                     SizedBox(width: 8 * s),
-                    Text(
-                      widget.isLoading
-                          ? AppStrings.openingStore
-                          : AppStrings.updateNow,
-                      style: TextStyle(
-                        fontFamily: appFontFamily,
-                        fontSize: 15.5 * s,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        decoration: TextDecoration.none,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.isLoading
+                              ? AppStrings.openingStore
+                              : AppStrings.updateNow,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: appFontFamily,
+                            fontSize: 15.5 * s,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
                       ),
                     ),
                   ],

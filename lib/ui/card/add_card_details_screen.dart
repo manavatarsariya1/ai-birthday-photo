@@ -191,11 +191,13 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                       color: AppColors.errorColor,
                                     ),
                                     SizedBox(width: 4.w),
-                                    CommonText.text(
-                                      title: controller.photoErrorText.value,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
-                                      textColor: AppColors.errorColor,
+                                    Flexible(
+                                      child: CommonText.text(
+                                        title: controller.photoErrorText.value,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                        textColor: AppColors.errorColor,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -287,12 +289,15 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                             color: AppColors.errorColor,
                                           ),
                                           SizedBox(width: 4.w),
-                                          CommonText.text(
-                                            title:
-                                                controller.nameErrorText.value,
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w500,
-                                            textColor: AppColors.errorColor,
+                                          Flexible(
+                                            child: CommonText.text(
+                                              title: controller
+                                                  .nameErrorText
+                                                  .value,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w500,
+                                              textColor: AppColors.errorColor,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -433,12 +438,15 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                             color: AppColors.errorColor,
                                           ),
                                           SizedBox(width: 4.w),
-                                          CommonText.text(
-                                            title:
-                                                controller.venueErrorText.value,
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w500,
-                                            textColor: AppColors.errorColor,
+                                          Flexible(
+                                            child: CommonText.text(
+                                              title: controller
+                                                  .venueErrorText
+                                                  .value,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w500,
+                                              textColor: AppColors.errorColor,
+                                            ),
                                           ),
                                         ],
                                       ),

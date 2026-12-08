@@ -22,8 +22,19 @@ const String _timeSheet = 'add_reminder_time_sheet';
 const String _deleteSheet = 'reminder_delete_sheet';
 
 Future<void> showSelectDateSheet(RemindersController controller) async {
-  var tempDay = controller.selectedDay.value;
-  var tempMonth = controller.selectedMonth.value;
+  // Birthday in this year: no day/month after today can be picked.
+  final now = DateTime.now();
+  final limitToToday = controller.limitDateToToday;
+  final maxMonth = limitToToday ? now.month : 12;
+  // Real month lengths (Feb allows 29 for leap-year dates), and for a
+  // birthday this year, no day after today.
+  int maxDayFor(int month) {
+    final monthDays = month == 2 ? 29 : DateTime(2001, month + 1, 0).day;
+    return limitToToday && month == now.month ? now.day : monthDays;
+  }
+
+  var tempMonth = controller.selectedMonth.value.clamp(1, maxMonth);
+  var tempDay = controller.selectedDay.value.clamp(1, maxDayFor(tempMonth));
 
   final dayCtrl = FixedExtentScrollController(initialItem: tempDay - 1);
   final monthCtrl = FixedExtentScrollController(initialItem: tempMonth - 1);
@@ -40,45 +51,60 @@ Future<void> showSelectDateSheet(RemindersController controller) async {
         alignment: Alignment.center,
         children: [
           _SelectionHighlightBar(),
-          Row(
-            children: [
-              Expanded(
-                child: ListWheelScrollView.useDelegate(
-                  controller: dayCtrl,
-                  itemExtent: 44.h,
-                  physics: const FixedExtentScrollPhysics(),
-                  perspective: 0.003,
-                  onSelectedItemChanged: (i) => tempDay = i + 1,
-                  childDelegate: ListWheelChildBuilderDelegate(
-                    childCount: 31,
-                    builder: (_, i) => WheelTapItem(
+          StatefulBuilder(
+            builder: (context, setSheetState) {
+              final dayCount = maxDayFor(tempMonth);
+              return Row(
+                children: [
+                  Expanded(
+                    child: ListWheelScrollView.useDelegate(
                       controller: dayCtrl,
-                      index: i,
-                      child: _WheelItem(label: '${i + 1}'),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: ListWheelScrollView.useDelegate(
-                  controller: monthCtrl,
-                  itemExtent: 44.h,
-                  physics: const FixedExtentScrollPhysics(),
-                  perspective: 0.003,
-                  onSelectedItemChanged: (i) => tempMonth = i + 1,
-                  childDelegate: ListWheelChildBuilderDelegate(
-                    childCount: 12,
-                    builder: (_, i) => WheelTapItem(
-                      controller: monthCtrl,
-                      index: i,
-                      child: _WheelItem(
-                        label: ReminderL10n.shortMonthName(i + 1),
+                      itemExtent: 44.h,
+                      physics: const FixedExtentScrollPhysics(),
+                      perspective: 0.003,
+                      onSelectedItemChanged: (i) => tempDay = i + 1,
+                      childDelegate: ListWheelChildBuilderDelegate(
+                        childCount: dayCount,
+                        builder: (_, i) => WheelTapItem(
+                          controller: dayCtrl,
+                          index: i,
+                          child: _WheelItem(label: '${i + 1}'),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
+                  Expanded(
+                    child: ListWheelScrollView.useDelegate(
+                      controller: monthCtrl,
+                      itemExtent: 44.h,
+                      physics: const FixedExtentScrollPhysics(),
+                      perspective: 0.003,
+                      onSelectedItemChanged: (i) {
+                        tempMonth = i + 1;
+                        // Resize the day wheel for this month and pull the
+                        // day back if it no longer exists (e.g. Feb 31).
+                        final maxDay = maxDayFor(tempMonth);
+                        if (tempDay > maxDay) {
+                          tempDay = maxDay;
+                          dayCtrl.jumpToItem(maxDay - 1);
+                        }
+                        setSheetState(() {});
+                      },
+                      childDelegate: ListWheelChildBuilderDelegate(
+                        childCount: maxMonth,
+                        builder: (_, i) => WheelTapItem(
+                          controller: monthCtrl,
+                          index: i,
+                          child: _WheelItem(
+                            label: ReminderL10n.shortMonthName(i + 1),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -104,6 +130,7 @@ Future<void> showSelectYearSheet(RemindersController controller) async {
       onClose: () {
         LogEventManager.logClick(_yearSheet, 'close');
         controller.selectedYear.value = tempYear;
+        controller.clampBirthDateToToday();
         Get.back();
       },
       child: Stack(
@@ -132,6 +159,8 @@ Future<void> showSelectYearSheet(RemindersController controller) async {
     backgroundColor: AppColors.transparentColor,
   );
   controller.selectedYear.value = tempYear;
+  // Picking this year can turn the chosen birthday into a future date.
+  controller.clampBirthDateToToday();
 }
 
 Future<void> showReminderTimeSheet(RemindersController controller) async {
@@ -265,12 +294,17 @@ class _PickerSheetContainer extends StatelessWidget {
           Stack(
             alignment: Alignment.center,
             children: [
-              Center(
-                child: CommonText.text(
-                  title: title,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  textColor: AppColors.blackColor,
+              // Side padding keeps long titles clear of the close button.
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 34.r),
+                child: Center(
+                  child: CommonText.text(
+                    title: title,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    textColor: AppColors.blackColor,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
               Align(
@@ -325,12 +359,21 @@ class _WheelItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Single line in a fixed 44.h wheel slot; long localized month/period
+    // names shrink instead of wrapping.
     return Center(
-      child: CommonText.text(
-        title: label,
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        textColor: AppColors.blackColor,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: CommonText.text(
+            title: label,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            textColor: AppColors.blackColor,
+            maxLines: 1,
+          ),
+        ),
       ),
     );
   }
@@ -365,12 +408,17 @@ Future<void> showDeleteReminderSheet(
             Stack(
               alignment: Alignment.center,
               children: [
-                Center(
-                  child: CommonText.text(
-                    title: AppStrings.deleteReminder,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    textColor: AppColors.blackColor,
+                // Side padding keeps long titles clear of the close button.
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 34.r),
+                  child: Center(
+                    child: CommonText.text(
+                      title: AppStrings.deleteReminder,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.blackColor,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
                 Align(
@@ -429,7 +477,9 @@ Future<void> showDeleteReminderSheet(
               ),
               child: Row(
                 children: [
-                  if (item.photoPath != null && item.photoPath!.isNotEmpty)
+                  if (item.photoPath != null &&
+                      item.photoPath!.isNotEmpty &&
+                      File(item.photoPath!).existsSync())
                     ClipOval(
                       child: Image.file(
                         File(item.photoPath!),

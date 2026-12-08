@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../constant/app_strings.dart';
 import '../../data/models/reminder_model.dart';
@@ -42,6 +43,7 @@ class RemindersController extends GetxController {
     final encoded = jsonEncode(reminders.map((e) => e.toJson()).toList());
     await PrefService.setValue(_storageKey, encoded);
   }
+
   final RxList<ReminderModel> reminders = <ReminderModel>[].obs;
   String? _editingReminderId;
   bool get isEditing => _editingReminderId != null;
@@ -77,24 +79,22 @@ class RemindersController extends GetxController {
     'Brother',
   ];
 
-  static List<String> get monthNames => List.generate(
-        12,
-        (i) => ReminderL10n.monthName(i + 1),
-      );
+  static List<String> get monthNames =>
+      List.generate(12, (i) => ReminderL10n.monthName(i + 1));
 
-  static List<String> get shortMonthNames => List.generate(
-        12,
-        (i) => ReminderL10n.shortMonthName(i + 1),
-      );
+  static List<String> get shortMonthNames =>
+      List.generate(12, (i) => ReminderL10n.shortMonthName(i + 1));
 
-  List<ReminderModel> get thisWeekReminders =>
-      reminders.where((r) => r.section == 'THIS WEEK').toList();
+  /// Reminders of one section, soonest first.
+  List<ReminderModel> _sectionSorted(String section) =>
+      reminders.where((r) => r.section == section).toList()
+        ..sort((a, b) => a.daysUntil.compareTo(b.daysUntil));
 
-  List<ReminderModel> get thisMonthReminders =>
-      reminders.where((r) => r.section == 'THIS MONTH').toList();
+  List<ReminderModel> get thisWeekReminders => _sectionSorted('THIS WEEK');
 
-  List<ReminderModel> get laterReminders =>
-      reminders.where((r) => r.section == 'LATER').toList();
+  List<ReminderModel> get thisMonthReminders => _sectionSorted('THIS MONTH');
+
+  List<ReminderModel> get laterReminders => _sectionSorted('LATER');
 
   String get formattedSelectedDate =>
       '${ReminderL10n.monthName(selectedMonth.value)} ${selectedDay.value}';
@@ -125,8 +125,11 @@ class RemindersController extends GetxController {
       selectedDay.value.clamp(1, maxDayThisYear),
     );
     if (target.isBefore(today)) {
-      final maxDayNextYear =
-          DateTime(now.year + 1, selectedMonth.value + 1, 0).day;
+      final maxDayNextYear = DateTime(
+        now.year + 1,
+        selectedMonth.value + 1,
+        0,
+      ).day;
       target = DateTime(
         now.year + 1,
         selectedMonth.value,
@@ -160,18 +163,40 @@ class RemindersController extends GetxController {
   }
 
   void updateSelectedDate(int month, int day) {
+    final monthDays = month == 2 ? 29 : DateTime(2001, month + 1, 0).day;
     selectedMonth.value = month;
-    selectedDay.value = day;
+    selectedDay.value = day.clamp(1, monthDays);
+    clampBirthDateToToday();
+    syncValidTimings();
+  }
+
+  /// A birthday can't be in the future: when the birth year is this year,
+  /// the day/month can't be after today. Other occasions are not limited.
+  bool get limitDateToToday =>
+      selectedOccasion.value == 'Birthday' &&
+      selectedYear.value >= DateTime.now().year;
+
+  /// Pulls the selected day/month back to today if it is a future birth date
+  /// (e.g. after the year was changed to this year).
+  void clampBirthDateToToday() {
+    if (!limitDateToToday) return;
+    final now = DateTime.now();
+    final isFuture =
+        selectedMonth.value > now.month ||
+        (selectedMonth.value == now.month && selectedDay.value > now.day);
+    if (!isFuture) return;
+    selectedMonth.value = now.month;
+    selectedDay.value = now.day;
     syncValidTimings();
   }
 
   int get turningAge => DateTime.now().year - selectedYear.value;
 
   String get formattedReminderTime => ReminderL10n.formatTime(
-        reminderHour.value,
-        reminderMinute.value,
-        isAm.value,
-      );
+    reminderHour.value,
+    reminderMinute.value,
+    isAm.value,
+  );
 
   /// Clears validation errors so a fresh / re-opened form starts clean.
   void clearFormErrors() {
@@ -234,8 +259,8 @@ class RemindersController extends GetxController {
     final validTimings = value
         ? old.notificationTimings
         : old.notificationTimings
-            .where((k) => offsetDaysForTiming(k) <= old.daysUntil)
-            .toList();
+              .where((k) => offsetDaysForTiming(k) <= old.daysUntil)
+              .toList();
     final updated = ReminderModel(
       id: old.id,
       fullName: old.fullName,
@@ -378,6 +403,7 @@ class RemindersController extends GetxController {
 
     if (savedItem != null) {
       NotificationService().scheduleReminderNotifications(savedItem);
+      _ensureNotificationPermission();
       _persistReminders();
       LogEventManager.logEvent('add_reminder_save_click');
       AppToast.showSuccess(
@@ -389,6 +415,19 @@ class RemindersController extends GetxController {
     } else {
       AppToast.showError(AppStrings.failedToSaveReminder);
     }
+  }
+
+  /// A reminder can't notify while notifications are blocked: ask when one
+  /// is saved, and schedule everything again if the user allows it.
+  Future<void> _ensureNotificationPermission() async {
+    try {
+      final status = await Permission.notification.status;
+      if (status.isGranted) return;
+      final result = await Permission.notification.request();
+      if (result.isGranted) {
+        await NotificationService().rescheduleSavedReminders();
+      }
+    } catch (_) {}
   }
 
   @override

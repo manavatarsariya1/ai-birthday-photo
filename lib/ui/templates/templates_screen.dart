@@ -108,15 +108,19 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                             onTap: () => controller.onTypeChanged(index, fromTap: true),
                             behavior: HitTestBehavior.opaque,
                             child: Center(
-                              child: CommonText.text(
-                                title: controller.types[index],
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                textColor: isActive
-                                    ? AppColors.blackColor
-                                    : AppColors.blackColor.withValues(
-                                        alpha: 0.55,
-                                      ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: CommonText.text(
+                                  title: controller.types[index],
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  maxLines: 1,
+                                  textColor: isActive
+                                      ? AppColors.blackColor
+                                      : AppColors.blackColor.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                ),
                               ),
                             ),
                           ),

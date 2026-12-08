@@ -243,6 +243,7 @@ class _OnboardingPageContent extends StatelessWidget {
             textColor: AppColors.blackColor.withValues(alpha: 0.55),
             textAlign: TextAlign.center,
             maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
 
           SizedBox(height: 24.h),

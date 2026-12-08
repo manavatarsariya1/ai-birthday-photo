@@ -72,13 +72,17 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    CommonText.text(
-                      title: controller.isEditing
-                          ? AppStrings.editReminder
-                          : AppStrings.addReminder,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
+                    Flexible(
+                      child: CommonText.text(
+                        title: controller.isEditing
+                            ? AppStrings.editReminder
+                            : AppStrings.addReminder,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -153,18 +157,26 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          CommonText.text(
-                            title: AppStrings.addPhoto,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            textColor: AppColors.blackColor,
+                          Flexible(
+                            child: CommonText.text(
+                              title: AppStrings.addPhoto,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              textColor: AppColors.blackColor,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          CommonText.text(
-                            title: AppStrings.optionalSuffix,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w400,
-                            textColor: AppColors.blackColor.withValues(
-                              alpha: 0.55,
+                          Flexible(
+                            child: CommonText.text(
+                              title: AppStrings.optionalSuffix,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w400,
+                              textColor: AppColors.blackColor.withValues(
+                                alpha: 0.55,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -172,6 +184,7 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                       SizedBox(height: 2.h),
                       CommonText.text(
                         title: AppStrings.usedForCelebrationCards,
+                        textAlign: TextAlign.center,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w400,
                         textColor: AppColors.blackColor.withValues(alpha: 0.45),
@@ -248,11 +261,13 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                                       color: AppColors.errorColor,
                                     ),
                                     SizedBox(width: 4.w),
-                                    CommonText.text(
-                                      title: controller.nameErrorText.value,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w500,
-                                      textColor: AppColors.errorColor,
+                                    Flexible(
+                                      child: CommonText.text(
+                                        title: controller.nameErrorText.value,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                        textColor: AppColors.errorColor,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -288,6 +303,7 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                                           );
                                           controller.selectedOccasion.value =
                                               item;
+                                          controller.clampBirthDateToToday();
                                           _scrollChipIntoView(chipContext);
                                         },
                                       ),
@@ -325,8 +341,10 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                                             'relationship_chip',
                                             {'relationship': item},
                                           );
-                                          controller.selectedRelationship
-                                              .value = item;
+                                          controller
+                                                  .selectedRelationship
+                                                  .value =
+                                              item;
                                           _scrollChipIntoView(chipContext);
                                         },
                                       ),
@@ -475,6 +493,7 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                                               fontWeight: FontWeight.w600,
                                               textColor: AppColors.primaryPink,
                                               maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
                                           ),
                                         ),
@@ -555,12 +574,15 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CommonText.text(
-                                  title: AppStrings.notificationTiming,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  textColor: AppColors.blackColor,
+                                Flexible(
+                                  child: CommonText.text(
+                                    title: AppStrings.notificationTiming,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    textColor: AppColors.blackColor,
+                                  ),
                                 ),
+                                SizedBox(width: 8.w),
                                 CommonText.text(
                                   title: AppStrings.multiSelect,
                                   fontSize: 12,
@@ -621,14 +643,17 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CommonText.text(
-                                  title: AppStrings.reminderTime,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
-                                  textColor: AppColors.blackColor.withValues(
-                                    alpha: 0.75,
+                                Flexible(
+                                  child: CommonText.text(
+                                    title: AppStrings.reminderTime,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                    textColor: AppColors.blackColor.withValues(
+                                      alpha: 0.75,
+                                    ),
                                   ),
                                 ),
+                                SizedBox(width: 8.w),
                                 GestureDetector(
                                   onTap: () {
                                     LogEventManager.logClick(
@@ -757,6 +782,7 @@ class _ChoiceChip extends StatelessWidget {
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           textColor: isSelected ? AppColors.whiteColor : AppColors.blackColor,
+          maxLines: 1,
         ),
       ),
     );
