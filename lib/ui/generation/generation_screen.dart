@@ -27,8 +27,10 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_app_sheets.dart';
 import '../../utils/common_birthday_dialog.dart';
+import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../result/result_screen.dart';
+import '../../utils/status_bar_color.dart';
 
 class GenerationStartResult {
   final String jobId;
@@ -82,6 +84,26 @@ class GenerationScreen extends StatefulWidget {
     String hex(int b) => b.toRadixString(16).padLeft(2, '0');
     final h = bytes.map(hex).join();
     return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20, 32)}';
+  }
+
+  /// Resends with the same Idempotency-Key when the start call got no
+  /// response at all (max 2, 3 s apart).
+  static const int _maxNoResponseRetries = 2;
+
+  static String _errorCodeOf(http.Response response) {
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        final err = decoded['error'];
+        if (err is Map && err['code'] != null) return err['code'].toString();
+        if (decoded['code'] != null) return decoded['code'].toString();
+        final data = decoded['data'];
+        if (data is Map && data['errorCode'] != null) {
+          return data['errorCode'].toString();
+        }
+      }
+    } catch (_) {}
+    return '';
   }
 
   /// Backend code when the uploaded photo fails the nudity check.
@@ -147,21 +169,45 @@ class GenerationScreen extends StatefulWidget {
         }
       }
 
-      final files = <http.MultipartFile>[
-        await http.MultipartFile.fromPath(imageFieldName, imageFile.path),
-        if (imageFile2 != null)
-          await http.MultipartFile.fromPath('image_2', imageFile2.path),
-      ];
-
-      final response = await ApiService.multipartPost(
-        url: url,
-        fields: {'prompt_id': template?.id ?? '', ...?extraFields},
-        files: files,
-        headers: {
-          'Idempotency-Key': _generateUuidV4(),
-          if (appCheckToken.isNotEmpty) 'X-Firebase-AppCheck': appCheckToken,
-        },
-      );
+      // Idempotency-Key rules (backend):
+      //  • every Generate tap → a NEW key (this call);
+      //  • no response (network error / timeout) → resend with the SAME key
+      //    (server returns the same job, never charges twice);
+      //  • 409 IDEMPOTENCY_KEY_REUSED → make a new key and send again.
+      var idempotencyKey = _generateUuidV4();
+      var noResponseRetries = 0;
+      var keyReusedRetried = false;
+      http.Response? response;
+      while (true) {
+        // Multipart files are single-use streams → rebuild per attempt.
+        final files = <http.MultipartFile>[
+          await http.MultipartFile.fromPath(imageFieldName, imageFile.path),
+          if (imageFile2 != null)
+            await http.MultipartFile.fromPath('image_2', imageFile2.path),
+        ];
+        response = await ApiService.multipartPost(
+          url: url,
+          fields: {'prompt_id': template?.id ?? '', ...?extraFields},
+          files: files,
+          headers: {
+            'Idempotency-Key': idempotencyKey,
+            if (appCheckToken.isNotEmpty) 'X-Firebase-AppCheck': appCheckToken,
+          },
+        );
+        if (response == null && noResponseRetries < _maxNoResponseRetries) {
+          noResponseRetries++;
+          await Future.delayed(const Duration(seconds: 3));
+          continue; // same key
+        }
+        if (response?.statusCode == 409 &&
+            !keyReusedRetried &&
+            _errorCodeOf(response!) == 'IDEMPOTENCY_KEY_REUSED') {
+          keyReusedRetried = true;
+          idempotencyKey = _generateUuidV4();
+          continue; // new key
+        }
+        break;
+      }
 
       if (response != null &&
           (response.statusCode == 200 || response.statusCode == 201)) {
@@ -170,7 +216,11 @@ class GenerationScreen extends StatefulWidget {
         final jobId = data?['jobId']?.toString() ?? '';
         final initialProgress = (data?['progress'] as num?)?.toInt() ?? 0;
         if (jobId.isEmpty) {
-          _logStartFail(meta, reason: 'no_job_id', statusCode: response.statusCode);
+          _logStartFail(
+            meta,
+            reason: 'no_job_id',
+            statusCode: response.statusCode,
+          );
         }
         if (jobId.isNotEmpty) {
           _jobMeta[jobId] = meta;
@@ -274,6 +324,12 @@ class _GenerationScreenState extends State<GenerationScreen>
   Timer? _timer;
   Timer? _creepTimer;
 
+  /// Server error text when the job failed (shows Try again / Go back).
+  String? _failedMessage;
+
+  /// Try again tapped — starting a new job.
+  bool _retrying = false;
+
   /// Drives the light sweep on the border, same speed as the photo shimmer.
   late final AnimationController _borderShimmer = AnimationController(
     vsync: this,
@@ -286,6 +342,18 @@ class _GenerationScreenState extends State<GenerationScreen>
     if (widget.initialProgress > _targetPercent) {
       _targetPercent = widget.initialProgress.clamp(18, 100);
     }
+    _startProgressTimers();
+    if (widget.initialJobId != null && widget.initialJobId!.isNotEmpty) {
+      _startBackgroundPoll(widget.initialJobId!);
+      _pollJobStatus(widget.initialJobId!);
+    } else {
+      _callGenerateApi();
+    }
+  }
+
+  void _startProgressTimers() {
+    _timer?.cancel();
+    _creepTimer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
       if (!mounted) return;
       if (_percent < _targetPercent && _percent < 99) {
@@ -298,12 +366,47 @@ class _GenerationScreenState extends State<GenerationScreen>
         _targetPercent++;
       }
     });
-    if (widget.initialJobId != null && widget.initialJobId!.isNotEmpty) {
-      _startBackgroundPoll(widget.initialJobId!);
-      _pollJobStatus(widget.initialJobId!);
-    } else {
-      _callGenerateApi();
+  }
+
+  /// "Try again" after a failed job: a NEW Generate tap → new
+  /// Idempotency-Key (inside startGenerationJob). Credits of the failed job
+  /// were already refunded by the server.
+  Future<void> _onTryAgain() async {
+    if (_retrying) return;
+    LogEventManager.logClick(AnalyticsScreen.generation, 'try_again');
+    setState(() => _retrying = true);
+    final result = await GenerationScreen.startGenerationJob(
+      imageFile: widget.imageFile,
+      imageFile2: widget.imageFile2,
+      template: widget.template,
+      customEndpoint: widget.customEndpoint,
+      imageFieldName: widget.imageFieldName,
+      extraFields: widget.extraFields,
+      generationType: widget.generationType,
+      isRegenerate: widget.isRegenerate,
+    );
+    if (!mounted) return;
+    if (result == null) {
+      // Start failed (toast / insufficient credits / NSFW already shown).
+      setState(() => _retrying = false);
+      return;
     }
+    setState(() {
+      _failedMessage = null;
+      _retrying = false;
+      _percent = 0;
+      _targetPercent = result.initialProgress > 18
+          ? result.initialProgress.clamp(18, 100)
+          : 18;
+    });
+    _startProgressTimers();
+    await _pollJobStatus(result.jobId);
+  }
+
+  void _onGoBack() {
+    if (_retrying) return;
+    LogEventManager.logBackClick(AnalyticsScreen.generation);
+    Get.back();
   }
 
   Future<void> _startBackgroundPoll(String jobId) {
@@ -365,7 +468,11 @@ class _GenerationScreenState extends State<GenerationScreen>
     );
   }
 
-  void _logJobFail(String jobId, Map<String, dynamic> data, {required bool nsfw}) {
+  void _logJobFail(
+    String jobId,
+    Map<String, dynamic> data, {
+    required bool nsfw,
+  }) {
     final meta = _metaFor(jobId);
     GenerationScreen._jobMeta.remove(jobId);
     LogEventManager.logGenerationFail(
@@ -450,11 +557,7 @@ class _GenerationScreenState extends State<GenerationScreen>
               jobId: jobId,
               status: status,
             );
-            _logJobFail(
-              jobId,
-              data,
-              nsfw: GenerationScreen.isNsfwError(data),
-            );
+            _logJobFail(jobId, data, nsfw: GenerationScreen.isNsfwError(data));
             _timer?.cancel();
             _creepTimer?.cancel();
             // Photo rejected (nudity): back to the photo picker, then our
@@ -468,11 +571,19 @@ class _GenerationScreenState extends State<GenerationScreen>
               CommonBirthdayDialog.showNsfwPhoto();
               return;
             }
-            final errMsg =
-                data['error']?.toString() ??
-                'Generation failed. Please try again.';
-            AppToast.showError(errMsg);
-            Get.back();
+            // Server refunds the credits → refresh the balance.
+            if (Get.isRegistered<HomeController>()) {
+              Get.find<HomeController>().fetchCredits();
+            }
+            if (!mounted) return;
+            // No auto-retry: show the server's (user-friendly) error with
+            // Try again (new key) / Go back.
+            final errText = data['error']?.toString().trim() ?? '';
+            setState(() {
+              _failedMessage = errText.isNotEmpty
+                  ? errText
+                  : AppStrings.somethingWentWrong;
+            });
             return;
           }
         }
@@ -500,153 +611,240 @@ class _GenerationScreenState extends State<GenerationScreen>
             ? ADLabelKey.videoGenerationScreen
             : ADLabelKey.photoGenerationScreen);
 
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  child: Column(
-                    children: [
-                      SizedBox(height: 16.h),
+    return StatusBarColor(
+      color: AppColors.backgroundColor,
+      child: PopScope(
+        // Back is allowed only on the failed state.
+        canPop: _failedMessage != null && !_retrying,
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24.w),
+                    child: Column(
+                      children: [
+                        SizedBox(height: 16.h),
 
-                      // ── Blurred Preview Card ──────────────────
-                      // The border fills clockwise from the top centre with the
-                      // percentage, changing colour along the way (theme colours).
-                      Expanded(
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: _percent / 100),
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeOut,
-                          builder: (context, progress, child) => CustomPaint(
-                            foregroundPainter: _ProgressBorderPainter(
-                              progress: progress,
-                              shimmer: _borderShimmer,
-                              strokeWidth: 3.5.r,
-                              radius: 24.r,
+                        // ── Blurred Preview Card ──────────────────
+                        // The border fills clockwise from the top centre with the
+                        // percentage, changing colour along the way (theme colours).
+                        Expanded(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: _percent / 100),
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                            builder: (context, progress, child) => CustomPaint(
+                              foregroundPainter: _ProgressBorderPainter(
+                                progress: progress,
+                                shimmer: _borderShimmer,
+                                strokeWidth: 3.5.r,
+                                radius: 24.r,
+                              ),
+                              child: child,
                             ),
-                            child: child,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(6.r),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(18.r),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    ImageFiltered(
-                                      imageFilter: ImageFilter.blur(
-                                        sigmaX: 12,
-                                        sigmaY: 12,
-                                      ),
-                                      child: widget.imageFile2 != null
-                                          ? Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Image.file(
-                                                    widget.imageFile,
-                                                    height: double.infinity,
-                                                    fit: BoxFit.cover,
+                            child: Padding(
+                              padding: EdgeInsets.all(6.r),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(18.r),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      ImageFiltered(
+                                        imageFilter: ImageFilter.blur(
+                                          sigmaX: 12,
+                                          sigmaY: 12,
+                                        ),
+                                        child: widget.imageFile2 != null
+                                            ? Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Image.file(
+                                                      widget.imageFile,
+                                                      height: double.infinity,
+                                                      fit: BoxFit.cover,
+                                                    ),
                                                   ),
-                                                ),
-                                                SizedBox(width: 2.w),
-                                                Expanded(
-                                                  child: Image.file(
-                                                    widget.imageFile2!,
-                                                    height: double.infinity,
-                                                    fit: BoxFit.cover,
+                                                  SizedBox(width: 2.w),
+                                                  Expanded(
+                                                    child: Image.file(
+                                                      widget.imageFile2!,
+                                                      height: double.infinity,
+                                                      fit: BoxFit.cover,
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
-                                            )
-                                          : Image.file(
-                                              widget.imageFile,
-                                              fit: BoxFit.cover,
-                                            ),
-                                    ),
-                                    Container(
-                                      color: AppColors.blackColor.withValues(
-                                        alpha: 0.16,
+                                                ],
+                                              )
+                                            : Image.file(
+                                                widget.imageFile,
+                                                fit: BoxFit.cover,
+                                              ),
                                       ),
-                                    ),
-                                    Shimmer.fromColors(
-                                      baseColor: AppColors.blackColor
-                                          .withValues(alpha: 0.08),
-                                      highlightColor: AppColors.whiteColor
-                                          .withValues(alpha: 0.34),
-                                      period: const Duration(
-                                        milliseconds: 1400,
+                                      Container(
+                                        color: AppColors.blackColor.withValues(
+                                          alpha: 0.16,
+                                        ),
                                       ),
-                                      child: Container(
-                                        color: AppColors.whiteColor,
+                                      Shimmer.fromColors(
+                                        baseColor: AppColors.blackColor
+                                            .withValues(alpha: 0.08),
+                                        highlightColor: AppColors.whiteColor
+                                            .withValues(alpha: 0.34),
+                                        period: const Duration(
+                                          milliseconds: 1400,
+                                        ),
+                                        child: Container(
+                                          color: AppColors.whiteColor,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
-                      SizedBox(height: 20.h),
+                        SizedBox(height: 20.h),
 
-                      // ── Percentage + Status Text ──────────────
-                      ShaderMask(
-                        shaderCallback: (bounds) =>
-                            AppColors.primaryGradient.createShader(
-                              Rect.fromLTWH(0, 0, bounds.width, bounds.height),
+                        // ── Percentage + Status Text (or failed) ──
+                        if (_failedMessage != null)
+                          _FailedPanel(
+                            message: _failedMessage!,
+                            retrying: _retrying,
+                            onTryAgain: _onTryAgain,
+                            onGoBack: _onGoBack,
+                          )
+                        else ...[
+                          ShaderMask(
+                            shaderCallback: (bounds) =>
+                                AppColors.primaryGradient.createShader(
+                                  Rect.fromLTWH(
+                                    0,
+                                    0,
+                                    bounds.width,
+                                    bounds.height,
+                                  ),
+                                ),
+                            child: CommonText.text(
+                              title: '$_percent%',
+                              fontSize: 44,
+                              fontWeight: FontWeight.w600,
+                              textColor: AppColors.whiteColor,
                             ),
-                        child: CommonText.text(
-                          title: '$_percent%',
-                          fontSize: 44,
-                          fontWeight: FontWeight.w600,
-                          textColor: AppColors.whiteColor,
-                        ),
-                      ),
+                          ),
 
-                      SizedBox(height: 8.h),
+                          SizedBox(height: 8.h),
 
-                      CommonText.text(
-                        title: AppStrings.creatingBirthdayMagic,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor,
-                        textAlign: TextAlign.center,
-                      ),
+                          CommonText.text(
+                            title: widget.generationType == 'anniversary'
+                                ? AppStrings.creatingAnniversaryMagic
+                                : AppStrings.creatingBirthdayMagic,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            textColor: AppColors.blackColor,
+                            textAlign: TextAlign.center,
+                          ),
 
-                      SizedBox(height: 6.h),
+                          SizedBox(height: 6.h),
 
-                      CommonText.text(
-                        title: AppStrings.creatingBirthdayMagicSub,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
-                        textAlign: TextAlign.center,
-                      ),
+                          CommonText.text(
+                            title: widget.generationType == 'anniversary'
+                                ? AppStrings.creatingAnniversaryMagicSub
+                                : AppStrings.creatingBirthdayMagicSub,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            textColor: AppColors.blackColor.withValues(
+                              alpha: 0.55,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
 
-                      SizedBox(height: 16.h),
-                    ],
+                        SizedBox(height: 16.h),
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              // ── Full-width ad pinned to bottom ────────────────
-              Padding(
-                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 7.h),
-                child: DynamicAdWidget(adLabel: adLabel),
-              ),
-            ],
+                // ── Full-width ad pinned to bottom ────────────────
+                Padding(
+                  padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 7.h),
+                  child: DynamicAdWidget(adLabel: adLabel),
+                ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Failed job: server error text + Try again (new key) / Go back.
+class _FailedPanel extends StatelessWidget {
+  final String message;
+  final bool retrying;
+  final VoidCallback onTryAgain;
+  final VoidCallback onGoBack;
+
+  const _FailedPanel({
+    required this.message,
+    required this.retrying,
+    required this.onTryAgain,
+    required this.onGoBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.error_outline_rounded,
+          size: 40.r,
+          color: AppColors.primaryPink,
+        ),
+        SizedBox(height: 8.h),
+        CommonText.text(
+          title: AppStrings.generationFailed,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          textColor: AppColors.blackColor,
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: 6.h),
+        CommonText.text(
+          title: message,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          textColor: AppColors.blackColor.withValues(alpha: 0.6),
+          textAlign: TextAlign.center,
+          maxLines: 4,
+        ),
+        SizedBox(height: 16.h),
+        CommonButton.primary(
+          onTap: retrying ? null : onTryAgain,
+          title: AppStrings.tryAgain,
+          height: 48.h,
+          isLoading: retrying,
+        ),
+        SizedBox(height: 4.h),
+        TextButton(
+          onPressed: retrying ? null : onGoBack,
+          child: CommonText.text(
+            title: AppStrings.goBack,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            textColor: AppColors.blackColor.withValues(alpha: 0.6),
+          ),
+        ),
+      ],
     );
   }
 }

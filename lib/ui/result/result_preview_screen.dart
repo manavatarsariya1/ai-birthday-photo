@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
-import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
@@ -14,7 +13,6 @@ import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_button.dart';
-import '../../utils/common_svg_image.dart';
 import '../../utils/share_helper.dart';
 
 class ResultPreviewScreen extends StatefulWidget {
@@ -49,7 +47,8 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
             children: [
               SizedBox(height: 8.h),
 
-              // Top Bar: Back, Home, Delete
+              // Top Bar: Back only (no Home here: the result isn't saved
+              // yet, so leaving goes through the result screen's dialog).
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -64,23 +63,6 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
                         Icons.arrow_back_ios_new_rounded,
                         size: 20.r,
                         color: AppColors.blackColor,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      LogEventManager.logClick(
-                        AnalyticsScreen.resultPreview,
-                        'home',
-                      );
-                      Get.offAllNamed(AppRoutes.home);
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: CommonSvgImage(
-                        imagePath: AppAssets.icHome,
-                        width: 19.r,
-                        height: 19.r,
                       ),
                     ),
                   ),
@@ -152,7 +134,7 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
                     'share',
                   );
                   ShareHelper.shareText(
-                    'Check out my creation made with AI Birthday!',
+                    'shareCreationText'.tr,
                   );
                 },
                 title: 'Share',

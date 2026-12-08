@@ -29,6 +29,14 @@ class PaywallController extends GetxController {
   late final PaywallRouteArgs routeArgs;
   PaywallFlowContext get flow => routeArgs.flow;
 
+  /// Coin paywall (subscribed users buying coins).
+  bool get isCoin => routeArgs.isCoin;
+
+  /// RC key this screen reads (for analytics).
+  String get rcKey => isCoin
+      ? RemoteConfigService.resolveCoinPaywallConfigKey()
+      : RemoteConfigService.resolvePaywallConfigKey();
+
   List<PaywallCarouselModel> get carouselItems =>
       config.value.toCarouselUiModels();
 
@@ -103,6 +111,11 @@ class PaywallController extends GetxController {
   Future<void> _refreshStore() async {
     await RevenueCatService.init();
     await RevenueCatService.refreshOfferings();
+    if (isCoin) {
+      await RevenueCatService.refreshCoinProducts(
+        config.value.plans.map((p) => p.planId).toList(),
+      );
+    }
     if (!isClosed) update();
   }
 
@@ -115,6 +128,11 @@ class PaywallController extends GetxController {
   }
 
   void _scheduleCloseButton() {
+    // Coin paywall: close shows at once, no delay.
+    if (isCoin) {
+      isCloseVisible.value = true;
+      return;
+    }
     if (flow.isHardPaywall || !flow.showCloseButton) {
       isCloseVisible.value = false;
       return;
@@ -133,12 +151,18 @@ class PaywallController extends GetxController {
   Future<void> reloadFromRemote() async {
     await RemoteConfigService.fetchLatestConfig();
     _loadConfig(forceRefresh: true);
+    if (isCoin) {
+      // RC may have brought new coin product ids.
+      await RevenueCatService.refreshCoinProducts(
+        config.value.plans.map((p) => p.planId).toList(),
+      );
+    }
   }
 
   void _loadConfig({bool forceRefresh = false}) {
-    final loaded = RemoteConfigService.getPaywallConfig(
-      forceRefresh: forceRefresh,
-    );
+    final loaded = isCoin
+        ? RemoteConfigService.getCoinPaywallConfig(forceRefresh: forceRefresh)
+        : RemoteConfigService.getPaywallConfig(forceRefresh: forceRefresh);
     config.value = loaded;
 
     final preferred = loaded.defaultSelectedPlan.trim();
@@ -157,7 +181,8 @@ class PaywallController extends GetxController {
     LogEventManager.logEvent('paywall_plan_select_click', {'plan': planId});
   }
 
-  bool get canSystemBack => !flow.isHardPaywall && !flow.blockSystemBack;
+  bool get canSystemBack =>
+      isCoin || (!flow.isHardPaywall && !flow.blockSystemBack);
 
   void onCloseTap() {
     if (!_canClose) return;
@@ -171,9 +196,14 @@ class PaywallController extends GetxController {
     _close();
   }
 
-  bool get _canClose => !flow.isHardPaywall && isCloseVisible.value;
+  bool get _canClose => isCoin || (!flow.isHardPaywall && isCloseVisible.value);
 
   void _close() {
+    // Coin paywall: just leave — no offer dialog, no close ad.
+    if (isCoin) {
+      _leaveAfterPurchase();
+      return;
+    }
     unawaited(
       PaywallFlowService.handleClose(
         args: routeArgs,
@@ -243,6 +273,8 @@ class PaywallController extends GetxController {
       'is_trial': offer.hasTrial,
       'purchase_source': purchaseSource,
       'paywall_source': routeArgs.source.name,
+      'paywall_kind': isCoin ? 'coins' : 'subscription',
+      if (isCoin) 'coins': config.value.planById(planId)?.coins ?? 0,
     };
   }
 
@@ -256,7 +288,9 @@ class PaywallController extends GetxController {
     final clock = Stopwatch()..start();
     LogEventManager.logPaywallPurchaseStarted(params);
     try {
-      final outcome = await RevenueCatService.purchasePlan(planId);
+      final outcome = isCoin
+          ? await RevenueCatService.purchaseCoinPack(planId)
+          : await RevenueCatService.purchasePlan(planId);
       final result = {...params, 'duration_sec': clock.elapsed.inSeconds};
       switch (outcome.status) {
         case PurchaseStatus.success:
@@ -287,6 +321,18 @@ class PaywallController extends GetxController {
     final planId = params['plan_id'] as String;
     final product = RevenueCatService.productForPlan(planId);
     final offer = offerFor(planId);
+    if (isCoin) {
+      LogEventManager.logPurchaseSuccess(
+        planId: planId,
+        purchaseType: 'coins',
+        value: product?.price ?? 0,
+        currency: product?.currencyCode ?? '',
+        coins: config.value.planById(planId)?.coins ?? 0,
+        isTrial: false,
+        source: params['purchase_source'] as String,
+      );
+      return;
+    }
     final double value = offer.hasTrial
         ? 0
         : offer.hasIntro

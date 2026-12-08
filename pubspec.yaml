@@ -91,6 +91,7 @@ dependencies:
   firebase_performance: ^0.11.7
   flutter_foreground_task: ^11.0.3
   purchases_flutter: ^12.1.0
+  no_screenshot: ^2.0.1
 
 dev_dependencies:
   flutter_test:
@@ -102,6 +103,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -172,3 +175,26 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App icon (final logo: assets/images/logo.webp → assets/launcher/*.png).
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/launcher/app_icon.png"
+  remove_alpha_ios: true
+  min_sdk_android: 24
+  adaptive_icon_background: "#FF3D7F"
+  adaptive_icon_foreground: "assets/launcher/app_icon.png"
+  adaptive_icon_foreground_inset: 16
+
+# Native launch splash (Android incl. 12+, and iOS) with the app logo.
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: "assets/launcher/splash_logo.png"
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/launcher/splash_android12.png"
+  fullscreen: false
+  web: false

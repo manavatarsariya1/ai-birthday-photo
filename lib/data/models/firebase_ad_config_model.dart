@@ -7,7 +7,6 @@ String firebaseAdConfigModelToJson(FirebaseAdConfigModel data) =>
     json.encode(data.toJson());
 
 class FirebaseAdConfigModel {
-  bool? appLiveStatus;
   String? newPackage;
   bool? showAds;
   int? firstTimeUserOpenCount;
@@ -42,7 +41,6 @@ class FirebaseAdConfigModel {
   Map<String, AdsDatum>? adsData;
 
   FirebaseAdConfigModel({
-    this.appLiveStatus,
     this.newPackage,
     this.showAds,
     this.firstTimeUserOpenCount,
@@ -75,7 +73,6 @@ class FirebaseAdConfigModel {
   factory FirebaseAdConfigModel.fromJson(
     Map<String, dynamic> json,
   ) => FirebaseAdConfigModel(
-    appLiveStatus: json["app_live_status"],
     newPackage: json["new_package"],
     showAds: json["show_ads"],
     firstTimeUserOpenCount: json["first_time_user_open_count"] is num
@@ -204,7 +201,6 @@ class FirebaseAdConfigModel {
   }
 
   Map<String, dynamic> toJson() => {
-    "app_live_status": appLiveStatus,
     "new_package": newPackage,
     "show_ads": showAds,
     "first_time_user_open_count": firstTimeUserOpenCount,

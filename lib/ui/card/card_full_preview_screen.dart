@@ -107,7 +107,7 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen>
                     'share',
                   );
                   ShareHelper.shareText(
-                    'Check out my Birthday Card created with AI Birthday!',
+                    'shareBirthdayCardText'.tr,
                   );
                 },
                 title: 'Share',

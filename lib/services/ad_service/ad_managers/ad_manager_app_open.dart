@@ -43,7 +43,8 @@ class AdManagerAppOpen with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // 1. App moved to background (paused / hidden only - NEVER inactive)
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       // If a full-screen ad (interstitial/rewarded/open) is currently showing,
       // the pause is caused by the ad activity, NOT the user leaving the app!
       if (ADService.isFullScreenAdShowing ||
@@ -81,16 +82,19 @@ class AdManagerAppOpen with WidgetsBindingObserver {
   void _onAppPaused() {
     _pauseWasSuppressed = ADService.isBackgroundOpenAdSuppressed();
     final showAds = ADService.getAdShowStatus();
-    final enabled = ADHelper.isAdEnable(ADLabelKey.backgroundOpenApp) ||
+    final enabled =
+        ADHelper.isAdEnable(ADLabelKey.backgroundOpenApp) ||
         ADHelper.isAdEnable(ADLabelKey.appResume);
     final subscribed = ADService.isSubscribed();
     final suppress = !ADService.isAppReadyForResumeAds;
     final suppressPerm = ADService.isBackgroundOpenAdSuppressed();
-    final isFullScreen = ADService.isFullScreenAdShowing ||
+    final isFullScreen =
+        ADService.isFullScreenAdShowing ||
         ADService.isInterShowing ||
         ADService.isOpenAdShowing ||
         ADService.isFullScreenAdCooldownActive();
-    final isPremium = ADService.isPremiumScreenShowing ||
+    final isPremium =
+        ADService.isPremiumScreenShowing ||
         ADService.isPremiumScreenCooldownActive() ||
         (Get.currentRoute == AppRoutes.paywall);
 
@@ -183,7 +187,8 @@ class AdManagerAppOpen with WidgetsBindingObserver {
     }
 
     final showAds = ADService.getAdShowStatus();
-    final enabled = ADHelper.isAdEnable(ADLabelKey.backgroundOpenApp) ||
+    final enabled =
+        ADHelper.isAdEnable(ADLabelKey.backgroundOpenApp) ||
         ADHelper.isAdEnable(ADLabelKey.appResume);
     final subscribed = ADService.isSubscribed();
 

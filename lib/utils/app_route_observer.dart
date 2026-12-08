@@ -7,4 +7,9 @@ class AppRouteObserver {
 
   static final RouteObserver<ModalRoute<void>> instance =
       RouteObserver<ModalRoute<void>>();
+
+  /// Full screens only (dialogs / bottom sheets are not PageRoutes), so a
+  /// dialog over a screen does not count as "another screen on top".
+  static final RouteObserver<PageRoute<dynamic>> pages =
+      RouteObserver<PageRoute<dynamic>>();
 }

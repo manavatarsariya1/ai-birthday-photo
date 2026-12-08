@@ -81,7 +81,8 @@ class ApiService {
         } else if (error != null) {
           message ??= error.toString();
         }
-        code ??= decoded['code']?.toString() ?? decoded['errorCode']?.toString();
+        code ??=
+            decoded['code']?.toString() ?? decoded['errorCode']?.toString();
         return (code, message);
       }
     } catch (_) {
@@ -179,8 +180,9 @@ class ApiService {
     if (requiresAuth) {
       final token = PrefService.getString(PrefService.accessToken);
       if (token.isNotEmpty) {
-        headers['Authorization'] =
-            token.startsWith('Bearer ') ? token : 'Bearer $token';
+        headers['Authorization'] = token.startsWith('Bearer ')
+            ? token
+            : 'Bearer $token';
       }
     }
 
@@ -221,17 +223,19 @@ class ApiService {
     if (!kDebugMode) return;
 
     final buffer = StringBuffer();
-    buffer.writeln('\n┌── $header ──────────────────────────────────────────────');
+    buffer.writeln(
+      '\n┌── $header ──────────────────────────────────────────────',
+    );
 
     entries.forEach((key, value) {
       if (value == null) return;
       final formatted = value is Map || value is List
           ? _prettyFormatJson(value)
           : (value.toString().contains('\n') ||
-                  value.toString().startsWith('{') ||
-                  value.toString().startsWith('[')
-              ? _prettyFormatJson(value)
-              : value.toString());
+                    value.toString().startsWith('{') ||
+                    value.toString().startsWith('[')
+                ? _prettyFormatJson(value)
+                : value.toString());
 
       if (formatted.contains('\n')) {
         buffer.writeln('│ $key:');
@@ -257,10 +261,13 @@ class ApiService {
   }) async {
     const method = 'POST';
     final stopwatch = Stopwatch()..start();
-    final finalHeaders =
-        _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
-    final encodedBody =
-        body != null ? (body is String ? body : jsonEncode(body)) : null;
+    final finalHeaders = _getHeaders(
+      extraHeaders: headers,
+      requiresAuth: requiresAuth,
+    );
+    final encodedBody = body != null
+        ? (body is String ? body : jsonEncode(body))
+        : null;
 
     _logPrettyBox(
       header: '🌐 [API POST REQUEST]',
@@ -349,8 +356,10 @@ class ApiService {
   }) async {
     const method = 'GET';
     final stopwatch = Stopwatch()..start();
-    final finalHeaders =
-        _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
+    final finalHeaders = _getHeaders(
+      extraHeaders: headers,
+      requiresAuth: requiresAuth,
+    );
 
     _logPrettyBox(
       header: '🌐 [API GET REQUEST]',
@@ -440,8 +449,10 @@ class ApiService {
   }) async {
     const method = 'MULTIPART_POST';
     final stopwatch = Stopwatch()..start();
-    final baseHeaders =
-        _getHeaders(extraHeaders: headers, requiresAuth: requiresAuth);
+    final baseHeaders = _getHeaders(
+      extraHeaders: headers,
+      requiresAuth: requiresAuth,
+    );
     // Remove Content-Type so multipart boundary is generated automatically
     baseHeaders.remove('Content-Type');
 
@@ -471,8 +482,9 @@ class ApiService {
       request.fields.addAll(fields);
       request.files.addAll(files);
 
-      final streamedResponse =
-          await request.send().timeout(const Duration(seconds: 60));
+      final streamedResponse = await request.send().timeout(
+        const Duration(seconds: 60),
+      );
       final response = await http.Response.fromStream(streamedResponse);
 
       stopwatch.stop();

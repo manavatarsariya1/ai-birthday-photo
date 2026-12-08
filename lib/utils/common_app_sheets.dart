@@ -33,7 +33,7 @@ class CommonAppSheets {
       onPrimaryTap: () {
         LogEventManager.logClick(_insufficientCreditsSheet, 'buy');
         Get.back();
-        PaywallFlowService.openInApp();
+        PaywallFlowService.openForCoins();
       },
     );
   }

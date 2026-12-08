@@ -138,7 +138,8 @@ class ConsentService {
 
       final status = await ConsentInformation.instance.getConsentStatus();
       // Personalized when obtained or not required; otherwise NPA if ads allowed.
-      _useNonPersonalizedAds = _canRequestAds &&
+      _useNonPersonalizedAds =
+          _canRequestAds &&
           status != ConsentStatus.obtained &&
           status != ConsentStatus.notRequired;
 

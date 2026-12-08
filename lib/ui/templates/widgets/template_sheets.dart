@@ -671,111 +671,118 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                 ),
               ),
 
-              SizedBox(height: 12.h),
-
-              // Upgrade to PRO Banner
-              GestureDetector(
-                onTap: _isGenerating
-                    ? null
-                    : () {
-                        LogEventManager.logClick(
-                          'upload_photo_sheet',
-                          'premium',
-                        );
-                        PaywallFlowService.openInApp();
-                      },
-                child: Opacity(
-                  opacity: _isGenerating ? 0.5 : 1,
-                  child: Container(
-                    height: 50.h,
-                    padding: EdgeInsets.symmetric(horizontal: 14.w),
-                    decoration: BoxDecoration(
-                      color: AppColors.photoPickerBg,
-                      borderRadius: BorderRadius.circular(9999.r),
-                      border: Border.all(
-                        color: AppColors.photoPickerBorder,
-                        width: 1.r,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 28.r,
-                          height: 28.r,
-                          decoration: const BoxDecoration(
-                            gradient: AppColors.primaryGradient,
-                            shape: BoxShape.circle,
-                          ),
-                          padding: EdgeInsets.all(6.r),
-                          child: SvgPicture.asset(
-                            AppAssets.icPremiumCrown,
-                            colorFilter: const ColorFilter.mode(
-                              AppColors.whiteColor,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+              // Hidden for premium users (live RevenueCat status).
+              Obx(
+                () => ADService.isSubscribed()
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: EdgeInsets.only(top: 12.h),
+                        child: GestureDetector(
+                          onTap: _isGenerating
+                              ? null
+                              : () {
+                                  LogEventManager.logClick(
+                                    'upload_photo_sheet',
+                                    'premium',
+                                  );
+                                  PaywallFlowService.openInApp();
+                                },
+                          child: Opacity(
+                            opacity: _isGenerating ? 0.5 : 1,
+                            child: Container(
+                              height: 50.h,
+                              padding: EdgeInsets.symmetric(horizontal: 14.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.photoPickerBg,
+                                borderRadius: BorderRadius.circular(9999.r),
+                                border: Border.all(
+                                  color: AppColors.photoPickerBorder,
+                                  width: 1.r,
+                                ),
+                              ),
+                              child: Row(
                                 children: [
-                                  Flexible(
-                                    child: CommonText.text(
-                                      title: AppStrings.upgradeToPro,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      textColor: AppColors.blackColor,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6.w),
                                   Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 6.w,
-                                      vertical: 2.h,
+                                    width: 28.r,
+                                    height: 28.r,
+                                    decoration: const BoxDecoration(
+                                      gradient: AppColors.primaryGradient,
+                                      shape: BoxShape.circle,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFFD54F),
-                                      borderRadius: BorderRadius.circular(
-                                        9999.r,
+                                    padding: EdgeInsets.all(6.r),
+                                    child: SvgPicture.asset(
+                                      AppAssets.icPremiumCrown,
+                                      colorFilter: const ColorFilter.mode(
+                                        AppColors.whiteColor,
+                                        BlendMode.srcIn,
                                       ),
                                     ),
-                                    child: CommonText.text(
-                                      title: '50% OFF',
-                                      fontSize: 8.5,
-                                      fontWeight: FontWeight.w700,
-                                      textColor: AppColors.blackColor,
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: CommonText.text(
+                                                title: AppStrings.upgradeToPro,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                textColor: AppColors.blackColor,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            SizedBox(width: 6.w),
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 6.w,
+                                                vertical: 2.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFFFD54F),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      9999.r,
+                                                    ),
+                                              ),
+                                              child: CommonText.text(
+                                                title: '50% OFF',
+                                                fontSize: 8.5,
+                                                fontWeight: FontWeight.w700,
+                                                textColor: AppColors.blackColor,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        CommonText.text(
+                                          title: AppStrings.master4kRendering,
+                                          fontSize: 10,
+                                          textColor: AppColors.blackColor
+                                              .withValues(alpha: 0.55),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ),
+                                  ),
+                                  CommonText.text(
+                                    title: '${AppStrings.claim} >',
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.primaryPink,
                                   ),
                                 ],
                               ),
-                              CommonText.text(
-                                title: AppStrings.master4kRendering,
-                                fontSize: 10,
-                                textColor: AppColors.blackColor.withValues(
-                                  alpha: 0.55,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                        CommonText.text(
-                          title: '${AppStrings.claim} >',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          textColor: AppColors.primaryPink,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               ),
 
               SizedBox(height: 16.h),

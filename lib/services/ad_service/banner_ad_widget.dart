@@ -115,7 +115,8 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
         adaptiveSize =
             // ignore: deprecated_member_use
             await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-                width);
+              width,
+            );
       } catch (e) {
         if (kDebugMode) {
           debugPrint('Error calculating banner ad size: $e');
@@ -148,15 +149,16 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
       adType: 'banner',
     );
 
-    final isCollapsible = bannerType.contains('collapsible') ||
-        ADHelper.getAdType(widget.adLabel)
-            .toLowerCase()
-            .contains('collapsible');
+    final isCollapsible =
+        bannerType.contains('collapsible') ||
+        ADHelper.getAdType(
+          widget.adLabel,
+        ).toLowerCase().contains('collapsible');
 
     final adRequest = isCollapsible
         ? (ConsentService.shouldUseNonPersonalizedAds()
-            ? const AdRequest(extras: {'collapsible': 'bottom', 'npa': '1'})
-            : const AdRequest(extras: {'collapsible': 'bottom'}))
+              ? const AdRequest(extras: {'collapsible': 'bottom', 'npa': '1'})
+              : const AdRequest(extras: {'collapsible': 'bottom'}))
         : ConsentService.getAdRequest();
 
     final banner = BannerAd(
@@ -226,7 +228,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
             adFormat: 'banner',
             adSource:
                 ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                    'Admob',
+                'Admob',
             network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
           );
           LogEventManager.logBannerAdClick(widget.adLabel);
@@ -247,7 +249,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget>
     _refreshTimer = Timer(Duration(seconds: intervalSec), () {
       if (!mounted) return;
       if (kDebugMode) {
-        debugPrint('[BannerAd] ${widget.adLabel} auto refresh after ${intervalSec}s');
+        debugPrint(
+          '[BannerAd] ${widget.adLabel} auto refresh after ${intervalSec}s',
+        );
       }
       // Background / covered by another screen / scrolled away: hold the
       // refresh until the banner is on screen again instead of wasting a request.

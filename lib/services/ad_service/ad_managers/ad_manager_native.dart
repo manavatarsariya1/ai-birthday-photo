@@ -49,8 +49,7 @@ class AdManagerNative {
   }
 
   static String _resolveFactoryIdForLabel(String adLabel) {
-    final remoteLayout =
-        ADHelper.getNativeLayout(adLabel).toLowerCase().trim();
+    final remoteLayout = ADHelper.getNativeLayout(adLabel).toLowerCase().trim();
     if (remoteLayout == 'large' || remoteLayout == 'big') {
       return "nativeAdMain";
     } else if (remoteLayout == 'languagelargemedia' ||
@@ -102,12 +101,17 @@ class AdManagerNative {
       return;
     }
 
-    final ids = ADHelper.nativeAdIdsForLabel(adLabel)
-        .where((e) => e.trim().isNotEmpty)
-        .toList();
+    final ids = ADHelper.nativeAdIdsForLabel(
+      adLabel,
+    ).where((e) => e.trim().isNotEmpty).toList();
     if (ids.isEmpty) return;
     _preloadInFlight.add(adLabel);
-    _preloadAt(adLabel, ids, 0, factoryId ?? _resolveFactoryIdForLabel(adLabel));
+    _preloadAt(
+      adLabel,
+      ids,
+      0,
+      factoryId ?? _resolveFactoryIdForLabel(adLabel),
+    );
   }
 
   /// Waterfall over the placement's native ID list: ID 1 fails -> ID 2 -> ...
@@ -209,9 +213,9 @@ class AdManagerNative {
       ),
     );
 
-    nativeAd
-        .load()
-        .catchError((_) => _preloadAt(adLabel, ids, index + 1, resolvedFactoryId));
+    nativeAd.load().catchError(
+      (_) => _preloadAt(adLabel, ids, index + 1, resolvedFactoryId),
+    );
   }
 
   static final Set<String> _preloadInFlight = {};
@@ -583,14 +587,15 @@ class AdManagerNative {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               disposeNativeAd(screenType);
               if (screenType == NativeAdScreenType.onboarding) {
-                _currentOnboardingIndex = (_currentOnboardingIndex + 1) %
+                _currentOnboardingIndex =
+                    (_currentOnboardingIndex + 1) %
                     (_onboardingAdIds.isNotEmpty ? _onboardingAdIds.length : 1);
               } else {
                 _currentLanguageSelectionIndex =
                     (_currentLanguageSelectionIndex + 1) %
-                        (_languageSelectionAdIds.isNotEmpty
-                            ? _languageSelectionAdIds.length
-                            : 1);
+                    (_languageSelectionAdIds.isNotEmpty
+                        ? _languageSelectionAdIds.length
+                        : 1);
               }
               _loadAdmobNative(
                 adLabel,
@@ -670,9 +675,7 @@ class AdManagerNative {
         if (!stillCurrent) return;
         nativeAd.load().catchError((Object e) {
           if (kDebugMode) {
-            debugPrint(
-              '[$_tag] NativeAd.load error (${screenType.name}): $e',
-            );
+            debugPrint('[$_tag] NativeAd.load error (${screenType.name}): $e');
           }
           return null;
         });

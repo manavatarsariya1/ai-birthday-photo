@@ -7,6 +7,7 @@ import 'package:mobile_device_identifier/mobile_device_identifier.dart';
 
 import '../constant/app_constant.dart';
 import '../data/models/guest_login_model.dart';
+import 'revenue_cat_service.dart';
 import '../utils/pref_service.dart';
 import 'api_service.dart';
 import 'log_event_manager.dart';
@@ -97,6 +98,10 @@ class GuestLoginService {
 
       await PrefService.setValue(PrefService.accessToken, data.token);
       await PrefService.setValue(PrefService.userCredits, data.credits);
+      // Same user in RevenueCat as in our backend (purchases / premium).
+      if (data.userId.isNotEmpty) {
+        await RevenueCatService.logInUser(data.userId);
+      }
       LogEventManager.logGuestLoginSuccess(
         credits: data.credits,
         durationMs: stopwatch.elapsedMilliseconds,
@@ -113,7 +118,9 @@ class GuestLoginService {
     } catch (e) {
       // Bad JSON shape or a local error before / after the request.
       logFail(
-        e is FormatException || e is TypeError ? 'invalid_response' : 'exception',
+        e is FormatException || e is TypeError
+            ? 'invalid_response'
+            : 'exception',
         message: e.runtimeType.toString(),
       );
       if (kDebugMode) {
@@ -137,7 +144,9 @@ class GuestLoginService {
         }
       } catch (e) {
         if (kDebugMode) {
-          debugPrint('MobileDeviceIdentifier error (attempt ${attempt + 1}): $e');
+          debugPrint(
+            'MobileDeviceIdentifier error (attempt ${attempt + 1}): $e',
+          );
         }
       }
     }

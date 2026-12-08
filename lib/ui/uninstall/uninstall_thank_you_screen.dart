@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../constant/app_assets.dart';
+import '../../constant/app_strings.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
@@ -74,7 +75,7 @@ class _UninstallThankYouScreenState extends State<UninstallThankYouScreen>
                 ),
                 SizedBox(height: 22.h),
                 CommonText.text(
-                  title: 'Thank You for Trying\nAI Birthday!',
+                  title: AppStrings.thankYouForTrying,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   textColor: AppColors.blackColor,

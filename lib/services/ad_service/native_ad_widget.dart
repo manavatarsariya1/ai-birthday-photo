@@ -55,6 +55,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
   bool _isFailToLoad = false;
   bool _shouldShowAd = false;
   Timer? _cooldownTimer;
+
   /// Bumped on refresh/dispose so a stale microtask cannot call [NativeAd.load]
   /// on an ad that was already tracked (Crashlytics: "adId already exists").
   int _loadGeneration = 0;
@@ -105,9 +106,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
     _cancelCooldownTimer();
     final connected = await ADService.isNetworkConnected();
     final showStatus = ADService.getAdShowStatus();
-    if (!connected ||
-        !showStatus ||
-        ADService.suppressAdsUntilHomeScreen) {
+    if (!connected || !showStatus || ADService.suppressAdsUntilHomeScreen) {
       AdsLogger.failed(
         placement: widget.adLabel,
         format: 'native',
@@ -128,9 +127,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
       final preloaded = AdManagerNative.consumePreloadedAd(widget.adLabel);
       if (preloaded != null) {
         if (kDebugMode) {
-          debugPrint(
-            '🎯 [PRELOAD CONSUMED] Native Ad for ${widget.adLabel}',
-          );
+          debugPrint('🎯 [PRELOAD CONSUMED] Native Ad for ${widget.adLabel}');
         }
         _nativeAd = preloaded;
         _isLoaded = true;
@@ -183,7 +180,9 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
       LogEventManager.logDedicatedNativeAdFail(widget.adLabel, error);
 
   NativeAdVariant get _resolvedVariant {
-    final layout = ADHelper.getNativeLayout(widget.adLabel).toLowerCase().trim();
+    final layout = ADHelper.getNativeLayout(
+      widget.adLabel,
+    ).toLowerCase().trim();
     final remoteLayout = layout.isNotEmpty
         ? layout
         : ADHelper.getAdType(widget.adLabel).toLowerCase().trim();
@@ -284,9 +283,9 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
       setState(() {});
     }
     try {
-      final adIds = ADHelper.nativeAdIdsForLabel(widget.adLabel)
-          .where((e) => e.trim().isNotEmpty)
-          .toList();
+      final adIds = ADHelper.nativeAdIdsForLabel(
+        widget.adLabel,
+      ).where((e) => e.trim().isNotEmpty).toList();
       final adUnitId = adIds.isNotEmpty
           ? adIds[attemptIndex % adIds.length].trim()
           : ADHelper.nativeAdID(widget.adLabel).trim();
@@ -405,7 +404,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
               adFormat: 'native',
               adSource:
                   ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                      'Admob',
+                  'Admob',
               network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
             );
             LogEventManager.logNativeAdClick(widget.adLabel);
@@ -477,7 +476,8 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
               '❌ [NativeAdWidget] load() error for ${widget.adLabel}: $e',
             );
           }
-          if (!identical(_nativeAd, adToLoad) || generation != _loadGeneration) {
+          if (!identical(_nativeAd, adToLoad) ||
+              generation != _loadGeneration) {
             return null;
           }
           try {
@@ -599,10 +599,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         child: SizedBox(
           width: double.infinity,
           height: adHeight,
-          child: AdWidget(
-            key: ValueKey(_nativeAd.hashCode),
-            ad: _nativeAd!,
-          ),
+          child: AdWidget(key: ValueKey(_nativeAd.hashCode), ad: _nativeAd!),
         ),
       );
     } else {
@@ -612,10 +609,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
     if (widget.topSpacer != null) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          widget.topSpacer!,
-          content,
-        ],
+        children: [widget.topSpacer!, content],
       );
     }
     return content;

@@ -8,8 +8,9 @@ import '../utils/force_update_dialog.dart';
 class ShortcutService {
   ShortcutService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.aibirthdayphoto/shortcuts');
+  static const MethodChannel _channel = MethodChannel(
+    'com.aibirthdayphoto/shortcuts',
+  );
   static bool _initialized = false;
   static bool _handlingShortcut = false;
 

@@ -18,7 +18,10 @@ class DeviceInfoService {
   static Future<void> logDeviceInfoOnce() async {
     try {
       // Check persistent flag in SharedPreferences so it never fires again after app kill
-      if (PrefService.getBool(PrefService.isDeviceInfoLogged, defaultValue: false)) {
+      if (PrefService.getBool(
+        PrefService.isDeviceInfoLogged,
+        defaultValue: false,
+      )) {
         return;
       }
       // Firebase not up → the event would be dropped; keep the flag unset so
@@ -26,8 +29,8 @@ class DeviceInfoService {
       if (Firebase.apps.isEmpty) return;
 
       if (!kIsWeb && Platform.isAndroid) {
-        final Map<dynamic, dynamic>? rawMap =
-            await _channel.invokeMethod<Map<dynamic, dynamic>>('getDeviceInfo');
+        final Map<dynamic, dynamic>? rawMap = await _channel
+            .invokeMethod<Map<dynamic, dynamic>>('getDeviceInfo');
 
         if (rawMap != null) {
           final cpuCores = (rawMap['cpu_cores'] as num?)?.toInt() ?? 0;

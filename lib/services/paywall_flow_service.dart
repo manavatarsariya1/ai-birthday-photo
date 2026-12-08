@@ -34,9 +34,7 @@ class PaywallFlowService {
 
   /// Returning-user cold start reopen paywall (RC `reopen_flow`).
   /// Returns true when paywall was opened (caller should not navigate to home).
-  static Future<bool> openOnReopenIfNeeded({
-    bool replaceStack = true,
-  }) async {
+  static Future<bool> openOnReopenIfNeeded({bool replaceStack = true}) async {
     if (_reopenShownThisSession) return false;
     if (ADService.isSubscribed()) return false;
 
@@ -65,10 +63,38 @@ class PaywallFlowService {
     );
   }
 
+  /// Coin icon / insufficient coins: subscribed users get the coin paywall
+  /// (buy coins); everyone else gets the normal subscription paywall.
+  static Future<void> openForCoins() async {
+    if (ADService.isSubscribed()) {
+      await openCoinPaywall();
+    } else {
+      await openInApp();
+    }
+  }
+
+  /// Coin paywall — content from RC `*_coin_paywall_config_v1_0_1`.
+  /// Close button shows at once; no offer dialog, no close ad.
+  static Future<void> openCoinPaywall() async {
+    await _open(
+      source: PaywallFlowSource.inapp,
+      flow: const PaywallFlowContext(
+        showCloseButton: true,
+        closeButtonDelaySeconds: 0,
+        openSpecialOfferOnClose: false,
+        adsOnClose: false,
+        adsOnCloseFirstTime: false,
+      ),
+      replaceStack: false,
+      isCoin: true,
+    );
+  }
+
   static Future<void> _open({
     required PaywallFlowSource source,
     required PaywallFlowContext flow,
     required bool replaceStack,
+    bool isCoin = false,
   }) async {
     if (kDebugMode) {
       debugPrint(
@@ -77,7 +103,7 @@ class PaywallFlowService {
       );
     }
 
-    final args = PaywallRouteArgs(source: source, flow: flow);
+    final args = PaywallRouteArgs(source: source, flow: flow, isCoin: isCoin);
     if (replaceStack) {
       await Get.offAllNamed(AppRoutes.paywall, arguments: args);
     } else if (Get.currentRoute == AppRoutes.paywall) {
@@ -96,6 +122,7 @@ class PaywallFlowService {
   /// 3) redirect / pop
   static Future<void> handleClose({
     required PaywallRouteArgs args,
+
     /// Called with the offer dialog's `plan_id` when the user claims it.
     required void Function(String offerPlanId) onOfferClaimed,
   }) async {
@@ -142,8 +169,10 @@ class PaywallFlowService {
 
     // First in-app close can still show when ads_on_close_first_time is true.
     if (args.source == PaywallFlowSource.inapp && flow.adsOnCloseFirstTime) {
-      final already =
-          PrefService.getBool(_prefInappCloseAdShown, defaultValue: false);
+      final already = PrefService.getBool(
+        _prefInappCloseAdShown,
+        defaultValue: false,
+      );
       if (!already) {
         shouldShow = true;
         await PrefService.setValue(_prefInappCloseAdShown, true);

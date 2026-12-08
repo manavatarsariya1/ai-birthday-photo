@@ -15,6 +15,7 @@ class LogEventManager {
       _analyticsInstance ??= FirebaseAnalytics.instance;
 
   static final FacebookAppEvents _facebookAppEvents = FacebookAppEvents();
+
   /// Disabled after first init failure so unpaid FB SDK crashes don't spam Crashlytics.
   static bool _facebookEventsAvailable = true;
 
@@ -68,8 +69,10 @@ class LogEventManager {
     try {
       if (Firebase.apps.isEmpty) {
         if (kDebugMode) {
-          log("Cannot log event $name: Firebase not yet initialized.",
-              name: "LOGEVENTMANAGER");
+          log(
+            "Cannot log event $name: Firebase not yet initialized.",
+            name: "LOGEVENTMANAGER",
+          );
         }
         return;
       }
@@ -80,8 +83,9 @@ class LogEventManager {
         parameters.forEach((key, value) {
           if (value is String) {
             // Firebase drops string parameter values longer than 100 chars.
-            sanitizedParams![key] =
-                value.length > 100 ? value.substring(0, 100) : value;
+            sanitizedParams![key] = value.length > 100
+                ? value.substring(0, 100)
+                : value;
           } else if (value is num) {
             sanitizedParams![key] = value;
           } else if (value is bool) {
@@ -92,10 +96,7 @@ class LogEventManager {
         });
       }
 
-      _analytics.logEvent(
-        name: name,
-        parameters: sanitizedParams,
-      );
+      _analytics.logEvent(name: name, parameters: sanitizedParams);
       if (kDebugMode) {
         log(
           "🔥 EVENT FIRED: $name ${parameters != null ? 'params: $parameters' : ''}",
@@ -130,14 +131,12 @@ class LogEventManager {
     String screen,
     String element, [
     Map<String, dynamic>? params,
-  ]) =>
-      _logEvent('${screen}_${element}_click', params);
+  ]) => _logEvent('${screen}_${element}_click', params);
 
   static void logBackClick(
     String screen, {
     BackSource source = BackSource.button,
-  }) =>
-      _logEvent('${screen}_back_click', {'source': source.name});
+  }) => _logEvent('${screen}_back_click', {'source': source.name});
 
   // ---------------------------------------------------------------------------
   // Event Constants & Helpers
@@ -165,40 +164,47 @@ class LogEventManager {
     required int powerSave,
     required String network,
     required String networkType,
-  }) =>
-      _logEvent(deviceInfo, {
-        "cpu_cores": cpuCores,
-        "ram_total_mb": ramTotalMb,
-        "ram_avail_mb": ramAvailMb,
-        "storage_total_gb": storageTotalGb,
-        "is_emulator": isEmulator,
-        "refresh_rate": refreshRate,
-        "power_save": powerSave,
-        "network": network,
-        "network_type": networkType,
-      });
+  }) => _logEvent(deviceInfo, {
+    "cpu_cores": cpuCores,
+    "ram_total_mb": ramTotalMb,
+    "ram_avail_mb": ramAvailMb,
+    "storage_total_gb": storageTotalGb,
+    "is_emulator": isEmulator,
+    "refresh_rate": refreshRate,
+    "power_save": powerSave,
+    "network": network,
+    "network_type": networkType,
+  });
   static void logAttPermissionResult({required String status}) =>
       _logEvent(attPermissionResult, {"status": status});
-  static void logForceUpdateDialogView({required String currentVersion, required String minVersion}) =>
-      _logEvent(forceUpdateDialogView, {
-        "current_version": currentVersion,
-        "min_version": minVersion,
-      });
-  static void logSoftUpdateDialogView({required String currentVersion, required String latestVersion}) =>
-      _logEvent(softUpdateDialogView, {
-        "current_version": currentVersion,
-        "latest_version": latestVersion,
-      });
-  static void logAppUpdateClick({required String updateType, required String targetVersion}) =>
-      _logEvent(appUpdateClick, {
-        "update_type": updateType,
-        "target_version": targetVersion,
-      });
-  static void logAppUpdateSkipClick({required String currentVersion, required String latestVersion}) =>
-      _logEvent(appUpdateSkipClick, {
-        "current_version": currentVersion,
-        "latest_version": latestVersion,
-      });
+  static void logForceUpdateDialogView({
+    required String currentVersion,
+    required String minVersion,
+  }) => _logEvent(forceUpdateDialogView, {
+    "current_version": currentVersion,
+    "min_version": minVersion,
+  });
+  static void logSoftUpdateDialogView({
+    required String currentVersion,
+    required String latestVersion,
+  }) => _logEvent(softUpdateDialogView, {
+    "current_version": currentVersion,
+    "latest_version": latestVersion,
+  });
+  static void logAppUpdateClick({
+    required String updateType,
+    required String targetVersion,
+  }) => _logEvent(appUpdateClick, {
+    "update_type": updateType,
+    "target_version": targetVersion,
+  });
+  static void logAppUpdateSkipClick({
+    required String currentVersion,
+    required String latestVersion,
+  }) => _logEvent(appUpdateSkipClick, {
+    "current_version": currentVersion,
+    "latest_version": latestVersion,
+  });
 
   // Language Screen (First Time vs Settings)
   static const String firstTimeLanguageView = "first_time_language_view";
@@ -401,7 +407,8 @@ class LogEventManager {
   static const String homeFilterTargetSelectClick =
       "home_filter_target_select_click";
   static const String homeFilterApplyClick = "home_filter_apply_click";
-  static const String homeFilterSheetCloseClick = "home_filter_sheet_close_click";
+  static const String homeFilterSheetCloseClick =
+      "home_filter_sheet_close_click";
   static const String homeBannerClick = "home_banner_click";
   static const String homeViewAllClick = "home_view_all_click";
   static const String homeStudioItemClick = "home_studio_item_click";
@@ -417,28 +424,32 @@ class LogEventManager {
   static const String settingsUpgradeClick = "settings_upgrade_click";
   static const String settingsMyCreationClick = "settings_my_creation_click";
   static const String settingsLanguageOptionClick = "settings_language_click";
-  static const String settingsRestorePurchaseClick = "settings_restore_purchase_click";
-  static const String settingsRestorePurchaseSuccess = "settings_restore_purchase_success";
-  static const String settingsRestorePurchaseFailed = "settings_restore_purchase_failed";
+  static const String settingsRestorePurchaseClick =
+      "settings_restore_purchase_click";
+  static const String settingsRestorePurchaseSuccess =
+      "settings_restore_purchase_success";
+  static const String settingsRestorePurchaseFailed =
+      "settings_restore_purchase_failed";
   static const String settingsFeedbackClick = "settings_feedback_click";
   static const String settingsShareAppClick = "settings_share_app_click";
   static const String settingsRateUsClick = "settings_rate_us_click";
-  static const String settingsPrivacyPolicyClick = "settings_privacy_policy_click";
-  static const String settingsTermsConditionsClick = "settings_terms_conditions_click";
+  static const String settingsPrivacyPolicyClick =
+      "settings_privacy_policy_click";
+  static const String settingsTermsConditionsClick =
+      "settings_terms_conditions_click";
 
   static void logHomeView() => _logEvent(homeView);
-  static void logHomeTabChange({required int tabIndex, required String tabName}) =>
-      _logEvent(homeTabChange, {"tab_index": tabIndex, "tab_name": tabName});
+  static void logHomeTabChange({
+    required int tabIndex,
+    required String tabName,
+  }) => _logEvent(homeTabChange, {"tab_index": tabIndex, "tab_name": tabName});
   static void logHomeCoinClick() => _logEvent(homeCoinClick);
   static void logHomePremiumClick() => _logEvent(homePremiumClick);
   static void logHomeFilterClick() => _logEvent(homeFilterClick);
   static void logHomeFilterTargetSelectClick({required String target}) =>
       _logEvent(homeFilterTargetSelectClick, {"target": target});
   static void logHomeFilterApplyClick({required String target, String? age}) =>
-      _logEvent(homeFilterApplyClick, {
-        "target": target,
-        "age": ?age,
-      });
+      _logEvent(homeFilterApplyClick, {"target": target, "age": ?age});
   static void logHomeFilterSheetCloseClick() =>
       _logEvent(homeFilterSheetCloseClick);
   static void logHomeBannerClick({required int bannerIndex}) =>
@@ -448,16 +459,14 @@ class LogEventManager {
   static void logHomeStudioItemClick({
     required String itemId,
     required String itemTitle,
-  }) =>
-      _logEvent(homeStudioItemClick, {
-        "item_id": itemId,
-        "item_title": itemTitle,
-      });
+  }) => _logEvent(homeStudioItemClick, {
+    "item_id": itemId,
+    "item_title": itemTitle,
+  });
   static void logHomeTemplateItemClick({
     required String templateId,
     required String templateTitle,
-  }) =>
-      logHomeStudioItemClick(itemId: templateId, itemTitle: templateTitle);
+  }) => logHomeStudioItemClick(itemId: templateId, itemTitle: templateTitle);
 
   static void logStudioView() => _logEvent(studioView);
   static void logTemplatesView() => logStudioView();
@@ -465,53 +474,56 @@ class LogEventManager {
   static void logStudioCategoryClick({
     required String categoryId,
     required String categoryTitle,
-  }) =>
-      _logEvent(studioCategoryClick, {
-        "category_id": categoryId,
-        "category_title": categoryTitle,
-      });
+  }) => _logEvent(studioCategoryClick, {
+    "category_id": categoryId,
+    "category_title": categoryTitle,
+  });
   static void logTemplatesCategoryClick({
     required String categoryId,
     required String categoryTitle,
-  }) =>
-      logStudioCategoryClick(
-        categoryId: categoryId,
-        categoryTitle: categoryTitle,
-      );
+  }) => logStudioCategoryClick(
+    categoryId: categoryId,
+    categoryTitle: categoryTitle,
+  );
 
   static void logStudioItemClick({
     required String itemId,
     required String itemTitle,
   }) =>
-      _logEvent(studioItemClick, {
-        "item_id": itemId,
-        "item_title": itemTitle,
-      });
+      _logEvent(studioItemClick, {"item_id": itemId, "item_title": itemTitle});
   static void logTemplateItemClick({
     required String templateId,
     required String templateTitle,
-  }) =>
-      logStudioItemClick(itemId: templateId, itemTitle: templateTitle);
+  }) => logStudioItemClick(itemId: templateId, itemTitle: templateTitle);
   static void logCreationView() => _logEvent(creationView);
   static void logSettingsView() => _logEvent(settingsView);
   static void logSettingsUpgradeClick() => _logEvent(settingsUpgradeClick);
-  static void logSettingsMyCreationClick() => _logEvent(settingsMyCreationClick);
-  static void logSettingsLanguageOptionClick() => _logEvent(settingsLanguageOptionClick);
-  static void logSettingsLanguageClick() => _logEvent(settingsLanguageOptionClick);
-  static void logSettingsRestorePurchaseClick() => _logEvent(settingsRestorePurchaseClick);
-  static void logSettingsRestorePurchaseSuccess() => _logEvent(settingsRestorePurchaseSuccess);
+  static void logSettingsMyCreationClick() =>
+      _logEvent(settingsMyCreationClick);
+  static void logSettingsLanguageOptionClick() =>
+      _logEvent(settingsLanguageOptionClick);
+  static void logSettingsLanguageClick() =>
+      _logEvent(settingsLanguageOptionClick);
+  static void logSettingsRestorePurchaseClick() =>
+      _logEvent(settingsRestorePurchaseClick);
+  static void logSettingsRestorePurchaseSuccess() =>
+      _logEvent(settingsRestorePurchaseSuccess);
   static void logSettingsRestorePurchaseFailed({required String error}) =>
       _logEvent(settingsRestorePurchaseFailed, {"error": error});
   static void logSettingsFeedbackClick() => _logEvent(settingsFeedbackClick);
   static void logSettingsShareAppClick() => _logEvent(settingsShareAppClick);
   static void logSettingsRateUsClick() => _logEvent(settingsRateUsClick);
-  static void logSettingsPrivacyPolicyClick() => _logEvent(settingsPrivacyPolicyClick);
-  static void logSettingsTermsConditionsClick() => _logEvent(settingsTermsConditionsClick);
+  static void logSettingsPrivacyPolicyClick() =>
+      _logEvent(settingsPrivacyPolicyClick);
+  static void logSettingsTermsConditionsClick() =>
+      _logEvent(settingsTermsConditionsClick);
 
   // Photoshoot Detail Screen
   static const String photoshootDetailView = "photoshoot_detail_view";
-  static const String photoshootDetailBackClick = "photoshoot_detail_back_click";
-  static const String photoshootDetailPhotoClick = "photoshoot_detail_photo_click";
+  static const String photoshootDetailBackClick =
+      "photoshoot_detail_back_click";
+  static const String photoshootDetailPhotoClick =
+      "photoshoot_detail_photo_click";
 
   static void logPhotoshootDetailView({required String title}) =>
       _logEvent(photoshootDetailView, {"title": title});
@@ -520,11 +532,10 @@ class LogEventManager {
   static void logPhotoshootDetailPhotoClick({
     required String photoId,
     required String photoImage,
-  }) =>
-      _logEvent(photoshootDetailPhotoClick, {
-        "photo_id": photoId,
-        "photo_image": photoImage,
-      });
+  }) => _logEvent(photoshootDetailPhotoClick, {
+    "photo_id": photoId,
+    "photo_image": photoImage,
+  });
 
   // Feedback Screen
   static const String feedbackView = "feedback_view";
@@ -544,11 +555,10 @@ class LogEventManager {
   static void logFeedbackFormSubmit({
     required String title,
     required int attachmentCount,
-  }) =>
-      _logEvent(feedbackFormSubmit, {
-        "title": title,
-        "attachment_count": attachmentCount,
-      });
+  }) => _logEvent(feedbackFormSubmit, {
+    "title": title,
+    "attachment_count": attachmentCount,
+  });
   static void logFeedbackRatingSelect({required String rating}) =>
       _logEvent(feedbackRatingSelect, {"rating": rating});
   static void logFeedbackOptionSelect({required String option}) =>
@@ -557,12 +567,11 @@ class LogEventManager {
     required String rating,
     required String option,
     required String comments,
-  }) =>
-      _logEvent(feedbackSubmitClick, {
-        "rating": rating,
-        "option": option,
-        "comments": comments,
-      });
+  }) => _logEvent(feedbackSubmitClick, {
+    "rating": rating,
+    "option": option,
+    "comments": comments,
+  });
 
   // Rate Us Bottom Sheet (Settings & Result Screen Separate Events)
   static const String rateUsBottomSheetShow = "rate_us_bottom_sheet_show";
@@ -575,15 +584,18 @@ class LogEventManager {
   static const String settingsRateUsSheetShow = "settings_rate_us_sheet_show";
   static const String settingsRateUsCloseClick = "settings_rate_us_close_click";
   static const String settingsRateUsStarSelect = "settings_rate_us_star_select";
-  static const String settingsRateUsSubmitClick = "settings_rate_us_submit_click";
-  static const String settingsRateUsFeedbackClick = "settings_rate_us_feedback_click";
+  static const String settingsRateUsSubmitClick =
+      "settings_rate_us_submit_click";
+  static const String settingsRateUsFeedbackClick =
+      "settings_rate_us_feedback_click";
 
   // Result Like Rate Us Events
   static const String resultRateUsSheetShow = "result_rate_us_sheet_show";
   static const String resultRateUsCloseClick = "result_rate_us_close_click";
   static const String resultRateUsStarSelect = "result_rate_us_star_select";
   static const String resultRateUsSubmitClick = "result_rate_us_submit_click";
-  static const String resultRateUsFeedbackClick = "result_rate_us_feedback_click";
+  static const String resultRateUsFeedbackClick =
+      "result_rate_us_feedback_click";
 
   static void logRateUsBottomSheetShow() => _logEvent(rateUsBottomSheetShow);
   static void logRateUsCloseClick() => _logEvent(rateUsCloseClick);
@@ -594,8 +606,10 @@ class LogEventManager {
   static void logRateUsFeedbackClick({required int starCount}) =>
       _logEvent(rateUsFeedbackClick, {"star_count": starCount});
 
-  static void logSettingsRateUsSheetShow() => _logEvent(settingsRateUsSheetShow);
-  static void logSettingsRateUsCloseClick() => _logEvent(settingsRateUsCloseClick);
+  static void logSettingsRateUsSheetShow() =>
+      _logEvent(settingsRateUsSheetShow);
+  static void logSettingsRateUsCloseClick() =>
+      _logEvent(settingsRateUsCloseClick);
   static void logSettingsRateUsStarSelect({required int starCount}) =>
       _logEvent(settingsRateUsStarSelect, {"star_count": starCount});
   static void logSettingsRateUsSubmitClick({required int starCount}) =>
@@ -626,11 +640,10 @@ class LogEventManager {
   static void logCreationItemSelect({
     required String itemId,
     required bool isSelected,
-  }) =>
-      _logEvent(creationItemSelect, {
-        "item_id": itemId,
-        "is_selected": isSelected,
-      });
+  }) => _logEvent(creationItemSelect, {
+    "item_id": itemId,
+    "is_selected": isSelected,
+  });
   static void logCreationItemClick({required String itemId}) =>
       _logEvent(creationItemClick, {"item_id": itemId});
   static void logCreationItemShareClick({required String itemId}) =>
@@ -692,7 +705,8 @@ class LogEventManager {
   static const String resultShareClick = "result_share_click";
   static const String resultLikeClick = "result_like_click";
   static const String resultDislikeClick = "result_dislike_click";
-  static const String resultRemoveWatermarkClick = "result_remove_watermark_click";
+  static const String resultRemoveWatermarkClick =
+      "result_remove_watermark_click";
   static const String resultMoreToolClick = "result_more_tool_click";
   static const String resultDeleteClick = "result_delete_click";
   static const String resultImageClick = "result_image_click";
@@ -802,14 +816,12 @@ class LogEventManager {
     String? jobId,
     String? templateId,
     String? promptId,
-  }) =>
-      _logEvent(generatingFailed, {
-        "error": error ?? "",
-        if (jobId != null && jobId.isNotEmpty) "job_id": jobId,
-        if (templateId != null && templateId.isNotEmpty)
-          "template_id": templateId,
-        if (promptId != null && promptId.isNotEmpty) "prompt_id": promptId,
-      });
+  }) => _logEvent(generatingFailed, {
+    "error": error ?? "",
+    if (jobId != null && jobId.isNotEmpty) "job_id": jobId,
+    if (templateId != null && templateId.isNotEmpty) "template_id": templateId,
+    if (promptId != null && promptId.isNotEmpty) "prompt_id": promptId,
+  });
   static void logGeneratingRetryClick() => _logEvent(generatingRetryClick);
   static void logGeneratingBackClick() => _logEvent(generatingBackClick);
 
@@ -821,14 +833,17 @@ class LogEventManager {
 
   static void logMediaPickerShow() => _logEvent(mediaPickerShow);
   static void logMediaPickerCameraClick() => _logEvent(mediaPickerCameraClick);
-  static void logMediaPickerGalleryClick() => _logEvent(mediaPickerGalleryClick);
+  static void logMediaPickerGalleryClick() =>
+      _logEvent(mediaPickerGalleryClick);
   static void logMediaPickerCloseClick() => _logEvent(mediaPickerCloseClick);
 
   // In-App Camera Screen
   static const String cameraCaptureView = "camera_capture_view";
-  static const String cameraCaptureShutterClick = "camera_capture_shutter_click";
+  static const String cameraCaptureShutterClick =
+      "camera_capture_shutter_click";
   static const String cameraCaptureFlashToggle = "camera_capture_flash_toggle";
-  static const String cameraCaptureSwitchCamera = "camera_capture_switch_camera";
+  static const String cameraCaptureSwitchCamera =
+      "camera_capture_switch_camera";
   static const String cameraCaptureBackClick = "camera_capture_back_click";
 
   static void logCameraCaptureView() => _logEvent(cameraCaptureView);
@@ -893,28 +908,26 @@ class LogEventManager {
     String? price,
     int? coins,
     int step = 1,
-  }) =>
-      _logEvent(paywallPlanSelect, {
-        "plan_id": planId,
-        "step": step,
-        if (title != null && title.isNotEmpty) "title": title,
-        if (price != null && price.isNotEmpty) "price": price,
-        if (coins != null && coins > 0) "coins": coins,
-      });
+  }) => _logEvent(paywallPlanSelect, {
+    "plan_id": planId,
+    "step": step,
+    if (title != null && title.isNotEmpty) "title": title,
+    if (price != null && price.isNotEmpty) "price": price,
+    if (coins != null && coins > 0) "coins": coins,
+  });
   static void logPaywallContinueClick({
     required String planId,
     String? title,
     String? price,
     int? coins,
     int step = 1,
-  }) =>
-      _logEvent(paywallContinueClick, {
-        "plan_id": planId,
-        "step": step,
-        if (title != null && title.isNotEmpty) "title": title,
-        if (price != null && price.isNotEmpty) "price": price,
-        if (coins != null && coins > 0) "coins": coins,
-      });
+  }) => _logEvent(paywallContinueClick, {
+    "plan_id": planId,
+    "step": step,
+    if (title != null && title.isNotEmpty) "title": title,
+    if (price != null && price.isNotEmpty) "price": price,
+    if (coins != null && coins > 0) "coins": coins,
+  });
   static void logPaywallTermsClick() => _logEvent(paywallTermsClick);
   static void logPaywallPrivacyClick() => _logEvent(paywallPrivacyClick);
   static void logPaywallRestoreClick() => _logEvent(paywallRestoreClick);
@@ -934,6 +947,7 @@ class LogEventManager {
 
   static void logPaywallPurchaseStarted(Map<String, Object> params) =>
       _logEvent(paywallPurchaseStarted, params);
+
   /// Official Firebase Analytics `purchase` conversion event with value and currency.
   /// Standard GA4 E-Commerce event that populates Monetization and In-App Purchase Revenue.
   static Future<void> logPurchase({
@@ -948,14 +962,17 @@ class LogEventManager {
     try {
       if (Firebase.apps.isEmpty) {
         if (kDebugMode) {
-          log("Cannot log purchase: Firebase not yet initialized.",
-              name: "LOGEVENTMANAGER");
+          log(
+            "Cannot log purchase: Firebase not yet initialized.",
+            name: "LOGEVENTMANAGER",
+          );
         }
         return;
       }
 
-      final validCurrency =
-          currency.trim().isNotEmpty ? currency.trim().toUpperCase() : 'USD';
+      final validCurrency = currency.trim().isNotEmpty
+          ? currency.trim().toUpperCase()
+          : 'USD';
 
       await _analytics.logPurchase(
         value: value,
@@ -1001,16 +1018,15 @@ class LogEventManager {
     required int coins,
     required bool isTrial,
     required String source,
-  }) =>
-      _logEvent('purchase_success', {
-        "plan_id": planId,
-        "purchase_type": purchaseType,
-        "value": value,
-        "currency": currency,
-        "coins": coins,
-        "is_trial": isTrial,
-        "source": source,
-      });
+  }) => _logEvent('purchase_success', {
+    "plan_id": planId,
+    "purchase_type": purchaseType,
+    "value": value,
+    "currency": currency,
+    "coins": coins,
+    "is_trial": isTrial,
+    "source": source,
+  });
 
   /// [params] from the started event, plus `duration_sec` / `transaction_id`.
   static void logPaywallPurchaseSuccess(Map<String, Object> params) =>
@@ -1022,16 +1038,18 @@ class LogEventManager {
     Map<String, Object> params, {
     required String reason,
     String? errorMessage,
-  }) =>
-      _logEvent(paywallPurchaseFailed, {
-        ...params,
-        'reason': reason,
-        if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage,
-      });
+  }) => _logEvent(paywallPurchaseFailed, {
+    ...params,
+    'reason': reason,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage,
+  });
 
   static void logPaywallPurchaseCancelled(Map<String, Object> params) =>
-      _logEvent(paywallPurchaseCancelled, {...params, 'reason': 'user_cancelled'});
+      _logEvent(paywallPurchaseCancelled, {
+        ...params,
+        'reason': 'user_cancelled',
+      });
 
   static void logPaywallRestoreSuccess({required String paywallSource}) =>
       _logEvent(paywallRestoreSuccess, {'paywall_source': paywallSource});
@@ -1042,17 +1060,15 @@ class LogEventManager {
     required String reason,
     required String paywallSource,
     String? errorMessage,
-  }) =>
-      _logEvent(paywallRestoreFailed, {
-        'reason': reason,
-        'paywall_source': paywallSource,
-        if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage,
-      });
+  }) => _logEvent(paywallRestoreFailed, {
+    'reason': reason,
+    'paywall_source': paywallSource,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage,
+  });
 
   // Remove Watermark Dialog / Sheet
-  static const String removeWatermarkSheetShow =
-      "remove_watermark_sheet_show";
+  static const String removeWatermarkSheetShow = "remove_watermark_sheet_show";
   static const String removeWatermarkSheetAdClick =
       "remove_watermark_sheet_ad_click";
   static const String removeWatermarkSheetPremiumClick =
@@ -1091,22 +1107,20 @@ class LogEventManager {
   static void logFaceValidationSuccess({
     required int faceCount,
     required bool singleFace,
-  }) =>
-      _logEvent(faceValidationSuccess, {
-        'face_count': faceCount,
-        'single_face': singleFace,
-      });
+  }) => _logEvent(faceValidationSuccess, {
+    'face_count': faceCount,
+    'single_face': singleFace,
+  });
 
   static void logFaceValidationFailed({
     required int faceCount,
     required bool singleFace,
     required String reason,
-  }) =>
-      _logEvent(faceValidationFailed, {
-        'face_count': faceCount,
-        'single_face': singleFace,
-        'reason': reason,
-      });
+  }) => _logEvent(faceValidationFailed, {
+    'face_count': faceCount,
+    'single_face': singleFace,
+    'reason': reason,
+  });
 
   // No Internet Dialog
   static const String noInternetDialogShow = "no_internet_dialog_show";
@@ -1117,7 +1131,6 @@ class LogEventManager {
   static void logNoInternetRetryClick({required bool hasInternet}) =>
       _logEvent(noInternetRetryClick, {"has_internet": hasInternet});
   static void logNoInternetRestored() => _logEvent(noInternetRestored);
-
 
   // ---------------------------------------------------------------------------
   // Splash Screen Waterfall & Ads
@@ -1137,7 +1150,8 @@ class LogEventManager {
   static void logSplashAppOpenShow() => _logEvent('splash_app_open_show');
   static void logSplashAppOpenClick() => _logEvent('splash_app_open_click');
   static void logSplashAppOpenClose() => _logEvent('splash_app_open_close');
-  static void logSplashAppOpenAdClose() => _logEvent('splash_app_open_ad_close');
+  static void logSplashAppOpenAdClose() =>
+      _logEvent('splash_app_open_ad_close');
   static void logSplashAppOpenFailToLoad(String error) =>
       _logEvent('splash_app_open_fail_to_load', {'error': error});
 
@@ -1231,19 +1245,12 @@ class LogEventManager {
     required String adUnitId,
     required String adType,
   }) {
-    AdsLogger.request(
-      placement: adType,
-      format: adType,
-      unitId: adUnitId,
-    );
-    _logEvent(
-      'track_ad_request',
-      {
-        'ad_platform': adPlatform,
-        'ad_unit_id': adUnitId,
-        'ad_format': adType,
-      },
-    );
+    AdsLogger.request(placement: adType, format: adType, unitId: adUnitId);
+    _logEvent('track_ad_request', {
+      'ad_platform': adPlatform,
+      'ad_unit_id': adUnitId,
+      'ad_format': adType,
+    });
   }
 
   static void trackAdMatchedRequest({
@@ -1494,10 +1501,8 @@ class LogEventManager {
       _logEvent('reward_ad_earned', {'ad_label': adLabel});
 
   // Dedicated Screen Ad Events (Only Splash, First-time Language, Onboarding)
-  static void logLanguageNativeAdLoad() =>
-      _logEvent('language_native_ad_load');
-  static void logLanguageNativeAdShow() =>
-      _logEvent('language_native_ad_show');
+  static void logLanguageNativeAdLoad() => _logEvent('language_native_ad_load');
+  static void logLanguageNativeAdShow() => _logEvent('language_native_ad_show');
   static void logLanguageNativeAdClick() =>
       _logEvent('language_native_ad_click');
   static void logLanguageNativeAdFailToLoad(String error) =>
@@ -1558,7 +1563,9 @@ class LogEventManager {
 
   static void logPermissionDialogShow({required String permission}) =>
       _logEvent(permissionDialogShow, {'permission': permission});
-  static void logPermissionDialogOpenSettingsClick({required String permission}) =>
+  static void logPermissionDialogOpenSettingsClick({
+    required String permission,
+  }) =>
       _logEvent(permissionDialogOpenSettingsClick, {'permission': permission});
   static void logPermissionDialogCancelClick({required String permission}) =>
       _logEvent(permissionDialogCancelClick, {'permission': permission});
@@ -1567,8 +1574,10 @@ class LogEventManager {
   static const String noCoinDialogShow = "no_coin_dialog_show";
   static const String noCoinDialogCloseClick = "no_coin_dialog_close_click";
   static const String noCoinDialogPlanSelect = "no_coin_dialog_plan_select";
-  static const String noCoinDialogGetCoinsClick = "no_coin_dialog_get_coins_click";
-  static const String noCoinDialogMaybeLaterClick = "no_coin_dialog_maybe_later_click";
+  static const String noCoinDialogGetCoinsClick =
+      "no_coin_dialog_get_coins_click";
+  static const String noCoinDialogMaybeLaterClick =
+      "no_coin_dialog_maybe_later_click";
   static const String noCoinDialogTierSelect = "no_coin_dialog_tier_select";
   static const String noCoinPurchaseStarted = "no_coin_purchase_started";
   static const String noCoinPurchaseSuccess = "no_coin_purchase_success";
@@ -1581,57 +1590,48 @@ class LogEventManager {
     required String planId,
     required int coins,
     String? price,
-  }) =>
-      _logEvent(noCoinDialogPlanSelect, {
-        'plan_id': planId,
-        'coins': coins,
-        if (price != null && price.isNotEmpty) 'price': price,
-      });
+  }) => _logEvent(noCoinDialogPlanSelect, {
+    'plan_id': planId,
+    'coins': coins,
+    if (price != null && price.isNotEmpty) 'price': price,
+  });
   static void logNoCoinDialogGetCoinsClick({
     required String planId,
     required int coins,
     String? price,
-  }) =>
-      _logEvent(noCoinDialogGetCoinsClick, {
-        'plan_id': planId,
-        'coins': coins,
-        if (price != null && price.isNotEmpty) 'price': price,
-      });
+  }) => _logEvent(noCoinDialogGetCoinsClick, {
+    'plan_id': planId,
+    'coins': coins,
+    if (price != null && price.isNotEmpty) 'price': price,
+  });
   static void logNoCoinDialogMaybeLaterClick() =>
       _logEvent(noCoinDialogMaybeLaterClick);
   static void logNoCoinDialogTierSelect({
     required int coins,
     required String price,
-  }) =>
-      _logEvent(noCoinDialogTierSelect, {'coins': coins, 'price': price});
+  }) => _logEvent(noCoinDialogTierSelect, {'coins': coins, 'price': price});
   static void logNoCoinPurchaseStarted({
     required String planId,
     required int coins,
     String? price,
-  }) =>
-      _logEvent(noCoinPurchaseStarted, {
-        'plan_id': planId,
-        'coins': coins,
-        if (price != null && price.isNotEmpty) 'price': price,
-      });
+  }) => _logEvent(noCoinPurchaseStarted, {
+    'plan_id': planId,
+    'coins': coins,
+    if (price != null && price.isNotEmpty) 'price': price,
+  });
   static void logNoCoinPurchaseSuccess({
     required String planId,
     required int coins,
     String? price,
-  }) =>
-      _logEvent(noCoinPurchaseSuccess, {
-        'plan_id': planId,
-        'coins': coins,
-        if (price != null && price.isNotEmpty) 'price': price,
-      });
+  }) => _logEvent(noCoinPurchaseSuccess, {
+    'plan_id': planId,
+    'coins': coins,
+    if (price != null && price.isNotEmpty) 'price': price,
+  });
   static void logNoCoinPurchaseFailed({
     required String planId,
     required String error,
-  }) =>
-      _logEvent(noCoinPurchaseFailed, {
-        'plan_id': planId,
-        'error': error,
-      });
+  }) => _logEvent(noCoinPurchaseFailed, {'plan_id': planId, 'error': error});
   static void logNoCoinPurchaseCancelled({required String planId}) =>
       _logEvent(noCoinPurchaseCancelled, {'plan_id': planId});
 
@@ -1667,12 +1667,11 @@ class LogEventManager {
     required String apiName,
     required String method,
     required String endpoint,
-  }) =>
-      _logEvent(apiCall, {
-        'api_name': apiName,
-        'method': method,
-        'endpoint': endpoint,
-      });
+  }) => _logEvent(apiCall, {
+    'api_name': apiName,
+    'method': method,
+    'endpoint': endpoint,
+  });
 
   static void logApiSuccess({
     required String apiName,
@@ -1680,14 +1679,13 @@ class LogEventManager {
     required String endpoint,
     required int statusCode,
     required int durationMs,
-  }) =>
-      _logEvent(apiSuccess, {
-        'api_name': apiName,
-        'method': method,
-        'endpoint': endpoint,
-        'status_code': statusCode,
-        'duration_ms': durationMs,
-      });
+  }) => _logEvent(apiSuccess, {
+    'api_name': apiName,
+    'method': method,
+    'endpoint': endpoint,
+    'status_code': statusCode,
+    'duration_ms': durationMs,
+  });
 
   /// [errorType]: `http` (non-2xx), `network` (no internet / host
   /// unreachable), `timeout`, `unknown`.
@@ -1700,18 +1698,17 @@ class LogEventManager {
     int? statusCode,
     String? errorCode,
     String? errorMessage,
-  }) =>
-      _logEvent(apiFail, {
-        'api_name': apiName,
-        'method': method,
-        'endpoint': endpoint,
-        'error_type': errorType,
-        'duration_ms': durationMs,
-        'status_code': ?statusCode,
-        if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
-        if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage,
-      });
+  }) => _logEvent(apiFail, {
+    'api_name': apiName,
+    'method': method,
+    'endpoint': endpoint,
+    'error_type': errorType,
+    'duration_ms': durationMs,
+    'status_code': ?statusCode,
+    if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage,
+  });
 
   // ── Guest Login ─────────────────────────────────────────────────────────────
   static const String guestLoginSuccess = "guest_login_success";
@@ -1722,13 +1719,12 @@ class LogEventManager {
     required int durationMs,
     required String countryCode,
     required String appVersion,
-  }) =>
-      _logEvent(guestLoginSuccess, {
-        'credits': credits,
-        'duration_ms': durationMs,
-        'country_code': countryCode,
-        'app_version': appVersion,
-      });
+  }) => _logEvent(guestLoginSuccess, {
+    'credits': credits,
+    'duration_ms': durationMs,
+    'country_code': countryCode,
+    'app_version': appVersion,
+  });
 
   /// [reason]: `network`, `timeout`, `http_<code>`, `api_error` (2xx but
   /// success=false), `invalid_response`, `exception`.
@@ -1739,16 +1735,15 @@ class LogEventManager {
     required String appVersion,
     int? statusCode,
     String? errorMessage,
-  }) =>
-      _logEvent(guestLoginFail, {
-        'reason': reason,
-        'duration_ms': durationMs,
-        'country_code': countryCode,
-        'app_version': appVersion,
-        'status_code': ?statusCode,
-        if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage,
-      });
+  }) => _logEvent(guestLoginFail, {
+    'reason': reason,
+    'duration_ms': durationMs,
+    'country_code': countryCode,
+    'app_version': appVersion,
+    'status_code': ?statusCode,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage,
+  });
 
   // ── Generation (photo / video / card / anniversary) ─────────────────────────
   // {type}_generation_success — the job finished and the result is ready.
@@ -1765,17 +1760,16 @@ class LogEventManager {
     required bool isRegenerate,
     int? durationSec,
     int? credits,
-  }) =>
-      _logEvent('${type}_generation_success', {
-        'generation_type': type,
-        'job_id': jobId,
-        'template_id': templateId,
-        'template_name': templateName,
-        'image_count': imageCount,
-        'is_regenerate': isRegenerate,
-        'duration_sec': ?durationSec,
-        'template_credits': ?credits,
-      });
+  }) => _logEvent('${type}_generation_success', {
+    'generation_type': type,
+    'job_id': jobId,
+    'template_id': templateId,
+    'template_name': templateName,
+    'image_count': imageCount,
+    'is_regenerate': isRegenerate,
+    'duration_sec': ?durationSec,
+    'template_credits': ?credits,
+  });
 
   /// [stage]: `start` (upload / job creation) or `job` (backend job failed).
   /// [reason]: `insufficient_credits`, `nsfw`, `network`, `timeout`,
@@ -1793,31 +1787,26 @@ class LogEventManager {
     String? errorCode,
     String? errorMessage,
     int? durationSec,
-  }) =>
-      _logEvent('${type}_generation_fail', {
-        'generation_type': type,
-        'stage': stage,
-        'reason': reason,
-        'template_id': templateId,
-        'template_name': templateName,
-        'image_count': imageCount,
-        'is_regenerate': isRegenerate,
-        if (jobId != null && jobId.isNotEmpty) 'job_id': jobId,
-        'status_code': ?statusCode,
-        if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
-        if (errorMessage != null && errorMessage.isNotEmpty)
-          'error_message': errorMessage,
-        'duration_sec': ?durationSec,
-      });
+  }) => _logEvent('${type}_generation_fail', {
+    'generation_type': type,
+    'stage': stage,
+    'reason': reason,
+    'template_id': templateId,
+    'template_name': templateName,
+    'image_count': imageCount,
+    'is_regenerate': isRegenerate,
+    if (jobId != null && jobId.isNotEmpty) 'job_id': jobId,
+    'status_code': ?statusCode,
+    if (errorCode != null && errorCode.isNotEmpty) 'error_code': errorCode,
+    if (errorMessage != null && errorMessage.isNotEmpty)
+      'error_message': errorMessage,
+    'duration_sec': ?durationSec,
+  });
 
   static void logImageDownloadFailed({
     required String imageUrl,
     required String error,
-  }) =>
-      _logEvent(imageDownloadFailed, {
-        'image_url': imageUrl,
-        'error': error,
-      });
+  }) => _logEvent(imageDownloadFailed, {'image_url': imageUrl, 'error': error});
 
   // ── Launcher Shortcuts ─────────────────────────────────────────────────────
   static const String shortcutStudioClick = "shortcut_studio_click";

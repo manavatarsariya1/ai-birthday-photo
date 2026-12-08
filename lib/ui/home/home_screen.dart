@@ -25,6 +25,7 @@ import '../../utils/common_text.dart';
 import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../templates/templates_screen.dart';
+import '../../services/ad_service/ad_services.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -202,26 +203,32 @@ class _HomeScreenState extends State<HomeScreen>
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8.w),
-                            // Premium Crown
-                            GestureDetector(
-                              onTap: controller.onPremiumTap,
-                              child: Container(
-                                width: 32.r,
-                                height: 32.r,
-                                decoration: const BoxDecoration(
-                                  gradient: AppColors.primaryGradient,
-                                  shape: BoxShape.circle,
-                                ),
-                                padding: EdgeInsets.all(7.r),
-                                child: SvgPicture.asset(
-                                  AppAssets.icPremiumCrown,
-                                  colorFilter: const ColorFilter.mode(
-                                    AppColors.whiteColor,
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                              ),
+                            // Hidden for premium users (live RevenueCat status).
+                            Obx(
+                              () => ADService.isSubscribed()
+                                  ? const SizedBox.shrink()
+                                  : Padding(
+                                      padding: EdgeInsets.only(left: 8.w),
+                                      child: GestureDetector(
+                                        onTap: controller.onPremiumTap,
+                                        child: Container(
+                                          width: 32.r,
+                                          height: 32.r,
+                                          decoration: const BoxDecoration(
+                                            gradient: AppColors.primaryGradient,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          padding: EdgeInsets.all(7.r),
+                                          child: SvgPicture.asset(
+                                            AppAssets.icPremiumCrown,
+                                            colorFilter: const ColorFilter.mode(
+                                              AppColors.whiteColor,
+                                              BlendMode.srcIn,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ],
                         ),

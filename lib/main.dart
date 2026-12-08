@@ -9,6 +9,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:no_screenshot/no_screenshot.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -56,11 +57,14 @@ Future<void> main() async {
     };
   }
 
-  // 1. Lock app orientation to Portrait
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  // 1. Lock app orientation to Portrait (also set in AndroidManifest /
+  //    Info.plist so it never rotates, even before Flutter starts).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  // Block screenshots / screen recording in the whole app.
+  try {
+    await NoScreenshot.instance.screenshotOff();
+  } catch (_) {}
 
   // Status bar styling
   SystemChrome.setSystemUIOverlayStyle(whiteStatusBarStyle);
@@ -88,12 +92,16 @@ Future<void> main() async {
     await FirebaseAppCheck.instance.activate(
       providerAndroid: useAppCheckDebug
           ? AndroidDebugProvider(
-              debugToken: appCheckDebugToken.isEmpty ? null : appCheckDebugToken,
+              debugToken: appCheckDebugToken.isEmpty
+                  ? null
+                  : appCheckDebugToken,
             )
           : const AndroidPlayIntegrityProvider(),
       providerApple: useAppCheckDebug
           ? AppleDebugProvider(
-              debugToken: appCheckDebugToken.isEmpty ? null : appCheckDebugToken,
+              debugToken: appCheckDebugToken.isEmpty
+                  ? null
+                  : appCheckDebugToken,
             )
           : const AppleAppAttestProvider(),
     );
@@ -133,6 +141,8 @@ Future<void> main() async {
   await PrefService.init();
   // Real version from pubspec, before any API call uses it.
   await loadAppVersion();
+  // Last backend URL from Remote Config (server_url_config), if any.
+  loadSavedServerUrls();
   await NotificationService().initialize();
   await GenerationJobPollService.init();
 
@@ -179,6 +189,7 @@ class MyApp extends StatelessWidget {
               routingCallback: (_) => ConnectivityService.onRouteChanged(),
               navigatorObservers: [
                 AppRouteObserver.instance,
+                AppRouteObserver.pages,
                 // Logs `{screen}_view` again when the user comes back to a
                 // screen (ScreenAnalyticsMixin).
                 analyticsRouteObserver,

@@ -242,7 +242,7 @@ class _CardResultScreenState extends State<CardResultScreen>
                           'share',
                         );
                         ShareHelper.shareText(
-                          'Check out my Birthday Card created with AI Birthday!',
+                          'shareBirthdayCardText'.tr,
                         );
                       },
                       child: Container(

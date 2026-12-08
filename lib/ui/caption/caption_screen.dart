@@ -224,100 +224,117 @@ class _CaptionScreenState extends State<CaptionScreen>
                         );
                       },
                     ),
-                    SizedBox(height: 12.h),
-                    GestureDetector(
-                      onTap: () {
-                        LogEventManager.logClick(_nameSheet, 'upgrade');
-                        Get.back();
-                        PaywallFlowService.openInApp();
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 10.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundColor,
-                          borderRadius: BorderRadius.circular(30.r),
-                          border: Border.all(
-                            color: AppColors.sourceCardBorderPink,
-                            width: 1.r,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 28.r,
-                              height: 28.r,
-                              decoration: const BoxDecoration(
-                                gradient: AppColors.primaryGradient,
-                                shape: BoxShape.circle,
-                              ),
-                              padding: EdgeInsets.all(6.r),
-                              child: SvgPicture.asset(
-                                AppAssets.icPremiumCrown,
-                                colorFilter: const ColorFilter.mode(
-                                  AppColors.whiteColor,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10.w),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                    // Hidden for premium users (live RevenueCat status).
+                    Obx(
+                      () => ADService.isSubscribed()
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: EdgeInsets.only(top: 12.h),
+                              child: GestureDetector(
+                                onTap: () {
+                                  LogEventManager.logClick(
+                                    _nameSheet,
+                                    'upgrade',
+                                  );
+                                  Get.back();
+                                  PaywallFlowService.openInApp();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 14.w,
+                                    vertical: 10.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.backgroundColor,
+                                    borderRadius: BorderRadius.circular(30.r),
+                                    border: Border.all(
+                                      color: AppColors.sourceCardBorderPink,
+                                      width: 1.r,
+                                    ),
+                                  ),
+                                  child: Row(
                                     children: [
-                                      Flexible(
-                                        child: CommonText.text(
-                                          title: AppStrings.upgradeToPro,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          textColor: AppColors.blackColor,
+                                      Container(
+                                        width: 28.r,
+                                        height: 28.r,
+                                        decoration: const BoxDecoration(
+                                          gradient: AppColors.primaryGradient,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        padding: EdgeInsets.all(6.r),
+                                        child: SvgPicture.asset(
+                                          AppAssets.icPremiumCrown,
+                                          colorFilter: const ColorFilter.mode(
+                                            AppColors.whiteColor,
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 10.w),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: CommonText.text(
+                                                    title:
+                                                        AppStrings.upgradeToPro,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    textColor:
+                                                        AppColors.blackColor,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 6.w),
+                                                Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: 6.w,
+                                                    vertical: 2.h,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: const Color(
+                                                      0xFFFFD60A,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          10.r,
+                                                        ),
+                                                  ),
+                                                  child: CommonText.text(
+                                                    title: AppStrings.off50,
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    textColor:
+                                                        AppColors.blackColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            CommonText.text(
+                                              title: AppStrings
+                                                  .forMoreUniqueCaption,
+                                              fontSize: 10,
+                                              textColor: AppColors.blackColor
+                                                  .withValues(alpha: 0.55),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       SizedBox(width: 6.w),
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 6.w,
-                                          vertical: 2.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFFFD60A),
-                                          borderRadius: BorderRadius.circular(
-                                            10.r,
-                                          ),
-                                        ),
-                                        child: CommonText.text(
-                                          title: AppStrings.off50,
-                                          fontSize: 8.5,
-                                          fontWeight: FontWeight.w700,
-                                          textColor: AppColors.blackColor,
-                                        ),
+                                      CommonText.text(
+                                        title: '${AppStrings.claim} >',
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        textColor: AppColors.primaryPink,
                                       ),
                                     ],
                                   ),
-                                  CommonText.text(
-                                    title: AppStrings.forMoreUniqueCaption,
-                                    fontSize: 10,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                            SizedBox(width: 6.w),
-                            CommonText.text(
-                              title: '${AppStrings.claim} >',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.primaryPink,
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
                   ],
                 ),

@@ -18,6 +18,9 @@ class PaywallPlanConfig {
   /// Optional fallback until RevenueCat product IDs are live.
   final String displayPrice;
 
+  /// Coin paywall only: coins this pack gives (analytics / display).
+  final int coins;
+
   const PaywallPlanConfig({
     required this.planId,
     required this.planTitle,
@@ -32,6 +35,7 @@ class PaywallPlanConfig {
     this.introCtaButtonText = '',
     this.trialCtaButtonText = '',
     this.displayPrice = '',
+    this.coins = 0,
   });
 
   factory PaywallPlanConfig.fromJson(Map<String, dynamic> json) {
@@ -52,6 +56,9 @@ class PaywallPlanConfig {
       trialCtaButtonText: json['trial_cta_button_text']?.toString() ?? '',
       displayPrice:
           json['display_price']?.toString() ?? json['price']?.toString() ?? '',
+      coins: json['coins'] is num
+          ? (json['coins'] as num).toInt()
+          : int.tryParse(json['coins']?.toString() ?? '') ?? 0,
     );
   }
 

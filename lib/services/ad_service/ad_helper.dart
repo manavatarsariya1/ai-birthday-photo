@@ -29,10 +29,7 @@ class ADHelper {
 
   static List<String> _cleanAdIds(List<String>? list) {
     if (list == null || list.isEmpty) return const [];
-    return list
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
+    return list.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
   }
 
   static String _cleanAdId(String? id) {
@@ -239,16 +236,19 @@ class ADHelper {
         if (datum.fallbacks != null && datum.fallbacks!.isNotEmpty) {
           final isFirstTime = PrefService.isFirstTimeAdUser;
           final list = datum.fallbacks!
-              .where((item) =>
-                  item.resolveEnable(isFirstTime: isFirstTime) &&
-                  (item.adsType != null && item.adsType!.trim().isNotEmpty))
+              .where(
+                (item) =>
+                    item.resolveEnable(isFirstTime: isFirstTime) &&
+                    (item.adsType != null && item.adsType!.trim().isNotEmpty),
+              )
               .toList();
           list.sort((a, b) => (a.priority ?? 1).compareTo(b.priority ?? 1));
           return list;
         }
 
         // 2. Fallback sequence list of strings: ["app_open", "full_native"]
-        if (datum.fallbackSequence != null && datum.fallbackSequence!.isNotEmpty) {
+        if (datum.fallbackSequence != null &&
+            datum.fallbackSequence!.isNotEmpty) {
           final list = <FallbackAdItem>[];
           for (var i = 0; i < datum.fallbackSequence!.length; i++) {
             final type = datum.fallbackSequence![i].toLowerCase().trim();
@@ -258,11 +258,9 @@ class ADHelper {
             if (type.contains('open')) isEnabled = isSplashAppOpenEnabled();
             if (type.contains('native')) isEnabled = isSplashNativeEnabled();
             if (isEnabled) {
-              list.add(FallbackAdItem(
-                enable: true,
-                adsType: type,
-                priority: i + 1,
-              ));
+              list.add(
+                FallbackAdItem(enable: true, adsType: type, priority: i + 1),
+              );
             }
           }
           return list;
@@ -295,9 +293,7 @@ class ADHelper {
         if (fb != null) {
           return fb.resolveEnable(isFirstTime: isFirstTime);
         }
-        return datum.resolveEnableAds(
-          isFirstTime: isFirstTime,
-        );
+        return datum.resolveEnableAds(isFirstTime: isFirstTime);
       }
     } catch (_) {}
     return true;
@@ -320,9 +316,7 @@ class ADHelper {
         if (fb != null) {
           return fb.resolveEnable(isFirstTime: isFirstTime);
         }
-        return datum.resolveEnableAds(
-          isFirstTime: isFirstTime,
-        );
+        return datum.resolveEnableAds(isFirstTime: isFirstTime);
       }
     } catch (_) {}
     return true;
@@ -345,9 +339,7 @@ class ADHelper {
         if (fb != null) {
           return fb.resolveEnable(isFirstTime: isFirstTime);
         }
-        return datum.resolveEnableAds(
-          isFirstTime: isFirstTime,
-        );
+        return datum.resolveEnableAds(isFirstTime: isFirstTime);
       }
     } catch (_) {}
     return true;
@@ -553,7 +545,7 @@ class ADHelper {
   static int splashInterstitialSecound() {
     try {
       return RemoteConfigService.getFirebaseAdConfig()
-          .splashInterstitialSecound ??
+              .splashInterstitialSecound ??
           30;
     } catch (e) {
       return 30;

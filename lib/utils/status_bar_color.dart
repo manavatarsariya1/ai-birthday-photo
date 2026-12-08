@@ -11,6 +11,7 @@ final ValueNotifier<Color> statusBarBgColor = ValueNotifier<Color>(
 
 /// Gives the status bar strip [color] while this screen is the one on top,
 /// and puts it back to white when another screen opens over it or it closes.
+/// Dialogs / bottom sheets over the screen keep [color].
 class StatusBarColor extends StatefulWidget {
   final Color color;
   final Widget child;
@@ -22,7 +23,15 @@ class StatusBarColor extends StatefulWidget {
 }
 
 class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
-  ModalRoute<void>? _route;
+  /// Screens using [StatusBarColor] that are alive, oldest first. Used so a
+  /// coloured screen replacing another (Splash → Language → Onboarding)
+  /// keeps its colour when the old one is disposed after it.
+  static final List<_StatusBarColorState> _alive = [];
+
+  PageRoute<dynamic>? _route;
+
+  /// True while another full screen is on top of this one.
+  bool _covered = false;
 
   void _apply() => statusBarBgColor.value = widget.color;
   void _reset() => statusBarBgColor.value = AppColors.whiteColor;
@@ -30,6 +39,7 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   @override
   void initState() {
     super.initState();
+    _alive.add(this);
     _apply();
   }
 
@@ -37,10 +47,10 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
-    if (route != null && route != _route) {
-      if (_route != null) AppRouteObserver.instance.unsubscribe(this);
+    if (route is PageRoute<dynamic> && route != _route) {
+      if (_route != null) AppRouteObserver.pages.unsubscribe(this);
       _route = route;
-      AppRouteObserver.instance.subscribe(this, route);
+      AppRouteObserver.pages.subscribe(this, route);
     }
   }
 
@@ -52,19 +62,38 @@ class _StatusBarColorState extends State<StatusBarColor> with RouteAware {
     }
   }
 
-  // Another screen opened on top → white again.
+  // Another full screen opened on top → white again (not for dialogs).
   @override
-  void didPushNext() => _reset();
+  void didPushNext() {
+    _covered = true;
+    _reset();
+  }
 
   // Came back to this screen → our colour.
   @override
-  void didPopNext() => _apply();
+  void didPopNext() {
+    _covered = false;
+    _apply();
+  }
 
   @override
   void dispose() {
-    AppRouteObserver.instance.unsubscribe(this);
-    // Only reset if we're still the one that set it.
-    if (statusBarBgColor.value == widget.color) _reset();
+    AppRouteObserver.pages.unsubscribe(this);
+    _alive.remove(this);
+    // Another coloured screen still visible (e.g. it just replaced this
+    // one) → keep its colour; otherwise back to white.
+    _StatusBarColorState? visible;
+    for (final s in _alive.reversed) {
+      if (!s._covered && (s._route?.isActive ?? true)) {
+        visible = s;
+        break;
+      }
+    }
+    if (visible != null) {
+      visible._apply();
+    } else {
+      _reset();
+    }
     super.dispose();
   }
 

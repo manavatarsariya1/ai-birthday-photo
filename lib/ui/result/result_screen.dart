@@ -441,6 +441,20 @@ class _ResultScreenState extends State<ResultScreen>
     );
   }
 
+  /// Home button: back to the Home screen on its Home tab. Pops to the
+  /// existing Home route; if Home is not in the stack, starts it fresh.
+  void _goHome() {
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().selectedTabIndex.value = 0;
+    }
+    var foundHome = false;
+    Get.until((route) {
+      if (route.settings.name == AppRoutes.home) foundHome = true;
+      return foundHome || route.isFirst;
+    });
+    if (!foundHome) Get.offAllNamed(AppRoutes.home);
+  }
+
   void _handleBack() =>
       _confirmLeaveWithoutSaving(() => Get.back(), source: 'back');
 
@@ -531,14 +545,15 @@ class _ResultScreenState extends State<ResultScreen>
                               SizedBox(width: 6.w),
                               GestureDetector(
                                 onTap: () {
+                                  if (_isBusy) return;
                                   LogEventManager.logClick(
                                     AnalyticsScreen.result,
                                     'home',
                                   );
-                                  Get.until(
-                                    (route) =>
-                                        route.settings.name == AppRoutes.home ||
-                                        route.isFirst,
+                                  // Not saved yet: ask first, like Back.
+                                  _confirmLeaveWithoutSaving(
+                                    _goHome,
+                                    source: 'home',
                                   );
                                 },
                                 child: Padding(
@@ -568,9 +583,15 @@ class _ResultScreenState extends State<ResultScreen>
                           // ── Title ─────────────────────────────────────────
                           _dimWhenBusy(
                             CommonText.text(
+                              // By result type ("Your Card is Ready!"…),
+                              // no fixed "Birthday" word.
                               title: widget.isAnniversary
-                                  ? 'Your Anniversary Creation is Ready!'
-                                  : 'Your Birthday Creation is Ready!',
+                                  ? AppStrings.yourAnniversaryCreationIsReady
+                                  : widget.isCard
+                                  ? AppStrings.yourCardIsReady
+                                  : widget.isVideo
+                                  ? AppStrings.yourVideoIsReady
+                                  : AppStrings.yourPhotoIsReady,
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               textColor: AppColors.blackColor,

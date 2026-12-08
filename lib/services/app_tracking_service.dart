@@ -19,7 +19,8 @@ class AppTrackingService {
 
       if (kDebugMode) {
         debugPrint(
-            '📱 [AppTrackingService] Initial ATT Status: ${initialStatus.name}');
+          '📱 [AppTrackingService] Initial ATT Status: ${initialStatus.name}',
+        );
       }
 
       if (initialStatus == TrackingStatus.notDetermined) {
@@ -30,7 +31,8 @@ class AppTrackingService {
 
         if (kDebugMode) {
           debugPrint(
-              '📱 [AppTrackingService] Updated ATT Status: ${status.name}');
+            '📱 [AppTrackingService] Updated ATT Status: ${status.name}',
+          );
         }
 
         LogEventManager.logAttPermissionResult(status: status.name);
@@ -51,8 +53,7 @@ class AppTrackingService {
   static Future<String> getAdvertisingIdentifier() async {
     if (kIsWeb || !Platform.isIOS) return '';
     try {
-      final status =
-          await AppTrackingTransparency.trackingAuthorizationStatus;
+      final status = await AppTrackingTransparency.trackingAuthorizationStatus;
       if (status == TrackingStatus.authorized) {
         return await AppTrackingTransparency.getAdvertisingIdentifier();
       }

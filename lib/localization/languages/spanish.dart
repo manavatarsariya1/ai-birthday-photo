@@ -379,6 +379,10 @@ const Map<String, String> es = {
   'venue': 'Lugar',
   'generateCard': 'Generar Tarjeta',
   'creatingYourBirthdayCard': 'Creando tu Tarjeta de Cumpleaños',
+  'yourPhotoIsReady': '¡Tu Foto está Lista!',
+  'yourVideoIsReady': '¡Tu Video está Listo!',
+  'yourCardIsReady': '¡Tu Tarjeta está Lista!',
+  'yourAnniversaryCreationIsReady': '¡Tu Creación de Aniversario está Lista!',
   'yourBirthdayCardIsReady': '¡Tu Tarjeta de Cumpleaños está Lista!',
   'yourBirthdayCreationIsReady': '¡Tu Creación de Cumpleaños está Lista!',
   'saveCard': 'Guardar Tarjeta',
@@ -406,20 +410,20 @@ const Map<String, String> es = {
       'Nos da pena verte partir. Esto es lo que te perderás:',
   'stayAndKeepCreating': 'Quedarse y Seguir Creando',
   'continueToUninstall': 'Continuar para Desinstalar',
-  'thankYouForTrying': '¡Gracias por Probar\nAI Birthday!',
+  'thankYouForTrying': '¡Gracias por Probar\nBirthday Photo & Video Maker!',
   'appreciateFeedback':
       'Apreciamos mucho tus comentarios y\nesperamos verte pronto de nuevo.',
 
   // Added missing keys
-  'appName': 'AI Birthday',
+  'appName': 'Birthday Photo & Video Maker',
   'continue': 'Continuar',
   'exitAppTitle': 'Salir de la Aplicación',
   'exitAppDescription': '¿Estás seguro de que deseas salir de la aplicación?',
   'yes': 'Sí',
   'no': 'No',
   'noInternet': 'Sin Conexión a Internet',
-  'splashTitle': 'AI Birthday',
-  'splashSubtitle': 'Creador de Fotos y Videos',
+  'splashTitle': 'Birthday',
+  'splashSubtitle': 'Photo & Video Maker',
   'chooseYour': 'Elige Tu ',
   'languageSubtitle':
       'Selecciona tu idioma preferido para personalizar tu experiencia de creación de cumpleaños',
@@ -456,7 +460,7 @@ const Map<String, String> es = {
   'off50': '50% DTO.',
   'off30': '30% DTO.',
   'autoRenewable': 'Renovación Automática, Cancela Cuando Quieras',
-  'homeTitle': 'Foto y Video de Cumpleaños IA',
+  'homeTitle': 'Birthday Photo & Video Maker',
   'homeSubtitle': 'Haz cada momento especial',
   'celebrationTools': 'HERRAMIENTAS DE CELEBRACIÓN',
   'toolCaption': 'Frase',
@@ -501,6 +505,8 @@ const Map<String, String> es = {
   'supportedFormats': 'Soporta JPG, PNG, HEIC',
   'master4kRendering': 'Resolución Master 4K y renderizado prioritario',
   'generate': 'Generar',
+  'creatingAnniversaryMagic': 'Creando Tu Magia de Aniversario',
+  'creatingAnniversaryMagicSub': 'Tu historia de amor especial está cobrando vida',
   'creatingBirthdayMagic': 'Creando Tu Magia de Cumpleaños',
   'creatingBirthdayMagicSub': 'Tu celebración personalizada está cobrando vida',
   'birthdayCaptionTitle': 'Frase de Cumpleaños',
@@ -549,7 +555,7 @@ const Map<String, String> es = {
   'failedToSavePhoto': 'Error al guardar la foto',
   'failedToSaveVideo': 'Error al guardar el video',
   'failedToSaveCard': 'Error al guardar la tarjeta',
-  'shareCreationText': '¡Mira mi creación hecha con AI Birthday!',
+  'shareCreationText': '¡Mira mi creación hecha con Birthday Photo & Video Maker!',
   'removeWatermarkAd': 'Quitar Marca de Agua (Anuncio)',
 
   // ── Report Problem ────────────────────────────────────────
@@ -839,7 +845,7 @@ const Map<String, String> es = {
   'deletedSuccessfully': 'Eliminado con éxito',
   'failedToShare': 'Error al compartir',
   'fileNotFound': 'Archivo no encontrado',
-  'watermarkLabel': 'AI Birthday Photo',
+  'watermarkLabel': 'Birthday Photo & Video Maker',
 
   // ── Card ──────────────────────────────────────────────────
   'venueHint':
@@ -847,7 +853,7 @@ const Map<String, String> es = {
   'pleaseAddAPhoto': 'Por favor agrega una foto',
   'cardSavedToast': '¡Tarjeta guardada!',
   'shareBirthdayCardText':
-      '¡Mira mi Tarjeta de Cumpleaños creada con AI Birthday!',
+      '¡Mira mi Tarjeta de Cumpleaños creada con Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'No se detectó ningún rostro. Por favor sube una foto clara del rostro.',
   'multipleFacesDetectedUpload':

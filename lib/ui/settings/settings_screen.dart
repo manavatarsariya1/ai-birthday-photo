@@ -21,6 +21,7 @@ import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/rate_us_sheet.dart';
+import '../../services/ad_service/ad_services.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -53,65 +54,74 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
             SizedBox(height: 16.h),
 
-            // ── PRO Upgrade Banner ────────────────────────────────────
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(16.r),
-              decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(18.r),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: CommonText.text(
-                          title: AppStrings.birthdayPhotoVideoMakerPro,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          textColor: AppColors.whiteColor,
+            // Hidden for premium users (live RevenueCat status).
+            Obx(
+              () => ADService.isSubscribed()
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: EdgeInsets.only(bottom: 20.h),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(16.r),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryGradient,
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: CommonText.text(
+                                    title:
+                                        AppStrings.birthdayPhotoVideoMakerPro,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    textColor: AppColors.whiteColor,
+                                  ),
+                                ),
+                                SizedBox(width: 6.w),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 16.r,
+                                  color: AppColors.whiteColor,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 4.h),
+                            CommonText.text(
+                              title: AppStrings.proBannerSubtitle,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w400,
+                              textColor: AppColors.whiteColor.withValues(
+                                alpha: 0.9,
+                              ),
+                            ),
+                            SizedBox(height: 14.h),
+                            GestureDetector(
+                              onTap: controller.openPaywall,
+                              child: Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.symmetric(vertical: 11.h),
+                                decoration: BoxDecoration(
+                                  color: AppColors.whiteColor,
+                                  borderRadius: BorderRadius.circular(9999.r),
+                                ),
+                                alignment: Alignment.center,
+                                child: CommonText.text(
+                                  title: AppStrings.upgradePlan,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  textColor: AppColors.blackColor,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(width: 6.w),
-                      Icon(
-                        Icons.verified_rounded,
-                        size: 16.r,
-                        color: AppColors.whiteColor,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  CommonText.text(
-                    title: AppStrings.proBannerSubtitle,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
-                    textColor: AppColors.whiteColor.withValues(alpha: 0.9),
-                  ),
-                  SizedBox(height: 14.h),
-                  GestureDetector(
-                    onTap: controller.openPaywall,
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(vertical: 11.h),
-                      decoration: BoxDecoration(
-                        color: AppColors.whiteColor,
-                        borderRadius: BorderRadius.circular(9999.r),
-                      ),
-                      alignment: Alignment.center,
-                      child: CommonText.text(
-                        title: AppStrings.upgradePlan,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor,
-                      ),
                     ),
-                  ),
-                ],
-              ),
             ),
-            SizedBox(height: 20.h),
 
             // ── MY CONTENT AND DATA ───────────────────────────────────
             _SectionHeader(AppStrings.myContentAndData),

@@ -34,7 +34,7 @@ const String defaultOfferDialogConfigJson = r'''
     "More AI\nGenerations",
     "Birthday\nVideos",
     "Premium\nTemplates",
-    "Ad-Free\nExperience"
+    "No Ads\nExperience"
   ]
 }
 ''';

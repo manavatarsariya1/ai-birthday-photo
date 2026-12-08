@@ -85,10 +85,7 @@ class GenerationJobPollService {
       PrefService.pendingGenerationImagePath,
       imagePath,
     );
-    await PrefService.setValue(
-      PrefService.pendingGenerationEndpoint,
-      endpoint,
-    );
+    await PrefService.setValue(PrefService.pendingGenerationEndpoint, endpoint);
     await PrefService.remove(PrefService.lastGenerationStatus);
     await PrefService.remove(PrefService.lastGenerationResultUrl);
     await PrefService.remove(PrefService.lastGenerationJobId);
@@ -133,7 +130,8 @@ class GenerationJobPollService {
       endpoint: endpoint,
     );
 
-    final permission = await FlutterForegroundTask.checkNotificationPermission();
+    final permission =
+        await FlutterForegroundTask.checkNotificationPermission();
     if (permission != NotificationPermission.granted) {
       await FlutterForegroundTask.requestNotificationPermission();
     }
@@ -186,8 +184,9 @@ class GenerationJobPollService {
     await init();
     _ensureListener();
 
-    final lastStatus =
-        PrefService.getString(PrefService.lastGenerationStatus).toLowerCase();
+    final lastStatus = PrefService.getString(
+      PrefService.lastGenerationStatus,
+    ).toLowerCase();
     if (lastStatus == 'completed' ||
         lastStatus == 'failed' ||
         lastStatus == 'error') {
@@ -244,8 +243,9 @@ class GenerationJobPollTaskHandler extends TaskHandler {
   void onReceiveData(Object data) {}
 
   Future<String?> _resolveJobId() async {
-    final fromFg =
-        await FlutterForegroundTask.getData(key: GenerationJobPollService._fgJobIdKey);
+    final fromFg = await FlutterForegroundTask.getData(
+      key: GenerationJobPollService._fgJobIdKey,
+    );
     if (fromFg is String && fromFg.isNotEmpty) return fromFg;
     final fromPrefs = PrefService.getString(PrefService.pendingGenerationJobId);
     return fromPrefs.isEmpty ? null : fromPrefs;
@@ -257,6 +257,8 @@ class GenerationJobPollTaskHandler extends TaskHandler {
       await PrefService.init();
       // Background isolate: main()'s values aren't here, load the version.
       await loadAppVersion();
+      // Same backend as the app (from Remote Config, saved on the phone).
+      loadSavedServerUrls();
       final jobId = await _resolveJobId();
       if (jobId == null || jobId.isEmpty) {
         _finished = true;
@@ -272,8 +274,9 @@ class GenerationJobPollTaskHandler extends TaskHandler {
       };
       final token = PrefService.getString(PrefService.accessToken);
       if (token.isNotEmpty) {
-        headers['Authorization'] =
-            token.startsWith('Bearer ') ? token : 'Bearer $token';
+        headers['Authorization'] = token.startsWith('Bearer ')
+            ? token
+            : 'Bearer $token';
       }
       final deviceId = PrefService.getString(PrefService.deviceId);
       if (deviceId.isNotEmpty) {
@@ -281,10 +284,7 @@ class GenerationJobPollTaskHandler extends TaskHandler {
       }
 
       final res = await http
-          .get(
-            Uri.parse('${baseUrl}generations/job/$jobId'),
-            headers: headers,
-          )
+          .get(Uri.parse('${baseUrl}generations/job/$jobId'), headers: headers)
           .timeout(const Duration(seconds: 30));
 
       if (res.statusCode == 401) {
@@ -316,13 +316,9 @@ class GenerationJobPollTaskHandler extends TaskHandler {
       }
 
       if (status == 'failed' || status == 'error') {
-        final errMsg = data['error']?.toString() ??
-            'Generation failed. Please try again.';
-        await _finish(
-          jobId: jobId,
-          status: status,
-          message: errMsg,
-        );
+        final errMsg =
+            data['error']?.toString() ?? 'Generation failed. Please try again.';
+        await _finish(jobId: jobId, status: status, message: errMsg);
       }
     } catch (e) {
       // Network blips: keep polling.
@@ -381,8 +377,9 @@ class GenerationJobPollTaskHandler extends TaskHandler {
   }) async {
     try {
       final plugin = FlutterLocalNotificationsPlugin();
-      const androidSettings =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
       const iosSettings = DarwinInitializationSettings();
       await plugin.initialize(
         const InitializationSettings(

@@ -172,7 +172,8 @@ class AdManagerInterstitial {
         onAdDismissed();
         return;
       }
-      final adUnitId = _admobAdIds[_currentAdmobIndex % _admobAdIds.length].trim();
+      final adUnitId = _admobAdIds[_currentAdmobIndex % _admobAdIds.length]
+          .trim();
       if (adUnitId.isEmpty) {
         onAdDismissed();
         return;
@@ -228,7 +229,9 @@ class AdManagerInterstitial {
               _currentAdmobIndex++;
               if (_currentAdmobIndex < _admobAdIds.length) {
                 if (kDebugMode) {
-                  debugPrint("[$_tag] Trying next interstitial ad ID immediately");
+                  debugPrint(
+                    "[$_tag] Trying next interstitial ad ID immediately",
+                  );
                 }
                 _loadAdmobInterstitial(adLabel, screenName, onAdDismissed);
               } else {
@@ -381,7 +384,8 @@ class AdManagerInterstitial {
               adUnitId: adUnitId,
               adType: 'native',
               currency: currencyCode,
-              adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
+              adSource:
+                  ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
               network: ad.responseInfo?.mediationAdapterClassName,
             );
           },
@@ -519,19 +523,20 @@ class AdManagerInterstitial {
     _isShowing = true;
     ADService.isInterShowing = true;
     ADService.isFullScreenAdShowing = true;
-    _admobInterstitialAd!.onPaidEvent = (ad, valueMicros, precision, currencyCode) {
-      final revenue = valueMicros / 1000000.0;
-      LogEventManager.logPaidAdEvent(
-        revenue: revenue,
-        currency: currencyCode,
-        precision: precision.index,
-        adUnitId: ad.adUnitId,
-        adType: 'interstitial',
-        screenName: adLabel,
-        adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
-        network: ad.responseInfo?.mediationAdapterClassName,
-      );
-    };
+    _admobInterstitialAd!.onPaidEvent =
+        (ad, valueMicros, precision, currencyCode) {
+          final revenue = valueMicros / 1000000.0;
+          LogEventManager.logPaidAdEvent(
+            revenue: revenue,
+            currency: currencyCode,
+            precision: precision.index,
+            adUnitId: ad.adUnitId,
+            adType: 'interstitial',
+            screenName: adLabel,
+            adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
+            network: ad.responseInfo?.mediationAdapterClassName,
+          );
+        };
     _admobInterstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (ad) {
         ADService.dismissLoadingDialog();
@@ -605,7 +610,9 @@ class AdManagerInterstitial {
           adUnitId: ad.adUnitId,
           adPlatform: 'Admob',
           adFormat: 'interstitial',
-          adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ?? 'Admob',
+          adSource:
+              ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
+              'Admob',
           network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
         );
         LogEventManager.logInterAdClick(adLabel);

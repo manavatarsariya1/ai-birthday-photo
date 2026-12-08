@@ -67,12 +67,10 @@ class RevenueThresholdManager {
       await _checkAndResetDailyCache();
 
       // Lifetime + counters (never reset by day)
-      final lifetime =
-          PrefService.getDouble(keyLifetimeRevenue) + revenueUsd;
+      final lifetime = PrefService.getDouble(keyLifetimeRevenue) + revenueUsd;
       await PrefService.setValue(keyLifetimeRevenue, lifetime);
 
-      final impressionCount =
-          PrefService.getInt(keyAdImpressionCount) + 1;
+      final impressionCount = PrefService.getInt(keyAdImpressionCount) + 1;
       await PrefService.setValue(keyAdImpressionCount, impressionCount);
 
       await _incrementAdTypeCount(adType);
@@ -230,11 +228,15 @@ class RevenueThresholdManager {
 
       final fromDouble = rc.getDouble('repeatable_lifetime_revenue_values');
       if (fromDouble > 0) {
-        return <_MilestoneEntry>[_MilestoneEntry(fromDouble, fromDouble.toString())];
+        return <_MilestoneEntry>[
+          _MilestoneEntry(fromDouble, fromDouble.toString()),
+        ];
       }
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('[$_tag] Error reading repeatable_lifetime_revenue_values: $e');
+        debugPrint(
+          '[$_tag] Error reading repeatable_lifetime_revenue_values: $e',
+        );
       }
     }
 
@@ -300,7 +302,9 @@ class RevenueThresholdManager {
     if (str.contains('e-') || str.contains('E-')) {
       final parts = str.toLowerCase().split('e-');
       final exponent = int.tryParse(parts[1]) ?? 0;
-      final decimals = exponent + (parts[0].contains('.') ? parts[0].split('.')[1].length : 0);
+      final decimals =
+          exponent +
+          (parts[0].contains('.') ? parts[0].split('.')[1].length : 0);
       str = milestone.value.toStringAsFixed(decimals);
     }
     if (str.contains('.')) {

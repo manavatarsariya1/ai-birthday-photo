@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
@@ -10,6 +11,7 @@ import '../data/models/subscription_offer_info.dart';
 import '../controllers/home/home_controller.dart';
 import 'ad_service/ad_services.dart';
 import 'api_service.dart';
+import '../utils/pref_service.dart';
 
 /// RevenueCat billing layer.
 ///
@@ -19,14 +21,29 @@ class RevenueCatService {
   RevenueCatService._();
 
   static bool _configured = false;
-  static final RxMap<String, Package> packagesByPlanId = <String, Package>{}.obs;
+  static final RxMap<String, Package> packagesByPlanId =
+      <String, Package>{}.obs;
   static final RxBool isPremium = false.obs;
+
+  /// Consumable coin packs fetched by product id (they may not be in any
+  /// RevenueCat offering). Used by the coin paywall.
+  static final RxMap<String, StoreProduct> coinProductsById =
+      <String, StoreProduct>{}.obs;
   static final RxBool isReady = false.obs;
 
   static bool get isConfigured => _configured;
 
+  static AppLifecycleListener? _lifecycle;
+
   static Future<void> init() async {
     if (_configured) return;
+
+    // Until the store answers, use the last known status (saved from live
+    // RevenueCat data), so a premium user never sees ads / upgrade UI.
+    _setPremium(
+      PrefService.getBool(PrefService.isPremium, defaultValue: false),
+      save: false,
+    );
 
     final apiKey = GetPlatform.isIOS
         ? AppConstant.revenueCatIosApiKey.trim()
@@ -50,7 +67,19 @@ class RevenueCatService {
         await Purchases.setLogLevel(LogLevel.debug);
       }
       _configured = true;
-      await refreshCustomerInfo();
+      // Live updates: purchase, renewal, expiry, refund, restore.
+      Purchases.addCustomerInfoUpdateListener(_applyCustomerInfo);
+      // Re-check with the store every time the app comes back.
+      _lifecycle ??= AppLifecycleListener(
+        onResume: () => unawaited(refreshCustomerInfo(fresh: true)),
+      );
+      // Saved backend user id (from guest login) → same RevenueCat user.
+      final savedUserId = PrefService.getString(PrefService.userId).trim();
+      if (savedUserId.isNotEmpty) {
+        await _logInRevenueCat(savedUserId);
+      }
+      // Fresh from RevenueCat on every app start (not the SDK cache).
+      await refreshCustomerInfo(fresh: true);
       await refreshOfferings();
       isReady.value = true;
       if (kDebugMode) {
@@ -98,9 +127,7 @@ class RevenueCatService {
 
       packagesByPlanId.assignAll(map);
       if (kDebugMode) {
-        debugPrint(
-          '💎 [RevenueCat] packages indexed: ${map.keys.join(', ')}',
-        );
+        debugPrint('💎 [RevenueCat] packages indexed: ${map.keys.join(', ')}');
       }
     } catch (e) {
       if (kDebugMode) {
@@ -109,9 +136,42 @@ class RevenueCatService {
     }
   }
 
-  static Future<void> refreshCustomerInfo() async {
+  /// After guest login: links RevenueCat to our backend user id, so the
+  /// purchase belongs to that user. Saved, so it is applied again on the
+  /// next start (also when RevenueCat is configured after login).
+  static Future<void> logInUser(String userId) async {
+    final id = userId.trim();
+    if (id.isEmpty) return;
+    await PrefService.setValue(PrefService.userId, id);
+    if (!_configured) return; // init() logs in with the saved id.
+    await _logInRevenueCat(id);
+  }
+
+  static Future<void> _logInRevenueCat(String id) async {
+    try {
+      final current = await Purchases.appUserID;
+      if (current == id) return;
+      final result = await Purchases.logIn(id);
+      _applyCustomerInfo(result.customerInfo);
+      if (kDebugMode) {
+        debugPrint(
+          '💎 [RevenueCat] logIn userId=$id created=${result.created}',
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('💎 [RevenueCat] logIn error: $e');
+      }
+    }
+  }
+
+  /// Premium = an active RevenueCat entitlement (live data). [fresh] skips
+  /// the SDK cache. On error (offline / store down) the last saved status
+  /// is kept — never flipped by a failed request.
+  static Future<void> refreshCustomerInfo({bool fresh = false}) async {
     if (!_configured) return;
     try {
+      if (fresh) await Purchases.invalidateCustomerInfoCache();
       final info = await Purchases.getCustomerInfo();
       _applyCustomerInfo(info);
     } catch (e) {
@@ -123,19 +183,128 @@ class RevenueCatService {
 
   static void _applyCustomerInfo(CustomerInfo info) {
     final active = info.entitlements.active.isNotEmpty;
+    if (kDebugMode) {
+      debugPrint(
+        '💎 [RevenueCat] premium=$active '
+        'entitlements=${info.entitlements.active.keys.join(', ')}',
+      );
+    }
+    _setPremium(active);
+  }
+
+  /// Single place that turns premium on/off: reactive flags (UI + ads) and
+  /// the saved copy used on the next cold start until RevenueCat answers.
+  static void _setPremium(bool active, {bool save = true}) {
     isPremium.value = active;
     ADService.isPremiumRx.value = active;
+    if (save) unawaited(PrefService.setValue(PrefService.isPremium, active));
   }
 
   static Package? packageForPlan(String planId) {
     final id = planId.trim();
     if (id.isEmpty) return null;
-    return packagesByPlanId[id] ??
-        packagesByPlanId[id.toLowerCase()];
+    return packagesByPlanId[id] ?? packagesByPlanId[id.toLowerCase()];
   }
 
   static StoreProduct? productForPlan(String planId) {
-    return packageForPlan(planId)?.storeProduct;
+    return packageForPlan(planId)?.storeProduct ??
+        coinProductsById[planId.trim()];
+  }
+
+  /// Loads the coin paywall's consumable products straight from the store
+  /// (works even when they are not added to a RevenueCat offering).
+  static Future<void> refreshCoinProducts(List<String> productIds) async {
+    if (!_configured) return;
+    final ids = productIds
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty && packageForPlan(e) == null)
+        .toSet()
+        .toList();
+    if (ids.isEmpty) return;
+    try {
+      final products = await Purchases.getProducts(
+        ids,
+        productCategory: ProductCategory.nonSubscription,
+      );
+      for (final p in products) {
+        coinProductsById[p.identifier] = p;
+      }
+      if (kDebugMode) {
+        debugPrint(
+          '💎 [RevenueCat] coin products: '
+          '${products.map((p) => p.identifier).join(', ')}',
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('💎 [RevenueCat] coin products error: $e');
+      }
+    }
+  }
+
+  /// Buys a consumable coin pack. Success = the store charged; the backend
+  /// (`purchases/sync`) credits the coins and the balance is refreshed.
+  /// No entitlement check — coins are not a subscription.
+  static Future<PurchaseOutcome> purchaseCoinPack(String planId) async {
+    if (!_configured) {
+      return const PurchaseOutcome(
+        PurchaseStatus.failed,
+        reason: 'not_configured',
+      );
+    }
+    final package = packageForPlan(planId);
+    final product = package == null ? coinProductsById[planId.trim()] : null;
+    if (package == null && product == null) {
+      if (kDebugMode) {
+        debugPrint('💎 [RevenueCat] coin purchase — no product for $planId');
+      }
+      return const PurchaseOutcome(
+        PurchaseStatus.failed,
+        reason: 'product_not_found',
+      );
+    }
+    try {
+      final result = await Purchases.purchase(
+        package != null
+            ? PurchaseParams.package(package)
+            : PurchaseParams.storeProduct(product!),
+      );
+      _applyCustomerInfo(result.customerInfo);
+      final tx = result.storeTransaction;
+      unawaited(
+        syncPurchaseWithBackend(
+          productId: tx.productIdentifier.isNotEmpty
+              ? tx.productIdentifier
+              : (package?.storeProduct.identifier ?? product!.identifier),
+          transactionId: tx.transactionIdentifier,
+        ),
+      );
+      return PurchaseOutcome(
+        PurchaseStatus.success,
+        transactionId: tx.transactionIdentifier,
+      );
+    } on PlatformException catch (e) {
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      if (code == PurchasesErrorCode.purchaseCancelledError) {
+        return const PurchaseOutcome(
+          PurchaseStatus.cancelled,
+          reason: 'user_cancelled',
+        );
+      }
+      return PurchaseOutcome(
+        PurchaseStatus.failed,
+        reason: code == PurchasesErrorCode.paymentPendingError
+            ? 'payment_pending'
+            : code.name,
+        errorMessage: e.message,
+      );
+    } catch (e) {
+      return PurchaseOutcome(
+        PurchaseStatus.failed,
+        reason: 'exception',
+        errorMessage: e.runtimeType.toString(),
+      );
+    }
   }
 
   /// Trial / intro / regular offer details for UI text resolution.
@@ -151,8 +320,14 @@ class RevenueCatService {
       final isFreeTrial = intro.price == 0;
 
       if (isFreeTrial) {
-        final trialDays = _periodToDays(intro.periodUnit, intro.periodNumberOfUnits);
-        final trialText = _formatTrialText(intro.periodUnit, intro.periodNumberOfUnits);
+        final trialDays = _periodToDays(
+          intro.periodUnit,
+          intro.periodNumberOfUnits,
+        );
+        final trialText = _formatTrialText(
+          intro.periodUnit,
+          intro.periodNumberOfUnits,
+        );
         return SubscriptionOfferInfo(
           kind: SubscriptionOfferKind.trial,
           price: price,
@@ -193,20 +368,20 @@ class RevenueCatService {
     }
   }
 
+  /// App-side `{trial_text}` — never uses the word "free" (store policy).
   static String _formatTrialText(PeriodUnit unit, int count) {
-    if (count <= 0) return 'Free Trial';
+    if (count <= 0) return 'Trial';
     switch (unit) {
       case PeriodUnit.day:
-        return count == 1 ? '1-Day Free Trial' : '$count-Day Free Trial';
+        return '$count-Day Trial';
       case PeriodUnit.week:
-        final days = count * 7;
-        return days == 1 ? '1-Day Free Trial' : '$days-Day Free Trial';
+        return '${count * 7}-Day Trial';
       case PeriodUnit.month:
-        return count == 1 ? '1-Month Free Trial' : '$count-Month Free Trial';
+        return '$count-Month Trial';
       case PeriodUnit.year:
-        return count == 1 ? '1-Year Free Trial' : '$count-Year Free Trial';
+        return '$count-Year Trial';
       case PeriodUnit.unknown:
-        return 'Free Trial';
+        return 'Trial';
     }
   }
 

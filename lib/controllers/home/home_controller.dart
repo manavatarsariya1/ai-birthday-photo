@@ -419,7 +419,7 @@ class HomeController extends GetxController {
 
   void onCoinsTap() {
     LogEventManager.logEvent('home_coins_click');
-    PaywallFlowService.openInApp();
+    PaywallFlowService.openForCoins();
   }
 
   void onBirthdayPhotoTap() {

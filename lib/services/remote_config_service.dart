@@ -53,6 +53,14 @@ class RemoteConfigService {
   static const String keyMarketingPaywallConfig =
       'marketing_paywall_config_v1_0_1';
 
+  // Coin paywall (subscribed users buy coins) — attribution-based keys
+  static const String keyOrganicCoinPaywallConfig =
+      'organic_coin_paywall_config_v1_0_1';
+  static const String keyMetaCoinPaywallConfig =
+      'meta_coin_paywall_config_v1_0_1';
+  static const String keyMarketingCoinPaywallConfig =
+      'marketing_coin_paywall_config_v1_0_1';
+
   // Paywall flow — when/how paywall opens + close behavior
   static const String keyOrganicPaywallFlow = 'organic_paywall_flow_v1_0_1';
   static const String keyMetaPaywallFlow = 'meta_paywall_flow_v1_0_1';
@@ -68,7 +76,12 @@ class RemoteConfigService {
 
   // Core Ads Engine Keys
   static const String keyShowAds = 'show_ads';
-  static const String keyAppLiveStatus = 'app_live_status';
+
+  /// Global (not per attribution): backend base URLs, e.g.
+  /// {"android_base_url_live": "https://.../api/v1/"}. Live URL only; the
+  /// dev URL always comes from app_constant.
+  /// isLiveMode (app_constant) picks which one is used.
+  static const String keyServerUrlConfig = 'server_url_config';
   static const String keyFirstTimeUserOpenCount = 'first_time_user_open_count';
   static const String keyInterstitialGap = 'interstitial_gap';
   static const String keyInterTimerSecond = 'inter_timer_second';
@@ -91,7 +104,6 @@ class RemoteConfigService {
 
   static const String fallbackFirebaseAdConfigJson = '''
 {
-  "app_live_status": true,
   "show_ads": true,
   "first_time_user_open_count": 2,
   "interstitial_min_gap_seconds": 30,
@@ -218,7 +230,6 @@ class RemoteConfigService {
 
   static const String fallbackMetaAdConfigJson = '''
 {
-  "app_live_status": true,
   "show_ads": false,
   "first_time_user_open_count": 2,
   "interstitial_min_gap_seconds": 30,
@@ -353,7 +364,9 @@ class RemoteConfigService {
       'message': '',
     }),
     keyShowAds: false,
-    keyAppLiveStatus: false,
+    keyServerUrlConfig: jsonEncode({
+      'android_base_url_live': defaultBaseUrlLive,
+    }),
     keyFirstTimeUserOpenCount: 1,
     keyInterstitialGap: 15,
     keyInterTimerSecond: 15,
@@ -387,6 +400,8 @@ class RemoteConfigService {
       _referrerFuture ??= _resolveInstallReferrer();
       _setupFuture ??= _applySettingsAndDefaults();
       await _setupFuture;
+      // Values activated on an earlier launch are available right away.
+      await _applyServerUrl();
 
       AdManagerAppOpen.instance.init();
       ADService.bindPremiumListener();
@@ -400,6 +415,15 @@ class RemoteConfigService {
         debugPrint('⚠️ [RemoteConfigService] Init error: $e');
       }
     }
+  }
+
+  /// Backend base URLs from `server_url_config` (global key). Invalid or
+  /// missing values keep the built-in URLs (app_constant).
+  static Future<void> _applyServerUrl() async {
+    try {
+      final raw = _remoteConfig.getString(keyServerUrlConfig).trim();
+      if (raw.isNotEmpty) await applyServerUrlConfig(raw);
+    } catch (_) {}
   }
 
   static Future<void> _applySettingsAndDefaults() async {
@@ -426,7 +450,10 @@ class RemoteConfigService {
   static bool _referrerUnresolved = false;
 
   static Future<void> _saveAttribution(String attributionType) async {
-    await PrefService.setValue(PrefService.userAttributionType, attributionType);
+    await PrefService.setValue(
+      PrefService.userAttributionType,
+      attributionType,
+    );
     await PrefService.setValue(
       PrefService.isMarketingUser,
       attributionType != 'organic',
@@ -465,14 +492,16 @@ class RemoteConfigService {
       if (_referrerUnresolved) {
         // The native check keeps running; save its answer when it lands.
         unawaited(
-          call.then<void>((late) async {
-            if (late != null && late.isNotEmpty) {
-              await _saveAttribution(late);
-              if (kDebugMode) {
-                debugPrint('📱 [InstallReferrer] Late attribution: $late');
-              }
-            }
-          }).catchError((_) {}),
+          call
+              .then<void>((late) async {
+                if (late != null && late.isNotEmpty) {
+                  await _saveAttribution(late);
+                  if (kDebugMode) {
+                    debugPrint('📱 [InstallReferrer] Late attribution: $late');
+                  }
+                }
+              })
+              .catchError((_) {}),
         );
       }
     }
@@ -515,6 +544,7 @@ class RemoteConfigService {
         _invalidateAdConfigCache();
         _invalidatePaywallConfigCache();
       }
+      await _applyServerUrl();
       if (kDebugMode) {
         debugPrint(
           '🔥 [RemoteConfigService] Fetched & activated (updated: $updated)',
@@ -568,6 +598,8 @@ class RemoteConfigService {
   static void _invalidatePaywallConfigCache() {
     _cachedPaywallConfig = null;
     _cachedPaywallConfigKey = null;
+    _cachedCoinPaywallConfig = null;
+    _cachedCoinPaywallConfigKey = null;
     _cachedPaywallFlow = null;
     _cachedPaywallFlowKey = null;
     _cachedOfferDialogConfig = null;
@@ -582,6 +614,14 @@ class RemoteConfigService {
     if (attribution == 'meta') return keyMetaPaywallConfig;
     if (attribution == 'marketing') return keyMarketingPaywallConfig;
     return keyOrganicPaywallConfig;
+  }
+
+  /// Coin paywall key — same attribution rule as [resolvePaywallConfigKey].
+  static String resolveCoinPaywallConfigKey() {
+    final attribution = getAttributionType();
+    if (attribution == 'meta') return keyMetaCoinPaywallConfig;
+    if (attribution == 'marketing') return keyMarketingCoinPaywallConfig;
+    return keyOrganicCoinPaywallConfig;
   }
 
   static String resolvePaywallFlowKey() {
@@ -703,8 +743,8 @@ class RemoteConfigService {
     // English fallback (content only — it contains no prices).
     if (decoded == null || decoded.isEmpty) {
       try {
-        decoded = jsonDecode(defaultOfferDialogConfigJson)
-            as Map<String, dynamic>;
+        decoded =
+            jsonDecode(defaultOfferDialogConfigJson) as Map<String, dynamic>;
         sourceLabel = 'in-app-fallback';
       } catch (_) {
         decoded = <String, dynamic>{};
@@ -787,7 +827,31 @@ class RemoteConfigService {
         _cachedPaywallConfigKey == key) {
       return _cachedPaywallConfig!;
     }
+    final config = _parsePaywallConfig(key, defaultPaywallConfigJson);
+    _cachedPaywallConfig = config;
+    _cachedPaywallConfigKey = key;
+    return config;
+  }
 
+  static PaywallConfig? _cachedCoinPaywallConfig;
+  static String? _cachedCoinPaywallConfigKey;
+
+  /// Coin paywall content (same JSON shape as the paywall config; plans are
+  /// consumable coin packs with a `coins` count).
+  static PaywallConfig getCoinPaywallConfig({bool forceRefresh = false}) {
+    final key = resolveCoinPaywallConfigKey();
+    if (!forceRefresh &&
+        _cachedCoinPaywallConfig != null &&
+        _cachedCoinPaywallConfigKey == key) {
+      return _cachedCoinPaywallConfig!;
+    }
+    final config = _parsePaywallConfig(key, defaultCoinPaywallConfigJson);
+    _cachedCoinPaywallConfig = config;
+    _cachedCoinPaywallConfigKey = key;
+    return config;
+  }
+
+  static PaywallConfig _parsePaywallConfig(String key, String fallbackJson) {
     Map<String, dynamic>? decoded;
     var sourceLabel = 'default';
     var rawLen = 0;
@@ -823,8 +887,7 @@ class RemoteConfigService {
     // English fallback (content only — prices always come from RevenueCat).
     if (decoded == null || decoded.isEmpty) {
       try {
-        decoded =
-            jsonDecode(defaultPaywallConfigJson) as Map<String, dynamic>;
+        decoded = jsonDecode(fallbackJson) as Map<String, dynamic>;
         sourceLabel = 'in-app-fallback';
       } catch (_) {
         decoded = <String, dynamic>{};
@@ -833,8 +896,6 @@ class RemoteConfigService {
     }
 
     final config = PaywallConfig.fromJson(decoded);
-    _cachedPaywallConfig = config;
-    _cachedPaywallConfigKey = key;
     if (kDebugMode) {
       final plansRaw = decoded['plans'];
       debugPrint(
@@ -1029,15 +1090,11 @@ class RemoteConfigService {
             !showAdsVal.asBool()) {
           return false;
         }
-        final appLiveVal = _remoteConfig.getValue(keyAppLiveStatus);
-        if (appLiveVal.source == ValueSource.valueRemote &&
-            !appLiveVal.asBool()) {
-          return false;
-        }
       } catch (_) {}
 
       final config = getFirebaseAdConfig();
-      if (config.appLiveStatus == false) return false;
+      // App live status: isLiveMode in app_constant (not Remote Config).
+      if (!isLiveMode) return false;
       if (config.showAds != true) return false;
 
       if (adLabel == ADLabelKey.splashOpenApp) {

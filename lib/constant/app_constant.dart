@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,11 +7,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/ad_service/ad_services.dart';
+import '../utils/pref_service.dart';
 
 const String appFontFamily = 'Poppins';
 
 // App Environment Constants
-String appName = 'AI Birthday';
+const String appName = 'Birthday Photo & Video Maker';
 
 /// App version, e.g. "1.0.1". Filled from the installed app by
 /// [loadAppVersion] at start-up, so it always matches `version:` in
@@ -33,12 +35,62 @@ Future<void> loadAppVersion() async {
 
 String _currentAppVersion() => appVersion;
 
-// API Base URLs
-String baseUrlLive = 'https://aibirthday.androoceans.com/api/v1/';
-String baseUrlDev = 'http://192.168.0.61:7040/api/v1/';
+// ── API Base URLs ─────────────────────────────────────────────────────────
+// Live URL: Remote Config `server_url_config` (global key) can override it:
+//   {"android_base_url_live": "https://.../api/v1/"}
+// (iOS reads "ios_base_url_live" when added). Dev URL: always this file.
+const String defaultBaseUrlLive = 'https://aibirthday.androoceans.com/api/v1/';
+const String baseUrlDev = 'http://192.168.0.61:7040/api/v1/';
+
+String baseUrlLive = defaultBaseUrlLive;
+
+/// Live app / live backend. Also the "app live status": ads are off when
+/// false (no Remote Config key for this).
 bool isLiveMode = true;
 
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
+
+const String _prefServerUrlLive = 'server_base_url_live';
+
+/// Key inside `server_url_config` for this platform's live URL.
+String get _liveUrlKey =>
+    Platform.isIOS ? 'ios_base_url_live' : 'android_base_url_live';
+
+/// A usable base URL ("http(s)://host/...", always ending in "/"), or null.
+String? _cleanBaseUrl(Object? value) {
+  final raw = value?.toString().trim() ?? '';
+  if (raw.isEmpty) return null;
+  final uri = Uri.tryParse(raw);
+  if (uri == null ||
+      !(uri.scheme == 'https' || uri.scheme == 'http') ||
+      uri.host.isEmpty) {
+    return null;
+  }
+  return raw.endsWith('/') ? raw : '$raw/';
+}
+
+/// Applies `server_url_config` from Remote Config (live URL only). A bad /
+/// missing value keeps the built-in live URL. The result is saved so the
+/// next cold start (before Remote Config loads) and background isolates use
+/// the same server.
+Future<void> applyServerUrlConfig(String json) async {
+  try {
+    final map = jsonDecode(json);
+    if (map is! Map) return;
+    baseUrlLive = _cleanBaseUrl(map[_liveUrlKey]) ?? defaultBaseUrlLive;
+    await PrefService.setValue(_prefServerUrlLive, baseUrlLive);
+    if (kDebugMode) debugPrint('🌐 [ServerUrl] baseUrl = $baseUrl');
+  } catch (_) {}
+}
+
+/// Uses the last live URL from Remote Config, if any. Call after
+/// [PrefService.init] — at start-up and in background isolates.
+void loadSavedServerUrls() {
+  try {
+    final live = _cleanBaseUrl(PrefService.getString(_prefServerUrlLive));
+    if (live != null) baseUrlLive = live;
+  } catch (_) {}
+}
 
 // Navigation Transition
 const Transition appDefaultTransition = Transition.noTransition;
@@ -76,7 +128,7 @@ const String playStoreMarketUrl = 'market://details?id=$livePackageName';
 
 const String appShareLink = playStoreWebUrl;
 const String appShareMessage =
-    'Check out AI Birthday Photo & Video! Create stunning birthday photos, videos & cards:\n$appShareLink';
+    'Check out Birthday Photo & Video Maker! Create stunning birthday photos, videos & cards:\n$appShareLink';
 
 /// Text sent with EVERY share (share sheet, WhatsApp, Facebook, Instagram):
 /// [message] — or the default "Check out my creation…" line — plus the live

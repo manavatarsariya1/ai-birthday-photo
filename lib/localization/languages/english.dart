@@ -1,6 +1,6 @@
 const Map<String, String> en = {
   'ad': 'Ad',
-  'appName': 'AI Birthday',
+  'appName': 'Birthday Photo & Video Maker',
   'continue': 'Continue',
   'getStarted': 'Get Started',
   'exitAppTitle': 'Exit Application',
@@ -19,7 +19,7 @@ const Map<String, String> en = {
   // Common Actions
   'cancel': 'Cancel',
   'continueText': 'Continue',
-  'splashTitle': 'AI Birthday',
+  'splashTitle': 'Birthday',
   'splashSubtitle': 'Photo & Video Maker',
   'delete': 'Delete',
   'discard': 'Discard',
@@ -93,7 +93,7 @@ const Map<String, String> en = {
   'autoRenewable': 'Auto Renewable, Cancel Anytime',
 
   // Home
-  'homeTitle': 'AI Birthday Photo & Video',
+  'homeTitle': 'Birthday Photo & Video Maker',
   'homeSubtitle': 'Make every moment special',
   'celebrationTools': 'CELEBRATION TOOLS',
   'toolCaption': 'Caption',
@@ -142,6 +142,8 @@ const Map<String, String> en = {
   'supportedFormats': 'Support JPG, PNG, HEIC',
   'master4kRendering': 'Master 4K resolution & priority rendering',
   'generate': 'Generate',
+  'creatingAnniversaryMagic': 'Creating Your Anniversary Magic',
+  'creatingAnniversaryMagicSub': 'Your special love story is coming to life',
   'creatingBirthdayMagic': 'Creating Your Birthday Magic',
   'creatingBirthdayMagicSub':
       'Your personalized celebration is coming to life',
@@ -500,6 +502,10 @@ const Map<String, String> en = {
   'venue': 'Venue',
   'generateCard': 'Generate Card',
   'creatingYourBirthdayCard': 'Creating Your Birthday Card',
+  'yourPhotoIsReady': 'Your Photo is Ready!',
+  'yourVideoIsReady': 'Your Video is Ready!',
+  'yourCardIsReady': 'Your Card is Ready!',
+  'yourAnniversaryCreationIsReady': 'Your Anniversary Creation is Ready!',
   'yourBirthdayCardIsReady': 'Your Birthday Card is Ready!',
   'yourBirthdayCreationIsReady': 'Your Birthday Creation is Ready!',
   'saveCard': 'Save Card',
@@ -527,7 +533,7 @@ const Map<String, String> en = {
       "We'd hate to see you leave. Here's what\nyou'll miss out on:",
   'stayAndKeepCreating': 'Stay & Keep Creating',
   'continueToUninstall': 'Continue to Uninstall',
-  'thankYouForTrying': 'Thank You for Trying\nAI Birthday!',
+  'thankYouForTrying': 'Thank You for Trying\nBirthday Photo & Video Maker!',
   'appreciateFeedback':
       'We truly appreciate your feedback and\nhope to see you again soon.',
 
@@ -569,7 +575,7 @@ const Map<String, String> en = {
   'failedToSavePhoto': 'Failed to save photo',
   'failedToSaveVideo': 'Failed to save video',
   'failedToSaveCard': 'Failed to save card',
-  'shareCreationText': 'Check out my creation made with AI Birthday!',
+  'shareCreationText': 'Check out my creation made with Birthday Photo & Video Maker!',
   'removeWatermarkAd': 'Remove Watermark (Ad)',
 
   // ── Report Problem ────────────────────────────────────────
@@ -855,7 +861,7 @@ const Map<String, String> en = {
   'deletedSuccessfully': 'Deleted successfully',
   'failedToShare': 'Failed to share',
   'fileNotFound': 'File not found',
-  'watermarkLabel': 'AI Birthday Photo',
+  'watermarkLabel': 'Birthday Photo & Video Maker',
 
   // ── Card ──────────────────────────────────────────────────
   'venueHint':
@@ -863,7 +869,7 @@ const Map<String, String> en = {
   'pleaseAddAPhoto': 'Please add a photo',
   'cardSavedToast': 'Card saved!',
   'shareBirthdayCardText':
-      'Check out my Birthday Card created with AI Birthday!',
+      'Check out my Birthday Card created with Birthday Photo & Video Maker!',
   'noFaceDetectedUpload':
       'No face detected. Please upload a clear face photo.',
   'multipleFacesDetectedUpload':

@@ -174,7 +174,9 @@ class SplashAdWaterfall {
     } else if (fmt == 'app_open' || fmt == 'open_app' || fmt.contains('open')) {
       if (!isFallback && !ADHelper.isSplashAppOpenEnabled()) return false;
       return await _tryAppOpenWaterfall(customAdUnitId: customAdUnitId);
-    } else if (fmt == 'full_native' || fmt == 'native' || fmt.contains('native')) {
+    } else if (fmt == 'full_native' ||
+        fmt == 'native' ||
+        fmt.contains('native')) {
       if (!isFallback && !ADHelper.isSplashNativeEnabled()) return false;
       return await _tryNativeWaterfall(
         customAdUnitId: customAdUnitId,
@@ -186,18 +188,21 @@ class SplashAdWaterfall {
 
   // ── Interstitial ────────────────────────────────────────────
 
-  static Future<bool> _tryInterstitialWaterfall({String? customAdUnitId}) async {
+  static Future<bool> _tryInterstitialWaterfall({
+    String? customAdUnitId,
+  }) async {
     final ids = (customAdUnitId != null && customAdUnitId.trim().isNotEmpty)
         ? [customAdUnitId.trim()]
         : ADHelper.splashInterstitialList()
-            .where((e) => e.trim().isNotEmpty)
-            .toList();
+              .where((e) => e.trim().isNotEmpty)
+              .toList();
     if (ids.isEmpty) return false;
 
     final timeouts = ADHelper.splashInterTimeoutsSec(ids.length);
     if (kDebugMode) {
       debugPrint(
-          '[$_tag] Interstitial waterfall: ${ids.length} IDs, timeouts=$timeouts');
+        '[$_tag] Interstitial waterfall: ${ids.length} IDs, timeouts=$timeouts',
+      );
     }
 
     for (var i = 0; i < ids.length; i++) {
@@ -235,7 +240,8 @@ class SplashAdWaterfall {
     timer = Timer(Duration(seconds: timeoutSec.clamp(1, 120)), () {
       if (kDebugMode) {
         debugPrint(
-            '[$_tag] Interstitial timeout ${timeoutSec}s index=$index id=$adUnitId');
+          '[$_tag] Interstitial timeout ${timeoutSec}s index=$index id=$adUnitId',
+        );
       }
       settle(false);
     });
@@ -308,7 +314,7 @@ class SplashAdWaterfall {
                 adFormat: 'interstitial',
                 adSource:
                     ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                        'Admob',
+                    'Admob',
                 network:
                     ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
               );
@@ -319,7 +325,8 @@ class SplashAdWaterfall {
               ADService.isInterShowing = false;
               if (kDebugMode) {
                 debugPrint(
-                    '[$_tag] Interstitial failed to show: ${error.message}');
+                  '[$_tag] Interstitial failed to show: ${error.message}',
+                );
               }
               LogEventManager.logAdShowFailed(
                 adLabel: ADHelper.splashOpenApp,
@@ -339,7 +346,8 @@ class SplashAdWaterfall {
         onAdFailedToLoad: (error) {
           if (kDebugMode) {
             debugPrint(
-                '[$_tag] Interstitial fail index=$index: ${error.message}');
+              '[$_tag] Interstitial fail index=$index: ${error.message}',
+            );
           }
           LogEventManager.logInterAdFailToLoad(
             ADHelper.splashOpenApp,
@@ -360,8 +368,8 @@ class SplashAdWaterfall {
     final ids = (customAdUnitId != null && customAdUnitId.trim().isNotEmpty)
         ? [customAdUnitId.trim()]
         : ADHelper.splashOpenAppAdList()
-            .where((e) => e.trim().isNotEmpty)
-            .toList();
+              .where((e) => e.trim().isNotEmpty)
+              .toList();
     if (ids.isEmpty) return false;
 
     if (kDebugMode) {
@@ -369,10 +377,7 @@ class SplashAdWaterfall {
     }
 
     for (var i = 0; i < ids.length; i++) {
-      final shown = await _loadAndShowAppOpen(
-        adUnitId: ids[i],
-        index: i,
-      );
+      final shown = await _loadAndShowAppOpen(adUnitId: ids[i], index: i);
       if (shown) return true;
     }
     return false;
@@ -487,7 +492,7 @@ class SplashAdWaterfall {
                 adFormat: 'app_open',
                 adSource:
                     ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                        'Admob',
+                    'Admob',
                 network:
                     ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
               );
@@ -505,7 +510,9 @@ class SplashAdWaterfall {
             debugPrint('[$_tag] App Open fail index=$index: ${error.message}');
           }
           LogEventManager.logOpenAdFailToLoad(
-              ADHelper.splashOpenApp, error.message);
+            ADHelper.splashOpenApp,
+            error.message,
+          );
           LogEventManager.logSplashAppOpenFailToLoad(error.message);
           settle(false);
         },
@@ -524,8 +531,8 @@ class SplashAdWaterfall {
     final ids = (customAdUnitId != null && customAdUnitId.trim().isNotEmpty)
         ? [customAdUnitId.trim()]
         : ADHelper.splashNativeAdList()
-            .where((e) => e.trim().isNotEmpty)
-            .toList();
+              .where((e) => e.trim().isNotEmpty)
+              .toList();
     if (ids.isEmpty) return false;
 
     if (kDebugMode) {
@@ -542,10 +549,7 @@ class SplashAdWaterfall {
           );
         }
         final result = await Get.to<bool>(
-          () => SplashFullNativeAdScreen(
-            adUnitIds: ids,
-            preloadedAd: loadedAd,
-          ),
+          () => SplashFullNativeAdScreen(adUnitIds: ids, preloadedAd: loadedAd),
           fullscreenDialog: true,
           transition: Transition.noTransition,
           opaque: true,
@@ -600,8 +604,7 @@ class SplashAdWaterfall {
             adUnitId: adUnitId,
             adType: 'native',
             currency: currencyCode,
-            adSource:
-                ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
+            adSource: ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
             network: ad.responseInfo?.mediationAdapterClassName,
           );
         },
@@ -628,7 +631,7 @@ class SplashAdWaterfall {
             adFormat: 'native',
             adSource:
                 ad.responseInfo?.loadedAdapterResponseInfo?.adSourceName ??
-                    'Admob',
+                'Admob',
             network: ad.responseInfo?.mediationAdapterClassName ?? 'unknown',
           );
           LogEventManager.logNativeAdClick('splash_full_native');

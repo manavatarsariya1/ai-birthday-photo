@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../constant/app_constant.dart' show isLiveMode;
 import '../../constant/app_strings.dart';
 import '../../data/models/firebase_ad_config_model.dart';
 import '../../routes/app_routes.dart';
@@ -226,16 +227,11 @@ class ADService {
           !showAdsVal.asBool()) {
         return false;
       }
-      final appLiveVal = RemoteConfigService.remoteConfig.getValue(
-        RemoteConfigService.keyAppLiveStatus,
-      );
-      if (appLiveVal.source == ValueSource.valueRemote &&
-          !appLiveVal.asBool()) {
-        return false;
-      }
     } catch (_) {}
     final config = RemoteConfigService.getFirebaseAdConfig();
-    if (config.appLiveStatus == false) return false;
+    // App live status comes from app_constant (isLiveMode), not Remote
+    // Config.
+    if (!isLiveMode) return false;
     if (config.showAds != true) return false;
     return true;
   }

@@ -379,6 +379,10 @@ const Map<String, String> fr = {
   'venue': 'Lieu',
   'generateCard': 'Générer la Carte',
   'creatingYourBirthdayCard': 'Création de Votre Carte d\'Anniversaire',
+  'yourPhotoIsReady': 'Votre Photo est Prête !',
+  'yourVideoIsReady': 'Votre Vidéo est Prête !',
+  'yourCardIsReady': 'Votre Carte est Prête !',
+  'yourAnniversaryCreationIsReady': 'Votre Création d\'Anniversaire de Mariage est Prête !',
   'yourBirthdayCardIsReady': 'Votre Carte d\'Anniversaire est Prête !',
   'yourBirthdayCreationIsReady': 'Votre Création d\'Anniversaire est Prête !',
   'saveCard': 'Enregistrer la Carte',
@@ -406,20 +410,20 @@ const Map<String, String> fr = {
       'Nous sommes tristes de vous voir partir. Voici ce que vous manquerez :',
   'stayAndKeepCreating': 'Rester et Continuer à Créer',
   'continueToUninstall': 'Continuer la Désinstallation',
-  'thankYouForTrying': 'Merci d\'avoir Essayé\nAI Birthday !',
+  'thankYouForTrying': 'Merci d\'avoir Essayé\nBirthday Photo & Video Maker !',
   'appreciateFeedback':
       'Nous apprécions vraiment vos retours et\nespérons vous revoir bientôt.',
 
   // Added missing keys
-  'appName': 'AI Birthday',
+  'appName': 'Birthday Photo & Video Maker',
   'continue': 'Continuer',
   'exitAppTitle': 'Quitter l\'Application',
   'exitAppDescription': 'Êtes-vous sûr de vouloir quitter l\'application ?',
   'yes': 'Oui',
   'no': 'Non',
   'noInternet': 'Pas de Connexion Internet',
-  'splashTitle': 'AI Birthday',
-  'splashSubtitle': 'Créateur de Photos et Vidéos',
+  'splashTitle': 'Birthday',
+  'splashSubtitle': 'Photo & Video Maker',
   'chooseYour': 'Choisissez Votre ',
   'languageSubtitle':
       'Sélectionnez votre langue préférée pour personnaliser votre expérience de création d\'anniversaire',
@@ -456,7 +460,7 @@ const Map<String, String> fr = {
   'off50': '-50%',
   'off30': '-30%',
   'autoRenewable': 'Renouvellement Automatique, Annulez à Tout Moment',
-  'homeTitle': 'Photo et Vidéo d\'Anniversaire IA',
+  'homeTitle': 'Birthday Photo & Video Maker',
   'homeSubtitle': 'Rendez chaque moment spécial',
   'celebrationTools': 'OUTILS DE CÉLÉBRATION',
   'toolCaption': 'Légende',
@@ -501,6 +505,8 @@ const Map<String, String> fr = {
   'supportedFormats': 'Supporte JPG, PNG, HEIC',
   'master4kRendering': 'Résolution Master 4K et rendu prioritaire',
   'generate': 'Générer',
+  'creatingAnniversaryMagic': 'Création de Votre Magie d\'Anniversaire de Mariage',
+  'creatingAnniversaryMagicSub': 'Votre histoire d\'amour prend vie',
   'creatingBirthdayMagic': 'Création de Votre Magie d\'Anniversaire',
   'creatingBirthdayMagicSub': 'Votre célébration personnalisée prend vie',
   'birthdayCaptionTitle': 'Légende d\'Anniversaire',
@@ -549,7 +555,7 @@ const Map<String, String> fr = {
   'failedToSavePhoto': 'Échec de l\'enregistrement de la photo',
   'failedToSaveVideo': 'Échec de l\'enregistrement de la vidéo',
   'failedToSaveCard': 'Échec de l\'enregistrement de la carte',
-  'shareCreationText': 'Découvrez ma création faite avec AI Birthday !',
+  'shareCreationText': 'Découvrez ma création faite avec Birthday Photo & Video Maker !',
   'removeWatermarkAd': 'Supprimer le Filigrane (Pub)',
 
   // ── Report Problem ────────────────────────────────────────
@@ -841,7 +847,7 @@ const Map<String, String> fr = {
   'deletedSuccessfully': 'Supprimé avec succès',
   'failedToShare': 'Échec du partage',
   'fileNotFound': 'Fichier introuvable',
-  'watermarkLabel': 'AI Birthday Photo',
+  'watermarkLabel': 'Birthday Photo & Video Maker',
 
   // ── Card ──────────────────────────────────────────────────
   'venueHint':
@@ -849,7 +855,7 @@ const Map<String, String> fr = {
   'pleaseAddAPhoto': 'Veuillez ajouter une photo',
   'cardSavedToast': 'Carte enregistrée !',
   'shareBirthdayCardText':
-      'Découvrez ma Carte d\'Anniversaire créée avec AI Birthday !',
+      'Découvrez ma Carte d\'Anniversaire créée avec Birthday Photo & Video Maker !',
   'noFaceDetectedUpload':
       'Aucun visage détecté. Veuillez importer une photo claire du visage.',
   'multipleFacesDetectedUpload':

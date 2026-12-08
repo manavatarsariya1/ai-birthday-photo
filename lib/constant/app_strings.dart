@@ -4,7 +4,8 @@ import '../localization/tr_args.dart';
 class AppStrings {
   AppStrings._();
 
-  static String get appName => 'appName'.tr;
+  /// App name: the same in every language (never translated).
+  static const String appName = 'Birthday Photo & Video Maker';
   static String get ad => 'ad'.tr;
   static String get continueText => 'continue'.tr;
   static String get getStarted => 'getStarted'.tr;
@@ -25,6 +26,8 @@ class AppStrings {
   static String get noInternetDesc => 'noInternetDesc'.tr;
   static String get stillNoInternet => 'stillNoInternet'.tr;
   static String get tryAgain => 'tryAgain'.tr;
+  static String get goBack => 'goBack'.tr;
+  static String get generationFailed => 'generationFailed'.tr;
   static String get somethingWentWrong => 'somethingWentWrong'.tr;
   static String get loadingAd => 'loadingAd'.tr;
   static String get pleaseWait => 'pleaseWait'.tr;
@@ -35,8 +38,10 @@ class AppStrings {
       'highResolutionRenderingWaitingInQueue'.tr;
 
   // ── Splash Screen ─────────────────────────────────────────
-  static String get splashTitle => 'splashTitle'.tr;
-  static String get splashSubtitle => 'splashSubtitle'.tr;
+  // Splash shows the app name in two lines: "Birthday" + "Photo & Video
+  // Maker". Not translated (it's the app name).
+  static const String splashTitle = 'Birthday';
+  static const String splashSubtitle = 'Photo & Video Maker';
   static String get initializingEngine => 'initializingEngine'.tr;
 
   // ── Language Screen ───────────────────────────────────────
@@ -91,7 +96,7 @@ class AppStrings {
   static String get privacyPolicy => 'privacyPolicy'.tr;
 
   // ── Home Screen ───────────────────────────────────────────
-  static String get homeTitle => 'homeTitle'.tr;
+  static const String homeTitle = appName;
   static String get homeSubtitle => 'homeSubtitle'.tr;
   static String get celebrationTools => 'celebrationTools'.tr;
   static String get toolCaption => 'toolCaption'.tr;
@@ -151,6 +156,9 @@ class AppStrings {
   static String get generate => 'generate'.tr;
   static String get creatingBirthdayMagic => 'creatingBirthdayMagic'.tr;
   static String get creatingBirthdayMagicSub => 'creatingBirthdayMagicSub'.tr;
+  static String get creatingAnniversaryMagic => 'creatingAnniversaryMagic'.tr;
+  static String get creatingAnniversaryMagicSub =>
+      'creatingAnniversaryMagicSub'.tr;
 
   // ── Birthday Caption ──────────────────────────────────────
   static String get birthdayCaptionTitle => 'birthdayCaptionTitle'.tr;
@@ -186,6 +194,11 @@ class AppStrings {
   static String get venue => 'venue'.tr;
   static String get generateCard => 'generateCard'.tr;
   static String get creatingYourBirthdayCard => 'creatingYourBirthdayCard'.tr;
+  static String get yourPhotoIsReady => 'yourPhotoIsReady'.tr;
+  static String get yourVideoIsReady => 'yourVideoIsReady'.tr;
+  static String get yourCardIsReady => 'yourCardIsReady'.tr;
+  static String get yourAnniversaryCreationIsReady =>
+      'yourAnniversaryCreationIsReady'.tr;
   static String get yourBirthdayCardIsReady => 'yourBirthdayCardIsReady'.tr;
   static String get yourBirthdayCreationIsReady =>
       'yourBirthdayCreationIsReady'.tr;
@@ -225,8 +238,7 @@ class AppStrings {
 
   // ── Settings Screen ───────────────────────────────────────
   static String get settings => 'settings'.tr;
-  static String get birthdayPhotoVideoMakerPro =>
-      'birthdayPhotoVideoMakerPro'.tr;
+  static const String birthdayPhotoVideoMakerPro = '$appName PRO';
   static String get proBannerSubtitle => 'proBannerSubtitle'.tr;
   static String get upgradePlan => 'upgradePlan'.tr;
   static String get myContentAndData => 'myContentAndData'.tr;
@@ -246,9 +258,8 @@ class AppStrings {
   static String get optional => 'optional'.tr;
   static String get feedbackSpacesWarning => 'feedbackSpacesWarning'.tr;
   // Store name follows the platform: App Store on iOS, Play Store on Android.
-  static String get rateAppSubtitle => GetPlatform.isIOS
-      ? 'rateAppSubtitle'.tr
-      : 'rateAppSubtitlePlayStore'.tr;
+  static String get rateAppSubtitle =>
+      GetPlatform.isIOS ? 'rateAppSubtitle'.tr : 'rateAppSubtitlePlayStore'.tr;
   static String get premiumAndCredits => 'premiumAndCredits'.tr;
   static String get restorePurchases => 'restorePurchases'.tr;
   static String get restorePurchasesSubtitle => GetPlatform.isIOS
@@ -347,7 +358,7 @@ class AppStrings {
   static String get deletedSuccessfully => 'deletedSuccessfully'.tr;
   static String get failedToShare => 'failedToShare'.tr;
   static String get fileNotFound => 'fileNotFound'.tr;
-  static String get watermarkLabel => 'watermarkLabel'.tr;
+  static const String watermarkLabel = appName;
   static String get sectionToday => 'sectionToday'.tr;
   static String get pleaseAddAPhoto => 'pleaseAddAPhoto'.tr;
   static String get noFaceDetectedUpload => 'noFaceDetectedUpload'.tr;

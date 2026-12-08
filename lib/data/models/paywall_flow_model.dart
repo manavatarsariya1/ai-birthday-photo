@@ -1,8 +1,4 @@
-enum PaywallFlowSource {
-  onboarding,
-  reopen,
-  inapp,
-}
+enum PaywallFlowSource { onboarding, reopen, inapp }
 
 class PaywallFlowContext {
   final bool enabled;
@@ -67,14 +63,16 @@ class PaywallFlowContext {
       adType: json['ad_type']?.toString() ?? 'interstitial',
       isHardPaywall: flag(json['is_hard_paywall']),
       showCloseButton: flag(json['show_close_button'], fallback: true),
-      closeButtonDelaySeconds:
-          seconds(json['close_button_delay_seconds']),
+      closeButtonDelaySeconds: seconds(json['close_button_delay_seconds']),
       blockSystemBack: flag(json['block_system_back']),
       openSpecialOfferOnClose: flag(json['open_special_offer_on_close']),
-      specialOfferShowCloseButton:
-          flag(json['special_offer_show_close_button'], fallback: true),
-      specialOfferCloseButtonDelaySeconds:
-          seconds(json['special_offer_close_button_delay_seconds']),
+      specialOfferShowCloseButton: flag(
+        json['special_offer_show_close_button'],
+        fallback: true,
+      ),
+      specialOfferCloseButtonDelaySeconds: seconds(
+        json['special_offer_close_button_delay_seconds'],
+      ),
       onCloseRedirect: json['on_close_redirect']?.toString() ?? 'home',
     );
   }
@@ -143,8 +141,13 @@ class PaywallRouteArgs {
   final PaywallFlowSource source;
   final PaywallFlowContext flow;
 
+  /// Coin paywall (subscribed users buying coins): coin RC config, no top
+  /// content, close shown at once, no offer dialog / close ad.
+  final bool isCoin;
+
   const PaywallRouteArgs({
     required this.source,
     required this.flow,
+    this.isCoin = false,
   });
 }

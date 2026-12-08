@@ -14,6 +14,7 @@ import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/double_back_to_exit.dart';
 import '../../utils/common_text.dart';
+import '../../utils/status_bar_color.dart';
 
 class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
@@ -35,181 +36,185 @@ class _LanguageScreenState extends State<LanguageScreen>
   Widget build(BuildContext context) {
     final fromSettings =
         Get.arguments is Map && Get.arguments['fromSettings'] == true;
-    return DoubleBackToExit(
-      enabled: !fromSettings,
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 16.h),
-              // ── Header: Choose Your Language + Done Pill ────────
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: SizedBox(
-                  height: 38.h,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Header row is a fixed 38.h; longer titles (fr/fil
-                      // "Choisissez Votre Langue") shrink to one line
-                      // instead of wrapping out of the box.
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: RichText(
-                            maxLines: 1,
-                            text: TextSpan(
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 22.sp,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.blackColor,
-                              ),
-                              children: [
-                                TextSpan(text: AppStrings.chooseYour),
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.baseline,
-                                  baseline: TextBaseline.alphabetic,
-                                  child: ShaderMask(
-                                    shaderCallback: (bounds) =>
-                                        AppColors.primaryGradient.createShader(
-                                          Rect.fromLTWH(
-                                            0,
-                                            0,
-                                            bounds.width,
-                                            bounds.height,
+    return StatusBarColor(
+      color: AppColors.backgroundColor,
+      child: DoubleBackToExit(
+        enabled: !fromSettings,
+        child: Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 16.h),
+                // ── Header: Choose Your Language + Done Pill ────────
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: SizedBox(
+                    height: 38.h,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Header row is a fixed 38.h; longer titles (fr/fil
+                        // "Choisissez Votre Langue") shrink to one line
+                        // instead of wrapping out of the box.
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: RichText(
+                              maxLines: 1,
+                              text: TextSpan(
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 22.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.blackColor,
+                                ),
+                                children: [
+                                  TextSpan(text: AppStrings.chooseYour),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.baseline,
+                                    baseline: TextBaseline.alphabetic,
+                                    child: ShaderMask(
+                                      shaderCallback: (bounds) => AppColors
+                                          .primaryGradient
+                                          .createShader(
+                                            Rect.fromLTWH(
+                                              0,
+                                              0,
+                                              bounds.width,
+                                              bounds.height,
+                                            ),
                                           ),
-                                        ),
-                                    child: CommonText.text(
-                                      title: AppStrings.language,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      textColor: AppColors.whiteColor,
+                                      child: CommonText.text(
+                                        title: AppStrings.language,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        textColor: AppColors.whiteColor,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      SizedBox(width: 12.w),
-                      Obx(() {
-                        if (!controller.showConfirmButton) {
-                          return const SizedBox.shrink();
-                        }
-                        final isEnabled = controller.isConfirmEnabled;
-                        final isIcon = controller.confirmButtonType == 'icon';
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.center,
-                          children: [
-                            GestureDetector(
-                              onTap: isEnabled ? controller.onDoneTap : null,
-                              child: Opacity(
-                                opacity: isEnabled ? 1.0 : 0.4,
-                                child: isIcon
-                                    ? Container(
-                                        width: 36.r,
-                                        height: 36.r,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: AppColors.primaryGradient,
-                                        ),
-                                        child: Icon(
-                                          Icons.check_rounded,
-                                          size: 20.r,
-                                          color: AppColors.whiteColor,
-                                        ),
-                                      )
-                                    : Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 18.w,
-                                          vertical: 8.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          gradient: AppColors.primaryGradient,
-                                          borderRadius: BorderRadius.circular(
-                                            24.r,
+                        SizedBox(width: 12.w),
+                        Obx(() {
+                          if (!controller.showConfirmButton) {
+                            return const SizedBox.shrink();
+                          }
+                          final isEnabled = controller.isConfirmEnabled;
+                          final isIcon = controller.confirmButtonType == 'icon';
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            alignment: Alignment.center,
+                            children: [
+                              GestureDetector(
+                                onTap: isEnabled ? controller.onDoneTap : null,
+                                child: Opacity(
+                                  opacity: isEnabled ? 1.0 : 0.4,
+                                  child: isIcon
+                                      ? Container(
+                                          width: 36.r,
+                                          height: 36.r,
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: AppColors.primaryGradient,
+                                          ),
+                                          child: Icon(
+                                            Icons.check_rounded,
+                                            size: 20.r,
+                                            color: AppColors.whiteColor,
+                                          ),
+                                        )
+                                      : Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 18.w,
+                                            vertical: 8.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            gradient: AppColors.primaryGradient,
+                                            borderRadius: BorderRadius.circular(
+                                              24.r,
+                                            ),
+                                          ),
+                                          child: CommonText.text(
+                                            title: AppStrings.done,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            textColor: AppColors.whiteColor,
                                           ),
                                         ),
-                                        child: CommonText.text(
-                                          title: AppStrings.done,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                          textColor: AppColors.whiteColor,
-                                        ),
-                                      ),
+                                ),
                               ),
-                            ),
-                            if (controller.showConfirmHand)
-                              Positioned(
-                                right: -12.w,
-                                bottom: -24.h,
-                                child: IgnorePointer(
-                                  child: ColorFiltered(
-                                    colorFilter: const ColorFilter.mode(
-                                      AppColors.blackColor,
-                                      BlendMode.srcIn,
-                                    ),
-                                    child: Lottie.asset(
-                                      AppAssets.handTapLottie,
-                                      width: 56.r,
-                                      height: 56.r,
+                              if (controller.showConfirmHand)
+                                Positioned(
+                                  right: -12.w,
+                                  bottom: -24.h,
+                                  child: IgnorePointer(
+                                    child: ColorFiltered(
+                                      colorFilter: const ColorFilter.mode(
+                                        AppColors.blackColor,
+                                        BlendMode.srcIn,
+                                      ),
+                                      child: Lottie.asset(
+                                        AppAssets.handTapLottie,
+                                        width: 56.r,
+                                        height: 56.r,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        );
-                      }),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 12.h),
-
-              // ── Language List (10 languages) ────────────────────
-              Expanded(
-                child: ListView.separated(
-                  padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 24.h),
-                  physics: const ClampingScrollPhysics(),
-                  itemCount: controller.languages.length,
-                  separatorBuilder: (_, _) => SizedBox(height: 12.h),
-                  itemBuilder: (context, index) {
-                    final item = controller.languages[index];
-                    return Obx(() {
-                      final isSelected =
-                          controller.selectedCode.value == item.code;
-                      return _LanguageTile(
-                        item: item,
-                        isSelected: isSelected,
-                        showHand: index == 0 && controller.showItemHand,
-                        onTap: () => controller.selectLanguage(item.code),
-                      );
-                    });
-                  },
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 3.h),
-                child: Obx(
-                  () => DynamicAdWidget(
-                    key: ValueKey(
-                      'lang_ad_${fromSettings}_${controller.adRefreshTick.value}',
+                            ],
+                          );
+                        }),
+                      ],
                     ),
-                    adLabel: fromSettings
-                        ? ADLabelKey.settingLanguage
-                        : ADLabelKey.languageScreen,
                   ),
                 ),
-              ),
-            ],
+
+                SizedBox(height: 12.h),
+
+                // ── Language List (10 languages) ────────────────────
+                Expanded(
+                  child: ListView.separated(
+                    padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 24.h),
+                    physics: const ClampingScrollPhysics(),
+                    itemCount: controller.languages.length,
+                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
+                    itemBuilder: (context, index) {
+                      final item = controller.languages[index];
+                      return Obx(() {
+                        final isSelected =
+                            controller.selectedCode.value == item.code;
+                        return _LanguageTile(
+                          item: item,
+                          isSelected: isSelected,
+                          showHand: index == 0 && controller.showItemHand,
+                          onTap: () => controller.selectLanguage(item.code),
+                        );
+                      });
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 3.h),
+                  child: Obx(
+                    () => DynamicAdWidget(
+                      key: ValueKey(
+                        'lang_ad_${fromSettings}_${controller.adRefreshTick.value}',
+                      ),
+                      adLabel: fromSettings
+                          ? ADLabelKey.settingLanguage
+                          : ADLabelKey.languageScreen,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
