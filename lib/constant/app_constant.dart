@@ -49,7 +49,7 @@ String baseUrlLive = defaultBaseUrlLive;
 /// `server_url_config`), false = [baseUrlDev]. Set here only, never from
 /// Remote Config. Has nothing to do with ads (those follow `show_ads` and
 /// each placement's own flag).
-bool isLiveMode = false;
+bool isLiveMode = true;
 
 /// Release builds block screenshots / screen recording when true (debug
 /// always allows them). Also change BLOCK_SCREENSHOTS in
