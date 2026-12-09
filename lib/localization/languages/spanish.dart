@@ -665,6 +665,7 @@ const Map<String, String> es = {
   'enterPasswordHint': 'Ingresa la contraseña',
   'pleaseEnterPassword': 'Por favor ingresa la contraseña',
   'testLoginSuccessful': 'Inicio de sesión de prueba exitoso',
+  'testLoginSuccessMsg': 'Has iniciado sesión con la cuenta de prueba. Tus créditos están actualizados.',
   'invalidCredentials': 'Credenciales inválidas',
 
   // ── Feedback Screen ───────────────────────────────────────

@@ -672,6 +672,7 @@ const Map<String, String> fr = {
   'enterPasswordHint': 'Entrer le mot de passe',
   'pleaseEnterPassword': 'Veuillez entrer le mot de passe',
   'testLoginSuccessful': 'Connexion test réussie',
+  'testLoginSuccessMsg': 'Vous êtes connecté avec le compte de test. Vos crédits sont à jour.',
   'invalidCredentials': 'Identifiants invalides',
 
   // ── Feedback Screen ───────────────────────────────────────

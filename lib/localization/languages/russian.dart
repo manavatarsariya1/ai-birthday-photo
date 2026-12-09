@@ -599,6 +599,7 @@ const Map<String, String> ru = {
   'enterPasswordHint': 'Введите пароль',
   'pleaseEnterPassword': 'Пожалуйста, введите пароль',
   'testLoginSuccessful': 'Тестовый вход выполнен успешно',
+  'testLoginSuccessMsg': 'Вы вошли с тестовым аккаунтом. Ваши кредиты обновлены.',
   'invalidCredentials': 'Неверные учётные данные',
   'howIsYourJourney': 'КАК ВАМ ПОЛЬЗОВАНИЕ НАШИМ ПРИЛОЖЕНИЕМ?',
   'moodTiring': 'Утомительно',

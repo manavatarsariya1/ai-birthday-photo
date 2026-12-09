@@ -63,13 +63,14 @@ Future<void> main() async {
   //    Info.plist so it never rotates, even before Flutter starts).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  // Block screenshots / screen recording in the whole app — release only.
-  // Debug builds allow them (testing, QA screenshots).
+  // Screenshots / screen recording: blocked in release only when
+  // [blockScreenshotsInRelease] is true. Debug builds always allow them.
+  // Keep in step with BLOCK_SCREENSHOTS in MainActivity.kt.
   try {
-    if (kDebugMode) {
-      await NoScreenshot.instance.screenshotOn();
-    } else {
+    if (!kDebugMode && blockScreenshotsInRelease) {
       await NoScreenshot.instance.screenshotOff();
+    } else {
+      await NoScreenshot.instance.screenshotOn();
     }
   } catch (_) {}
 

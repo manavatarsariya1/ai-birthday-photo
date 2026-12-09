@@ -51,6 +51,11 @@ String baseUrlLive = defaultBaseUrlLive;
 /// each placement's own flag).
 bool isLiveMode = false;
 
+/// Release builds block screenshots / screen recording when true (debug
+/// always allows them). Also change BLOCK_SCREENSHOTS in
+/// android/.../MainActivity.kt.
+const bool blockScreenshotsInRelease = true;
+
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
 
 const String _prefServerUrlLive = 'server_base_url_live';

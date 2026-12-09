@@ -14,17 +14,24 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        /** Release builds block screenshots / screen recording when true.
+         *  Debug builds always allow them. Keep in step with
+         *  blockScreenshotsInRelease in lib/constant/app_constant.dart. */
+        private const val BLOCK_SCREENSHOTS = true
+    }
+
     private var shortcutChannel: MethodChannel? = null
     private var pendingShortcut: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Block screenshots / screen recording from the first frame (the
-        // no_screenshot package also turns this on from Dart, and covers iOS).
-        // Release only: debug builds (debuggable) allow screenshots.
+        // no_screenshot package also does it from Dart, and covers iOS).
+        // Release only, and only while BLOCK_SCREENSHOTS is true.
         val isDebuggable =
             (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        if (!isDebuggable) {
+        if (BLOCK_SCREENSHOTS && !isDebuggable) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE

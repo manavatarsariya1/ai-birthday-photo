@@ -283,6 +283,7 @@ class AppStrings {
   static String get pleaseEnterEmail => 'pleaseEnterEmail'.tr;
   static String get pleaseEnterValidEmail => 'pleaseEnterValidEmail'.tr;
   static String get testLoginSuccessful => 'testLoginSuccessful'.tr;
+  static String get testLoginSuccessMsg => 'testLoginSuccessMsg'.tr;
   static String get invalidCredentials => 'invalidCredentials'.tr;
   static String get login => 'login'.tr;
   static String get email => 'email'.tr;

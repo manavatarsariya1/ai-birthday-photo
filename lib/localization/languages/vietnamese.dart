@@ -644,6 +644,7 @@ const Map<String, String> vi = {
   'enterPasswordHint': 'Nhập mật khẩu',
   'pleaseEnterPassword': 'Vui lòng nhập mật khẩu',
   'testLoginSuccessful': 'Đăng nhập thử nghiệm thành công',
+  'testLoginSuccessMsg': 'Bạn đã đăng nhập bằng tài khoản thử nghiệm. Tín dụng của bạn đã được cập nhật.',
   'invalidCredentials': 'Thông tin đăng nhập không hợp lệ',
   'howIsYourJourney': 'TRẢI NGHIỆM CỦA BẠN VỚI CHÚNG TÔI THẾ NÀO?',
   'moodTiring': 'Mệt mỏi',

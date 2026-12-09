@@ -580,6 +580,7 @@ const Map<String, String> ar = {
   'enterPasswordHint': 'أدخل كلمة المرور',
   'pleaseEnterPassword': 'يرجى إدخال كلمة المرور',
   'testLoginSuccessful': 'تم تسجيل الدخول التجريبي بنجاح',
+  'testLoginSuccessMsg': 'تم تسجيل دخولك بالحساب التجريبي. تم تحديث رصيدك.',
   'invalidCredentials': 'بيانات الاعتماد غير صالحة',
   'howIsYourJourney': 'كيف تشعر حيال رحلتك معنا؟',
   'moodTiring': 'متعبة',

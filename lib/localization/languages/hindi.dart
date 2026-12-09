@@ -657,6 +657,7 @@ const Map<String, String> hi = {
   'enterPasswordHint': 'पासवर्ड दर्ज करें',
   'pleaseEnterPassword': 'कृपया पासवर्ड दर्ज करें',
   'testLoginSuccessful': 'टेस्ट लॉगिन सफल रहा',
+  'testLoginSuccessMsg': 'आप टेस्ट अकाउंट से साइन इन हो गए हैं। आपके क्रेडिट अपडेट हो गए हैं।',
   'invalidCredentials': 'अमान्य क्रेडेंशियल',
 
   // ── Feedback Screen ───────────────────────────────────────

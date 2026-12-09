@@ -606,6 +606,7 @@ const Map<String, String> de = {
   'enterPasswordHint': 'Passwort eingeben',
   'pleaseEnterPassword': 'Bitte Passwort eingeben',
   'testLoginSuccessful': 'Test-Anmeldung erfolgreich',
+  'testLoginSuccessMsg': 'Du bist mit dem Testkonto angemeldet. Deine Credits wurden aktualisiert.',
   'invalidCredentials': 'Ungültige Zugangsdaten',
   'howIsYourJourney': 'WIE FÜHLT SICH DEINE REISE MIT UNS AN?',
   'moodTiring': 'Anstrengend',

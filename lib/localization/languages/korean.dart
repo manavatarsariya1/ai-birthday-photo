@@ -554,6 +554,7 @@ const Map<String, String> ko = {
   'enterPasswordHint': '비밀번호 입력',
   'pleaseEnterPassword': '비밀번호를 입력해 주세요',
   'testLoginSuccessful': '테스트 로그인 성공',
+  'testLoginSuccessMsg': '테스트 계정으로 로그인되었어요. 크레딧이 업데이트되었어요.',
   'invalidCredentials': '잘못된 자격 증명',
   'howIsYourJourney': '저희와 함께하는 경험은 어떠신가요?',
   'moodTiring': '피곤함',

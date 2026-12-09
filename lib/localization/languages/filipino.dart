@@ -610,6 +610,7 @@ const Map<String, String> fil = {
   'enterPasswordHint': 'Ilagay ang password',
   'pleaseEnterPassword': 'Mangyaring ilagay ang password',
   'testLoginSuccessful': 'Matagumpay ang test login',
+  'testLoginSuccessMsg': 'Naka-sign in ka na gamit ang test account. Na-update na ang iyong credits.',
   'invalidCredentials': 'Hindi wastong mga kredensyal',
   'howIsYourJourney': 'KUMUSTA ANG IYONG KARANASAN SA AMIN?',
   'moodTiring': 'Nakakapagod',

@@ -37,7 +37,7 @@ class RemoteConfigService {
     'flutter_getx_project_structure/referrer',
   );
 
-  /// Test Mode flag for ads (uses test_ads in debug mode)
+  /// Debug builds read the `test_ads` key first (see _resolveRemoteConfigJson).
   static const bool isTestMode = kDebugMode;
   static int _appBuildNumber = 1;
 
@@ -76,6 +76,9 @@ class RemoteConfigService {
 
   // Core Ads Engine Keys
   static const String keyShowAds = 'show_ads';
+
+  /// Boolean. true → Settings shows the "Test Login" row. Default false.
+  static const String keyShowTestLogin = 'show_test_login';
 
   /// Global (not per attribution): backend base URLs, e.g.
   /// {"android_base_url_live": "https://.../api/v1/"}. Live URL only; the
@@ -364,6 +367,7 @@ class RemoteConfigService {
       'message': '',
     }),
     keyShowAds: false,
+    keyShowTestLogin: false,
     keyServerUrlConfig: jsonEncode({
       'android_base_url_live': defaultBaseUrlLive,
     }),
@@ -947,15 +951,16 @@ class RemoteConfigService {
   static String _resolveRemoteConfigJson() {
     final attribution = getAttributionType();
 
-    // Debug reads the same organic config as release (attribution is forced
-    // to organic in debug). test_ads is a last resort before the shared
-    // firebase_ad_config.
+    // Debug (flutter run): test_ads first, so ads can be tried / turned
+    // off there without touching the live keys. The live keys follow only
+    // as a fallback when test_ads is missing / empty. Release never reads
+    // test_ads.
     final List<String> candidateKeys;
     if (GetPlatform.isIOS) {
       candidateKeys = [
+        if (isTestMode) keyTestAds,
         keyLiveAds,
         'live_ads',
-        if (isTestMode) keyTestAds,
         keyFirebaseAdConfig,
       ];
     } else {
@@ -963,6 +968,7 @@ class RemoteConfigService {
           ? 'meta_ads'
           : (attribution == 'marketing' ? 'marketing_ads' : 'organic_ads');
       candidateKeys = [
+        if (isTestMode) keyTestAds,
         for (int v = _appBuildNumber; v >= 1; v--) ...[
           '${prefix}_v1_0_$v',
           '${prefix}_v${v}_$v',
@@ -977,7 +983,6 @@ class RemoteConfigService {
         ],
         keyLiveAds,
         'live_ads',
-        if (isTestMode) keyTestAds,
         keyFirebaseAdConfig,
       ];
     }
@@ -1405,6 +1410,9 @@ class RemoteConfigService {
       return defaultValue;
     }
   }
+
+  /// Settings "Test Login" row is shown only when RC show_test_login is true.
+  static bool get showTestLogin => getBool(keyShowTestLogin);
 
   static bool getBool(String key, {bool defaultValue = false}) {
     try {

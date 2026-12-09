@@ -20,6 +20,8 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../services/remote_config_service.dart';
+import '../../utils/success_dialog.dart';
 import '../../utils/new_badges.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/rate_us_sheet.dart';
@@ -227,13 +229,16 @@ class _SettingsScreenState extends State<SettingsScreen>
                   subtitle: AppStrings.restorePurchasesSubtitle,
                   onTap: controller.restorePurchases,
                 ),
-                _divider(),
-                _SettingsTile(
-                  icon: Icons.verified_outlined,
-                  title: AppStrings.testLogin,
-                  subtitle: AppStrings.testLoginSubtitle,
-                  onTap: () => _showTestLoginSheet(context),
-                ),
+                // Remote Config show_test_login (bool) — hidden unless true.
+                if (RemoteConfigService.showTestLogin) ...[
+                  _divider(),
+                  _SettingsTile(
+                    icon: Icons.verified_outlined,
+                    title: AppStrings.testLogin,
+                    subtitle: AppStrings.testLoginSubtitle,
+                    onTap: () => _showTestLoginSheet(context),
+                  ),
+                ],
               ],
             ),
             SizedBox(height: 18.h),
@@ -530,13 +535,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                         if (response != null &&
                             (response.statusCode == 200 ||
                                 response.statusCode == 201)) {
-                          String msg = AppStrings.testLoginSuccessful;
+                          // Tester-only screen: show the backend message
+                          // as-is (no translation).
+                          String msg = AppStrings.testLoginSuccessMsg;
                           try {
-                            final decoded =
-                                jsonDecode(response.body)
-                                    as Map<String, dynamic>;
-                            if (decoded['message'] != null) {
-                              msg = decoded['message'].toString();
+                            final decoded = jsonDecode(response.body);
+                            if (decoded is Map &&
+                                decoded['message'] != null &&
+                                decoded['message']
+                                    .toString()
+                                    .trim()
+                                    .isNotEmpty) {
+                              msg = decoded['message'].toString().trim();
                             }
                           } catch (_) {}
                           if (Get.isRegistered<HomeController>()) {
@@ -550,7 +560,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                                 route.settings.name == AppRoutes.home ||
                                 route.isFirst,
                           );
-                          AppToast.showSuccess(msg);
+                          // Home is on screen now: popup in its middle.
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            SuccessDialog.show(
+                              message: msg,
+                              buttonText: 'gotIt'.tr,
+                              analyticsKey: 'test_login_success_dialog',
+                            );
+                          });
                         } else {
                           AppToast.showError(AppStrings.invalidCredentials);
                         }
