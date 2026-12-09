@@ -1020,6 +1020,7 @@ class LogEventManager {
     required int coins,
     required bool isTrial,
     required String source,
+
     /// The plan's normal price (Meta StartTrial value on a free trial).
     double regularPrice = 0,
   }) {

@@ -6,6 +6,7 @@ import 'ad_services.dart';
 import 'ads_logger.dart';
 import 'banner_ad_widget.dart';
 import 'native_ad_widget.dart';
+export 'native_ad_widget.dart' show NativeAdSurface, NativeAdVariant;
 import '../remote_config_service.dart';
 
 /// Dynamic Ad Widget that automatically loads a Banner Ad or Native Ad
@@ -16,12 +17,14 @@ class DynamicAdWidget extends StatelessWidget {
     required this.adLabel,
     this.nativeVariant,
     this.nativeHeight,
+    this.nativeSurface = NativeAdSurface.white,
     this.onAdLoadedStatus,
   });
 
   final String adLabel;
   final NativeAdVariant? nativeVariant;
   final double? nativeHeight;
+  final NativeAdSurface nativeSurface;
   final ValueChanged<bool>? onAdLoadedStatus;
 
   double _resolvedNativeHeight(String adType) {
@@ -56,6 +59,7 @@ class DynamicAdWidget extends StatelessWidget {
       return NativeAdWidget(
         adLabel: adLabel,
         variant: nativeVariant,
+        surface: nativeSurface,
         height: _resolvedNativeHeight(adType),
         onAdLoadedStatus: onAdLoadedStatus,
       );

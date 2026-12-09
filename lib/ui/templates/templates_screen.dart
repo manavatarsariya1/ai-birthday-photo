@@ -7,13 +7,14 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_strings.dart';
 import '../../controllers/templates/templates_controller.dart';
+import '../../data/models/templates_api_model.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
-import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
 import 'widgets/template_tag_badge.dart';
+import 'widgets/template_video_tile.dart';
 
 class TemplatesScreen extends StatefulWidget {
   const TemplatesScreen({super.key});
@@ -105,7 +106,8 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                         final isActive = selected == index;
                         return Expanded(
                           child: GestureDetector(
-                            onTap: () => controller.onTypeChanged(index, fromTap: true),
+                            onTap: () =>
+                                controller.onTypeChanged(index, fromTap: true),
                             behavior: HitTestBehavior.opaque,
                             child: Center(
                               child: FittedBox(
@@ -301,11 +303,15 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       ),
                     );
                   }
-                  return _buildCategoryGrid(
+                  return _CategoryGrid(
+                    key: ValueKey(
+                      '${controller.selectedTypeIndex.value}_empty',
+                    ),
                     controller: controller,
                     items: items,
                     isLoading: isLoading,
-                    catKey: '${controller.selectedTypeIndex.value}_empty',
+                    isCurrent: true,
+                    isLoadingMore: controller.isLoadingMore.value,
                   );
                 }
 
@@ -364,11 +370,16 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       );
                     }
 
-                    return _buildCategoryGrid(
+                    return _CategoryGrid(
+                      key: ValueKey(
+                        '${controller.selectedTypeIndex.value}_${cat.id}',
+                      ),
                       controller: controller,
                       items: items,
                       isLoading: catLoading,
-                      catKey: '${controller.selectedTypeIndex.value}_${cat.id}',
+                      isCurrent: isCurrent,
+                      isLoadingMore:
+                          isCurrent && controller.isLoadingMore.value,
                     );
                   }),
                 );
@@ -379,111 +390,195 @@ class _TemplatesScreenState extends State<TemplatesScreen>
       ),
     );
   }
+}
 
-  Widget _buildCategoryGrid({
-    required TemplatesController controller,
-    required List<dynamic> items,
-    required bool isLoading,
-    required String catKey,
-  }) {
-    final count = items.isNotEmpty ? items.length : 6;
+/// 2-column grid of one category.
+///
+/// Video tiles show their thumbnail right away; only the tiles on screen in
+/// the shown category get a playing video (worked out from the scroll
+/// offset, no per-tile visibility checks). Loads the next page near the end
+/// (and when the first page doesn't fill the screen), with shimmer tiles
+/// at the bottom while it loads.
+class _CategoryGrid extends StatefulWidget {
+  const _CategoryGrid({
+    super.key,
+    required this.controller,
+    required this.items,
+    required this.isLoading,
+    required this.isCurrent,
+    required this.isLoadingMore,
+  });
+
+  final TemplatesController controller;
+  final List<TemplateItemModel> items;
+  final bool isLoading;
+  final bool isCurrent;
+  final bool isLoadingMore;
+
+  @override
+  State<_CategoryGrid> createState() => _CategoryGridState();
+}
+
+class _CategoryGridState extends State<_CategoryGrid> {
+  static const double _aspect = 0.76;
+
+  /// First and last index on screen (one row of slack each side).
+  final ValueNotifier<(int, int)> _visible = ValueNotifier((0, 7));
+  double _rowExtent = 1;
+  double _viewport = 0;
+  double _offset = 0;
+
+  @override
+  void dispose() {
+    _visible.dispose();
+    super.dispose();
+  }
+
+  void _updateVisible() {
+    if (_rowExtent <= 0 || _viewport <= 0) return;
+    final firstRow = (_offset / _rowExtent).floor() - 1;
+    final lastRow = ((_offset + _viewport) / _rowExtent).floor();
+    final range = ((firstRow < 0 ? 0 : firstRow) * 2, lastRow * 2 + 1);
+    if (range != _visible.value) _visible.value = range;
+  }
+
+  void _maybeLoadMore(ScrollMetrics m) {
+    if (!widget.isCurrent || widget.isLoadingMore) return;
+    if (m.pixels >= m.maxScrollExtent - 300) {
+      widget.controller.loadMoreTemplatesForCurrentCategory();
+    }
+  }
+
+  static bool _isVideoUrl(String url) {
+    final p = (Uri.tryParse(url)?.path ?? url).toLowerCase();
+    return p.endsWith('.mp4') ||
+        p.endsWith('.mov') ||
+        p.endsWith('.m4v') ||
+        p.endsWith('.webm') ||
+        p.endsWith('.mkv') ||
+        p.endsWith('.avi');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final items = widget.items;
     final isVideo = controller.isVideoMode;
+    final showShimmer = widget.isLoading && items.isEmpty;
+    final extra = widget.isLoadingMore && items.isNotEmpty ? 2 : 0;
+    final count = showShimmer ? 6 : items.length + extra;
 
-    return RefreshIndicator(
-      color: AppColors.primaryPink,
-      onRefresh: () => controller.fetchTemplates(forceRefresh: true),
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.metrics.pixels >=
-              notification.metrics.maxScrollExtent - 200) {
-            controller.loadMoreTemplatesForCurrentCategory();
-          }
-          return false;
-        },
-        child: GridView.builder(
-          key: ValueKey(catKey),
-          scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
-          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: ClampingScrollPhysics(),
-          ),
-          itemCount: count,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12.w,
-            mainAxisSpacing: 12.h,
-            childAspectRatio: 0.76,
-          ),
-          itemBuilder: (context, index) {
-            if (isLoading && items.isEmpty) {
-              return const CommonShimmerBox();
-            }
-            final imageUrl = items.isNotEmpty ? items[index].image : '';
-            final pathLower = (Uri.tryParse(imageUrl)?.path ?? imageUrl)
-                .toLowerCase();
-            final isVideoFile =
-                pathLower.endsWith('.mp4') ||
-                pathLower.endsWith('.mov') ||
-                pathLower.endsWith('.m4v') ||
-                pathLower.endsWith('.webm') ||
-                pathLower.endsWith('.mkv') ||
-                pathLower.endsWith('.avi');
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 32.w - 12.w) / 2;
+        _rowExtent = tileWidth / _aspect + 12.h;
+        _viewport = constraints.maxHeight;
+        // Not during build (it rebuilds the tiles).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _updateVisible();
+        });
 
-            final tag = items.isNotEmpty ? items[index].tagText : '';
-            return GestureDetector(
-              onTap: () => controller.onTemplateTap(index),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16.r),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    imageUrl.startsWith('http')
-                        ? (isVideoFile
-                              ? CommonAutoPlayVideo(videoUrl: imageUrl)
-                              : CachedNetworkImage(
-                                  imageUrl: imageUrl,
-                                  fit: BoxFit.cover,
-                                  memCacheWidth: 500,
-                                  fadeInDuration: Duration.zero,
-                                  fadeOutDuration: Duration.zero,
-                                  placeholder: (_, _) => Shimmer.fromColors(
-                                    baseColor: const Color(0xFFE6E6EC),
-                                    highlightColor: const Color(0xFFF7F7FA),
-                                    child: Container(
-                                      color: AppColors.whiteColor,
-                                    ),
-                                  ),
-                                  errorWidget: (_, _, _) => Container(
-                                    color: AppColors.captionCardBg,
-                                    child: Icon(
-                                      Icons.image_outlined,
-                                      size: 28.r,
-                                      color: AppColors.blackColor.withValues(
-                                        alpha: 0.2,
-                                      ),
-                                    ),
-                                  ),
-                                ))
-                        : Container(
-                            color: AppColors.captionCardBg,
-                            child: Icon(
-                              isVideo
-                                  ? Icons.videocam_outlined
-                                  : Icons.image_outlined,
-                              size: 28.r,
-                              color: AppColors.blackColor.withValues(
-                                alpha: 0.2,
-                              ),
-                            ),
-                          ),
-                    TemplateTagBadge(tag: tag),
-                  ],
+        return RefreshIndicator(
+          color: AppColors.primaryPink,
+          onRefresh: () => controller.fetchTemplates(forceRefresh: true),
+          child: NotificationListener<ScrollMetricsNotification>(
+            // Content size changed (first page / new page): check again.
+            onNotification: (n) {
+              if (n.depth == 0) _maybeLoadMore(n.metrics);
+              return false;
+            },
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                if (n.depth != 0) return false;
+                _offset = n.metrics.pixels;
+                _updateVisible();
+                _maybeLoadMore(n.metrics);
+                return false;
+              },
+              child: GridView.builder(
+                scrollCacheExtent: const ScrollCacheExtent.pixels(500),
+                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: ClampingScrollPhysics(),
                 ),
+                itemCount: count,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12.w,
+                  mainAxisSpacing: 12.h,
+                  childAspectRatio: _aspect,
+                ),
+                itemBuilder: (context, index) {
+                  if (showShimmer || index >= items.length) {
+                    return const CommonShimmerBox();
+                  }
+                  final item = items[index];
+                  final imageUrl = item.image;
+                  final Widget media;
+                  if (!imageUrl.startsWith('http')) {
+                    media = Container(
+                      color: AppColors.captionCardBg,
+                      child: Icon(
+                        isVideo
+                            ? Icons.videocam_outlined
+                            : Icons.image_outlined,
+                        size: 28.r,
+                        color: AppColors.blackColor.withValues(alpha: 0.2),
+                      ),
+                    );
+                  } else if (_isVideoUrl(imageUrl)) {
+                    media = ValueListenableBuilder<(int, int)>(
+                      valueListenable: _visible,
+                      builder: (context, range, _) => TemplateVideoTile(
+                        videoUrl: imageUrl,
+                        thumbnailUrl: item.thumbnail,
+                        active:
+                            widget.isCurrent &&
+                            index >= range.$1 &&
+                            index <= range.$2,
+                      ),
+                    );
+                  } else {
+                    media = CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 500,
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
+                      placeholder: (_, _) => Shimmer.fromColors(
+                        baseColor: const Color(0xFFE6E6EC),
+                        highlightColor: const Color(0xFFF7F7FA),
+                        child: Container(color: AppColors.whiteColor),
+                      ),
+                      errorWidget: (_, _, _) => Container(
+                        color: AppColors.captionCardBg,
+                        child: Icon(
+                          Icons.image_outlined,
+                          size: 28.r,
+                          color: AppColors.blackColor.withValues(alpha: 0.2),
+                        ),
+                      ),
+                    );
+                  }
+                  return GestureDetector(
+                    onTap: () => controller.onTemplateTap(index),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16.r),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          media,
+                          TemplateTagBadge(tag: item.tagText),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

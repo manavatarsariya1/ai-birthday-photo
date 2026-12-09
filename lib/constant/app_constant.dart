@@ -41,13 +41,15 @@ String _currentAppVersion() => appVersion;
 //   {"android_base_url_live": "https://.../api/v1/"}
 // (iOS reads "ios_base_url_live" when added). Dev URL: always this file.
 const String defaultBaseUrlLive = 'https://aibirthday.androoceans.com/api/v1/';
-const String baseUrlDev = 'http://192.168.0.61:7040/api/v1/';
+const String baseUrlDev = 'http://192.168.0.61:3005/api/v1/';
 
 String baseUrlLive = defaultBaseUrlLive;
 
-/// Live app / live backend. Also the "app live status": ads are off when
-/// false (no Remote Config key for this).
-bool isLiveMode = true;
+/// Which backend the app talks to: true = live (URL from Remote Config
+/// `server_url_config`), false = [baseUrlDev]. Set here only, never from
+/// Remote Config. Has nothing to do with ads (those follow `show_ads` and
+/// each placement's own flag).
+bool isLiveMode = false;
 
 String get baseUrl => isLiveMode ? baseUrlLive : baseUrlDev;
 

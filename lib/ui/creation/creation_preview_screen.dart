@@ -10,6 +10,7 @@ import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -34,9 +35,73 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen>
   // No watermark remove option here: the watermark can only be removed
   // on the result screen (before saving). Saved photos keep theirs.
 
+  CreationItemModel? _item;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _item = Get.arguments as CreationItemModel?;
+    // Opened: no more "New" badge.
+    final id = _item?.id ?? '';
+    final item = _item;
+    if (item != null && item.isNew) {
+      LogEventManager.logEvent('creation_new_open', {
+        'type': item.isAnniversary ? 'anniversary' : item.type,
+      });
+      CreationController.markSeen(id);
+    }
+  }
+
+  /// Save tap: the ad for this feature (Remote Config
+  /// `*_creation_save_button`), then the gallery save.
+  void _onSaveTap() {
+    final item = _item;
+    if (item == null || _saving) return;
+    LogEventManager.logClick(AnalyticsScreen.creationPreview, 'save', {
+      'type': item.type,
+    });
+    final adLabel = item.type == 'video'
+        ? ADLabelKey.videoCreationSaveButton
+        : item.type == 'card'
+        ? ADLabelKey.cardCreationSaveButton
+        : item.isAnniversary
+        ? ADLabelKey.anniCreationSaveButton
+        : ADLabelKey.photoCreationSaveButton;
+    ADService.showActionAd(adLabel: adLabel, onProceed: _onSave);
+  }
+
+  /// Creations are kept inside the app; this puts one in the gallery.
+  Future<void> _onSave() async {
+    final item = _item;
+    if (item == null || _saving || !mounted) return;
+    setState(() => _saving = true);
+    final ok = await CreationController.saveToGallery(item);
+    LogEventManager.logEvent('creation_save_result', {
+      'type': item.isAnniversary ? 'anniversary' : item.type,
+      'ok': ok ? 'yes' : 'no',
+    });
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (ok) _item = item.copyWith(savedToGallery: true, isNew: false);
+    });
+    if (ok) {
+      AppToast.showSuccess(
+        item.type == 'video'
+            ? AppStrings.videoSavedToGallery
+            : (item.type == 'card'
+                  ? AppStrings.cardSavedToGallery
+                  : AppStrings.photoSavedToGallery),
+      );
+    } else {
+      AppToast.showError('somethingWentWrong'.tr);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final item = Get.arguments as CreationItemModel?;
+    final item = _item;
     final controller = Get.isRegistered<CreationController>()
         ? Get.find<CreationController>()
         : Get.put(CreationController());
@@ -169,22 +234,46 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen>
               ),
             ),
 
-            // ── Share Button ──────────────────────────────────────────
+            // ── Save to gallery + Share ───────────────────────────────
             Padding(
               padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
-              child: CommonButton.primary(
-                onTap: () {
-                  // The file is required: shareCreation sends it with its
-                  // feature message + link, or shows "file not found".
-                  if (item != null) {
-                    controller.shareCreation(item);
-                  } else {
-                    // Same event shareCreation logs for the branch above.
-                    LogEventManager.logEvent('creation_share_click');
-                    AppToast.showError(AppStrings.fileNotFound);
-                  }
-                },
-                title: AppStrings.share,
+              child: Row(
+                children: [
+                  if (item != null) ...[
+                    Expanded(
+                      // Outline text defaults to white (made for dark
+                      // backgrounds): pink here so "Save" shows.
+                      // Always "Save": it can be saved to the gallery as
+                      // many times as the user wants.
+                      child: CommonButton.outline(
+                        onTap: _saving ? null : _onSaveTap,
+                        title: AppStrings.save,
+                        isLoading: _saving,
+                        fontSize: 15,
+                        textColor: AppColors.primaryPink,
+                        borderColor: AppColors.primaryPink,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                  ],
+                  Expanded(
+                    child: CommonButton.primary(
+                      onTap: () {
+                        // The file is required: shareCreation sends it with
+                        // its feature message + link, or "file not found".
+                        if (item != null) {
+                          controller.shareCreation(item);
+                        } else {
+                          // Same event shareCreation logs above.
+                          LogEventManager.logEvent('creation_share_click');
+                          AppToast.showError(AppStrings.fileNotFound);
+                        }
+                      },
+                      title: AppStrings.share,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(

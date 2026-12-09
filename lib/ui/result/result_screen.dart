@@ -178,6 +178,9 @@ class _ResultScreenState extends State<ResultScreen>
   @override
   void initState() {
     super.initState();
+    // Saved to Creations automatically: seen now, no "New" badge.
+    final jobId = widget.jobId ?? '';
+    if (jobId.isNotEmpty) CreationController.markSeen(jobId);
     _panController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),

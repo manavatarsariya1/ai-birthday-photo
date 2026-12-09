@@ -67,6 +67,10 @@ class TemplateItemModel {
   final String id;
   final String name;
   final String image;
+
+  /// Still image of a video template (backend `thumbnail`), shown at once
+  /// while the video loads. Empty for photos / when not sent.
+  final String thumbnail;
   final int credits;
   final bool isPremium;
   final int imageCount;
@@ -80,6 +84,7 @@ class TemplateItemModel {
     required this.id,
     required this.name,
     required this.image,
+    this.thumbnail = '',
     this.credits = 1,
     this.isPremium = false,
     this.imageCount = 1,
@@ -96,6 +101,8 @@ class TemplateItemModel {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       image: (json['video'] ?? json['image'])?.toString() ?? '',
+      thumbnail:
+          (json['thumbnail'] ?? json['thumbnailUrl'])?.toString().trim() ?? '',
       credits: (json['credits'] as num?)?.toInt() ?? 1,
       isPremium: json['isPremium'] == true,
       imageCount: (json['imageCount'] as num?)?.toInt() ?? 1,

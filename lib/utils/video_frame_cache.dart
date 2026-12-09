@@ -7,7 +7,7 @@ import 'dart:typed_data';
 class AppVideoFrameCache {
   AppVideoFrameCache._();
 
-  static const int maxEntries = 40;
+  static const int maxEntries = 120;
   static final LinkedHashMap<String, Uint8List> _frames =
       LinkedHashMap<String, Uint8List>();
 

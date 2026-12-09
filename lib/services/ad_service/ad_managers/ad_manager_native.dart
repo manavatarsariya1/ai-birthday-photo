@@ -145,6 +145,16 @@ class AdManagerNative {
       adUnitId: adUnitId,
       factoryId: resolvedFactoryId,
       request: ConsentService.getAdRequest(),
+      // Language / onboarding preloads sit on #FFEFFC screens.
+      customOptions: {
+        'surface':
+            (adLabel.contains('language') ||
+                adLabel.contains('onboarding') ||
+                adLabel.contains('setting_language') ||
+                adLabel.contains('settingLanguage'))
+            ? 'pink'
+            : 'white',
+      },
       listener: NativeAdListener(
         onPaidEvent: (ad, valueMicros, precision, currencyCode) {
           final revenue = valueMicros / 1000000.0;
@@ -510,6 +520,8 @@ class AdManagerNative {
       final nativeAd = NativeAd(
         factoryId: factoryId,
         adUnitId: adUnitId,
+        // Onboarding + language selection screens use #FFEFFC.
+        customOptions: const {'surface': 'pink'},
         nativeAdOptions: NativeAdOptions(
           videoOptions: VideoOptions(
             clickToExpandRequested: true,

@@ -38,11 +38,14 @@ const Map<String, String> ar = {
   'forceUpdateRequired': 'التحديث مطلوب',
   'forceUpdateMessage': 'لمتابعة استخدام التطبيق، يرجى التحديث إلى أحدث إصدار.',
   'onboardingTitle1': 'احتفل بكل\nإنجاز صغير',
-  'onboardingDesc1': 'أنشئ جلسات تصوير AI جميلة لكل شهر من السنة الأولى لطفلك ورحلة حملك.',
+  'onboardingDesc1':
+      'أنشئ جلسات تصوير AI جميلة لكل شهر من السنة الأولى لطفلك ورحلة حملك.',
   'onboardingTitle2': 'حوّل قصة حبك\nإلى فن',
-  'onboardingDesc2': 'أعد إنشاء لقائك الأول، خطوبتك، ذكرى زواجك ولحظات ما قبل الزفاف مع AI.',
+  'onboardingDesc2':
+      'أعد إنشاء لقائك الأول، خطوبتك، ذكرى زواجك ولحظات ما قبل الزفاف مع AI.',
   'onboardingTitle3': 'صورة واحدة\nذكريات جميلة',
-  'onboardingDesc3': 'ارفع صورك، اختر لحظة ودع AI ينشئ جلسات تصوير تستحق الاحتفاظ بها للأبد.',
+  'onboardingDesc3':
+      'ارفع صورك، اختر لحظة ودع AI ينشئ جلسات تصوير تستحق الاحتفاظ بها للأبد.',
   'camera': 'الكاميرا',
   'gallery': 'المعرض',
   'selectMediaSource': 'اختر مصدر الوسائط',
@@ -51,23 +54,29 @@ const Map<String, String> ar = {
   'addPhoto': 'إضافة صورة',
   'babyCaptureTip': 'استخدم صورة واضحة وجيدة الإضاءة للحصول على أفضل النتائج',
   'cameraPermissionTitle': 'إذن الكاميرا',
-  'cameraPermissionDesc': 'يرجى السماح بالوصول إلى الكاميرا في الإعدادات لالتقاط صور لإنشاء الصور.',
+  'cameraPermissionDesc':
+      'يرجى السماح بالوصول إلى الكاميرا في الإعدادات لالتقاط صور لإنشاء الصور.',
   'galleryPermissionTitle': 'الوصول إلى مكتبة الصور',
-  'galleryPermissionDesc': 'يرجى السماح بالوصول إلى مكتبة الصور في الإعدادات لاختيار صور لإنشاء الصور.',
-  'cameraAccessDenied': 'تم رفض الوصول إلى الكاميرا. يرجى منح الإذن في الإعدادات.',
+  'galleryPermissionDesc':
+      'يرجى السماح بالوصول إلى مكتبة الصور في الإعدادات لاختيار صور لإنشاء الصور.',
+  'cameraAccessDenied':
+      'تم رفض الوصول إلى الكاميرا. يرجى منح الإذن في الإعدادات.',
   'openSettings': 'فتح الإعدادات',
   'noCameraFound': 'لم يتم العثور على كاميرا في هذا الجهاز',
   'openingCamera': 'جارٍ فتح الكاميرا...',
   'capturingPhoto': 'جارٍ التقاط الصورة...',
   'loadingPhoto': 'جارٍ تحميل الصورة...',
   'processingPhoto': 'جارٍ معالجة الصورة...',
-  'tipHdExport': "نصيحة: استخدم صور وجه واضحة وعالية الجودة للحصول على أفضل نتائج الذكاء الاصطناعي.",
+  'tipHdExport':
+      "نصيحة: استخدم صور وجه واضحة وعالية الجودة للحصول على أفضل نتائج الذكاء الاصطناعي.",
   'generateImage': 'إنشاء صورة',
   'generationFailed': 'فشل الإنشاء',
-  'generationFailedDesc': 'واجهنا مشكلة أثناء إنشاء صورتك. يرجى المحاولة مرة أخرى.',
+  'generationFailedDesc':
+      'واجهنا مشكلة أثناء إنشاء صورتك. يرجى المحاولة مرة أخرى.',
   'highResolutionRenderingWaitingInQueue': 'عرض عالي الدقة في قائمة الانتظار',
   'creatingYourCreation': 'جارٍ إنشاء إبداعك...',
-  'creatingCreationDesc': 'يقوم الذكاء الاصطناعي لدينا بترتيب كل التفاصيل بعناية لإنشاء صورة مذهلة خصيصاً لك.',
+  'creatingCreationDesc':
+      'يقوم الذكاء الاصطناعي لدينا بترتيب كل التفاصيل بعناية لإنشاء صورة مذهلة خصيصاً لك.',
   'leaveAlready': 'المغادرة الآن؟',
   'leaveAlreadyDesc': 'ذكرياتك آمنة، لكن تذكارك المخصص على وشك الاكتمال.',
   'continueCreating': 'متابعة الإنشاء',
@@ -82,9 +91,11 @@ const Map<String, String> ar = {
   'reportReason3': 'صور +18',
   'reportSuccess': 'شكراً لملاحظاتك.',
   'removeWatermark': 'إزالة العلامة المائية',
-  'removeWatermarkDesc': 'شاهد إعلاناً لإزالة العلامة المائية، أو\nاشترك في البريميوم لتنزيلات بدون علامة مائية.',
+  'removeWatermarkDesc':
+      'شاهد إعلاناً لإزالة العلامة المائية، أو\nاشترك في البريميوم لتنزيلات بدون علامة مائية.',
   'generateAdorableMomentPhotos': 'أنشئ صور\nلحظات رائعة',
-  'generateAdorableMomentPhotosDesc': 'أضف صورة طفلك وزوجك وعائلتك و\nأنشئ جلسات تصوير AI جميلة\nبأنماط متعددة',
+  'generateAdorableMomentPhotosDesc':
+      'أضف صورة طفلك وزوجك وعائلتك و\nأنشئ جلسات تصوير AI جميلة\nبأنماط متعددة',
   'multiplePhotoshootStyles': 'أنماط تصوير متعددة',
   'highQualityHdResults': 'نتائج HD عالية الجودة',
   'unlimitedAiPhotoGeneration': 'إنشاء صور AI غير محدود',
@@ -137,15 +148,19 @@ const Map<String, String> ar = {
   'submitFeedback': 'إرسال الملاحظات',
   'feedbackSubmittedSuccess': 'شكراً لملاحظاتك القيّمة!',
   'howWasYourExperience': 'كيف كانت تجربتك؟',
-  'rateUsDescription': 'إجابتك تساعدنا على التحسين، انقر\nعلى نجمة لتقييم تجربتك',
+  'rateUsDescription':
+      'إجابتك تساعدنا على التحسين، انقر\nعلى نجمة لتقييم تجربتك',
   'areYouSure': 'هل أنت متأكد؟',
-  'deletePermanentlyDesc': 'هل أنت متأكد أنك تريد حذف جميع الصور المحددة نهائياً؟',
-  'deleteSinglePermanentlyDesc': 'هل أنت متأكد أنك تريد حذف هذه الصورة نهائياً؟',
+  'deletePermanentlyDesc':
+      'هل أنت متأكد أنك تريد حذف جميع الصور المحددة نهائياً؟',
+  'deleteSinglePermanentlyDesc':
+      'هل أنت متأكد أنك تريد حذف هذه الصورة نهائياً؟',
   'instagram': 'Instagram',
   'facebook': 'Facebook',
   'whatsapp': 'Whatsapp',
   'forBestResults': 'للحصول على أفضل النتائج',
-  'bestResultsDesc': 'استخدم صورة ملونة واضحة لوجهك. تجنب الصور بالأبيض والأسود أو الضبابية أو منخفضة الدقة.',
+  'bestResultsDesc':
+      'استخدم صورة ملونة واضحة لوجهك. تجنب الصور بالأبيض والأسود أو الضبابية أو منخفضة الدقة.',
   'singleFace': 'وجه واحد',
   'lessOcclusion': 'تغطية أقل',
   'slightMovement': 'حركة خفيفة',
@@ -153,7 +168,8 @@ const Map<String, String> ar = {
   'highQualityColorPhoto': 'صورة ملونة عالية الجودة',
   'clearFace': 'وجه واضح',
   'pleaseSelectAPhoto': 'يرجى اختيار صورة',
-  'selectPhotoSingleDesc': 'أضف صورة واضحة لطفل/رجل/امرأة لإنشاء لحظتك الجميلة.',
+  'selectPhotoSingleDesc':
+      'أضف صورة واضحة لطفل/رجل/امرأة لإنشاء لحظتك الجميلة.',
   'selectPhotoDoubleDesc': 'أضف صورة واضحة لرجل وامرأة لإنشاء لحظتك الجميلة.',
   'addImage': 'إضافة صورة',
   'babyMaleFemale': 'طفل/ رجل/ امرأة',
@@ -170,9 +186,11 @@ const Map<String, String> ar = {
   'createNow': 'أنشئ الآن',
   'pleaseSelectPhotoToProceed': 'يرجى رفع الصورة (الصور) المطلوبة للمتابعة',
   'noFaceDetected': 'لم يتم اكتشاف وجه. يرجى اختيار صورة واضحة من الأمام.',
-  'multipleFacesDetected': 'تم اكتشاف وجوه متعددة. يرجى اختيار صورة بوجه واحد فقط.',
+  'multipleFacesDetected':
+      'تم اكتشاف وجوه متعددة. يرجى اختيار صورة بوجه واحد فقط.',
   'noInternetConnection': 'لا يوجد اتصال بالإنترنت',
-  'noInternetDesc': 'أنت غير متصل حالياً. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى للمتابعة.',
+  'noInternetDesc':
+      'أنت غير متصل حالياً. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى للمتابعة.',
   'pleaseWait': 'يرجى الانتظار...',
   'savingImage': 'جارٍ حفظ الصورة...',
   'preparingShare': 'جارٍ التحضير للمشاركة...',
@@ -182,7 +200,8 @@ const Map<String, String> ar = {
   'loadingAd': 'جاري تحميل الإعلان...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -210,9 +229,11 @@ const Map<String, String> ar = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'لا يوجد المزيد من العملات',
-  'noMoreCoinsSubtitle': 'ليس لديك عملات كافية لإنشاء هذه الصورة. احصل على المزيد من العملات لمواصلة إنشاء صور رائعة!',
+  'noMoreCoinsSubtitle':
+      'ليس لديك عملات كافية لإنشاء هذه الصورة. احصل على المزيد من العملات لمواصلة إنشاء صور رائعة!',
   'coinsUnit': 'عملات',
   'getMoreCoins': 'احصل على المزيد من العملات',
   'maybeLater': 'ربما لاحقاً',
@@ -220,7 +241,8 @@ const Map<String, String> ar = {
   'pressBackAgainToExit': 'اضغط رجوع مرة أخرى للخروج',
   'mirrorEffect': 'تأثير المرآة',
   'dislikeFeedbackTitle': 'مشكلة في جودة توليد الذكاء الاصطناعي',
-  'dislikeFeedbackDescription': 'لم أكن راضيًا عن جودة هذه الصورة التي تم إنشاؤها. يرجى تحسين النتيجة.',
+  'dislikeFeedbackDescription':
+      'لم أكن راضيًا عن جودة هذه الصورة التي تم إنشاؤها. يرجى تحسين النتيجة.',
   'preview': 'معاينة',
   'login': 'تسجيل الدخول',
   'loginTitle': 'تسجيل الدخول',
@@ -253,7 +275,8 @@ const Map<String, String> ar = {
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'لمن ستنشئ الصور؟',
-  'onboardingDesc4': 'اختر لمن ترغب في إنشاء صور بالذكاء الاصطناعي: للعائلة أو الزوجين أو الأطفال.',
+  'onboardingDesc4':
+      'اختر لمن ترغب في إنشاء صور بالذكاء الاصطناعي: للعائلة أو الزوجين أو الأطفال.',
   'family': 'عائلة',
   'familyDesc': 'أنشئ صوراً للوالدين والأطفال ولحظات العائلة المميزة.',
   'couple': 'زوجان',
@@ -284,7 +307,8 @@ const Map<String, String> ar = {
   'firstBirthday': 'عيد الميلاد الأول',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'حفظ الصورة؟',
-  'savePhotoBeforeProceedDesc': 'هل تريد حفظ هذه الصورة قبل الانتقال إلى الإنشاء التالي؟',
+  'savePhotoBeforeProceedDesc':
+      'هل تريد حفظ هذه الصورة قبل الانتقال إلى الإنشاء التالي؟',
   'dontSave': 'عدم الحفظ',
 
   // Age Calculator & Result
@@ -295,6 +319,33 @@ const Map<String, String> ar = {
   'calculateAge': 'احسب العمر',
   'selectDate': 'اختر التاريخ',
   'yourAgeIs': 'عمرك هو',
+  'notifCreatingPhoto': 'جارٍ إنشاء صورة عيد ميلادك…',
+  'notifCreatingVideo': 'جارٍ إنشاء فيديو عيد ميلادك…',
+  'notifCreatingCard': 'جارٍ تصميم بطاقة عيد ميلادك…',
+  'notifCreatingAnniversary': 'جارٍ إنشاء صورة ذكرى زواجك…',
+  'notifCreatingBody': 'يمكنك مغادرة التطبيق. سنخبرك عندما يصبح جاهزًا.',
+  'notifReadyPhoto': 'صورة عيد ميلادك جاهزة! 🎉',
+  'notifReadyVideo': 'فيديو عيد ميلادك جاهز! 🎬',
+  'notifReadyCard': 'بطاقة عيد ميلادك جاهزة! 💌',
+  'notifReadyAnniversary': 'صورة ذكرى زواجك جاهزة! 💕',
+  'notifReadyBody': 'اضغط لمشاهدتها الآن.',
+  'notifFailedTitle': 'تعذّر إكمال إبداعك',
+  'notifFailedBody': 'حدث خطأ ما. افتح التطبيق للمحاولة مرة أخرى.',
+  'notifCreatingMany': 'جارٍ إنشاء {count} إبداعات…',
+  'creationReadyOne': 'إبداعك جاهز! 🎉',
+  'creationsReadyTitle': '{count} إبداعات جاهزة! 🎉',
+  'creationsReadySubtitle': 'تم الحفظ في الإبداعات. اضغط على أحدها لفتحه.',
+  'creationsFailedLine': 'تعذّر إكمال {count}. يرجى المحاولة مرة أخرى.',
+  'viewInCreations': 'عرض في الإبداعات',
+  'savedToGalleryLabel': 'تم الحفظ ✓',
+  'notifCreatingPhotoNamed': '{name} – جارٍ إنشاء صورة عيد الميلاد…',
+  'notifCreatingVideoNamed': '{name} – جارٍ إنشاء فيديو عيد الميلاد…',
+  'notifCreatingCardNamed': '{name} – جارٍ تصميم بطاقة عيد الميلاد…',
+  'notifCreatingAnniversaryNamed': '{name} – جارٍ إنشاء صورة الذكرى السنوية…',
+  'notifReadyPhotoNamed': '{name} – صورة عيد الميلاد جاهزة! 🎉',
+  'notifReadyVideoNamed': '{name} – فيديو عيد الميلاد جاهز! 🎬',
+  'notifReadyCardNamed': '{name} – بطاقة عيد الميلاد جاهزة! 💌',
+  'notifReadyAnniversaryNamed': '{name} – صورة الذكرى السنوية جاهزة! 💕',
   'nextBirthday': 'عيد الميلاد القادم',
   'youAlreadyLived': 'لقد عشت بالفعل',
 
@@ -333,8 +384,7 @@ const Map<String, String> ar = {
 
   // Uninstall Flow
   'waitBeforeYouGo': 'انتظر! قبل أن تغادر...',
-  'weHateToSeeYouLeave':
-      'نأسف لمغادرتك. إليك ما ستفوته:',
+  'weHateToSeeYouLeave': 'نأسف لمغادرتك. إليك ما ستفوته:',
   'stayAndKeepCreating': 'البقاء ومواصلة الإبداع',
   'continueToUninstall': 'متابعة إلغاء التثبيت',
   'thankYouForTrying': 'شكراً لتجربة\nBirthday Photo & Video Maker!',
@@ -352,8 +402,7 @@ const Map<String, String> ar = {
   'splashTitle': 'Birthday',
   'splashSubtitle': 'Photo & Video Maker',
   'chooseYour': 'اختر ',
-  'languageSubtitle':
-      'اختر لغتك المفضلة لتخصيص تجربة إنشاء عيد ميلادك',
+  'languageSubtitle': 'اختر لغتك المفضلة لتخصيص تجربة إنشاء عيد ميلادك',
   'onboarding1TitlePrefix': 'يوم ',
   'onboarding1TitleHighlight': 'ميلادك',
   'onboarding1TitleSuffix': '، تألقك',
@@ -526,8 +575,7 @@ const Map<String, String> ar = {
   'termsOfUse': 'شروط الاستخدام',
   'versionLabel': 'الإصدار {version}',
   'checkingExistingPurchases': 'جارٍ التحقق من المشتريات الحالية...',
-  'enterReviewerCredentials':
-      'أدخل بيانات المراجع لفتح أرصدة الاختبار',
+  'enterReviewerCredentials': 'أدخل بيانات المراجع لفتح أرصدة الاختبار',
   'reviewerEmailHint': 'reviewer.google@aibirthday.com',
   'enterPasswordHint': 'أدخل كلمة المرور',
   'pleaseEnterPassword': 'يرجى إدخال كلمة المرور',
@@ -705,7 +753,8 @@ const Map<String, String> ar = {
   'dlgKeepEditing': 'متابعة التعديل',
   'dlgLeaveBtn': 'مغادرة دون حفظ',
   'dlgSaveBeforeTitle': 'هل تريد الحفظ قبل المتابعة؟',
-  'dlgSaveBeforeDesc': 'إبداعك الحالي غير محفوظ بعد. سنستخدم نفس صورتك للقالب الجديد.',
+  'dlgSaveBeforeDesc':
+      'إبداعك الحالي غير محفوظ بعد. سنستخدم نفس صورتك للقالب الجديد.',
   'dlgSaveAndContinue': 'حفظ ومتابعة',
   'dlgGoAnyway': 'المتابعة على أي حال',
   'dlgNsfwTitle': 'الصورة غير مسموح بها',
@@ -723,13 +772,13 @@ const Map<String, String> ar = {
   'today': 'اليوم',
   'yesterday': 'أمس',
   'optional': 'اختياري',
-  'feedbackSpacesWarning': 'لا يمكن أن تحتوي الملاحظات على مسافات فقط. اكتب نصًا أو اتركها فارغة.',
+  'feedbackSpacesWarning':
+      'لا يمكن أن تحتوي الملاحظات على مسافات فقط. اكتب نصًا أو اتركها فارغة.',
   'dlgDeleteDesc': 'لا يمكن التراجع عن هذا',
 
   'remindersOnTime': 'احصل على التذكيرات في وقتها',
 
   'remindersOnTimeSubtitle':
-
       'اسمح بالمنبهات والتذكيرات لتصلك تذكيرات أعياد الميلاد في الوقت الذي حددته بالضبط.',
   'permissionAccessNeeded': 'يلزم إذن الوصول',
   'permissionDeniedMessage':
@@ -756,12 +805,10 @@ const Map<String, String> ar = {
   'failedToShare': 'فشلت المشاركة',
   'fileNotFound': 'الملف غير موجود',
   'watermarkLabel': 'Birthday Photo & Video Maker',
-  'venueHint':
-      'قاعة رويال أوركيد للاحتفالات، 125 شارع روزوود، بيفرلي هيلز...',
+  'venueHint': 'قاعة رويال أوركيد للاحتفالات، 125 شارع روزوود، بيفرلي هيلز...',
   'pleaseAddAPhoto': 'يرجى إضافة صورة',
   'cardSavedToast': 'تم حفظ البطاقة!',
-  'noFaceDetectedUpload':
-      'لم يتم اكتشاف وجه. يرجى رفع صورة وجه واضحة.',
+  'noFaceDetectedUpload': 'لم يتم اكتشاف وجه. يرجى رفع صورة وجه واضحة.',
   'multipleFacesDetectedUpload':
       'تم اكتشاف عدة وجوه. يرجى رفع صورة بوجه واحد فقط.',
   'forCategory': 'لـ {category}',
@@ -801,8 +848,7 @@ const Map<String, String> ar = {
   'toastInfo': 'معلومات',
   'offline': 'غير متصل',
   'stillNoInternet': 'لا يزال لا يوجد اتصال بالإنترنت. يرجى المحاولة مرة أخرى.',
-  'pleaseCheckConnectionTryAgain':
-      'يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
+  'pleaseCheckConnectionTryAgain': 'يرجى التحقق من اتصالك والمحاولة مرة أخرى.',
   'internetConnectionRestored': 'تمت استعادة الاتصال بالإنترنت!',
   'noInternetTitleShort': 'لا يوجد إنترنت',
   'stillNoInternetVerify':
@@ -819,8 +865,7 @@ const Map<String, String> ar = {
   'smartBirthdayReminders': 'تذكيرات أعياد الميلاد الذكية',
   'smartBirthdayRemindersSub': 'لا تفوّت أبداً اليوم المميز لأحبائك',
   'personalizedGreetingCards': 'بطاقات تهنئة مخصصة',
-  'personalizedGreetingCardsSub':
-      'بطاقات وتهاني وعبارات مخصصة جاهزة للمشاركة',
+  'personalizedGreetingCardsSub': 'بطاقات وتهاني وعبارات مخصصة جاهزة للمشاركة',
   'ageCalculatorPerkSub': 'العمر الدقيق وعيد الميلاد القادم وإحصائيات مباشرة',
   'tellUsWhy': 'أخبرنا السبب',
   'whatMadeYouUninstall': 'ما الذي دفعك لإلغاء التثبيت؟',

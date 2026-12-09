@@ -22,6 +22,7 @@ import 'services/analytics/screen_analytics_mixin.dart';
 import 'services/connectivity_service.dart';
 import 'services/device_info_service.dart';
 import 'services/generation_job_poll_service.dart';
+import 'services/generation_inbox.dart';
 import 'services/log_event_manager.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -62,9 +63,14 @@ Future<void> main() async {
   //    Info.plist so it never rotates, even before Flutter starts).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  // Block screenshots / screen recording in the whole app.
+  // Block screenshots / screen recording in the whole app — release only.
+  // Debug builds allow them (testing, QA screenshots).
   try {
-    await NoScreenshot.instance.screenshotOff();
+    if (kDebugMode) {
+      await NoScreenshot.instance.screenshotOn();
+    } else {
+      await NoScreenshot.instance.screenshotOff();
+    }
   } catch (_) {}
 
   // Status bar styling
@@ -146,6 +152,8 @@ Future<void> main() async {
   loadSavedServerUrls();
   await NotificationService().initialize();
   await GenerationJobPollService.init();
+  // Saves results that finished in the background, "New" badges.
+  GenerationInbox.init();
 
   // device_info: only on the very first open of this install (flag in prefs).
   unawaited(DeviceInfoService.logDeviceInfoOnce());

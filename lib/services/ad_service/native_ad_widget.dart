@@ -25,6 +25,11 @@ enum NativeAdVariant {
 
 enum NativeTemplateType { small, medium }
 
+/// Matches the host screen background for native ad card styling.
+/// - [white]: white card, black text, light grey border
+/// - [softPink]: #FFEFFC card, black text, light grey border
+enum NativeAdSurface { white, softPink }
+
 class NativeAdWidget extends StatefulWidget {
   const NativeAdWidget({
     super.key,
@@ -32,6 +37,7 @@ class NativeAdWidget extends StatefulWidget {
     this.height = 150,
     this.templateType = NativeTemplateType.small,
     this.variant,
+    this.surface = NativeAdSurface.white,
     this.topSpacer,
     this.onAdLoadedStatus,
   });
@@ -40,6 +46,7 @@ class NativeAdWidget extends StatefulWidget {
   final double height;
   final NativeTemplateType templateType;
   final NativeAdVariant? variant;
+  final NativeAdSurface surface;
   final Widget? topSpacer;
   final ValueChanged<bool>? onAdLoadedStatus;
 
@@ -330,6 +337,11 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         adUnitId: adUnitId,
         request: ConsentService.getAdRequest(),
         factoryId: factoryId,
+        customOptions: {
+          'surface': widget.surface == NativeAdSurface.softPink
+              ? 'pink'
+              : 'white',
+        },
         listener: NativeAdListener(
           onPaidEvent: (ad, valueMicros, precision, currencyCode) {
             final revenue = valueMicros / 1000000.0;
@@ -585,6 +597,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget>
         height: adHeight,
         margin: adMargin,
         borderRadius: borderRadius,
+        surface: widget.surface,
       );
     } else if (_isLoaded && _nativeAd != null) {
       content = Container(
@@ -622,6 +635,7 @@ class _AdShimmer extends StatelessWidget {
   final double height;
   final EdgeInsets margin;
   final double borderRadius;
+  final NativeAdSurface surface;
 
   const _AdShimmer({
     required this.variant,
@@ -629,7 +643,12 @@ class _AdShimmer extends StatelessWidget {
     required this.height,
     required this.margin,
     required this.borderRadius,
+    this.surface = NativeAdSurface.white,
   });
+
+  Color get _surfaceColor => surface == NativeAdSurface.softPink
+      ? AppColors.backgroundColor
+      : AppColors.whiteColor;
 
   bool get _isSmall => variant != null
       ? variant == NativeAdVariant.small
@@ -664,7 +683,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -757,7 +776,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -825,7 +844,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -927,7 +946,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -1006,7 +1025,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),
@@ -1087,7 +1106,7 @@ class _AdShimmer extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.cardColor,
+        color: _surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: AppColors.borderColor),
       ),

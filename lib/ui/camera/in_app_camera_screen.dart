@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -139,8 +141,14 @@ class _InAppCameraScreenState extends State<InAppCameraScreen>
     setState(() => _isCapturing = true);
     try {
       final file = await controller.takePicture();
+      var path = file.path;
+      // The selfie preview is a mirror, but the saved photo is not, so it
+      // looked flipped after capture. Save it as the user saw it.
+      if (_isFrontCamera) {
+        path = await compute(_mirrorPhoto, path);
+      }
       if (mounted) {
-        Get.back(result: File(file.path));
+        Get.back(result: File(path));
       }
     } catch (e) {
       if (mounted) {
@@ -428,5 +436,25 @@ class _CircleActionButton extends StatelessWidget {
         child: Icon(icon, size: 20.r, color: AppColors.whiteColor),
       ),
     );
+  }
+}
+
+/// Flips a selfie left-right (after applying its EXIF rotation, so the flip
+/// is along the right axis). Returns the new file, or [path] unchanged if
+/// anything fails (better an unflipped photo than none).
+Future<String> _mirrorPhoto(String path) async {
+  try {
+    final bytes = await File(path).readAsBytes();
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return path;
+    final upright = img.bakeOrientation(decoded);
+    final mirrored = img.flipHorizontal(upright);
+    final dot = path.lastIndexOf('.');
+    final base = dot > path.lastIndexOf('/') ? path.substring(0, dot) : path;
+    final out = File('${base}_mirrored.jpg');
+    await out.writeAsBytes(img.encodeJpg(mirrored, quality: 92), flush: true);
+    return out.path;
+  } catch (_) {
+    return path;
   }
 }

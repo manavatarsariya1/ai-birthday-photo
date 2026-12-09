@@ -69,7 +69,8 @@ const Map<String, String> es = {
   'takeAPhoto': 'Tomar una foto',
   'chooseExisting': 'Elegir existente',
   'addPhoto': 'Agregar foto',
-  'babyCaptureTip': 'Usa una foto clara y bien iluminada para mejores resultados',
+  'babyCaptureTip':
+      'Usa una foto clara y bien iluminada para mejores resultados',
   'cameraPermissionTitle': 'Permiso de cámara',
   'cameraPermissionDesc':
       'Por favor permite el acceso a la cámara en Configuración para tomar fotos para la generación de imágenes.',
@@ -86,7 +87,8 @@ const Map<String, String> es = {
   'processingPhoto': 'Procesando foto...',
 
   // AI Generation
-  'tipHdExport': "Consejo: Usa fotos de rostros claras y de alta calidad para obtener mejores resultados de IA.",
+  'tipHdExport':
+      "Consejo: Usa fotos de rostros claras y de alta calidad para obtener mejores resultados de IA.",
   'generateImage': 'Generar imagen',
   'generationFailed': 'Generación fallida',
   'generationFailedDesc':
@@ -94,7 +96,8 @@ const Map<String, String> es = {
   'highResolutionRenderingWaitingInQueue':
       'Renderizado de alta resolución esperando en cola',
   'creatingYourCreation': 'Creando tu Creación...',
-  'creatingCreationDesc': 'Nuestra IA está organizando meticulosamente cada detalle para crear una foto impresionante solo para ti.',
+  'creatingCreationDesc':
+      'Nuestra IA está organizando meticulosamente cada detalle para crear una foto impresionante solo para ti.',
 
   // Exit / Leave Dialog
   'leaveAlready': '¿Ya te vas?',
@@ -180,7 +183,8 @@ const Map<String, String> es = {
   'max2Images': '(Máximo 2 imágenes)',
   'max2ImagesAllowed': 'Puedes subir un máximo de 2 imágenes',
   'pleaseEnterEmail': 'Por favor ingresa tu dirección de correo electrónico',
-  'pleaseEnterValidEmail': 'Por favor ingresa una dirección de correo electrónico válida',
+  'pleaseEnterValidEmail':
+      'Por favor ingresa una dirección de correo electrónico válida',
   'pleaseEnterTitle': 'Por favor ingresa el título del comentario',
   'pleaseEnterDescription': 'Por favor ingresa la descripción del comentario',
   'submitFeedback': 'Enviar comentario',
@@ -229,7 +233,8 @@ const Map<String, String> es = {
   'master4kPriority': 'Resolución Master 4K y renderizado prioritario',
   'credits': 'Créditos',
   'balanceColon': 'Saldo:',
-  'coinsDeductedNote': 'Las monedas se deducen solo después de completar la generación',
+  'coinsDeductedNote':
+      'Las monedas se deducen solo después de completar la generación',
   'createNow': 'Crear ahora',
   'pleaseSelectPhotoToProceed':
       'Por favor sube la(s) foto(s) requerida(s) para continuar',
@@ -255,7 +260,8 @@ const Map<String, String> es = {
   'loadingAd': 'Cargando anuncio...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -283,9 +289,11 @@ const Map<String, String> es = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'No quedan monedas',
-  'noMoreCoinsSubtitle': 'No tienes suficientes monedas para generar esta imagen. ¡Obtén más monedas para seguir creando fotos increíbles!',
+  'noMoreCoinsSubtitle':
+      'No tienes suficientes monedas para generar esta imagen. ¡Obtén más monedas para seguir creando fotos increíbles!',
   'coinsUnit': 'Monedas',
   'getMoreCoins': 'Obtener más monedas',
   'maybeLater': 'Quizás más tarde',
@@ -293,7 +301,8 @@ const Map<String, String> es = {
   'pressBackAgainToExit': 'Presiona atrás de nuevo para salir',
   'mirrorEffect': 'Efecto espejo',
   'dislikeFeedbackTitle': 'Problema de calidad de generación IA',
-  'dislikeFeedbackDescription': 'No quedé satisfecho con la calidad de esta imagen generada. Por favor, mejoren el resultado.',
+  'dislikeFeedbackDescription':
+      'No quedé satisfecho con la calidad de esta imagen generada. Por favor, mejoren el resultado.',
   'preview': 'Vista previa',
   'login': 'Iniciar sesión',
   'loginTitle': 'Iniciar sesión',
@@ -316,17 +325,21 @@ const Map<String, String> es = {
 
   // Exit Without Save Keys
   'exitWithoutSaveTitle': '¿Salir sin guardar?',
-  'exitWithoutSaveDesc': '¿Estás seguro de que deseas salir sin guardar tu creación?',
+  'exitWithoutSaveDesc':
+      '¿Estás seguro de que deseas salir sin guardar tu creación?',
   'exitWithoutSaveButton': 'Salir sin guardar',
   'restorePurchaseSuccess': 'Compras restauradas con éxito.',
   'purchaseSuccessful': '¡Compra realizada con éxito!',
-  'coinsIncreasedSuccess': '¡Tu saldo de monedas se ha aumentado correctamente!',
+  'coinsIncreasedSuccess':
+      '¡Tu saldo de monedas se ha aumentado correctamente!',
   'noPurchasesToRestore': 'No se encontraron compras activas para restaurar.',
-  'restorePurchaseFailed': 'Error al restaurar las compras. Por favor, inténtalo de nuevo.',
+  'restorePurchaseFailed':
+      'Error al restaurar las compras. Por favor, inténtalo de nuevo.',
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': '¿Para quién crearás?',
-  'onboardingDesc4': 'Elige para quién deseas crear fotos con IA: familia, pareja o niños.',
+  'onboardingDesc4':
+      'Elige para quién deseas crear fotos con IA: familia, pareja o niños.',
   'family': 'Familia',
   'familyDesc': 'Crea fotos para padres, niños y momentos familiares.',
   'couple': 'Pareja',
@@ -334,7 +347,8 @@ const Map<String, String> es = {
   'child': 'Niño/a',
   'childDesc': 'Crea fotos adorables para bebés y niños',
   'selectYourAge': 'Selecciona la edad del bebé',
-  'selectYourAgeDesc': 'Elige la edad perfecta para la generación de imágenes con IA',
+  'selectYourAgeDesc':
+      'Elige la edad perfecta para la generación de imágenes con IA',
   'ageBelow10': 'Menos de 10 años',
   'age11To25': '11 - 25 años',
   'age26To35': '26 - 35 años',
@@ -357,7 +371,8 @@ const Map<String, String> es = {
   'firstBirthday': '1er Cumpleaños',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': '¿Guardar foto?',
-  'savePhotoBeforeProceedDesc': '¿Deseas guardar esta foto antes de pasar a la siguiente creación?',
+  'savePhotoBeforeProceedDesc':
+      '¿Deseas guardar esta foto antes de pasar a la siguiente creación?',
   'dontSave': 'No guardar',
 
   // Age Calculator & Result
@@ -368,6 +383,35 @@ const Map<String, String> es = {
   'calculateAge': 'Calcular Edad',
   'selectDate': 'Seleccionar Fecha',
   'yourAgeIs': 'TU EDAD ES',
+  'notifCreatingPhoto': 'Creando tu foto de cumpleaños…',
+  'notifCreatingVideo': 'Creando tu video de cumpleaños…',
+  'notifCreatingCard': 'Diseñando tu tarjeta de cumpleaños…',
+  'notifCreatingAnniversary': 'Creando tu foto de aniversario…',
+  'notifCreatingBody':
+      'Puedes salir de la app. Te avisaremos cuando esté lista.',
+  'notifReadyPhoto': '¡Tu foto de cumpleaños está lista! 🎉',
+  'notifReadyVideo': '¡Tu video de cumpleaños está listo! 🎬',
+  'notifReadyCard': '¡Tu tarjeta de cumpleaños está lista! 💌',
+  'notifReadyAnniversary': '¡Tu foto de aniversario está lista! 💕',
+  'notifReadyBody': 'Toca para verla ahora.',
+  'notifFailedTitle': 'No se pudo terminar tu creación',
+  'notifFailedBody': 'Algo salió mal. Abre la app para intentarlo de nuevo.',
+  'notifCreatingMany': 'Creando {count} creaciones…',
+  'creationReadyOne': '¡Tu creación está lista! 🎉',
+  'creationsReadyTitle': '¡{count} creaciones están listas! 🎉',
+  'creationsReadySubtitle': 'Guardadas en Creaciones. Toca una para abrirla.',
+  'creationsFailedLine': 'No se pudieron terminar {count}. Inténtalo de nuevo.',
+  'viewInCreations': 'Ver en Creaciones',
+  'savedToGalleryLabel': 'Guardado ✓',
+  'notifCreatingPhotoNamed': '{name} – creando tu foto de cumpleaños…',
+  'notifCreatingVideoNamed': '{name} – creando tu video de cumpleaños…',
+  'notifCreatingCardNamed': '{name} – diseñando tu tarjeta de cumpleaños…',
+  'notifCreatingAnniversaryNamed': '{name} – creando tu foto de aniversario…',
+  'notifReadyPhotoNamed': '{name} – ¡tu foto de cumpleaños está lista! 🎉',
+  'notifReadyVideoNamed': '{name} – ¡tu video de cumpleaños está listo! 🎬',
+  'notifReadyCardNamed': '{name} – ¡tu tarjeta de cumpleaños está lista! 💌',
+  'notifReadyAnniversaryNamed':
+      '{name} – ¡tu foto de aniversario está lista! 💕',
   'nextBirthday': 'PRÓXIMO CUMPLEAÑOS',
   'youAlreadyLived': 'YA HAS VIVIDO',
 
@@ -508,7 +552,8 @@ const Map<String, String> es = {
   'master4kRendering': 'Resolución Master 4K y renderizado prioritario',
   'generate': 'Generar',
   'creatingAnniversaryMagic': 'Creando Tu Magia de Aniversario',
-  'creatingAnniversaryMagicSub': 'Tu historia de amor especial está cobrando vida',
+  'creatingAnniversaryMagicSub':
+      'Tu historia de amor especial está cobrando vida',
   'creatingPhoto': 'Creando tu foto',
   'creatingPhotoSub': 'Tu foto con IA está casi lista',
   'creatingVideo': 'Creando tu video',
@@ -519,7 +564,8 @@ const Map<String, String> es = {
   'creatingBirthdayMagicSub': 'Tu celebración personalizada está cobrando vida',
   'birthdayCaptionTitle': 'Frase de Cumpleaños',
   'savedCaption': 'Frase Guardada',
-  'enterNameToPersonalize': 'Ingresa un nombre para personalizar la felicitación',
+  'enterNameToPersonalize':
+      'Ingresa un nombre para personalizar la felicitación',
   'enterName': 'Ingresar Nombre',
   'generateCaption': 'Generar Frase',
   'forMoreUniqueCaption': 'Para frases más únicas y creativas',
@@ -579,7 +625,8 @@ const Map<String, String> es = {
   'describeTheIssueHint': 'Describe el problema...',
   'pleaseDescribeTheIssue': 'Por favor describe el problema',
   'reportSubmittedSuccessfully': 'Reporte enviado con éxito',
-  'failedToSubmitReportTryAgain': 'Error al enviar el reporte. Intenta de nuevo.',
+  'failedToSubmitReportTryAgain':
+      'Error al enviar el reporte. Intenta de nuevo.',
 
   // ── Settings Screen ───────────────────────────────────────
   'birthdayPhotoVideoMakerPro': 'Birthday Photo & Video Maker PRO',
@@ -602,7 +649,8 @@ const Map<String, String> es = {
   'premiumAndCredits': 'PREMIUM Y CRÉDITOS',
   'restorePurchases': 'Restaurar Compras',
   'restorePurchasesSubtitle': 'Sincronizar compras existentes de App Store',
-  'restorePurchasesSubtitlePlayStore': 'Sincronizar compras existentes de Play Store',
+  'restorePurchasesSubtitlePlayStore':
+      'Sincronizar compras existentes de Play Store',
   'testLogin': 'Inicio de Prueba',
   'testLoginSubtitle': 'Iniciar sesión con cuenta de revisor',
   'legalContent': 'CONTENIDO LEGAL',
@@ -799,7 +847,8 @@ const Map<String, String> es = {
   'dlgKeepEditing': 'Seguir editando',
   'dlgLeaveBtn': 'Salir sin guardar',
   'dlgSaveBeforeTitle': '¿Guardar antes de continuar?',
-  'dlgSaveBeforeDesc': 'Tu creación actual aún no está guardada. Se usará la misma foto para la nueva plantilla.',
+  'dlgSaveBeforeDesc':
+      'Tu creación actual aún no está guardada. Se usará la misma foto para la nueva plantilla.',
   'dlgSaveAndContinue': 'Guardar y continuar',
   'dlgGoAnyway': 'Continuar de todos modos',
   'dlgNsfwTitle': 'Foto no permitida',
@@ -817,13 +866,13 @@ const Map<String, String> es = {
   'today': 'Hoy',
   'yesterday': 'Ayer',
   'optional': 'Opcional',
-  'feedbackSpacesWarning': 'Los comentarios no pueden ser solo espacios. Escribe algo o déjalo vacío.',
+  'feedbackSpacesWarning':
+      'Los comentarios no pueden ser solo espacios. Escribe algo o déjalo vacío.',
   'dlgDeleteDesc': 'No se puede deshacer',
 
   'remindersOnTime': 'Recordatorios a tiempo',
 
   'remindersOnTimeSubtitle':
-
       'Permite Alarmas y recordatorios para que los recordatorios de cumpleaños lleguen a la hora exacta.',
   'permissionAccessNeeded': 'Se Necesita Permiso',
   'permissionDeniedMessage':
@@ -841,7 +890,8 @@ const Map<String, String> es = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'Aún No Hay Creaciones',
   'deleteSelected': '¿Eliminar Seleccionados?',
-  'deleteSelectedDesc': '¿Seguro que quieres eliminar {count} elementos seleccionados?',
+  'deleteSelectedDesc':
+      '¿Seguro que quieres eliminar {count} elementos seleccionados?',
   'yesDelete': 'Sí, Eliminar',
   'deletePhoto': 'Eliminar Foto',
   'deleteVideo': 'Eliminar Video',
@@ -871,7 +921,8 @@ const Map<String, String> es = {
   'pleaseEnterAName': 'Por favor ingresa un nombre',
 
   // ── Generation ────────────────────────────────────────────
-  'generationFailedTryAgain': 'La generación falló. Por favor intenta de nuevo.',
+  'generationFailedTryAgain':
+      'La generación falló. Por favor intenta de nuevo.',
 
   // ── Crop Editor ───────────────────────────────────────────
   'cropOriginal': 'Original',
@@ -938,7 +989,8 @@ const Map<String, String> es = {
   'personalizedGreetingCards': 'Tarjetas de Felicitación Personalizadas',
   'personalizedGreetingCardsSub':
       'Tarjetas, deseos y frases listos para compartir',
-  'ageCalculatorPerkSub': 'Edad exacta, próximo cumpleaños y estadísticas en vivo',
+  'ageCalculatorPerkSub':
+      'Edad exacta, próximo cumpleaños y estadísticas en vivo',
   'tellUsWhy': 'Cuéntanos Por Qué',
   'whatMadeYouUninstall': '¿Qué te hizo decidir desinstalar?',
   'uninstallFeedbackHelps':

@@ -34,42 +34,56 @@ const Map<String, String> ru = {
   'language': 'Язык',
   'noDataFound': 'Данные не найдены!',
   'updateAvailable': 'Доступно обновление',
-  'newVersionAvailable': 'Доступна новая версия приложения с улучшениями и новыми функциями.',
+  'newVersionAvailable':
+      'Доступна новая версия приложения с улучшениями и новыми функциями.',
   'forceUpdateRequired': 'Требуется обновление',
-  'forceUpdateMessage': 'Чтобы продолжить использование приложения, пожалуйста, обновите до последней версии.',
+  'forceUpdateMessage':
+      'Чтобы продолжить использование приложения, пожалуйста, обновите до последней версии.',
   'onboardingTitle1': 'Отмечайте каждый\nмаленький этап',
-  'onboardingDesc1': 'Создавайте красивые AI-фотосессии для каждого месяца первого года жизни вашего малыша и вашей беременности.',
+  'onboardingDesc1':
+      'Создавайте красивые AI-фотосессии для каждого месяца первого года жизни вашего малыша и вашей беременности.',
   'onboardingTitle2': 'Превратите вашу историю\nлюбви в искусство',
-  'onboardingDesc2': 'Воссоздайте ваше первое свидание, предложение, помолвку, годовщину и предсвадебные моменты с помощью AI.',
+  'onboardingDesc2':
+      'Воссоздайте ваше первое свидание, предложение, помолвку, годовщину и предсвадебные моменты с помощью AI.',
   'onboardingTitle3': 'Одно фото —\nпрекрасные воспоминания',
-  'onboardingDesc3': 'Загрузите свои фотографии, выберите момент, и AI создаст фотосессию, которую стоит хранить вечно.',
+  'onboardingDesc3':
+      'Загрузите свои фотографии, выберите момент, и AI создаст фотосессию, которую стоит хранить вечно.',
   'camera': 'Камера',
   'gallery': 'Галерея',
   'selectMediaSource': 'Выберите источник',
   'takeAPhoto': 'Сделать фото',
   'chooseExisting': 'Выбрать из галереи',
   'addPhoto': 'Добавить фото',
-  'babyCaptureTip': 'Используйте чёткое, хорошо освещённое фото для лучших результатов',
+  'babyCaptureTip':
+      'Используйте чёткое, хорошо освещённое фото для лучших результатов',
   'cameraPermissionTitle': 'Разрешение камеры',
-  'cameraPermissionDesc': 'Пожалуйста, разрешите доступ к камере в Настройках для съёмки фотографий для генерации изображений.',
+  'cameraPermissionDesc':
+      'Пожалуйста, разрешите доступ к камере в Настройках для съёмки фотографий для генерации изображений.',
   'galleryPermissionTitle': 'Доступ к фотобиблиотеке',
-  'galleryPermissionDesc': 'Пожалуйста, разрешите доступ к фотобиблиотеке в Настройках для выбора фотографий для генерации изображений.',
-  'cameraAccessDenied': 'Доступ к камере запрещён. Пожалуйста, предоставьте разрешение в Настройках.',
+  'galleryPermissionDesc':
+      'Пожалуйста, разрешите доступ к фотобиблиотеке в Настройках для выбора фотографий для генерации изображений.',
+  'cameraAccessDenied':
+      'Доступ к камере запрещён. Пожалуйста, предоставьте разрешение в Настройках.',
   'openSettings': 'Открыть настройки',
   'noCameraFound': 'Камера не найдена на этом устройстве',
   'openingCamera': 'Открытие камеры...',
   'capturingPhoto': 'Съёмка фото...',
   'loadingPhoto': 'Загрузка фото...',
   'processingPhoto': 'Обработка фото...',
-  'tipHdExport': 'Совет: Используйте чёткие и качественные фото лица для наилучших результатов ИИ.',
+  'tipHdExport':
+      'Совет: Используйте чёткие и качественные фото лица для наилучших результатов ИИ.',
   'generateImage': 'Сгенерировать изображение',
   'generationFailed': 'Ошибка генерации',
-  'generationFailedDesc': 'При генерации фото возникла проблема. Пожалуйста, попробуйте снова.',
-  'highResolutionRenderingWaitingInQueue': 'Рендеринг в высоком разрешении ожидает в очереди',
+  'generationFailedDesc':
+      'При генерации фото возникла проблема. Пожалуйста, попробуйте снова.',
+  'highResolutionRenderingWaitingInQueue':
+      'Рендеринг в высоком разрешении ожидает в очереди',
   'creatingYourCreation': 'Создаём вашу работу...',
-  'creatingCreationDesc': 'Наш ИИ тщательно выстраивает каждую деталь, чтобы создать потрясающее фото специально для вас.',
+  'creatingCreationDesc':
+      'Наш ИИ тщательно выстраивает каждую деталь, чтобы создать потрясающее фото специально для вас.',
   'leaveAlready': 'Уже уходите?',
-  'leaveAlreadyDesc': 'Ваши воспоминания в безопасности, но ваш персонализированный сувенир почти готов.',
+  'leaveAlreadyDesc':
+      'Ваши воспоминания в безопасности, но ваш персонализированный сувенир почти готов.',
   'continueCreating': 'Продолжить создание',
   'result': 'Результат',
   'yourCreationIsAllSet': 'Ваше творение готово!',
@@ -82,15 +96,19 @@ const Map<String, String> ru = {
   'reportReason3': 'Контент 18+',
   'reportSuccess': 'Спасибо за ваш отзыв.',
   'removeWatermark': 'Убрать водяной знак',
-  'removeWatermarkDesc': 'Посмотрите рекламу, чтобы убрать водяной знак, или\nОформите премиум для скачивания без водяных знаков.',
+  'removeWatermarkDesc':
+      'Посмотрите рекламу, чтобы убрать водяной знак, или\nОформите премиум для скачивания без водяных знаков.',
   'generateAdorableMomentPhotos': 'Создайте очаровательные\nфото моментов',
-  'generateAdorableMomentPhotosDesc': 'Добавьте фото вашего малыша, пары и семьи и\nсоздайте красивую AI-фотосессию с\nразличными стилями',
+  'generateAdorableMomentPhotosDesc':
+      'Добавьте фото вашего малыша, пары и семьи и\nсоздайте красивую AI-фотосессию с\nразличными стилями',
   'multiplePhotoshootStyles': 'Множество стилей фотосессий',
   'highQualityHdResults': 'Высококачественные HD-результаты',
   'unlimitedAiPhotoGeneration': 'Безлимитная генерация AI-фото',
   'upgradeToPremium': 'Перейти на Премиум',
-  'upgradeToPremiumDesc': 'Разблокируйте безлимитные AI-фото для каждого особенного момента вашей жизни.',
-  'createUnlimitedPhotosWithAiAnytime': 'Создавайте безлимитные фото с AI в любое время',
+  'upgradeToPremiumDesc':
+      'Разблокируйте безлимитные AI-фото для каждого особенного момента вашей жизни.',
+  'createUnlimitedPhotosWithAiAnytime':
+      'Создавайте безлимитные фото с AI в любое время',
   'getStunningHdPhotosEveryTime': 'Получайте потрясающие HD-фото каждый раз',
   'noAdsDistraction': 'Без отвлекающей рекламы',
   'yearly': 'Годовая',
@@ -131,21 +149,26 @@ const Map<String, String> ru = {
   'max2Images': '(Максимум 2 изображения)',
   'max2ImagesAllowed': 'Вы можете загрузить максимум 2 изображения',
   'pleaseEnterEmail': 'Пожалуйста, введите адрес электронной почты',
-  'pleaseEnterValidEmail': 'Пожалуйста, введите корректный адрес электронной почты',
+  'pleaseEnterValidEmail':
+      'Пожалуйста, введите корректный адрес электронной почты',
   'pleaseEnterTitle': 'Пожалуйста, введите заголовок отзыва',
   'pleaseEnterDescription': 'Пожалуйста, введите описание отзыва',
   'submitFeedback': 'Отправить отзыв',
   'feedbackSubmittedSuccess': 'Спасибо за ваш ценный отзыв!',
   'howWasYourExperience': 'Как вам понравилось?',
-  'rateUsDescription': 'Ваш ответ помогает нам стать лучше, нажмите\nна звезду, чтобы оценить ваш опыт',
+  'rateUsDescription':
+      'Ваш ответ помогает нам стать лучше, нажмите\nна звезду, чтобы оценить ваш опыт',
   'areYouSure': 'Вы уверены?',
-  'deletePermanentlyDesc': 'Вы уверены, что хотите навсегда удалить все выбранные изображения?',
-  'deleteSinglePermanentlyDesc': 'Вы уверены, что хотите навсегда удалить это изображение?',
+  'deletePermanentlyDesc':
+      'Вы уверены, что хотите навсегда удалить все выбранные изображения?',
+  'deleteSinglePermanentlyDesc':
+      'Вы уверены, что хотите навсегда удалить это изображение?',
   'instagram': 'Instagram',
   'facebook': 'Facebook',
   'whatsapp': 'Whatsapp',
   'forBestResults': 'Для лучших результатов',
-  'bestResultsDesc': 'Используйте чёткое цветное фото лица. Избегайте чёрно-белых, размытых или низкокачественных изображений.',
+  'bestResultsDesc':
+      'Используйте чёткое цветное фото лица. Избегайте чёрно-белых, размытых или низкокачественных изображений.',
   'singleFace': 'Одно лицо',
   'lessOcclusion': 'Меньше перекрытий',
   'slightMovement': 'Лёгкое движение',
@@ -153,8 +176,10 @@ const Map<String, String> ru = {
   'highQualityColorPhoto': 'Качественное цветное фото',
   'clearFace': 'Чёткое лицо',
   'pleaseSelectAPhoto': 'Пожалуйста, выберите фото',
-  'selectPhotoSingleDesc': 'Добавьте чёткое фото малыша/мужчины/женщины, чтобы создать ваш прекрасный момент.',
-  'selectPhotoDoubleDesc': 'Добавьте чёткое фото мужчины и женщины, чтобы создать ваш прекрасный момент.',
+  'selectPhotoSingleDesc':
+      'Добавьте чёткое фото малыша/мужчины/женщины, чтобы создать ваш прекрасный момент.',
+  'selectPhotoDoubleDesc':
+      'Добавьте чёткое фото мужчины и женщины, чтобы создать ваш прекрасный момент.',
   'addImage': 'Добавить изображение',
   'babyMaleFemale': 'Малыш/Мужчина/Женщина',
   'addMale': 'Добавить мужчину',
@@ -168,11 +193,15 @@ const Map<String, String> ru = {
   'balanceColon': 'Баланс:',
   'coinsDeductedNote': 'Монеты списываются только после завершения генерации',
   'createNow': 'Создать сейчас',
-  'pleaseSelectPhotoToProceed': 'Пожалуйста, загрузите необходимые фото для продолжения',
-  'noFaceDetected': 'Лицо не обнаружено. Пожалуйста, выберите чёткое фото анфас.',
-  'multipleFacesDetected': 'Обнаружено несколько лиц. Пожалуйста, выберите фото только с 1 лицом.',
+  'pleaseSelectPhotoToProceed':
+      'Пожалуйста, загрузите необходимые фото для продолжения',
+  'noFaceDetected':
+      'Лицо не обнаружено. Пожалуйста, выберите чёткое фото анфас.',
+  'multipleFacesDetected':
+      'Обнаружено несколько лиц. Пожалуйста, выберите фото только с 1 лицом.',
   'noInternetConnection': 'Нет подключения к интернету',
-  'noInternetDesc': 'Вы сейчас офлайн. Пожалуйста, проверьте подключение к интернету и попробуйте снова.',
+  'noInternetDesc':
+      'Вы сейчас офлайн. Пожалуйста, проверьте подключение к интернету и попробуйте снова.',
   'pleaseWait': 'Пожалуйста, подождите...',
   'savingImage': 'Сохранение изображения...',
   'preparingShare': 'Подготовка к отправке...',
@@ -182,7 +211,8 @@ const Map<String, String> ru = {
   'loadingAd': 'Загрузка рекламы...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -210,9 +240,11 @@ const Map<String, String> ru = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'Закончились монеты',
-  'noMoreCoinsSubtitle': 'У вас недостаточно монет для создания этого фото. Получите больше монет, чтобы продолжить создавать прекрасные снимки!',
+  'noMoreCoinsSubtitle':
+      'У вас недостаточно монет для создания этого фото. Получите больше монет, чтобы продолжить создавать прекрасные снимки!',
   'coinsUnit': 'Монеты',
   'getMoreCoins': 'Получить монеты',
   'maybeLater': 'Может позже',
@@ -220,7 +252,8 @@ const Map<String, String> ru = {
   'pressBackAgainToExit': 'Нажмите назад еще раз, чтобы выйти',
   'mirrorEffect': 'Зеркальный эффект',
   'dislikeFeedbackTitle': 'Проблема с качеством генерации ИИ',
-  'dislikeFeedbackDescription': 'Меня не устроило качество этого сгенерированного изображения. Пожалуйста, улучшите результат.',
+  'dislikeFeedbackDescription':
+      'Меня не устроило качество этого сгенерированного изображения. Пожалуйста, улучшите результат.',
   'preview': 'Предпросмотр',
   'login': 'Войти',
   'loginTitle': 'Вход',
@@ -249,11 +282,13 @@ const Map<String, String> ru = {
   'purchaseSuccessful': 'Покупка прошла успешно!',
   'coinsIncreasedSuccess': 'Баланс монет успешно пополнен!',
   'noPurchasesToRestore': 'Активных покупок для восстановления не найдено.',
-  'restorePurchaseFailed': 'Не удалось восстановить покупки. Пожалуйста, попробуйте снова.',
+  'restorePurchaseFailed':
+      'Не удалось восстановить покупки. Пожалуйста, попробуйте снова.',
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'Для кого вы будете создавать?',
-  'onboardingDesc4': 'Выберите, для кого вы хотите создать ИИ-фото: для семьи, пары или ребенка.',
+  'onboardingDesc4':
+      'Выберите, для кого вы хотите создать ИИ-фото: для семьи, пары или ребенка.',
   'family': 'Семья',
   'familyDesc': 'Создавайте фото для родителей, детей и семейных моментов.',
   'couple': 'Пара',
@@ -261,7 +296,8 @@ const Map<String, String> ru = {
   'child': 'Ребенок',
   'childDesc': 'Создавайте очаровательные фото малышей и детей',
   'selectYourAge': 'Выберите возраст малыша',
-  'selectYourAgeDesc': 'Выберите подходящий возраст для генерации изображений ИИ',
+  'selectYourAgeDesc':
+      'Выберите подходящий возраст для генерации изображений ИИ',
   'ageBelow10': 'До 10 лет',
   'age11To25': '11 - 25 лет',
   'age26To35': '26 - 35 лет',
@@ -284,7 +320,8 @@ const Map<String, String> ru = {
   'firstBirthday': '1-й День рождения',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'Сохранить фото?',
-  'savePhotoBeforeProceedDesc': 'Хотите сохранить это фото перед переходом к следующему созданию?',
+  'savePhotoBeforeProceedDesc':
+      'Хотите сохранить это фото перед переходом к следующему созданию?',
   'dontSave': 'Не сохранять',
 
   // Age Calculator & Result
@@ -295,6 +332,35 @@ const Map<String, String> ru = {
   'calculateAge': 'Рассчитать Возраст',
   'selectDate': 'Выбрать Дату',
   'yourAgeIs': 'ВАШ ВОЗРАСТ',
+  'notifCreatingPhoto': 'Создаём ваше фото ко дню рождения…',
+  'notifCreatingVideo': 'Создаём ваше видео ко дню рождения…',
+  'notifCreatingCard': 'Создаём вашу открытку ко дню рождения…',
+  'notifCreatingAnniversary': 'Создаём ваше фото к годовщине…',
+  'notifCreatingBody':
+      'Можете выйти из приложения. Мы сообщим, когда всё будет готово.',
+  'notifReadyPhoto': 'Ваше фото ко дню рождения готово! 🎉',
+  'notifReadyVideo': 'Ваше видео ко дню рождения готово! 🎬',
+  'notifReadyCard': 'Ваша открытка ко дню рождения готова! 💌',
+  'notifReadyAnniversary': 'Ваше фото к годовщине готово! 💕',
+  'notifReadyBody': 'Нажмите, чтобы посмотреть.',
+  'notifFailedTitle': 'Не удалось завершить создание',
+  'notifFailedBody':
+      'Что-то пошло не так. Откройте приложение, чтобы попробовать снова.',
+  'notifCreatingMany': 'Создаём {count} работ…',
+  'creationReadyOne': 'Ваша работа готова! 🎉',
+  'creationsReadyTitle': 'Готово работ: {count}! 🎉',
+  'creationsReadySubtitle': 'Сохранено в «Мои работы». Нажмите, чтобы открыть.',
+  'creationsFailedLine': 'Не удалось завершить: {count}. Попробуйте снова.',
+  'viewInCreations': 'Открыть в «Мои работы»',
+  'savedToGalleryLabel': 'Сохранено ✓',
+  'notifCreatingPhotoNamed': '{name} – создаём фото ко дню рождения…',
+  'notifCreatingVideoNamed': '{name} – создаём видео ко дню рождения…',
+  'notifCreatingCardNamed': '{name} – создаём открытку ко дню рождения…',
+  'notifCreatingAnniversaryNamed': '{name} – создаём фото к годовщине…',
+  'notifReadyPhotoNamed': '{name} – фото ко дню рождения готово! 🎉',
+  'notifReadyVideoNamed': '{name} – видео ко дню рождения готово! 🎬',
+  'notifReadyCardNamed': '{name} – открытка ко дню рождения готова! 💌',
+  'notifReadyAnniversaryNamed': '{name} – фото к годовщине готово! 💕',
   'nextBirthday': 'СЛЕДУЮЩИЙ ДЕНЬ РОЖДЕНИЯ',
   'youAlreadyLived': 'ВЫ УЖЕ ПРОЖИЛИ',
 
@@ -333,11 +399,11 @@ const Map<String, String> ru = {
 
   // Uninstall Flow
   'waitBeforeYouGo': 'Подождите! Перед уходом...',
-  'weHateToSeeYouLeave':
-      'Нам жаль, что вы уходите. Вот что вы упустите:',
+  'weHateToSeeYouLeave': 'Нам жаль, что вы уходите. Вот что вы упустите:',
   'stayAndKeepCreating': 'Остаться и Творить',
   'continueToUninstall': 'Продолжить Удаление',
-  'thankYouForTrying': 'Спасибо, что попробовали\nBirthday Photo & Video Maker!',
+  'thankYouForTrying':
+      'Спасибо, что попробовали\nBirthday Photo & Video Maker!',
   'appreciateFeedback':
       'Мы очень ценим ваш отзыв и\nнадеемся скоро увидеть вас снова.',
 
@@ -667,7 +733,8 @@ const Map<String, String> ru = {
   'nextWeekWithDate': 'На следующей неделе ({date})',
   'personsBirthday': 'День рождения {name}',
   'personsOrdinalBirthday': '{ordinal}-й день рождения {name}',
-  'reminderNotifInDays': 'До события «{occasion}» у {name} осталось дней: {days}!',
+  'reminderNotifInDays':
+      'До события «{occasion}» у {name} осталось дней: {days}!',
   'reminderNotifTomorrow': 'Завтра у {name}: {occasion}!',
   'reminderNotifToday': 'Сегодня у {name}: {occasion}!',
   'reminderNotifTitle': 'Напоминание: {occasion}',
@@ -708,7 +775,8 @@ const Map<String, String> ru = {
   'dlgKeepEditing': 'Продолжить',
   'dlgLeaveBtn': 'Выйти без сохранения',
   'dlgSaveBeforeTitle': 'Сохранить перед продолжением?',
-  'dlgSaveBeforeDesc': 'Текущая работа ещё не сохранена. Для нового шаблона будет использовано то же фото.',
+  'dlgSaveBeforeDesc':
+      'Текущая работа ещё не сохранена. Для нового шаблона будет использовано то же фото.',
   'dlgSaveAndContinue': 'Сохранить и продолжить',
   'dlgGoAnyway': 'Всё равно продолжить',
   'dlgNsfwTitle': 'Фото не разрешено',
@@ -726,13 +794,13 @@ const Map<String, String> ru = {
   'today': 'Сегодня',
   'yesterday': 'Вчера',
   'optional': 'Необязательно',
-  'feedbackSpacesWarning': 'Отзыв не может состоять только из пробелов. Введите текст или оставьте поле пустым.',
+  'feedbackSpacesWarning':
+      'Отзыв не может состоять только из пробелов. Введите текст или оставьте поле пустым.',
   'dlgDeleteDesc': 'Это действие нельзя отменить',
 
   'remindersOnTime': 'Напоминания вовремя',
 
   'remindersOnTimeSubtitle':
-
       'Разрешите «Будильники и напоминания», чтобы напоминания о днях рождения приходили точно в заданное время.',
   'permissionAccessNeeded': 'Требуется разрешение',
   'permissionDeniedMessage':
@@ -746,7 +814,8 @@ const Map<String, String> ru = {
   'allDoneBadge': 'ВСЁ ГОТОВО!',
   'noCreationYet': 'Пока нет творений',
   'deleteSelected': 'Удалить выбранные?',
-  'deleteSelectedDesc': 'Вы действительно хотите удалить выбранные элементы ({count})?',
+  'deleteSelectedDesc':
+      'Вы действительно хотите удалить выбранные элементы ({count})?',
   'yesDelete': 'Да, удалить',
   'deletePhoto': 'Удалить фото',
   'deleteVideo': 'Удалить видео',
@@ -754,7 +823,8 @@ const Map<String, String> ru = {
   'removeThisVideoConfirm': 'Вы уверены, что хотите удалить\nэто видео?',
   'removeThisCardConfirm': 'Вы уверены, что хотите удалить\nэту открытку?',
   'removeThisImageConfirm': 'Вы уверены, что хотите удалить\nэто изображение?',
-  'deleteCreationPermanentDesc': 'Вы действительно хотите удалить это творение?',
+  'deleteCreationPermanentDesc':
+      'Вы действительно хотите удалить это творение?',
   'deletedSuccessfully': 'Успешно удалено',
   'failedToShare': 'Не удалось поделиться',
   'fileNotFound': 'Файл не найден',

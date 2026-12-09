@@ -1091,8 +1091,8 @@ class RemoteConfigService {
       } catch (_) {}
 
       final config = getFirebaseAdConfig();
-      // App live status: isLiveMode in app_constant (not Remote Config).
-      if (!isLiveMode) return false;
+      // Global `show_ads`, then each placement's own flag. isLiveMode
+      // (API server) has nothing to do with ads.
       if (config.showAds != true) return false;
 
       if (adLabel == ADLabelKey.splashOpenApp) {

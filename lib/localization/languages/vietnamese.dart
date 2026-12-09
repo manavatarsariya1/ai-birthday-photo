@@ -86,7 +86,8 @@ const Map<String, String> vi = {
   'processingPhoto': 'Đang xử lý ảnh...',
 
   // AI Generation
-  'tipHdExport': "Mẹo: Sử dụng ảnh khuôn mặt rõ nét và chất lượng cao để có kết quả AI tốt nhất.",
+  'tipHdExport':
+      "Mẹo: Sử dụng ảnh khuôn mặt rõ nét và chất lượng cao để có kết quả AI tốt nhất.",
   'generateImage': 'Tạo hình ảnh',
   'generationFailed': 'Tạo ảnh thất bại',
   'generationFailedDesc':
@@ -94,7 +95,8 @@ const Map<String, String> vi = {
   'highResolutionRenderingWaitingInQueue':
       'Kết xuất độ phân giải cao đang chờ trong hàng đợi',
   'creatingYourCreation': 'Đang tạo tác phẩm của bạn...',
-  'creatingCreationDesc': 'AI của chúng tôi đang tỉ mỉ sắp xếp từng chi tiết để tạo ra một bức ảnh tuyệt đẹp dành riêng cho bạn.',
+  'creatingCreationDesc':
+      'AI của chúng tôi đang tỉ mỉ sắp xếp từng chi tiết để tạo ra một bức ảnh tuyệt đẹp dành riêng cho bạn.',
 
   // Exit / Leave Dialog
   'leaveAlready': 'Rời đi rồi sao?',
@@ -133,8 +135,7 @@ const Map<String, String> vi = {
   'upgradeToPremium': 'Nâng cấp lên Premium',
   'upgradeToPremiumDesc':
       'Mở khóa ảnh AI không giới hạn cho mọi khoảnh khắc đặc biệt trong cuộc sống của bạn.',
-  'createUnlimitedPhotosWithAiAnytime':
-      'Tạo ảnh không giới hạn với AI mọi lúc',
+  'createUnlimitedPhotosWithAiAnytime': 'Tạo ảnh không giới hạn với AI mọi lúc',
   'getStunningHdPhotosEveryTime': 'Nhận ảnh HD tuyệt đẹp mọi lần',
   'noAdsDistraction': 'Không bị quảng cáo làm phiền',
   'yearly': 'Hàng năm',
@@ -174,8 +175,7 @@ const Map<String, String> vi = {
   'feedbackTitle': 'Tiêu đề',
   'enterFeedbackTitle': 'Nhập tiêu đề phản hồi',
   'feedbackDescription': 'Mô tả',
-  'enterFeedbackDescription':
-      'Mô tả phản hồi, vấn đề hoặc đề xuất của bạn...',
+  'enterFeedbackDescription': 'Mô tả phản hồi, vấn đề hoặc đề xuất của bạn...',
   'attachments': 'Tệp đính kèm',
   'max2Images': '(Tối đa 2 ảnh)',
   'max2ImagesAllowed': 'Bạn có thể tải lên tối đa 2 ảnh',
@@ -231,8 +231,7 @@ const Map<String, String> vi = {
   'balanceColon': 'Số dư:',
   'coinsDeductedNote': 'Xu chỉ bị trừ sau khi tạo xong',
   'createNow': 'Tạo ngay',
-  'pleaseSelectPhotoToProceed':
-      'Vui lòng tải lên ảnh cần thiết để tiếp tục',
+  'pleaseSelectPhotoToProceed': 'Vui lòng tải lên ảnh cần thiết để tiếp tục',
 
   // Face Detection
   'noFaceDetected':
@@ -255,7 +254,8 @@ const Map<String, String> vi = {
   'loadingAd': 'Đang tải quảng cáo...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -283,9 +283,11 @@ const Map<String, String> vi = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'Hết xu',
-  'noMoreCoinsSubtitle': 'Bạn không có đủ xu để tạo ảnh này. Nhận thêm xu để tiếp tục tạo những bức ảnh tuyệt đẹp!',
+  'noMoreCoinsSubtitle':
+      'Bạn không có đủ xu để tạo ảnh này. Nhận thêm xu để tiếp tục tạo những bức ảnh tuyệt đẹp!',
   'coinsUnit': 'Xu',
   'getMoreCoins': 'Nhận thêm xu',
   'maybeLater': 'Có thể để sau',
@@ -293,7 +295,8 @@ const Map<String, String> vi = {
   'pressBackAgainToExit': 'Nhấn quay lại lần nữa để thoát',
   'mirrorEffect': 'Hiệu ứng gương',
   'dislikeFeedbackTitle': 'Vấn đề chất lượng tạo ảnh AI',
-  'dislikeFeedbackDescription': 'Tôi không hài lòng với chất lượng hình ảnh được tạo này. Vui lòng cải thiện kết quả.',
+  'dislikeFeedbackDescription':
+      'Tôi không hài lòng với chất lượng hình ảnh được tạo này. Vui lòng cải thiện kết quả.',
   'preview': 'Xem trước',
   'login': 'Đăng nhập',
   'loginTitle': 'Đăng nhập',
@@ -316,17 +319,21 @@ const Map<String, String> vi = {
 
   // Exit Without Save Keys
   'exitWithoutSaveTitle': 'Thoát mà không lưu?',
-  'exitWithoutSaveDesc': 'Bạn có chắc chắn muốn thoát mà không lưu tác phẩm của mình?',
+  'exitWithoutSaveDesc':
+      'Bạn có chắc chắn muốn thoát mà không lưu tác phẩm của mình?',
   'exitWithoutSaveButton': 'Thoát không lưu',
   'restorePurchaseSuccess': 'Khôi phục giao dịch mua thành công.',
   'purchaseSuccessful': 'Mua hàng thành công!',
   'coinsIncreasedSuccess': 'Số xu của bạn đã được tăng thành công!',
-  'noPurchasesToRestore': 'Không tìm thấy giao dịch mua đang hoạt động nào để khôi phục.',
-  'restorePurchaseFailed': 'Không thể khôi phục giao dịch mua. Vui lòng thử lại.',
+  'noPurchasesToRestore':
+      'Không tìm thấy giao dịch mua đang hoạt động nào để khôi phục.',
+  'restorePurchaseFailed':
+      'Không thể khôi phục giao dịch mua. Vui lòng thử lại.',
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'Bạn muốn tạo ảnh cho ai?',
-  'onboardingDesc4': 'Chọn đối tượng bạn muốn tạo ảnh AI: gia đình, cặp đôi hoặc em bé.',
+  'onboardingDesc4':
+      'Chọn đối tượng bạn muốn tạo ảnh AI: gia đình, cặp đôi hoặc em bé.',
   'family': 'Gia đình',
   'familyDesc': 'Tạo ảnh cho cha mẹ, con cái và những khoảnh khắc gia đình.',
   'couple': 'Cặp đôi',
@@ -357,7 +364,8 @@ const Map<String, String> vi = {
   'firstBirthday': 'Thôi Nôi / Sinh Nhật 1 Tuổi',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'Lưu ảnh?',
-  'savePhotoBeforeProceedDesc': 'Bạn có muốn lưu ảnh này trước khi chuyển sang tác phẩm tiếp theo không?',
+  'savePhotoBeforeProceedDesc':
+      'Bạn có muốn lưu ảnh này trước khi chuyển sang tác phẩm tiếp theo không?',
   'dontSave': 'Không lưu',
 
   // Age Calculator & Result
@@ -368,6 +376,34 @@ const Map<String, String> vi = {
   'calculateAge': 'Tính Tuổi',
   'selectDate': 'Chọn Ngày',
   'yourAgeIs': 'TUỔI CỦA BẠN LÀ',
+  'notifCreatingPhoto': 'Đang tạo ảnh sinh nhật của bạn…',
+  'notifCreatingVideo': 'Đang tạo video sinh nhật của bạn…',
+  'notifCreatingCard': 'Đang thiết kế thiệp sinh nhật của bạn…',
+  'notifCreatingAnniversary': 'Đang tạo ảnh kỷ niệm của bạn…',
+  'notifCreatingBody': 'Bạn có thể rời ứng dụng. Chúng tôi sẽ báo khi xong.',
+  'notifReadyPhoto': 'Ảnh sinh nhật của bạn đã sẵn sàng! 🎉',
+  'notifReadyVideo': 'Video sinh nhật của bạn đã sẵn sàng! 🎬',
+  'notifReadyCard': 'Thiệp sinh nhật của bạn đã sẵn sàng! 💌',
+  'notifReadyAnniversary': 'Ảnh kỷ niệm của bạn đã sẵn sàng! 💕',
+  'notifReadyBody': 'Nhấn để xem ngay.',
+  'notifFailedTitle': 'Không thể hoàn thành tác phẩm của bạn',
+  'notifFailedBody': 'Đã xảy ra lỗi. Mở ứng dụng để thử lại.',
+  'notifCreatingMany': 'Đang tạo {count} tác phẩm…',
+  'creationReadyOne': 'Tác phẩm của bạn đã sẵn sàng! 🎉',
+  'creationsReadyTitle': '{count} tác phẩm đã sẵn sàng! 🎉',
+  'creationsReadySubtitle': 'Đã lưu trong Tác phẩm. Nhấn để mở.',
+  'creationsFailedLine':
+      'Không thể hoàn thành {count} tác phẩm. Vui lòng thử lại.',
+  'viewInCreations': 'Xem trong Tác phẩm',
+  'savedToGalleryLabel': 'Đã lưu ✓',
+  'notifCreatingPhotoNamed': '{name} – đang tạo ảnh sinh nhật…',
+  'notifCreatingVideoNamed': '{name} – đang tạo video sinh nhật…',
+  'notifCreatingCardNamed': '{name} – đang thiết kế thiệp sinh nhật…',
+  'notifCreatingAnniversaryNamed': '{name} – đang tạo ảnh kỷ niệm…',
+  'notifReadyPhotoNamed': '{name} – ảnh sinh nhật đã sẵn sàng! 🎉',
+  'notifReadyVideoNamed': '{name} – video sinh nhật đã sẵn sàng! 🎬',
+  'notifReadyCardNamed': '{name} – thiệp sinh nhật đã sẵn sàng! 💌',
+  'notifReadyAnniversaryNamed': '{name} – ảnh kỷ niệm đã sẵn sàng! 💕',
   'nextBirthday': 'SINH NHẬT TIẾP THEO',
   'youAlreadyLived': 'BẠN ĐÃ SỐNG ĐƯỢC',
 
@@ -425,7 +461,8 @@ const Map<String, String> vi = {
   'splashTitle': 'Birthday',
   'splashSubtitle': 'Photo & Video Maker',
   'chooseYour': 'Chọn ',
-  'languageSubtitle': 'Chọn ngôn ngữ ưa thích của bạn để cá nhân hóa trải nghiệm tạo sinh nhật',
+  'languageSubtitle':
+      'Chọn ngôn ngữ ưa thích của bạn để cá nhân hóa trải nghiệm tạo sinh nhật',
   'onboarding1TitlePrefix': 'Sinh Nhật ',
   'onboarding1TitleHighlight': 'Của Bạn',
   'onboarding1TitleSuffix': ', Tỏa Sáng Theo Cách Riêng',
@@ -440,7 +477,8 @@ const Map<String, String> vi = {
   'unlockYour': 'Mở Khóa ',
   'birthdayWord': 'Sinh Nhật',
   'magic': ' Kỳ Diệu Của Bạn',
-  'paywallSubtitle': 'Tạo ảnh, video sinh nhật AI tuyệt đẹp và lời chúc được cá nhân hóa',
+  'paywallSubtitle':
+      'Tạo ảnh, video sinh nhật AI tuyệt đẹp và lời chúc được cá nhân hóa',
   'birthdayImage': 'Ảnh Sinh Nhật',
   'birthdayVideo': 'Video Sinh Nhật',
   'birthdayCaption': 'Chú Thích Sinh Nhật',
@@ -500,12 +538,14 @@ const Map<String, String> vi = {
   'multiplePeople': 'Nhiều người',
   'choosePhoto': 'Chọn Ảnh',
   'pleaseSelectPhoto': 'Vui Lòng Chọn Một Ảnh',
-  'pleaseSelectPhotoSubtitle': 'Thêm ảnh rõ nét của nam và nữ để tạo khoảnh khắc tuyệt đẹp của bạn.',
+  'pleaseSelectPhotoSubtitle':
+      'Thêm ảnh rõ nét của nam và nữ để tạo khoảnh khắc tuyệt đẹp của bạn.',
   'supportedFormats': 'Hỗ trợ JPG, PNG, HEIC',
   'master4kRendering': 'Độ phân giải Master 4K & kết xuất ưu tiên',
   'generate': 'Tạo',
   'creatingAnniversaryMagic': 'Đang Tạo Phép Màu Kỷ Niệm',
-  'creatingAnniversaryMagicSub': 'Câu chuyện tình yêu đặc biệt của bạn đang thành hình',
+  'creatingAnniversaryMagicSub':
+      'Câu chuyện tình yêu đặc biệt của bạn đang thành hình',
   'creatingPhoto': 'Đang tạo ảnh của bạn',
   'creatingPhotoSub': 'Ảnh AI của bạn sắp hoàn tất',
   'creatingVideo': 'Đang tạo video của bạn',
@@ -513,7 +553,8 @@ const Map<String, String> vi = {
   'creatingCard': 'Đang tạo thiệp của bạn',
   'creatingCardSub': 'Thiệp cá nhân hóa của bạn sắp hoàn tất',
   'creatingBirthdayMagic': 'Đang Tạo Phép Màu Sinh Nhật',
-  'creatingBirthdayMagicSub': 'Bữa tiệc kỷ niệm cá nhân hóa của bạn đang thành hình',
+  'creatingBirthdayMagicSub':
+      'Bữa tiệc kỷ niệm cá nhân hóa của bạn đang thành hình',
   'birthdayCaptionTitle': 'Chú Thích Sinh Nhật',
   'savedCaption': 'Chú Thích Đã Lưu',
   'enterNameToPersonalize': 'Nhập tên để cá nhân hóa lời chúc',
@@ -522,7 +563,8 @@ const Map<String, String> vi = {
   'forMoreUniqueCaption': 'Để có chú thích độc đáo và sáng tạo hơn',
   'noSavedCaptions': 'Chưa có chú thích nào được lưu!',
   'timeForNewUpdate': 'Đã Đến Lúc Cập Nhật Mới!',
-  'forceUpdateDefaultMessage': 'Chúng tôi đã bổ sung phép màu sinh nhật mới và các cải tiến quan trọng. Vui lòng cập nhật để tiếp tục kỷ niệm!',
+  'forceUpdateDefaultMessage':
+      'Chúng tôi đã bổ sung phép màu sinh nhật mới và các cải tiến quan trọng. Vui lòng cập nhật để tiếp tục kỷ niệm!',
   'updateRequiredBadge': 'BẮT BUỘC CẬP NHẬT',
   'updateAvailableBadge': 'CÓ BẢN CẬP NHẬT',
   'updateLater': 'Để Sau',
@@ -530,7 +572,8 @@ const Map<String, String> vi = {
   'updateNow': 'Cập Nhật Ngay',
   'newBadge': 'MỚI',
   'enjoyingThisApp': 'Bạn Thích Ứng Dụng Này Chứ?',
-  'rateUsSheetSubtitle': 'Chạm vào ngôi sao để đánh giá trải nghiệm của bạn. Tình yêu của bạn\ntiếp thêm sức mạnh cho các phong cách kỷ niệm kỳ diệu!',
+  'rateUsSheetSubtitle':
+      'Chạm vào ngôi sao để đánh giá trải nghiệm của bạn. Tình yêu của bạn\ntiếp thêm sức mạnh cho các phong cách kỷ niệm kỳ diệu!',
   'rateNeedsWork': '1.0 • Cần Cải Thiện',
   'rateCouldBeBetter': '2.0 • Có Thể Tốt Hơn',
   'rateGood': '3.0 • Tốt',
@@ -568,7 +611,8 @@ const Map<String, String> vi = {
   'reportSubmittedSuccessfully': 'Đã gửi báo cáo thành công',
   'failedToSubmitReportTryAgain': 'Gửi báo cáo thất bại. Vui lòng thử lại.',
   'birthdayPhotoVideoMakerPro': 'Birthday Photo & Video Maker PRO',
-  'proBannerSubtitle': 'Xuất Video 4K HD không giới hạn & mở khóa tất cả\nmẫu kỷ niệm VIP',
+  'proBannerSubtitle':
+      'Xuất Video 4K HD không giới hạn & mở khóa tất cả\nmẫu kỷ niệm VIP',
   'upgradePlan': 'Nâng Cấp Gói',
   'myContentAndData': 'NỘI DUNG VÀ DỮ LIỆU CỦA TÔI',
   'creationSubtitle': 'Video AI & bộ chân dung đã lưu',
@@ -586,14 +630,16 @@ const Map<String, String> vi = {
   'premiumAndCredits': 'PREMIUM & TÍN DỤNG',
   'restorePurchases': 'Khôi Phục Giao Dịch Mua',
   'restorePurchasesSubtitle': 'Đồng bộ các giao dịch mua App Store hiện có',
-  'restorePurchasesSubtitlePlayStore': 'Đồng bộ các giao dịch mua Play Store hiện có',
+  'restorePurchasesSubtitlePlayStore':
+      'Đồng bộ các giao dịch mua Play Store hiện có',
   'testLogin': 'Đăng Nhập Thử Nghiệm',
   'testLoginSubtitle': 'Đăng nhập bằng tài khoản thử nghiệm',
   'legalContent': 'NỘI DUNG PHÁP LÝ',
   'termsOfUse': 'Điều Khoản Sử Dụng',
   'versionLabel': 'Phiên bản {version}',
   'checkingExistingPurchases': 'Đang kiểm tra các giao dịch mua hiện có...',
-  'enterReviewerCredentials': 'Nhập thông tin người đánh giá để mở khóa tín dụng thử nghiệm',
+  'enterReviewerCredentials':
+      'Nhập thông tin người đánh giá để mở khóa tín dụng thử nghiệm',
   'reviewerEmailHint': 'reviewer.google@aibirthday.com',
   'enterPasswordHint': 'Nhập mật khẩu',
   'pleaseEnterPassword': 'Vui lòng nhập mật khẩu',
@@ -613,7 +659,8 @@ const Map<String, String> vi = {
   'topicBugOrGlitch': 'Lỗi Hoặc Sự Cố',
   'topicOtherIdeas': 'Ý Tưởng Khác',
   'detailedFeedback': 'Phản Hồi Chi Tiết',
-  'feedbackDetailsHint': 'Hãy cho chúng tôi biết thêm chi tiết... Bạn muốn thấy những chủ đề, mẫu bánh hay tính năng nào tiếp theo?',
+  'feedbackDetailsHint':
+      'Hãy cho chúng tôi biết thêm chi tiết... Bạn muốn thấy những chủ đề, mẫu bánh hay tính năng nào tiếp theo?',
   'sendFeedbackButton': 'Gửi Phản Hồi',
   'pleaseEnterYourFeedback': 'Vui lòng nhập phản hồi của bạn',
   'feedbackSubmittedSuccessfully': 'Đã gửi phản hồi thành công',
@@ -667,17 +714,20 @@ const Map<String, String> vi = {
   'saveReminder': 'Lưu Nhắc Nhở',
   'selectYear': 'Chọn Năm',
   'deleteReminder': 'Xóa Nhắc Nhở',
-  'deleteReminderConfirmPrefix': 'Bạn có chắc chắn muốn xóa\nlời nhắc kỷ niệm cho ',
+  'deleteReminderConfirmPrefix':
+      'Bạn có chắc chắn muốn xóa\nlời nhắc kỷ niệm cho ',
   'detailsSection': 'CHI TIẾT',
   'notificationTimingSection': 'THỜI ĐIỂM THÔNG BÁO',
   'todayExclaim': 'Hôm Nay!',
   'daysToGo': 'Còn {days} ngày',
   'detailsTitle': 'Chi Tiết {name}',
-  'enableRepeatOrFutureDate': 'Bật Lặp Lại Hàng Năm hoặc chọn ngày trong tương lai cho thời điểm này',
+  'enableRepeatOrFutureDate':
+      'Bật Lặp Lại Hàng Năm hoặc chọn ngày trong tương lai cho thời điểm này',
   'pleaseEnterVenue': 'Vui lòng nhập địa điểm',
   'pleaseEnterFullName': 'Vui lòng nhập họ và tên',
   'selectAtLeastOneTiming': 'Vui lòng chọn ít nhất một thời điểm thông báo',
-  'reminderTimePassed': 'Thời gian nhắc nhở đã qua. Hãy chọn thời gian trong tương lai hoặc bật Lặp Lại Hàng Năm.',
+  'reminderTimePassed':
+      'Thời gian nhắc nhở đã qua. Hãy chọn thời gian trong tương lai hoặc bật Lặp Lại Hàng Năm.',
   'reminderUpdatedSuccess': 'Cập nhật nhắc nhở thành công!',
   'reminderSavedSuccess': 'Lưu nhắc nhở thành công!',
   'failedToSaveReminder': 'Lưu nhắc nhở thất bại',
@@ -742,19 +792,23 @@ const Map<String, String> vi = {
   'yesExit': 'Có, Thoát',
   'stayHere': 'Ở Lại Đây',
   'birthdayPhoto': 'Ảnh Sinh Nhật',
-  'noUpcomingBirthdaysThisMonth': 'Không có sinh nhật nào sắp tới trong tháng này',
+  'noUpcomingBirthdaysThisMonth':
+      'Không có sinh nhật nào sắp tới trong tháng này',
   'glamBirthday': 'Sinh Nhật Lộng Lẫy',
   'kidsBirthday': 'Sinh Nhật Trẻ Em',
   'floralBirthday': 'Sinh Nhật Hoa Lá',
   'insufficientCredits': 'Không Đủ Tín Dụng',
-  'insufficientCreditsSubtitle': 'Bạn cần thêm tín dụng để tiếp tục\ntạo ảnh & video sinh nhật của mình',
+  'insufficientCreditsSubtitle':
+      'Bạn cần thêm tín dụng để tiếp tục\ntạo ảnh & video sinh nhật của mình',
   'getMoreCredits': 'Nhận Thêm Tín Dụng',
   'allowPhotoAccess': 'Cho Phép Truy Cập Ảnh',
-  'allowPhotoAccessSubtitle': 'Chúng tôi cần quyền truy cập ảnh của bạn để tạo\nảnh & video sinh nhật tuyệt đẹp bằng AI',
+  'allowPhotoAccessSubtitle':
+      'Chúng tôi cần quyền truy cập ảnh của bạn để tạo\nảnh & video sinh nhật tuyệt đẹp bằng AI',
   'allowAccess': 'Cho Phép Truy Cập',
   'notNow': 'Không Phải Bây Giờ',
   'stayUpdated': 'Luôn Cập Nhật',
-  'stayUpdatedSubtitle': 'Nhận lời nhắc sinh nhật, mẫu đặc biệt\nvà cập nhật về tác phẩm của bạn',
+  'stayUpdatedSubtitle':
+      'Nhận lời nhắc sinh nhật, mẫu đặc biệt\nvà cập nhật về tác phẩm của bạn',
   'allowNotification': 'Cho Phép Thông Báo',
   'dlgExitTitle': 'Thoát ứng dụng?',
   'dlgExitDesc': 'Bạn có chắc muốn thoát?',
@@ -764,7 +818,8 @@ const Map<String, String> vi = {
   'dlgKeepEditing': 'Tiếp tục chỉnh sửa',
   'dlgLeaveBtn': 'Rời đi không lưu',
   'dlgSaveBeforeTitle': 'Lưu trước khi tiếp tục?',
-  'dlgSaveBeforeDesc': 'Tác phẩm hiện tại của bạn chưa được lưu. Ảnh của bạn sẽ được dùng cho mẫu mới.',
+  'dlgSaveBeforeDesc':
+      'Tác phẩm hiện tại của bạn chưa được lưu. Ảnh của bạn sẽ được dùng cho mẫu mới.',
   'dlgSaveAndContinue': 'Lưu & Tiếp tục',
   'dlgGoAnyway': 'Vẫn tiếp tục',
   'dlgNsfwTitle': 'Ảnh không được phép',
@@ -782,18 +837,20 @@ const Map<String, String> vi = {
   'today': 'Hôm nay',
   'yesterday': 'Hôm qua',
   'optional': 'Không bắt buộc',
-  'feedbackSpacesWarning': 'Phản hồi không thể chỉ có khoảng trắng. Hãy nhập nội dung hoặc để trống.',
+  'feedbackSpacesWarning':
+      'Phản hồi không thể chỉ có khoảng trắng. Hãy nhập nội dung hoặc để trống.',
   'dlgDeleteDesc': 'Không thể hoàn tác',
 
   'remindersOnTime': 'Nhận nhắc nhở đúng giờ',
 
   'remindersOnTimeSubtitle':
-
       'Cho phép Báo thức và lời nhắc để nhắc nhở sinh nhật đến đúng giờ bạn đã đặt.',
   'permissionAccessNeeded': 'Cần Quyền Truy Cập',
-  'permissionDeniedMessage': 'Ứng dụng đã bị từ chối quyền {type}. Vui lòng bật trong cài đặt.',
+  'permissionDeniedMessage':
+      'Ứng dụng đã bị từ chối quyền {type}. Vui lòng bật trong cài đặt.',
   'setUpDeviceSecurity': 'Thiết Lập Bảo Mật Thiết Bị',
-  'setUpDeviceSecurityDesc': 'Để bật Khóa Ứng Dụng, hãy thiết lập Vân tay/Khuôn mặt trên thiết bị của bạn. Vào cài đặt Bảo mật của điện thoại để thiết lập.',
+  'setUpDeviceSecurityDesc':
+      'Để bật Khóa Ứng Dụng, hãy thiết lập Vân tay/Khuôn mặt trên thiết bị của bạn. Vào cài đặt Bảo mật của điện thoại để thiết lập.',
   'deleteItemBadge': 'XÓA MỤC',
   'areYouSureBadge': 'BẠN CÓ CHẮC KHÔNG?',
   'exitAppBadge': 'THOÁT ỨNG DỤNG',
@@ -813,11 +870,14 @@ const Map<String, String> vi = {
   'failedToShare': 'Chia sẻ thất bại',
   'fileNotFound': 'Không tìm thấy tệp',
   'watermarkLabel': 'Birthday Photo & Video Maker',
-  'venueHint': 'Trung tâm Tiệc cưới Royal Orchid, 125 Đại lộ Rosewood, Beverly Hills...',
+  'venueHint':
+      'Trung tâm Tiệc cưới Royal Orchid, 125 Đại lộ Rosewood, Beverly Hills...',
   'pleaseAddAPhoto': 'Vui lòng thêm một ảnh',
   'cardSavedToast': 'Đã lưu thiệp!',
-  'noFaceDetectedUpload': 'Không phát hiện khuôn mặt. Vui lòng tải lên ảnh khuôn mặt rõ nét.',
-  'multipleFacesDetectedUpload': 'Phát hiện nhiều khuôn mặt. Vui lòng tải lên ảnh chỉ có một khuôn mặt.',
+  'noFaceDetectedUpload':
+      'Không phát hiện khuôn mặt. Vui lòng tải lên ảnh khuôn mặt rõ nét.',
+  'multipleFacesDetectedUpload':
+      'Phát hiện nhiều khuôn mặt. Vui lòng tải lên ảnh chỉ có một khuôn mặt.',
   'forCategory': 'Dành cho {category}',
   'nameHintAlice': 'Minh Anh',
   'pleaseEnterAName': 'Vui lòng nhập tên',
@@ -855,25 +915,33 @@ const Map<String, String> vi = {
   'toastInfo': 'Thông Tin',
   'offline': 'Ngoại Tuyến',
   'stillNoInternet': 'Vẫn không có kết nối internet. Vui lòng thử lại.',
-  'pleaseCheckConnectionTryAgain': 'Vui lòng kiểm tra kết nối của bạn và thử lại.',
+  'pleaseCheckConnectionTryAgain':
+      'Vui lòng kiểm tra kết nối của bạn và thử lại.',
   'internetConnectionRestored': 'Đã khôi phục kết nối internet!',
   'noInternetTitleShort': 'Không Có Internet',
-  'stillNoInternetVerify': 'Vẫn không có kết nối internet. Vui lòng xác minh kết nối của bạn và thử lại.',
-  'unableToVerifyInternet': 'Không thể xác minh kết nối internet. Vui lòng thử lại.',
-  'noInternetOfflineDesc': 'Bạn hiện đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng và nhấn thử lại để tiếp tục.',
+  'stillNoInternetVerify':
+      'Vẫn không có kết nối internet. Vui lòng xác minh kết nối của bạn và thử lại.',
+  'unableToVerifyInternet':
+      'Không thể xác minh kết nối internet. Vui lòng thử lại.',
+  'noInternetOfflineDesc':
+      'Bạn hiện đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng và nhấn thử lại để tiếp tục.',
   'genderAny': 'Tất Cả',
   'aiBirthdayPhotos': 'Ảnh Sinh Nhật AI',
   'aiBirthdayPhotosSub': 'Tạo kỷ niệm chất lượng studio trong vài giây',
   'aiBirthdayVideos': 'Video Sinh Nhật AI',
   'aiBirthdayVideosSub': 'Thước phim kỷ niệm 4K điện ảnh',
   'smartBirthdayReminders': 'Nhắc Nhở Sinh Nhật Thông Minh',
-  'smartBirthdayRemindersSub': 'Không bao giờ bỏ lỡ ngày đặc biệt của người thân yêu',
+  'smartBirthdayRemindersSub':
+      'Không bao giờ bỏ lỡ ngày đặc biệt của người thân yêu',
   'personalizedGreetingCards': 'Thiệp Chúc Mừng Cá Nhân Hóa',
-  'personalizedGreetingCardsSub': 'Thiệp, lời chúc & chú thích riêng sẵn sàng chia sẻ',
-  'ageCalculatorPerkSub': 'Tuổi chính xác, sinh nhật tiếp theo & thống kê trực tiếp',
+  'personalizedGreetingCardsSub':
+      'Thiệp, lời chúc & chú thích riêng sẵn sàng chia sẻ',
+  'ageCalculatorPerkSub':
+      'Tuổi chính xác, sinh nhật tiếp theo & thống kê trực tiếp',
   'tellUsWhy': 'Hãy Cho Chúng Tôi Biết Lý Do',
   'whatMadeYouUninstall': 'Điều gì khiến bạn quyết định gỡ cài đặt?',
-  'uninstallFeedbackHelps': 'Phản hồi của bạn giúp chúng tôi cải thiện trải nghiệm',
+  'uninstallFeedbackHelps':
+      'Phản hồi của bạn giúp chúng tôi cải thiện trải nghiệm',
   'reasonTooManyAds': 'Quá nhiều quảng cáo',
   'reasonSlowOrCrashing': 'Ứng dụng chậm hoặc bị văng',
   'reasonResultsNotProper': 'Kết quả không như mong muốn',
@@ -881,7 +949,8 @@ const Map<String, String> vi = {
   'reasonTooExpensive': 'Quá đắt / Vấn đề về tín dụng',
   'reasonFoundAnotherApp': 'Đã tìm thấy ứng dụng khác',
   'reasonOther': 'Lý do khác',
-  'pleaseTellUsYourReasonRequired': 'Vui lòng cho chúng tôi biết lý do của bạn (Bắt buộc)...',
+  'pleaseTellUsYourReasonRequired':
+      'Vui lòng cho chúng tôi biết lý do của bạn (Bắt buộc)...',
   'additionalFeedbackOptional': 'Phản hồi bổ sung (Tùy chọn)...',
   'submitAndUninstall': 'Gửi & Gỡ Cài Đặt',
   'backToHome': 'Quay Lại Trang Chủ',

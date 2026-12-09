@@ -10,6 +10,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
+import '../../controllers/creation/creation_controller.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../data/models/home_models.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -22,6 +23,8 @@ import '../../utils/common_autoplay_video.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
+import '../../utils/new_badges.dart';
+import '../generation/active_generations_card.dart';
 import '../reminders/reminders_screen.dart';
 import '../settings/settings_screen.dart';
 import '../templates/templates_screen.dart';
@@ -289,6 +292,11 @@ class _HomeScreenState extends State<HomeScreen>
                         }),
                       ),
 
+                      // Creations still being made in the background.
+                      ActiveGenerationsCard(
+                        padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 0),
+                      ),
+
                       SizedBox(height: 16.h),
 
                       Padding(
@@ -328,9 +336,29 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                               itemBuilder: (context, index) {
                                 final tool = controller.tools[index];
-                                return _ToolCard(
+                                final card = _ToolCard(
                                   tool: tool,
                                   onTap: () => controller.onToolTap(tool.id),
+                                );
+                                if (tool.id != 'creations') return card;
+                                // Unopened results saved in Creations.
+                                return Stack(
+                                  children: [
+                                    Positioned.fill(child: card),
+                                    Positioned(
+                                      top: 6.r,
+                                      right: 6.r,
+                                      child: Obx(() {
+                                        final n = CreationController
+                                            .unseenCount
+                                            .value;
+                                        if (n == 0) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return CountBadge(count: n);
+                                      }),
+                                    ),
+                                  ],
                                 );
                               },
                             ),
@@ -537,7 +565,8 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                                   child: Center(
                                     child: CommonText.text(
-                                      title: AppStrings.noUpcomingEventsThisMonth,
+                                      title:
+                                          AppStrings.noUpcomingEventsThisMonth,
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w400,
                                       textColor: AppColors.blackColor

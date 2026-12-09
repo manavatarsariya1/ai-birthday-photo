@@ -210,6 +210,7 @@ class _LanguageScreenState extends State<LanguageScreen>
                       adLabel: fromSettings
                           ? ADLabelKey.settingLanguage
                           : ADLabelKey.languageScreen,
+                      nativeSurface: NativeAdSurface.softPink,
                     ),
                   ),
                 ),

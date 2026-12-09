@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 
 import '../../constant/app_constant.dart';
 import '../../constant/app_strings.dart';
+import '../../controllers/creation/creation_controller.dart';
 import '../../controllers/home/home_controller.dart';
 import '../../controllers/settings/settings_controller.dart';
 import '../../routes/app_routes.dart';
@@ -19,6 +20,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../utils/new_badges.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/rate_us_sheet.dart';
 import '../../services/ad_service/ad_services.dart';
@@ -132,6 +134,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                   icon: Icons.photo_library_outlined,
                   title: AppStrings.creation,
                   subtitle: AppStrings.creationSubtitle,
+                  // Unopened results saved in Creations.
+                  badge: Obx(() {
+                    final n = CreationController.unseenCount.value;
+                    if (n == 0) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.only(right: 4.w),
+                      child: CountBadge(count: n),
+                    );
+                  }),
                   onTap: () {
                     LogEventManager.logClick(
                       AnalyticsScreen.settings,
@@ -624,11 +635,15 @@ class _SettingsTile extends StatelessWidget {
   final String? subtitle;
   final VoidCallback onTap;
 
+  /// Small widget before the arrow (e.g. a count badge).
+  final Widget? badge;
+
   const _SettingsTile({
     required this.icon,
     required this.title,
     this.subtitle,
     required this.onTap,
+    this.badge,
   });
 
   @override
@@ -664,6 +679,7 @@ class _SettingsTile extends StatelessWidget {
                 ],
               ),
             ),
+            ?badge,
             Icon(
               Icons.chevron_right_rounded,
               size: 20.r,

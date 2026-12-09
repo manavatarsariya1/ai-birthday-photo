@@ -1,6 +1,7 @@
 package com.aibirthdayphoto.ai_birthday_photo
 
 import android.content.Context
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +13,40 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 import io.flutter.plugins.googlemobileads.NativeAdFactory
+
+private enum class NativeAdContainerStyle { SMALL, MEDIUM, MEDIA_SQUARE }
+
+/** `customOptions["surface"]`: `"pink"` → #FFEFFC, otherwise white. */
+private fun isPinkSurface(customOptions: Map<String, Any>?): Boolean {
+    val raw = customOptions?.get("surface")?.toString()?.trim()?.lowercase()
+    return raw == "pink" || raw == "soft_pink" || raw == "softpink" || raw == "ffeffc"
+}
+
+private fun applyNativeAdSurface(
+    nativeAdView: NativeAdView,
+    customOptions: Map<String, Any>?,
+    style: NativeAdContainerStyle,
+) {
+    val pink = isPinkSurface(customOptions)
+    val bgRes = when (style) {
+        NativeAdContainerStyle.SMALL ->
+            if (pink) R.drawable.bg_native_ad_small_container_pink
+            else R.drawable.bg_native_ad_small_container
+        NativeAdContainerStyle.MEDIUM ->
+            if (pink) R.drawable.bg_native_ad_medium_container_pink
+            else R.drawable.bg_native_ad_medium_container
+        NativeAdContainerStyle.MEDIA_SQUARE ->
+            if (pink) R.drawable.bg_native_ad_media_square_container_pink
+            else R.drawable.bg_native_ad_media_square_container
+    }
+    val contentRoot = nativeAdView.getChildAt(0) ?: nativeAdView
+    contentRoot.setBackgroundResource(bgRes)
+
+    nativeAdView.findViewById<TextView?>(R.id.ad_headline)
+        ?.setTextColor(Color.BLACK)
+    nativeAdView.findViewById<TextView?>(R.id.ad_body)
+        ?.setTextColor(Color.parseColor("#666666"))
+}
 
 private fun bindIconView(
     nativeAdView: NativeAdView,
@@ -73,6 +108,7 @@ class NativeAdFactorySmall(private val context: Context) : NativeAdFactory {
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+        applyNativeAdSurface(nativeAdView, customOptions, NativeAdContainerStyle.SMALL)
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -115,6 +151,7 @@ class NativeAdFactoryMedium(private val context: Context) : NativeAdFactory {
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+        applyNativeAdSurface(nativeAdView, customOptions, NativeAdContainerStyle.MEDIUM)
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -157,6 +194,7 @@ class NativeAdFactoryLarge(private val context: Context) : NativeAdFactory {
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+        applyNativeAdSurface(nativeAdView, customOptions, NativeAdContainerStyle.MEDIUM)
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -199,6 +237,7 @@ class NativeAdFactoryMediaSquare(private val context: Context) : NativeAdFactory
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd, textContainerId = R.id.ad_badge)
+        applyNativeAdSurface(nativeAdView, customOptions, NativeAdContainerStyle.MEDIA_SQUARE)
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -239,6 +278,8 @@ class NativeAdFactoryExit(private val context: Context) : NativeAdFactory {
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+        // Exit sheet is dark; keep a white ad card so text stays readable.
+        applyNativeAdSurface(nativeAdView, customOptions, NativeAdContainerStyle.MEDIUM)
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -276,6 +317,11 @@ class NativeAdFactorySplashFull(private val context: Context) : NativeAdFactory 
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+
+        // Splash screen uses #FFEFFC.
+        nativeAdView.setBackgroundColor(Color.parseColor("#FFEFFC"))
+        headlineView.setTextColor(Color.BLACK)
+        bodyView.setTextColor(Color.parseColor("#666666"))
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView
@@ -318,6 +364,12 @@ class NativeAdFactoryLanguageLargeMedia(private val context: Context) : NativeAd
         nativeAdView.callToActionView = ctaView
 
         bindIconView(nativeAdView, nativeAd)
+        // Default pink when Flutter does not pass surface (language screen bg).
+        applyNativeAdSurface(
+            nativeAdView,
+            customOptions ?: mapOf("surface" to "pink"),
+            NativeAdContainerStyle.MEDIA_SQUARE,
+        )
 
         nativeAdView.setNativeAd(nativeAd)
         return nativeAdView

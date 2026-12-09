@@ -84,7 +84,8 @@ const Map<String, String> ko = {
   'removeWatermark': '워터마크 제거',
   'removeWatermarkDesc': '광고를 시청하여 워터마크를 제거하거나\n프리미엄으로 워터마크 없는 다운로드를 이용하세요.',
   'generateAdorableMomentPhotos': '사랑스러운\n순간 사진 생성',
-  'generateAdorableMomentPhotosDesc': '아기, 커플, 가족 사진을 추가하고\n다양한 스타일로 아름다운\nAI 포토 촬영을 만드세요',
+  'generateAdorableMomentPhotosDesc':
+      '아기, 커플, 가족 사진을 추가하고\n다양한 스타일로 아름다운\nAI 포토 촬영을 만드세요',
   'multiplePhotoshootStyles': '다양한 포토 촬영 스타일',
   'highQualityHdResults': '고품질 HD 결과',
   'unlimitedAiPhotoGeneration': '무제한 AI 사진 생성',
@@ -182,7 +183,8 @@ const Map<String, String> ko = {
   'loadingAd': '광고 로드 중...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -210,7 +212,8 @@ const Map<String, String> ko = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': '코인이 부족합니다',
   'noMoreCoinsSubtitle': '이 사진을 생성할 충분한 코인이 없습니다. 멋진 사진을 계속 만들려면 코인을 충전하세요!',
   'coinsUnit': '코인',
@@ -295,6 +298,33 @@ const Map<String, String> ko = {
   'calculateAge': '나이 계산하기',
   'selectDate': '날짜 선택',
   'yourAgeIs': '당신의 나이는',
+  'notifCreatingPhoto': '생일 사진을 만드는 중…',
+  'notifCreatingVideo': '생일 영상을 만드는 중…',
+  'notifCreatingCard': '생일 카드를 디자인하는 중…',
+  'notifCreatingAnniversary': '기념일 사진을 만드는 중…',
+  'notifCreatingBody': '앱을 나가도 괜찮아요. 준비되면 알려 드릴게요.',
+  'notifReadyPhoto': '생일 사진이 준비됐어요! 🎉',
+  'notifReadyVideo': '생일 영상이 준비됐어요! 🎬',
+  'notifReadyCard': '생일 카드가 준비됐어요! 💌',
+  'notifReadyAnniversary': '기념일 사진이 준비됐어요! 💕',
+  'notifReadyBody': '지금 확인하려면 탭하세요.',
+  'notifFailedTitle': '작품을 완성하지 못했어요',
+  'notifFailedBody': '문제가 발생했어요. 앱을 열어 다시 시도해 주세요.',
+  'notifCreatingMany': '작품 {count}개를 만드는 중…',
+  'creationReadyOne': '작품이 준비됐어요! 🎉',
+  'creationsReadyTitle': '작품 {count}개가 준비됐어요! 🎉',
+  'creationsReadySubtitle': '내 작품에 저장됐어요. 탭해서 열어 보세요.',
+  'creationsFailedLine': '{count}개를 완성하지 못했어요. 다시 시도해 주세요.',
+  'viewInCreations': '내 작품에서 보기',
+  'savedToGalleryLabel': '저장됨 ✓',
+  'notifCreatingPhotoNamed': '{name} 생일 사진을 만드는 중…',
+  'notifCreatingVideoNamed': '{name} 생일 영상을 만드는 중…',
+  'notifCreatingCardNamed': '{name} 생일 카드를 디자인하는 중…',
+  'notifCreatingAnniversaryNamed': '{name} 기념일 사진을 만드는 중…',
+  'notifReadyPhotoNamed': '{name} 생일 사진이 준비됐어요! 🎉',
+  'notifReadyVideoNamed': '{name} 생일 영상이 준비됐어요! 🎬',
+  'notifReadyCardNamed': '{name} 생일 카드가 준비됐어요! 💌',
+  'notifReadyAnniversaryNamed': '{name} 기념일 사진이 준비됐어요! 💕',
   'nextBirthday': '다음 생일',
   'youAlreadyLived': '지금까지 살아온 날',
 
@@ -333,13 +363,11 @@ const Map<String, String> ko = {
 
   // Uninstall Flow
   'waitBeforeYouGo': '잠깐! 떠나기 전에...',
-  'weHateToSeeYouLeave':
-      '떠나신다니 아쉽습니다. 놓치게 될 기능들입니다:',
+  'weHateToSeeYouLeave': '떠나신다니 아쉽습니다. 놓치게 될 기능들입니다:',
   'stayAndKeepCreating': '머무르며 계속 만들기',
   'continueToUninstall': '삭제 계속하기',
   'thankYouForTrying': 'Birthday Photo & Video Maker를 사용해 주셔서\n감사합니다!',
-  'appreciateFeedback':
-      '소중한 의견에 감사드리며\n곧 다시 뵙기를 바랍니다.',
+  'appreciateFeedback': '소중한 의견에 감사드리며\n곧 다시 뵙기를 바랍니다.',
 
   // ── Missing Keys Added ────────────────────────────────────
   'appName': 'Birthday Photo & Video Maker',
@@ -449,7 +477,8 @@ const Map<String, String> ko = {
   'forMoreUniqueCaption': '더 독특하고 창의적인 문구를 위해',
   'noSavedCaptions': '아직 저장된 문구가 없습니다!',
   'timeForNewUpdate': '새 업데이트 시간입니다!',
-  'forceUpdateDefaultMessage': '새로운 생일 마법과 중요한 개선 사항을 담았습니다. 계속 축하하려면 업데이트해 주세요!',
+  'forceUpdateDefaultMessage':
+      '새로운 생일 마법과 중요한 개선 사항을 담았습니다. 계속 축하하려면 업데이트해 주세요!',
   'updateRequiredBadge': '업데이트 필요',
   'updateAvailableBadge': '업데이트 가능',
   'updateLater': '나중에',
@@ -714,13 +743,12 @@ const Map<String, String> ko = {
 
   'remindersOnTime': '알림을 정시에 받기',
 
-  'remindersOnTimeSubtitle':
-
-      '알람 및 리마인더를 허용하면 생일 알림을 설정한 시간에 정확히 받을 수 있어요.',
+  'remindersOnTimeSubtitle': '알람 및 리마인더를 허용하면 생일 알림을 설정한 시간에 정확히 받을 수 있어요.',
   'permissionAccessNeeded': '권한 접근 필요',
   'permissionDeniedMessage': '앱에 {type} 권한이 거부되었습니다. 설정에서 활성화해 주세요.',
   'setUpDeviceSecurity': '기기 보안 설정',
-  'setUpDeviceSecurityDesc': '앱 잠금을 사용하려면 기기에 지문/얼굴 잠금을 설정하세요. 휴대폰의 보안 설정에서 설정할 수 있습니다.',
+  'setUpDeviceSecurityDesc':
+      '앱 잠금을 사용하려면 기기에 지문/얼굴 잠금을 설정하세요. 휴대폰의 보안 설정에서 설정할 수 있습니다.',
   'deleteItemBadge': '항목 삭제',
   'areYouSureBadge': '확실하신가요?',
   'exitAppBadge': '앱 종료',

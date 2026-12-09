@@ -91,6 +91,12 @@ class ADLabelKey {
   static const String cardResultSaveButton = "card_result_save_button";
   static const String anniResultSaveButton = "anni_result_save_button";
 
+  // Save (to gallery) on the Creations detail screen.
+  static const String photoCreationSaveButton = "photo_creation_save_button";
+  static const String videoCreationSaveButton = "video_creation_save_button";
+  static const String cardCreationSaveButton = "card_creation_save_button";
+  static const String anniCreationSaveButton = "anni_creation_save_button";
+
   // ── Uninstall Flow ────────────────────────────────────────────────────────
   static const String uninstallRetentionNative = "uninstall_retention_native";
   static const String uninstallReasonNative = "uninstall_reason_native";

@@ -153,8 +153,7 @@ const Map<String, String> en = {
   'creatingCard': 'Creating Your Card',
   'creatingCardSub': 'Your personalized card is almost ready',
   'creatingBirthdayMagic': 'Creating Your Birthday Magic',
-  'creatingBirthdayMagicSub':
-      'Your personalized celebration is coming to life',
+  'creatingBirthdayMagicSub': 'Your personalized celebration is coming to life',
 
   // Birthday Caption
   'birthdayCaptionTitle': 'Birthday Caption',
@@ -499,6 +498,34 @@ const Map<String, String> en = {
   'calculateAge': 'Calculate Age',
   'selectDate': 'Select Date',
   'yourAgeIs': 'YOUR AGE IS',
+  'notifCreatingPhoto': 'Creating your birthday photo…',
+  'notifCreatingVideo': 'Creating your birthday video…',
+  'notifCreatingCard': 'Designing your birthday card…',
+  'notifCreatingAnniversary': 'Creating your anniversary photo…',
+  'notifCreatingBody':
+      'You can leave the app. We\'ll let you know when it\'s ready.',
+  'notifReadyPhoto': 'Your birthday photo is ready! 🎉',
+  'notifReadyVideo': 'Your birthday video is ready! 🎬',
+  'notifReadyCard': 'Your birthday card is ready! 💌',
+  'notifReadyAnniversary': 'Your anniversary photo is ready! 💕',
+  'notifReadyBody': 'Tap to see it now.',
+  'notifFailedTitle': 'Couldn\'t finish your creation',
+  'notifFailedBody': 'Something went wrong. Open the app to try again.',
+  'notifCreatingMany': 'Creating {count} creations…',
+  'creationReadyOne': 'Your creation is ready! 🎉',
+  'creationsReadyTitle': '{count} creations are ready! 🎉',
+  'creationsReadySubtitle': 'Saved in Creations. Tap one to open it.',
+  'creationsFailedLine': '{count} couldn\'t be finished. Please try again.',
+  'viewInCreations': 'View in Creations',
+  'savedToGalleryLabel': 'Saved ✓',
+  'notifCreatingPhotoNamed': '{name} birthday photo is being created…',
+  'notifCreatingVideoNamed': '{name} birthday video is being created…',
+  'notifCreatingCardNamed': '{name} birthday card is being designed…',
+  'notifCreatingAnniversaryNamed': '{name} anniversary photo is being created…',
+  'notifReadyPhotoNamed': '{name} birthday photo is ready! 🎉',
+  'notifReadyVideoNamed': '{name} birthday video is ready! 🎬',
+  'notifReadyCardNamed': '{name} birthday card is ready! 💌',
+  'notifReadyAnniversaryNamed': '{name} anniversary photo is ready! 💕',
   'nextBirthday': 'NEXT BIRTHDAY',
   'youAlreadyLived': 'YOU ALREADY LIVED',
 
@@ -818,7 +845,8 @@ const Map<String, String> en = {
   'dlgKeepEditing': 'Keep Editing',
   'dlgLeaveBtn': 'Leave Without Saving',
   'dlgSaveBeforeTitle': 'Save Before You Go?',
-  'dlgSaveBeforeDesc': 'Your current creation is not saved yet. Your same photo will be used for the new template.',
+  'dlgSaveBeforeDesc':
+      'Your current creation is not saved yet. Your same photo will be used for the new template.',
   'dlgSaveAndContinue': 'Save & Continue',
   'dlgGoAnyway': 'Go Anyway',
   'dlgNsfwTitle': 'Photo Not Allowed',
@@ -836,7 +864,8 @@ const Map<String, String> en = {
   'today': 'Today',
   'yesterday': 'Yesterday',
   'optional': 'Optional',
-  'feedbackSpacesWarning': 'Feedback can’t be only spaces. Type some text or leave it empty.',
+  'feedbackSpacesWarning':
+      'Feedback can’t be only spaces. Type some text or leave it empty.',
   'dlgDeleteDesc': 'This action can\'t be undone',
   'remindersOnTime': 'Get Reminders On Time',
   'remindersOnTimeSubtitle':
@@ -876,8 +905,7 @@ const Map<String, String> en = {
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Please add a photo',
   'cardSavedToast': 'Card saved!',
-  'noFaceDetectedUpload':
-      'No face detected. Please upload a clear face photo.',
+  'noFaceDetectedUpload': 'No face detected. Please upload a clear face photo.',
   'multipleFacesDetectedUpload':
       'Multiple faces detected. Please upload a single face photo.',
 

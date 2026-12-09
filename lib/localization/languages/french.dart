@@ -69,7 +69,8 @@ const Map<String, String> fr = {
   'takeAPhoto': 'Prendre une photo',
   'chooseExisting': 'Choisir existant',
   'addPhoto': 'Ajouter une photo',
-  'babyCaptureTip': 'Utilisez une photo claire et bien éclairée pour de meilleurs résultats',
+  'babyCaptureTip':
+      'Utilisez une photo claire et bien éclairée pour de meilleurs résultats',
   'cameraPermissionTitle': 'Autorisation de la caméra',
   'cameraPermissionDesc':
       'Veuillez autoriser l\'accès à la caméra dans les Paramètres pour prendre des photos pour la génération d\'images.',
@@ -86,7 +87,8 @@ const Map<String, String> fr = {
   'processingPhoto': 'Traitement de la photo...',
 
   // AI Generation
-  'tipHdExport': "Astuce : Utilisez des photos de visage claires et de haute qualité pour de meilleurs résultats.",
+  'tipHdExport':
+      "Astuce : Utilisez des photos de visage claires et de haute qualité pour de meilleurs résultats.",
   'generateImage': 'Générer l\'image',
   'generationFailed': 'Génération échouée',
   'generationFailedDesc':
@@ -94,7 +96,8 @@ const Map<String, String> fr = {
   'highResolutionRenderingWaitingInQueue':
       'Rendu haute résolution en attente dans la file',
   'creatingYourCreation': 'Création en cours...',
-  'creatingCreationDesc': 'Notre IA arrange méticuleusement chaque détail pour créer une superbe photo rien que pour vous.',
+  'creatingCreationDesc':
+      'Notre IA arrange méticuleusement chaque détail pour créer une superbe photo rien que pour vous.',
 
   // Exit / Leave Dialog
   'leaveAlready': 'Partir déjà ?',
@@ -154,7 +157,8 @@ const Map<String, String> fr = {
 
   // Settings
   'getPremiumToday': 'Obtenez Premium aujourd\'hui',
-  'unlockAllFeaturesNoAds': 'Débloquez toutes les fonctionnalités et sans publicités',
+  'unlockAllFeaturesNoAds':
+      'Débloquez toutes les fonctionnalités et sans publicités',
   'upgradeNow': 'Mettre à jour maintenant',
   'settingSection': 'PARAMÈTRES',
   'myCreation': 'Ma création',
@@ -229,7 +233,8 @@ const Map<String, String> fr = {
   'master4kPriority': 'Résolution Master 4K et rendu prioritaire',
   'credits': 'Crédits',
   'balanceColon': 'Solde :',
-  'coinsDeductedNote': 'Pièces déduites uniquement après la génération terminée',
+  'coinsDeductedNote':
+      'Pièces déduites uniquement après la génération terminée',
   'createNow': 'Créer maintenant',
   'pleaseSelectPhotoToProceed':
       'Veuillez télécharger la ou les photos requises pour continuer',
@@ -255,7 +260,8 @@ const Map<String, String> fr = {
   'loadingAd': 'Chargement de la publicité...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -283,9 +289,11 @@ const Map<String, String> fr = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'Plus de pièces',
-  'noMoreCoinsSubtitle': 'Vous n\'avez pas assez de pièces pour générer cette image. Obtenez plus de pièces pour continuer à créer de magnifiques photos !',
+  'noMoreCoinsSubtitle':
+      'Vous n\'avez pas assez de pièces pour générer cette image. Obtenez plus de pièces pour continuer à créer de magnifiques photos !',
   'coinsUnit': 'Pièces',
   'getMoreCoins': 'Obtenir des pièces',
   'maybeLater': 'Peut-être plus tard',
@@ -293,7 +301,8 @@ const Map<String, String> fr = {
   'pressBackAgainToExit': 'Appuyez à nouveau sur retour pour quitter',
   'mirrorEffect': 'Effet miroir',
   'dislikeFeedbackTitle': 'Problème de qualité de génération IA',
-  'dislikeFeedbackDescription': 'Je n\'étais pas satisfait de la qualité de cette image générée. Veuillez améliorer le résultat.',
+  'dislikeFeedbackDescription':
+      'Je n\'étais pas satisfait de la qualité de cette image générée. Veuillez améliorer le résultat.',
   'preview': 'Aperçu',
   'login': 'Connexion',
   'loginTitle': 'Se connecter',
@@ -316,17 +325,20 @@ const Map<String, String> fr = {
 
   // Exit Without Save Keys
   'exitWithoutSaveTitle': 'Quitter sans enregistrer ?',
-  'exitWithoutSaveDesc': 'Voulez-vous vraiment quitter sans enregistrer votre création ?',
+  'exitWithoutSaveDesc':
+      'Voulez-vous vraiment quitter sans enregistrer votre création ?',
   'exitWithoutSaveButton': 'Quitter sans enregistrer',
   'restorePurchaseSuccess': 'Achats restaurés avec succès.',
   'purchaseSuccessful': 'Achat réussi !',
   'coinsIncreasedSuccess': 'Votre solde de pièces a bien été augmenté !',
   'noPurchasesToRestore': 'Aucun achat actif trouvé à restaurer.',
-  'restorePurchaseFailed': 'Échec de la restauration des achats. Veuillez réessayer.',
+  'restorePurchaseFailed':
+      'Échec de la restauration des achats. Veuillez réessayer.',
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'Pour qui allez-vous créer ?',
-  'onboardingDesc4': 'Choisissez pour qui créer des images IA : famille, couple ou enfant.',
+  'onboardingDesc4':
+      'Choisissez pour qui créer des images IA : famille, couple ou enfant.',
   'family': 'Famille',
   'familyDesc': 'Créez des photos pour parents, enfants et moments en famille.',
   'couple': 'Couple',
@@ -334,7 +346,8 @@ const Map<String, String> fr = {
   'child': 'Enfant',
   'childDesc': 'Créez d\'adorables photos pour bébés et enfants',
   'selectYourAge': 'Sélectionnez l\'âge du bébé',
-  'selectYourAgeDesc': 'Choisissez l\'âge parfait pour la génération d\'images IA',
+  'selectYourAgeDesc':
+      'Choisissez l\'âge parfait pour la génération d\'images IA',
   'ageBelow10': 'Moins de 10 ans',
   'age11To25': '11 - 25 ans',
   'age26To35': '26 - 35 ans',
@@ -357,7 +370,8 @@ const Map<String, String> fr = {
   'firstBirthday': '1er Anniversaire',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'Enregistrer la photo ?',
-  'savePhotoBeforeProceedDesc': 'Voulez-vous enregistrer cette photo avant de passer à la création suivante ?',
+  'savePhotoBeforeProceedDesc':
+      'Voulez-vous enregistrer cette photo avant de passer à la création suivante ?',
   'dontSave': 'Ne pas enregistrer',
 
   // Age Calculator & Result
@@ -368,6 +382,43 @@ const Map<String, String> fr = {
   'calculateAge': 'Calculer l\'Âge',
   'selectDate': 'Sélectionner la Date',
   'yourAgeIs': 'VOTRE ÂGE EST',
+  'notifCreatingPhoto': 'Création de votre photo d\'anniversaire…',
+  'notifCreatingVideo': 'Création de votre vidéo d\'anniversaire…',
+  'notifCreatingCard': 'Conception de votre carte d\'anniversaire…',
+  'notifCreatingAnniversary':
+      'Création de votre photo d\'anniversaire de couple…',
+  'notifCreatingBody':
+      'Vous pouvez quitter l\'app. Nous vous préviendrons quand ce sera prêt.',
+  'notifReadyPhoto': 'Votre photo d\'anniversaire est prête ! 🎉',
+  'notifReadyVideo': 'Votre vidéo d\'anniversaire est prête ! 🎬',
+  'notifReadyCard': 'Votre carte d\'anniversaire est prête ! 💌',
+  'notifReadyAnniversary':
+      'Votre photo d\'anniversaire de couple est prête ! 💕',
+  'notifReadyBody': 'Touchez pour la voir maintenant.',
+  'notifFailedTitle': 'Impossible de terminer votre création',
+  'notifFailedBody': 'Un problème est survenu. Ouvrez l\'app pour réessayer.',
+  'notifCreatingMany': 'Création de {count} créations…',
+  'creationReadyOne': 'Votre création est prête ! 🎉',
+  'creationsReadyTitle': '{count} créations sont prêtes ! 🎉',
+  'creationsReadySubtitle':
+      'Enregistrées dans Créations. Touchez-en une pour l\'ouvrir.',
+  'creationsFailedLine':
+      '{count} n\'ont pas pu être terminées. Veuillez réessayer.',
+  'viewInCreations': 'Voir dans Créations',
+  'savedToGalleryLabel': 'Enregistré ✓',
+  'notifCreatingPhotoNamed':
+      '{name} – photo d\'anniversaire en cours de création…',
+  'notifCreatingVideoNamed':
+      '{name} – vidéo d\'anniversaire en cours de création…',
+  'notifCreatingCardNamed':
+      '{name} – carte d\'anniversaire en cours de conception…',
+  'notifCreatingAnniversaryNamed':
+      '{name} – photo d\'anniversaire de couple en cours de création…',
+  'notifReadyPhotoNamed': '{name} – votre photo d\'anniversaire est prête ! 🎉',
+  'notifReadyVideoNamed': '{name} – votre vidéo d\'anniversaire est prête ! 🎬',
+  'notifReadyCardNamed': '{name} – votre carte d\'anniversaire est prête ! 💌',
+  'notifReadyAnniversaryNamed':
+      '{name} – votre photo d\'anniversaire de couple est prête ! 💕',
   'nextBirthday': 'PROCHAIN ANNIVERSAIRE',
   'youAlreadyLived': 'VOUS AVEZ DÉJÀ VÉCU',
 
@@ -382,7 +433,8 @@ const Map<String, String> fr = {
   'yourPhotoIsReady': 'Votre Photo est Prête !',
   'yourVideoIsReady': 'Votre Vidéo est Prête !',
   'yourCardIsReady': 'Votre Carte est Prête !',
-  'yourAnniversaryCreationIsReady': 'Votre Création d\'Anniversaire de Mariage est Prête !',
+  'yourAnniversaryCreationIsReady':
+      'Votre Création d\'Anniversaire de Mariage est Prête !',
   'yourBirthdayCardIsReady': 'Votre Carte d\'Anniversaire est Prête !',
   'yourBirthdayCreationIsReady': 'Votre Création d\'Anniversaire est Prête !',
   'saveCard': 'Enregistrer la Carte',
@@ -507,7 +559,8 @@ const Map<String, String> fr = {
   'supportedFormats': 'Supporte JPG, PNG, HEIC',
   'master4kRendering': 'Résolution Master 4K et rendu prioritaire',
   'generate': 'Générer',
-  'creatingAnniversaryMagic': 'Création de Votre Magie d\'Anniversaire de Mariage',
+  'creatingAnniversaryMagic':
+      'Création de Votre Magie d\'Anniversaire de Mariage',
   'creatingAnniversaryMagicSub': 'Votre histoire d\'amour prend vie',
   'creatingPhoto': 'Création de votre photo',
   'creatingPhotoSub': 'Votre photo IA est presque prête',
@@ -603,7 +656,8 @@ const Map<String, String> fr = {
   'premiumAndCredits': 'PREMIUM ET CRÉDITS',
   'restorePurchases': 'Restaurer les Achats',
   'restorePurchasesSubtitle': 'Synchroniser les achats App Store existants',
-  'restorePurchasesSubtitlePlayStore': 'Synchroniser les achats Play Store existants',
+  'restorePurchasesSubtitlePlayStore':
+      'Synchroniser les achats Play Store existants',
   'testLogin': 'Connexion Test',
   'testLoginSubtitle': 'Se connecter avec un compte de test',
   'legalContent': 'MENTIONS LÉGALES',
@@ -800,7 +854,8 @@ const Map<String, String> fr = {
   'dlgKeepEditing': 'Continuer',
   'dlgLeaveBtn': 'Partir sans enregistrer',
   'dlgSaveBeforeTitle': 'Enregistrer avant de continuer ?',
-  'dlgSaveBeforeDesc': 'Votre création actuelle n’est pas encore enregistrée. La même photo sera utilisée pour le nouveau modèle.',
+  'dlgSaveBeforeDesc':
+      'Votre création actuelle n’est pas encore enregistrée. La même photo sera utilisée pour le nouveau modèle.',
   'dlgSaveAndContinue': 'Enregistrer et continuer',
   'dlgGoAnyway': 'Continuer quand même',
   'dlgNsfwTitle': 'Photo non autorisée',
@@ -818,13 +873,13 @@ const Map<String, String> fr = {
   'today': 'Aujourd’hui',
   'yesterday': 'Hier',
   'optional': 'Facultatif',
-  'feedbackSpacesWarning': 'L’avis ne peut pas contenir que des espaces. Écrivez un texte ou laissez vide.',
+  'feedbackSpacesWarning':
+      'L’avis ne peut pas contenir que des espaces. Écrivez un texte ou laissez vide.',
   'dlgDeleteDesc': 'Action irréversible',
 
   'remindersOnTime': 'Rappels à l\'heure',
 
   'remindersOnTimeSubtitle':
-
       'Autorisez Alarmes et rappels pour recevoir vos rappels d\'anniversaire à l\'heure exacte choisie.',
   'permissionAccessNeeded': 'Autorisation Requise',
   'permissionDeniedMessage':
@@ -842,16 +897,17 @@ const Map<String, String> fr = {
   // ── Creation ──────────────────────────────────────────────
   'noCreationYet': 'Aucune Création pour le Moment',
   'deleteSelected': 'Supprimer la Sélection ?',
-  'deleteSelectedDesc': 'Voulez-vous vraiment supprimer {count} éléments sélectionnés ?',
+  'deleteSelectedDesc':
+      'Voulez-vous vraiment supprimer {count} éléments sélectionnés ?',
   'yesDelete': 'Oui, Supprimer',
   'deletePhoto': 'Supprimer la Photo',
   'deleteVideo': 'Supprimer la Vidéo',
   'deleteCard': 'Supprimer la Carte',
   'removeThisVideoConfirm': 'Êtes-vous sûr de vouloir supprimer\ncette vidéo ?',
   'removeThisCardConfirm': 'Êtes-vous sûr de vouloir supprimer\ncette carte ?',
-  'removeThisImageConfirm':
-      'Êtes-vous sûr de vouloir retirer\ncette image ?',
-  'deleteCreationPermanentDesc': 'Voulez-vous vraiment supprimer cette création ?',
+  'removeThisImageConfirm': 'Êtes-vous sûr de vouloir retirer\ncette image ?',
+  'deleteCreationPermanentDesc':
+      'Voulez-vous vraiment supprimer cette création ?',
   'deletedSuccessfully': 'Supprimé avec succès',
   'failedToShare': 'Échec du partage',
   'fileNotFound': 'Fichier introuvable',
@@ -931,20 +987,19 @@ const Map<String, String> fr = {
 
   // ── Uninstall Perks / Reasons ─────────────────────────────
   'aiBirthdayPhotos': 'Photos d\'Anniversaire IA',
-  'aiBirthdayPhotosSub': 'Créez des souvenirs de qualité studio en quelques secondes',
+  'aiBirthdayPhotosSub':
+      'Créez des souvenirs de qualité studio en quelques secondes',
   'aiBirthdayVideos': 'Vidéos d\'Anniversaire IA',
   'aiBirthdayVideosSub': 'Reels de célébration cinématiques en 4K',
   'smartBirthdayReminders': 'Rappels d\'Anniversaire Intelligents',
-  'smartBirthdayRemindersSub':
-      'Ne manquez jamais le jour spécial d\'un proche',
+  'smartBirthdayRemindersSub': 'Ne manquez jamais le jour spécial d\'un proche',
   'personalizedGreetingCards': 'Cartes de Vœux Personnalisées',
   'personalizedGreetingCardsSub':
       'Cartes, vœux et légendes personnalisés prêts à partager',
   'ageCalculatorPerkSub': 'Âge exact, prochain anniversaire et stats en direct',
   'tellUsWhy': 'Dites-nous Pourquoi',
   'whatMadeYouUninstall': 'Qu\'est-ce qui vous a décidé à désinstaller ?',
-  'uninstallFeedbackHelps':
-      'Vos retours nous aident à améliorer l\'expérience',
+  'uninstallFeedbackHelps': 'Vos retours nous aident à améliorer l\'expérience',
   'reasonTooManyAds': 'Trop de publicités',
   'reasonSlowOrCrashing': 'L\'app est lente ou plante',
   'reasonResultsNotProper': 'Les résultats ne sont pas satisfaisants',

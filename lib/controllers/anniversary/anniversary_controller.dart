@@ -13,6 +13,21 @@ import '../../services/api_service.dart';
 class AnniversaryController extends GetxController {
   static List<TemplateCategoryModel> _cachedCategories = [];
 
+  /// Name of the anniversary category that has this template (for the
+  /// generation notifications). Empty when not loaded.
+  static String categoryNameOf(String templateId) {
+    if (templateId.isEmpty) return '';
+    final cats = <TemplateCategoryModel>[
+      if (Get.isRegistered<AnniversaryController>())
+        ...Get.find<AnniversaryController>().categories,
+      ..._cachedCategories,
+    ];
+    for (final cat in cats) {
+      if (cat.templates.any((t) => t.id == templateId)) return cat.name.trim();
+    }
+    return '';
+  }
+
   final RxInt selectedCategoryIndex = 0.obs;
   final ScrollController categoryScrollController = ScrollController();
   final RxBool isLoading = false.obs;

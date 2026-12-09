@@ -167,6 +167,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                     child: DynamicAdWidget(
                       key: ValueKey(adLabel),
                       adLabel: adLabel,
+                      nativeSurface: NativeAdSurface.softPink,
                     ),
                   );
                 }),

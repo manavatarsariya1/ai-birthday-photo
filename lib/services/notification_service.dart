@@ -22,6 +22,8 @@ import '../data/models/reminder_model.dart';
 import '../localization/tr_args.dart';
 import '../utils/pref_service.dart';
 import '../utils/reminder_l10n.dart';
+import 'generation_notification.dart';
+import 'generation_result_opener.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -42,7 +44,7 @@ class NotificationService {
     _configureLocalTimeZone();
 
     const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      GenerationNotification.smallIcon,
     );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: false,
@@ -54,9 +56,54 @@ class NotificationService {
       iOS: iosSettings,
     );
 
-    await _plugin.initialize(settings);
+    await _plugin.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (response) =>
+          GenerationResultOpener.handlePayload(response.payload),
+    );
 
     _initialized = true;
+
+    // App opened by tapping a notification while it was killed.
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        GenerationResultOpener.handlePayload(
+          launch?.notificationResponse?.payload,
+        );
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Notification launch details error: $e');
+    }
+  }
+
+  /// "Creation ready" / "failed" notification shown from the app itself.
+  Future<void> showGenerationResult({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    NotificationDetails? details,
+  }) async {
+    try {
+      await initialize();
+      await _plugin.show(
+        id,
+        title,
+        body,
+        details ?? GenerationNotification.resultDetails(),
+        payload: payload,
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('Generation notification error: $e');
+    }
+  }
+
+  Future<void> cancel(int id) async {
+    try {
+      await initialize();
+      await _plugin.cancel(id);
+    } catch (_) {}
   }
 
   Future<void> requestPermissions() async {

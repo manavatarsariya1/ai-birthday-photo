@@ -34,42 +34,56 @@ const Map<String, String> fil = {
   'language': 'Wika',
   'noDataFound': 'Walang Nahanap na Data!',
   'updateAvailable': 'May Available na Update',
-  'newVersionAvailable': 'May bagong bersyon ng app na available na may mga pagpapabuti at bagong feature.',
+  'newVersionAvailable':
+      'May bagong bersyon ng app na available na may mga pagpapabuti at bagong feature.',
   'forceUpdateRequired': 'Kailangan ng Update',
-  'forceUpdateMessage': 'Para makapagpatuloy sa paggamit ng app, mangyaring mag-update sa pinakabagong bersyon.',
+  'forceUpdateMessage':
+      'Para makapagpatuloy sa paggamit ng app, mangyaring mag-update sa pinakabagong bersyon.',
   'onboardingTitle1': 'Ipagdiwang ang Bawat Maliit\nna Milestone',
-  'onboardingDesc1': 'Gumawa ng magagandang AI photoshoot para sa bawat buwan ng unang taon ng iyong baby at ng iyong pregnancy journey.',
+  'onboardingDesc1':
+      'Gumawa ng magagandang AI photoshoot para sa bawat buwan ng unang taon ng iyong baby at ng iyong pregnancy journey.',
   'onboardingTitle2': 'Gawing Sining ang Iyong\nLove Story',
-  'onboardingDesc2': 'I-recreate ang iyong first date, proposal, engagement, anniversary at pre-wedding moments gamit ang AI.',
+  'onboardingDesc2':
+      'I-recreate ang iyong first date, proposal, engagement, anniversary at pre-wedding moments gamit ang AI.',
   'onboardingTitle3': 'Isang Larawan\nMagagandang Alaala',
-  'onboardingDesc3': 'I-upload ang iyong mga larawan, pumili ng moment at hayaang gumawa ang AI ng photoshoot na worth itago magpakailanman.',
+  'onboardingDesc3':
+      'I-upload ang iyong mga larawan, pumili ng moment at hayaang gumawa ang AI ng photoshoot na worth itago magpakailanman.',
   'camera': 'Camera',
   'gallery': 'Gallery',
   'selectMediaSource': 'Pumili ng Pinagmulan ng Media',
   'takeAPhoto': 'Kumuha ng Larawan',
   'chooseExisting': 'Pumili mula sa mga naka-save',
   'addPhoto': 'Magdagdag ng Larawan',
-  'babyCaptureTip': 'Gumamit ng malinaw at maliwanag na larawan para sa pinakamagandang resulta',
+  'babyCaptureTip':
+      'Gumamit ng malinaw at maliwanag na larawan para sa pinakamagandang resulta',
   'cameraPermissionTitle': 'Pahintulot sa Camera',
-  'cameraPermissionDesc': 'Mangyaring payagan ang access sa camera sa Settings para kumuha ng larawan para sa image generation.',
+  'cameraPermissionDesc':
+      'Mangyaring payagan ang access sa camera sa Settings para kumuha ng larawan para sa image generation.',
   'galleryPermissionTitle': 'Access sa Photo Library',
-  'galleryPermissionDesc': 'Mangyaring payagan ang access sa photo library sa Settings para pumili ng larawan para sa image generation.',
-  'cameraAccessDenied': 'Tinanggihan ang access sa camera. Mangyaring bigyan ng pahintulot sa Settings.',
+  'galleryPermissionDesc':
+      'Mangyaring payagan ang access sa photo library sa Settings para pumili ng larawan para sa image generation.',
+  'cameraAccessDenied':
+      'Tinanggihan ang access sa camera. Mangyaring bigyan ng pahintulot sa Settings.',
   'openSettings': 'Buksan ang Settings',
   'noCameraFound': 'Walang camera na nahanap sa device na ito',
   'openingCamera': 'Binubuksan ang camera...',
   'capturingPhoto': 'Kinukuha ang larawan...',
   'loadingPhoto': 'Nilo-load ang larawan...',
   'processingPhoto': 'Pinoproseso ang larawan...',
-  'tipHdExport': 'Tip: Gumamit ng malinaw at mataas na kalidad na mga larawan ng mukha para sa pinakamagandang resulta.',
+  'tipHdExport':
+      'Tip: Gumamit ng malinaw at mataas na kalidad na mga larawan ng mukha para sa pinakamagandang resulta.',
   'generateImage': 'Gumawa ng Larawan',
   'generationFailed': 'Nabigo ang Paggawa',
-  'generationFailedDesc': 'May naranasang problema habang ginagawa ang iyong larawan. Mangyaring subukan muli.',
-  'highResolutionRenderingWaitingInQueue': 'High-resolution rendering naghihintay sa pila',
+  'generationFailedDesc':
+      'May naranasang problema habang ginagawa ang iyong larawan. Mangyaring subukan muli.',
+  'highResolutionRenderingWaitingInQueue':
+      'High-resolution rendering naghihintay sa pila',
   'creatingYourCreation': 'Ginagawa ang iyong Likha...',
-  'creatingCreationDesc': 'Maingat na inaayos ng aming AI ang bawat detalye para gumawa ng magandang larawan para sa iyo.',
+  'creatingCreationDesc':
+      'Maingat na inaayos ng aming AI ang bawat detalye para gumawa ng magandang larawan para sa iyo.',
   'leaveAlready': 'Aalis Na Ba?',
-  'leaveAlreadyDesc': 'Ligtas ang iyong mga alaala, pero ang iyong personalized na alaala ay ilang sandali na lang matapos.',
+  'leaveAlreadyDesc':
+      'Ligtas ang iyong mga alaala, pero ang iyong personalized na alaala ay ilang sandali na lang matapos.',
   'continueCreating': 'Ipagpatuloy ang Paggawa',
   'result': 'Resulta',
   'yourCreationIsAllSet': 'Handa Na ang Iyong Likha!',
@@ -82,16 +96,21 @@ const Map<String, String> fil = {
   'reportReason3': '18+ na Larawan',
   'reportSuccess': 'Salamat sa iyong feedback.',
   'removeWatermark': 'Alisin ang Watermark',
-  'removeWatermarkDesc': 'Manood ng ad para alisin ang watermark, o\nMag-premium para sa watermark-free na pag-download.',
+  'removeWatermarkDesc':
+      'Manood ng ad para alisin ang watermark, o\nMag-premium para sa watermark-free na pag-download.',
   'generateAdorableMomentPhotos': 'Gumawa ng Mga Adorable\nna Moment Photo',
-  'generateAdorableMomentPhotosDesc': 'Idagdag ang larawan ng iyong baby, mag-asawa at pamilya at\ngumawa ng magandang AI Photoshoot na may\niba\'t ibang estilo',
+  'generateAdorableMomentPhotosDesc':
+      'Idagdag ang larawan ng iyong baby, mag-asawa at pamilya at\ngumawa ng magandang AI Photoshoot na may\niba\'t ibang estilo',
   'multiplePhotoshootStyles': 'Iba\'t Ibang Estilo ng Photoshoot',
   'highQualityHdResults': 'Mataas na Kalidad na HD Resulta',
   'unlimitedAiPhotoGeneration': 'Walang Limitasyong AI Photo Generation',
   'upgradeToPremium': 'Mag-upgrade sa Premium',
-  'upgradeToPremiumDesc': 'I-unlock ang walang limitasyong AI photo para sa bawat espesyal na sandali sa iyong buhay.',
-  'createUnlimitedPhotosWithAiAnytime': 'Gumawa ng Walang Limitasyong Larawan gamit ang AI Anumang Oras',
-  'getStunningHdPhotosEveryTime': 'Makakuha ng Kahanga-hangang HD Larawan Sa Tuwina',
+  'upgradeToPremiumDesc':
+      'I-unlock ang walang limitasyong AI photo para sa bawat espesyal na sandali sa iyong buhay.',
+  'createUnlimitedPhotosWithAiAnytime':
+      'Gumawa ng Walang Limitasyong Larawan gamit ang AI Anumang Oras',
+  'getStunningHdPhotosEveryTime':
+      'Makakuha ng Kahanga-hangang HD Larawan Sa Tuwina',
   'noAdsDistraction': 'Walang Abala mula sa Ads',
   'yearly': 'Taunan',
   'sevenDayFreeTrial': '7 araw na libreng trial',
@@ -126,7 +145,8 @@ const Map<String, String> fil = {
   'feedbackTitle': 'Pamagat',
   'enterFeedbackTitle': 'Ilagay ang pamagat ng feedback',
   'feedbackDescription': 'Deskripsyon',
-  'enterFeedbackDescription': 'Ilarawan ang iyong feedback, isyu, o mungkahi...',
+  'enterFeedbackDescription':
+      'Ilarawan ang iyong feedback, isyu, o mungkahi...',
   'attachments': 'Mga Attachment',
   'max2Images': '(Max 2 larawan)',
   'max2ImagesAllowed': 'Maaari kang mag-upload ng maximum na 2 larawan',
@@ -137,15 +157,19 @@ const Map<String, String> fil = {
   'submitFeedback': 'Isumite ang Feedback',
   'feedbackSubmittedSuccess': 'Salamat sa iyong mahalagang feedback!',
   'howWasYourExperience': 'Kumusta ang Iyong Karanasan?',
-  'rateUsDescription': 'Ang iyong sagot ay nakakatulong sa amin na mapabuti, mag-tap\nng bituin para i-rate ang iyong karanasan',
+  'rateUsDescription':
+      'Ang iyong sagot ay nakakatulong sa amin na mapabuti, mag-tap\nng bituin para i-rate ang iyong karanasan',
   'areYouSure': 'Sigurado Ka Ba?',
-  'deletePermanentlyDesc': 'Sigurado ka bang gusto mong permanenteng burahin ang lahat ng napiling larawan?',
-  'deleteSinglePermanentlyDesc': 'Sigurado ka bang gusto mong permanenteng burahin ang larawang ito?',
+  'deletePermanentlyDesc':
+      'Sigurado ka bang gusto mong permanenteng burahin ang lahat ng napiling larawan?',
+  'deleteSinglePermanentlyDesc':
+      'Sigurado ka bang gusto mong permanenteng burahin ang larawang ito?',
   'instagram': 'Instagram',
   'facebook': 'Facebook',
   'whatsapp': 'Whatsapp',
   'forBestResults': 'Para sa Pinakamahusay na Resulta',
-  'bestResultsDesc': 'Gumamit ng malinaw na may kulay na larawan ng iyong mukha. Iwasan ang itim at puti, malabo o mababang resolusyon na mga larawan.',
+  'bestResultsDesc':
+      'Gumamit ng malinaw na may kulay na larawan ng iyong mukha. Iwasan ang itim at puti, malabo o mababang resolusyon na mga larawan.',
   'singleFace': 'Isang Mukha',
   'lessOcclusion': 'Kaunting Harang',
   'slightMovement': 'Bahagyang Galaw',
@@ -153,8 +177,10 @@ const Map<String, String> fil = {
   'highQualityColorPhoto': 'Mataas na Kalidad na May Kulay na Larawan',
   'clearFace': 'Malinaw na Mukha',
   'pleaseSelectAPhoto': 'Mangyaring Pumili ng Larawan',
-  'selectPhotoSingleDesc': 'Magdagdag ng malinaw na larawan ng baby/lalaki/babae para gumawa ng iyong magandang sandali.',
-  'selectPhotoDoubleDesc': 'Magdagdag ng malinaw na larawan ng lalaki at babae para gumawa ng iyong magandang sandali.',
+  'selectPhotoSingleDesc':
+      'Magdagdag ng malinaw na larawan ng baby/lalaki/babae para gumawa ng iyong magandang sandali.',
+  'selectPhotoDoubleDesc':
+      'Magdagdag ng malinaw na larawan ng lalaki at babae para gumawa ng iyong magandang sandali.',
   'addImage': 'Magdagdag ng Larawan',
   'babyMaleFemale': 'Baby/Lalaki/Babae',
   'addMale': 'Magdagdag ng Lalaki',
@@ -166,13 +192,18 @@ const Map<String, String> fil = {
   'master4kPriority': 'Master 4K resolution at priority rendering',
   'credits': 'Mga Credit',
   'balanceColon': 'Balanse:',
-  'coinsDeductedNote': 'Mga coin ay ibabawas lamang pagkatapos makumpleto ang paggawa',
+  'coinsDeductedNote':
+      'Mga coin ay ibabawas lamang pagkatapos makumpleto ang paggawa',
   'createNow': 'Gumawa Ngayon',
-  'pleaseSelectPhotoToProceed': 'Mangyaring mag-upload ng kinakailangang (mga) larawan para magpatuloy',
-  'noFaceDetected': 'Walang mukha na na-detect. Mangyaring pumili ng malinaw na harap na larawan.',
-  'multipleFacesDetected': 'Maraming mukha ang na-detect. Mangyaring pumili ng larawan na may 1 mukha lamang.',
+  'pleaseSelectPhotoToProceed':
+      'Mangyaring mag-upload ng kinakailangang (mga) larawan para magpatuloy',
+  'noFaceDetected':
+      'Walang mukha na na-detect. Mangyaring pumili ng malinaw na harap na larawan.',
+  'multipleFacesDetected':
+      'Maraming mukha ang na-detect. Mangyaring pumili ng larawan na may 1 mukha lamang.',
   'noInternetConnection': 'Walang Koneksyon sa Internet',
-  'noInternetDesc': 'Kasalukuyang offline ka. Mangyaring suriin ang iyong koneksyon sa internet at subukan muli para magpatuloy.',
+  'noInternetDesc':
+      'Kasalukuyang offline ka. Mangyaring suriin ang iyong koneksyon sa internet at subukan muli para magpatuloy.',
   'pleaseWait': 'Mangyaring maghintay...',
   'savingImage': 'Sine-save ang larawan...',
   'preparingShare': 'Inihahanda para i-share...',
@@ -182,7 +213,8 @@ const Map<String, String> fil = {
   'loadingAd': 'Naglo-load ng ad...',
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
-  'uninstallSorrySubtitle': 'Could you tell us what went wrong with your baby photo experience?',
+  'uninstallSorrySubtitle':
+      'Could you tell us what went wrong with your baby photo experience?',
   'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
@@ -210,9 +242,11 @@ const Map<String, String> fil = {
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
   'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
-  'uninstallThankYouSubtitle': 'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+  'uninstallThankYouSubtitle':
+      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
   'noMoreCoins': 'Wala nang Barya',
-  'noMoreCoinsSubtitle': 'Wala kang sapat na barya upang gawin ang larawang ito. Kumuha ng higit pang barya upang magpatuloy sa paggawa ng magagandang larawan!',
+  'noMoreCoinsSubtitle':
+      'Wala kang sapat na barya upang gawin ang larawang ito. Kumuha ng higit pang barya upang magpatuloy sa paggawa ng magagandang larawan!',
   'coinsUnit': 'Barya',
   'getMoreCoins': 'Kumuha ng Higit pang Barya',
   'maybeLater': 'Mamaya na Lang',
@@ -220,7 +254,8 @@ const Map<String, String> fil = {
   'pressBackAgainToExit': 'Pindutin muli ang pabalik upang lumabas',
   'mirrorEffect': 'Epekto ng Salamin',
   'dislikeFeedbackTitle': 'Problema sa Kalidad ng Pagbuo ng AI',
-  'dislikeFeedbackDescription': 'Hindi ako nasiyahan sa kalidad ng nabuong larawang ito. Pakiayos ang resulta.',
+  'dislikeFeedbackDescription':
+      'Hindi ako nasiyahan sa kalidad ng nabuong larawang ito. Pakiayos ang resulta.',
   'preview': 'Preview',
   'login': 'Mag-login',
   'loginTitle': 'Mag-sign In',
@@ -230,7 +265,8 @@ const Map<String, String> fil = {
   'password': 'Password',
   'enterPassword': 'Ipasok ang iyong password',
   'invalidEmail': 'Mangyaring maglagay ng wastong email address',
-  'passwordMinLength': 'Ang password ay dapat mayroong hindi bababa sa 6 na character',
+  'passwordMinLength':
+      'Ang password ay dapat mayroong hindi bababa sa 6 na character',
   'loginSuccess': 'Matagumpay ang pag-login',
 
   // Report Additional Keys
@@ -243,7 +279,8 @@ const Map<String, String> fil = {
 
   // Exit Without Save Keys
   'exitWithoutSaveTitle': 'Lumabas nang hindi nagse-save?',
-  'exitWithoutSaveDesc': 'Sigurado ka bang gusto mong lumabas nang hindi sine-save ang iyong gawa?',
+  'exitWithoutSaveDesc':
+      'Sigurado ka bang gusto mong lumabas nang hindi sine-save ang iyong gawa?',
   'exitWithoutSaveButton': 'Lumabas nang Hindi Nagse-save',
   'restorePurchaseSuccess': 'Matagumpay na naibalik ang mga pagbili.',
   'purchaseSuccessful': 'Matagumpay ang pagbili!',
@@ -253,15 +290,20 @@ const Map<String, String> fil = {
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'Para Kanino Ka Gagawa?',
-  'onboardingDesc4': 'Piliin kung para kanino mo gustong gumawa ng AI na larawan: pamilya, magkasintahan, o bata.',
+  'onboardingDesc4':
+      'Piliin kung para kanino mo gustong gumawa ng AI na larawan: pamilya, magkasintahan, o bata.',
   'family': 'Pamilya',
-  'familyDesc': 'Gumawa ng larawan para sa mga magulang, anak at mga sandali ng pamilya.',
+  'familyDesc':
+      'Gumawa ng larawan para sa mga magulang, anak at mga sandali ng pamilya.',
   'couple': 'Magkasintahan',
-  'coupleDesc': 'Lumikha ng romantiko at espesyal na mga larawan ng magkapareha.',
+  'coupleDesc':
+      'Lumikha ng romantiko at espesyal na mga larawan ng magkapareha.',
   'child': 'Bata',
-  'childDesc': 'Gumawa ng mga kaibig-ibig na larawan para sa mga sanggol at bata',
+  'childDesc':
+      'Gumawa ng mga kaibig-ibig na larawan para sa mga sanggol at bata',
   'selectYourAge': 'Piliin ang Edad ng Sanggol',
-  'selectYourAgeDesc': 'Piliin ang perpektong edad para sa pagbuo ng imahe ng AI',
+  'selectYourAgeDesc':
+      'Piliin ang perpektong edad para sa pagbuo ng imahe ng AI',
   'ageBelow10': 'Wala pang 10 taon',
   'age11To25': '11 - 25 taon',
   'age26To35': '26 - 35 taon',
@@ -284,7 +326,8 @@ const Map<String, String> fil = {
   'firstBirthday': 'Unang Kaarawan',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'I-save ang Larawan?',
-  'savePhotoBeforeProceedDesc': 'Gusto mo bang i-save ang larawang ito bago lumipat sa susunod na likha?',
+  'savePhotoBeforeProceedDesc':
+      'Gusto mo bang i-save ang larawang ito bago lumipat sa susunod na likha?',
   'dontSave': 'Huwag I-save',
 
   // Age Calculator & Result
@@ -295,6 +338,35 @@ const Map<String, String> fil = {
   'calculateAge': 'Kalkulahin ang Edad',
   'selectDate': 'Pumili ng Petsa',
   'yourAgeIs': 'ANG IYONG EDAD AY',
+  'notifCreatingPhoto': 'Ginagawa ang iyong birthday photo…',
+  'notifCreatingVideo': 'Ginagawa ang iyong birthday video…',
+  'notifCreatingCard': 'Dinidisenyo ang iyong birthday card…',
+  'notifCreatingAnniversary': 'Ginagawa ang iyong anniversary photo…',
+  'notifCreatingBody':
+      'Puwede mong iwan ang app. Sasabihan ka namin kapag handa na.',
+  'notifReadyPhoto': 'Handa na ang iyong birthday photo! 🎉',
+  'notifReadyVideo': 'Handa na ang iyong birthday video! 🎬',
+  'notifReadyCard': 'Handa na ang iyong birthday card! 💌',
+  'notifReadyAnniversary': 'Handa na ang iyong anniversary photo! 💕',
+  'notifReadyBody': 'I-tap para makita ngayon.',
+  'notifFailedTitle': 'Hindi natapos ang iyong likha',
+  'notifFailedBody': 'May nangyaring mali. Buksan ang app para subukang muli.',
+  'notifCreatingMany': 'Ginagawa ang {count} na likha…',
+  'creationReadyOne': 'Handa na ang iyong likha! 🎉',
+  'creationsReadyTitle': 'Handa na ang {count} na likha! 🎉',
+  'creationsReadySubtitle':
+      'Naka-save sa Creations. I-tap ang isa para buksan.',
+  'creationsFailedLine': 'Hindi natapos ang {count}. Pakisubukang muli.',
+  'viewInCreations': 'Tingnan sa Creations',
+  'savedToGalleryLabel': 'Na-save ✓',
+  'notifCreatingPhotoNamed': '{name} – ginagawa ang birthday photo…',
+  'notifCreatingVideoNamed': '{name} – ginagawa ang birthday video…',
+  'notifCreatingCardNamed': '{name} – dinidisenyo ang birthday card…',
+  'notifCreatingAnniversaryNamed': '{name} – ginagawa ang anniversary photo…',
+  'notifReadyPhotoNamed': '{name} – handa na ang birthday photo! 🎉',
+  'notifReadyVideoNamed': '{name} – handa na ang birthday video! 🎬',
+  'notifReadyCardNamed': '{name} – handa na ang birthday card! 💌',
+  'notifReadyAnniversaryNamed': '{name} – handa na ang anniversary photo! 💕',
   'nextBirthday': 'SUSUNOD NA KAARAWAN',
   'youAlreadyLived': 'NABUHAY KA NA NANG',
 
@@ -323,7 +395,8 @@ const Map<String, String> fil = {
   'goToCollection': 'Pumunta sa Koleksyon',
   'generateMore': 'Gumawa Pa',
   'leaveWithoutSaving': 'Umalis nang hindi nagse-save?',
-  'leaveWithoutSavingDesc': 'Gusto mo ba talagang umalis nang hindi nagse-save?',
+  'leaveWithoutSavingDesc':
+      'Gusto mo ba talagang umalis nang hindi nagse-save?',
   'saveAndContinue': 'I-save at Magpatuloy',
 
   // Creation & Anniversary
@@ -352,11 +425,13 @@ const Map<String, String> fil = {
   'splashTitle': 'Birthday',
   'splashSubtitle': 'Photo & Video Maker',
   'chooseYour': 'Piliin ang Iyong ',
-  'languageSubtitle': 'Piliin ang iyong gustong wika upang i-personalize ang iyong karanasan sa paggawa ng birthday',
+  'languageSubtitle':
+      'Piliin ang iyong gustong wika upang i-personalize ang iyong karanasan sa paggawa ng birthday',
   'onboarding1TitlePrefix': 'Iyong ',
   'onboarding1TitleHighlight': 'Kaarawan',
   'onboarding1TitleSuffix': ', Iyong Ningning',
-  'onboarding1Desc': 'Gumawa ng mga kahanga-hangang larawan ng kaarawan gamit ang AI',
+  'onboarding1Desc':
+      'Gumawa ng mga kahanga-hangang larawan ng kaarawan gamit ang AI',
   'onboarding2TitlePrefix': 'Pagalawin ang ',
   'onboarding2TitleHighlight': 'Mga Alaala',
   'onboarding2TitleSuffix': '',
@@ -367,7 +442,8 @@ const Map<String, String> fil = {
   'unlockYour': 'I-unlock ang Iyong ',
   'birthdayWord': 'Kaarawan',
   'magic': ' Mahika',
-  'paywallSubtitle': 'Gumawa ng mga kahanga-hangang AI birthday photo, video at personalized na pagbati',
+  'paywallSubtitle':
+      'Gumawa ng mga kahanga-hangang AI birthday photo, video at personalized na pagbati',
   'birthdayImage': 'Larawan ng Kaarawan',
   'birthdayVideo': 'Video ng Kaarawan',
   'birthdayCaption': 'Caption sa Kaarawan',
@@ -427,12 +503,14 @@ const Map<String, String> fil = {
   'multiplePeople': 'Maraming tao',
   'choosePhoto': 'Pumili ng Larawan',
   'pleaseSelectPhoto': 'Mangyaring Pumili ng Larawan',
-  'pleaseSelectPhotoSubtitle': 'Magdagdag ng malinaw na larawan ng lalaki at babae upang malikha ang iyong magandang sandali.',
+  'pleaseSelectPhotoSubtitle':
+      'Magdagdag ng malinaw na larawan ng lalaki at babae upang malikha ang iyong magandang sandali.',
   'supportedFormats': 'Suportado ang JPG, PNG, HEIC',
   'master4kRendering': 'Master 4K resolution at priority rendering',
   'generate': 'Gumawa',
   'creatingAnniversaryMagic': 'Nililikha ang Iyong Mahika ng Anibersaryo',
-  'creatingAnniversaryMagicSub': 'Ang inyong espesyal na kuwento ng pag-ibig ay nabubuo na',
+  'creatingAnniversaryMagicSub':
+      'Ang inyong espesyal na kuwento ng pag-ibig ay nabubuo na',
   'creatingPhoto': 'Ginagawa ang Iyong Larawan',
   'creatingPhotoSub': 'Halos handa na ang iyong AI na larawan',
   'creatingVideo': 'Ginagawa ang Iyong Video',
@@ -440,16 +518,19 @@ const Map<String, String> fil = {
   'creatingCard': 'Ginagawa ang Iyong Card',
   'creatingCardSub': 'Halos handa na ang iyong personalized na card',
   'creatingBirthdayMagic': 'Nililikha ang Iyong Mahika ng Kaarawan',
-  'creatingBirthdayMagicSub': 'Ang iyong personalized na pagdiriwang ay nabubuo na',
+  'creatingBirthdayMagicSub':
+      'Ang iyong personalized na pagdiriwang ay nabubuo na',
   'birthdayCaptionTitle': 'Caption sa Kaarawan',
   'savedCaption': 'Naka-save na Caption',
-  'enterNameToPersonalize': 'Maglagay ng pangalan upang i-personalize ang pagbati',
+  'enterNameToPersonalize':
+      'Maglagay ng pangalan upang i-personalize ang pagbati',
   'enterName': 'Ilagay ang Pangalan',
   'generateCaption': 'Gumawa ng Caption',
   'forMoreUniqueCaption': 'Para sa mas kakaiba at malikhaing caption',
   'noSavedCaptions': 'Wala pang naka-save na caption!',
   'timeForNewUpdate': 'Oras na para sa Bagong Update!',
-  'forceUpdateDefaultMessage': 'Naglagay kami ng bagong mahika ng kaarawan at mahahalagang pagpapabuti. Mangyaring mag-update upang patuloy na makapagdiwang!',
+  'forceUpdateDefaultMessage':
+      'Naglagay kami ng bagong mahika ng kaarawan at mahahalagang pagpapabuti. Mangyaring mag-update upang patuloy na makapagdiwang!',
   'updateRequiredBadge': 'KAILANGAN NG UPDATE',
   'updateAvailableBadge': 'MAY AVAILABLE NA UPDATE',
   'updateLater': 'Mamaya Na',
@@ -457,7 +538,8 @@ const Map<String, String> fil = {
   'updateNow': 'I-update Ngayon',
   'newBadge': 'BAGO',
   'enjoyingThisApp': 'Nag-eenjoy Ka Ba sa App na Ito?',
-  'rateUsSheetSubtitle': 'Mag-tap ng bituin para i-rate ang iyong karanasan. Ang iyong pagmamahal\nay nagbibigay-inspirasyon sa mahiwagang pagdiriwang!',
+  'rateUsSheetSubtitle':
+      'Mag-tap ng bituin para i-rate ang iyong karanasan. Ang iyong pagmamahal\nay nagbibigay-inspirasyon sa mahiwagang pagdiriwang!',
   'rateNeedsWork': '1.0 • Kailangan ng Pagpapabuti',
   'rateCouldBeBetter': '2.0 • Puwede Pang Gumanda',
   'rateGood': '3.0 • Maganda',
@@ -495,7 +577,8 @@ const Map<String, String> fil = {
   'reportSubmittedSuccessfully': 'Matagumpay na naisumite ang report',
   'failedToSubmitReportTryAgain': 'Nabigong isumite ang report. Subukan muli.',
   'birthdayPhotoVideoMakerPro': 'Birthday Photo & Video Maker PRO',
-  'proBannerSubtitle': 'Walang limitasyong 4K HD Video Export at lahat ng VIP\ncelebration template ay naka-unlock',
+  'proBannerSubtitle':
+      'Walang limitasyong 4K HD Video Export at lahat ng VIP\ncelebration template ay naka-unlock',
   'upgradePlan': 'I-upgrade ang Plan',
   'myContentAndData': 'AKING NILALAMAN AT DATA',
   'creationSubtitle': 'Mga naka-save na AI video at portrait set',
@@ -513,14 +596,16 @@ const Map<String, String> fil = {
   'premiumAndCredits': 'PREMIUM AT MGA CREDIT',
   'restorePurchases': 'Ibalik ang mga Binili',
   'restorePurchasesSubtitle': 'I-sync ang mga kasalukuyang binili sa App Store',
-  'restorePurchasesSubtitlePlayStore': 'I-sync ang mga kasalukuyang binili sa Play Store',
+  'restorePurchasesSubtitlePlayStore':
+      'I-sync ang mga kasalukuyang binili sa Play Store',
   'testLogin': 'Test Login',
   'testLoginSubtitle': 'Mag-sign in gamit ang reviewer test account',
   'legalContent': 'LEGAL NA NILALAMAN',
   'termsOfUse': 'Mga Tuntunin ng Paggamit',
   'versionLabel': 'Bersyon {version}',
   'checkingExistingPurchases': 'Sinusuri ang mga kasalukuyang binili...',
-  'enterReviewerCredentials': 'Ilagay ang mga kredensyal ng reviewer upang i-unlock ang mga test credit',
+  'enterReviewerCredentials':
+      'Ilagay ang mga kredensyal ng reviewer upang i-unlock ang mga test credit',
   'reviewerEmailHint': 'reviewer.google@aibirthday.com',
   'enterPasswordHint': 'Ilagay ang password',
   'pleaseEnterPassword': 'Mangyaring ilagay ang password',
@@ -540,7 +625,8 @@ const Map<String, String> fil = {
   'topicBugOrGlitch': 'Bug o Glitch',
   'topicOtherIdeas': 'Iba Pang Ideya',
   'detailedFeedback': 'Detalyadong Feedback',
-  'feedbackDetailsHint': 'Sabihin sa amin ang higit pang detalye... Anong mga tema, disenyo ng cake, o feature ang gusto mong makita sa susunod?',
+  'feedbackDetailsHint':
+      'Sabihin sa amin ang higit pang detalye... Anong mga tema, disenyo ng cake, o feature ang gusto mong makita sa susunod?',
   'sendFeedbackButton': 'Magpadala ng Feedback',
   'pleaseEnterYourFeedback': 'Mangyaring ilagay ang iyong feedback',
   'feedbackSubmittedSuccessfully': 'Matagumpay na naipadala ang feedback',
@@ -594,17 +680,20 @@ const Map<String, String> fil = {
   'saveReminder': 'I-save ang Paalala',
   'selectYear': 'Piliin ang Taon',
   'deleteReminder': 'Burahin ang Paalala',
-  'deleteReminderConfirmPrefix': 'Sigurado ka bang gusto mong alisin ang\npaalala ng pagdiriwang para kay ',
+  'deleteReminderConfirmPrefix':
+      'Sigurado ka bang gusto mong alisin ang\npaalala ng pagdiriwang para kay ',
   'detailsSection': 'MGA DETALYE',
   'notificationTimingSection': 'ORAS NG ABISO',
   'todayExclaim': 'Ngayon!',
   'daysToGo': '{days} araw na lang',
   'detailsTitle': 'Mga Detalye ni {name}',
-  'enableRepeatOrFutureDate': 'I-enable ang Ulitin Taun-taon o pumili ng petsa sa hinaharap para sa oras na ito',
+  'enableRepeatOrFutureDate':
+      'I-enable ang Ulitin Taun-taon o pumili ng petsa sa hinaharap para sa oras na ito',
   'pleaseEnterVenue': 'Pakilagay ang lugar',
   'pleaseEnterFullName': 'Mangyaring ilagay ang buong pangalan',
   'selectAtLeastOneTiming': 'Mangyaring pumili ng kahit isang oras ng abiso',
-  'reminderTimePassed': 'Lumipas na ang oras ng paalala. Pumili ng oras sa hinaharap o i-on ang Ulitin Taun-taon.',
+  'reminderTimePassed':
+      'Lumipas na ang oras ng paalala. Pumili ng oras sa hinaharap o i-on ang Ulitin Taun-taon.',
   'reminderUpdatedSuccess': 'Matagumpay na na-update ang paalala!',
   'reminderSavedSuccess': 'Matagumpay na na-save ang paalala!',
   'failedToSaveReminder': 'Nabigong i-save ang paalala',
@@ -674,14 +763,17 @@ const Map<String, String> fil = {
   'kidsBirthday': 'Kaarawan ng Bata',
   'floralBirthday': 'Floral na Kaarawan',
   'insufficientCredits': 'Hindi Sapat ang Mga Credit',
-  'insufficientCreditsSubtitle': 'Kailangan mo ng mas maraming credit upang magpatuloy\nsa paggawa ng iyong mga birthday photo at video',
+  'insufficientCreditsSubtitle':
+      'Kailangan mo ng mas maraming credit upang magpatuloy\nsa paggawa ng iyong mga birthday photo at video',
   'getMoreCredits': 'Kumuha ng Mas Maraming Credit',
   'allowPhotoAccess': 'Payagan ang Access sa Larawan',
-  'allowPhotoAccessSubtitle': 'Kailangan namin ng access sa iyong mga larawan upang makagawa\nng kahanga-hangang birthday photo at video gamit ang AI',
+  'allowPhotoAccessSubtitle':
+      'Kailangan namin ng access sa iyong mga larawan upang makagawa\nng kahanga-hangang birthday photo at video gamit ang AI',
   'allowAccess': 'Payagan ang Access',
   'notNow': 'Hindi Ngayon',
   'stayUpdated': 'Manatiling Updated',
-  'stayUpdatedSubtitle': 'Makatanggap ng mga paalala sa kaarawan, espesyal na template\nat update sa iyong mga likha',
+  'stayUpdatedSubtitle':
+      'Makatanggap ng mga paalala sa kaarawan, espesyal na template\nat update sa iyong mga likha',
   'allowNotification': 'Payagan ang Abiso',
   'dlgExitTitle': 'Lumabas sa App?',
   'dlgExitDesc': 'Sigurado ka bang gusto mong lumabas?',
@@ -691,7 +783,8 @@ const Map<String, String> fil = {
   'dlgKeepEditing': 'Ituloy ang Pag-edit',
   'dlgLeaveBtn': 'Umalis nang Hindi Sine-save',
   'dlgSaveBeforeTitle': 'I-save Muna Bago Magpatuloy?',
-  'dlgSaveBeforeDesc': 'Hindi pa naka-save ang kasalukuyan mong likha. Gagamitin ang parehong larawan mo para sa bagong template.',
+  'dlgSaveBeforeDesc':
+      'Hindi pa naka-save ang kasalukuyan mong likha. Gagamitin ang parehong larawan mo para sa bagong template.',
   'dlgSaveAndContinue': 'I-save at Magpatuloy',
   'dlgGoAnyway': 'Magpatuloy Pa Rin',
   'dlgNsfwTitle': 'Hindi Pinapayagan ang Larawan',
@@ -709,42 +802,52 @@ const Map<String, String> fil = {
   'today': 'Ngayon',
   'yesterday': 'Kahapon',
   'optional': 'Opsyonal',
-  'feedbackSpacesWarning': 'Hindi puwedeng puro space ang feedback. Mag-type ng text o iwanang blangko.',
+  'feedbackSpacesWarning':
+      'Hindi puwedeng puro space ang feedback. Mag-type ng text o iwanang blangko.',
   'dlgDeleteDesc': 'Hindi na ito maibabalik',
 
   'remindersOnTime': 'Makatanggap ng Paalala sa Oras',
 
   'remindersOnTimeSubtitle':
-
       'Payagan ang Alarms & reminders para dumating ang mga paalala sa eksaktong oras na itinakda mo.',
   'permissionAccessNeeded': 'Kailangan ng Pahintulot sa Access',
-  'permissionDeniedMessage': 'Tinanggihan ang app sa pahintulot na {type}. Mangyaring i-enable ito sa mga setting.',
+  'permissionDeniedMessage':
+      'Tinanggihan ang app sa pahintulot na {type}. Mangyaring i-enable ito sa mga setting.',
   'setUpDeviceSecurity': 'I-set Up ang Seguridad ng Device',
-  'setUpDeviceSecurityDesc': 'Upang i-enable ang App Lock, mag-set up ng Fingerprint/Facelock sa iyong device. Pumunta sa mga setting ng Seguridad ng iyong telepono upang i-set up ito.',
+  'setUpDeviceSecurityDesc':
+      'Upang i-enable ang App Lock, mag-set up ng Fingerprint/Facelock sa iyong device. Pumunta sa mga setting ng Seguridad ng iyong telepono upang i-set up ito.',
   'deleteItemBadge': 'BURAHIN ANG ITEM',
   'areYouSureBadge': 'SIGURADO KA BA?',
   'exitAppBadge': 'LUMABAS SA APP',
   'allDoneBadge': 'TAPOS NA LAHAT!',
   'noCreationYet': 'Wala Pang Likha',
   'deleteSelected': 'Burahin ang Napili?',
-  'deleteSelectedDesc': 'Gusto mo ba talagang burahin ang {count} napiling item?',
+  'deleteSelectedDesc':
+      'Gusto mo ba talagang burahin ang {count} napiling item?',
   'yesDelete': 'Oo, Burahin',
   'deletePhoto': 'Burahin ang Larawan',
   'deleteVideo': 'Burahin ang Video',
   'deleteCard': 'Burahin ang Card',
-  'removeThisVideoConfirm': 'Sigurado ka bang gusto mong alisin\nang video na ito?',
-  'removeThisCardConfirm': 'Sigurado ka bang gusto mong alisin\nang card na ito?',
-  'removeThisImageConfirm': 'Sigurado ka bang gusto mong alisin\nang larawang ito?',
-  'deleteCreationPermanentDesc': 'Gusto mo ba talagang burahin ang likhang ito?',
+  'removeThisVideoConfirm':
+      'Sigurado ka bang gusto mong alisin\nang video na ito?',
+  'removeThisCardConfirm':
+      'Sigurado ka bang gusto mong alisin\nang card na ito?',
+  'removeThisImageConfirm':
+      'Sigurado ka bang gusto mong alisin\nang larawang ito?',
+  'deleteCreationPermanentDesc':
+      'Gusto mo ba talagang burahin ang likhang ito?',
   'deletedSuccessfully': 'Matagumpay na nabura',
   'failedToShare': 'Nabigong i-share',
   'fileNotFound': 'Hindi nahanap ang file',
   'watermarkLabel': 'Birthday Photo & Video Maker',
-  'venueHint': 'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
+  'venueHint':
+      'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Mangyaring magdagdag ng larawan',
   'cardSavedToast': 'Na-save ang card!',
-  'noFaceDetectedUpload': 'Walang mukha na na-detect. Mangyaring mag-upload ng malinaw na larawan ng mukha.',
-  'multipleFacesDetectedUpload': 'Maraming mukha ang na-detect. Mangyaring mag-upload ng larawan na may isang mukha lamang.',
+  'noFaceDetectedUpload':
+      'Walang mukha na na-detect. Mangyaring mag-upload ng malinaw na larawan ng mukha.',
+  'multipleFacesDetectedUpload':
+      'Maraming mukha ang na-detect. Mangyaring mag-upload ng larawan na may isang mukha lamang.',
   'forCategory': 'Para sa {category}',
   'nameHintAlice': 'Alice',
   'pleaseEnterAName': 'Mangyaring maglagay ng pangalan',
@@ -781,26 +884,36 @@ const Map<String, String> fil = {
   'toastError': 'Error',
   'toastInfo': 'Impormasyon',
   'offline': 'Offline',
-  'stillNoInternet': 'Wala pa ring koneksyon sa internet. Mangyaring subukan muli.',
-  'pleaseCheckConnectionTryAgain': 'Mangyaring suriin ang iyong koneksyon at subukan muli.',
+  'stillNoInternet':
+      'Wala pa ring koneksyon sa internet. Mangyaring subukan muli.',
+  'pleaseCheckConnectionTryAgain':
+      'Mangyaring suriin ang iyong koneksyon at subukan muli.',
   'internetConnectionRestored': 'Naibalik na ang koneksyon sa internet!',
   'noInternetTitleShort': 'Walang Internet',
-  'stillNoInternetVerify': 'Wala pa ring koneksyon sa internet. Mangyaring tiyakin ang iyong koneksyon at subukan muli.',
-  'unableToVerifyInternet': 'Hindi ma-verify ang koneksyon sa internet. Mangyaring subukan muli.',
-  'noInternetOfflineDesc': 'Kasalukuyang offline ka. Mangyaring suriin ang iyong koneksyon sa network at i-click ang subukan muli upang magpatuloy.',
+  'stillNoInternetVerify':
+      'Wala pa ring koneksyon sa internet. Mangyaring tiyakin ang iyong koneksyon at subukan muli.',
+  'unableToVerifyInternet':
+      'Hindi ma-verify ang koneksyon sa internet. Mangyaring subukan muli.',
+  'noInternetOfflineDesc':
+      'Kasalukuyang offline ka. Mangyaring suriin ang iyong koneksyon sa network at i-click ang subukan muli upang magpatuloy.',
   'genderAny': 'Kahit ano',
   'aiBirthdayPhotos': 'Mga AI Birthday Photo',
-  'aiBirthdayPhotosSub': 'Gumawa ng mga alaalang may kalidad na studio sa ilang segundo',
+  'aiBirthdayPhotosSub':
+      'Gumawa ng mga alaalang may kalidad na studio sa ilang segundo',
   'aiBirthdayVideos': 'Mga AI Birthday Video',
   'aiBirthdayVideosSub': 'Mga cinematic na 4K celebration reel',
   'smartBirthdayReminders': 'Mga Matalinong Paalala sa Kaarawan',
-  'smartBirthdayRemindersSub': 'Huwag palampasin ang espesyal na araw ng mahal sa buhay',
+  'smartBirthdayRemindersSub':
+      'Huwag palampasin ang espesyal na araw ng mahal sa buhay',
   'personalizedGreetingCards': 'Mga Personalized na Greeting Card',
-  'personalizedGreetingCardsSub': 'Mga custom na card, pagbati at caption na handang i-share',
-  'ageCalculatorPerkSub': 'Eksaktong edad, susunod na kaarawan at live na istatistika',
+  'personalizedGreetingCardsSub':
+      'Mga custom na card, pagbati at caption na handang i-share',
+  'ageCalculatorPerkSub':
+      'Eksaktong edad, susunod na kaarawan at live na istatistika',
   'tellUsWhy': 'Sabihin sa Amin Kung Bakit',
   'whatMadeYouUninstall': 'Ano ang nagtulak sa iyo na mag-uninstall?',
-  'uninstallFeedbackHelps': 'Ang iyong feedback ay nakakatulong sa amin na mapabuti ang karanasan',
+  'uninstallFeedbackHelps':
+      'Ang iyong feedback ay nakakatulong sa amin na mapabuti ang karanasan',
   'reasonTooManyAds': 'Masyadong maraming ad',
   'reasonSlowOrCrashing': 'Mabagal o nagka-crash ang app',
   'reasonResultsNotProper': 'Hindi maayos ang mga resulta',
@@ -808,7 +921,8 @@ const Map<String, String> fil = {
   'reasonTooExpensive': 'Masyadong mahal / Isyu sa mga credit',
   'reasonFoundAnotherApp': 'Nakahanap ng ibang app',
   'reasonOther': 'Iba pang dahilan',
-  'pleaseTellUsYourReasonRequired': 'Mangyaring sabihin sa amin ang iyong dahilan (Kinakailangan)...',
+  'pleaseTellUsYourReasonRequired':
+      'Mangyaring sabihin sa amin ang iyong dahilan (Kinakailangan)...',
   'additionalFeedbackOptional': 'Karagdagang feedback (Opsyonal)...',
   'submitAndUninstall': 'Isumite at I-uninstall',
   'backToHome': 'Bumalik sa Home',

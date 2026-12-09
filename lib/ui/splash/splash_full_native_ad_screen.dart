@@ -193,6 +193,7 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
       adUnitId: adUnitId,
       factoryId: _factoryId,
       request: ConsentService.getAdRequest(),
+      customOptions: const {'surface': 'pink'},
       listener: NativeAdListener(
         onPaidEvent: (ad, valueMicros, precision, currencyCode) {
           final revenue = valueMicros / 1000000.0;

@@ -14,6 +14,7 @@ import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/templates/widgets/template_sheets.dart';
 import '../../utils/video_cache_manager.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 class TemplatesController extends GetxController {
   final RxInt selectedTypeIndex = 0.obs;
@@ -28,6 +29,25 @@ class TemplatesController extends GetxController {
   final Map<int, List<TemplateCategoryModel>> _cachedByType = {};
   final Map<String, List<TemplateItemModel>> _cachedAssetsByCatId = {};
   final RxBool isLoadingAssets = false.obs;
+
+  /// Name of the category (sub-category from the backend) that has this
+  /// template, e.g. "Baby" — for the generation notifications. Empty when
+  /// not loaded here.
+  String categoryNameOf(String templateId) {
+    if (templateId.isEmpty) return '';
+    final cats = <TemplateCategoryModel>[
+      ...apiCategories,
+      for (final list in _cachedByType.values) ...list,
+    ];
+    for (final cat in cats) {
+      final cached = _cachedAssetsByCatId[cat.id] ?? const [];
+      if (cat.templates.any((t) => t.id == templateId) ||
+          cached.any((t) => t.id == templateId)) {
+        return cat.name.trim();
+      }
+    }
+    return '';
+  }
 
   List<String> get types => [
     AppStrings.tabPhoto,
@@ -192,21 +212,37 @@ class TemplatesController extends GetxController {
     fetchTemplates();
   }
 
+  /// Categories kept built (scroll position kept, shown at once on
+  /// return). Video players run only in the shown one; the others keep just
+  /// their thumbnails.
+  static const int _maxKeptCategories = 4;
+
   void _markCategoryVisited(String catId) {
-    if (isVideoMode) {
-      // Video: only active category keeps live players; others dispose.
-      visitedCategoryIds
-        ..clear()
-        ..add(catId);
-    } else {
-      visitedCategoryIds.remove(catId);
-      visitedCategoryIds.add(catId);
+    visitedCategoryIds.remove(catId);
+    visitedCategoryIds.add(catId);
+    while (visitedCategoryIds.length > _maxKeptCategories) {
+      visitedCategoryIds.remove(visitedCategoryIds.first);
     }
   }
 
+  /// Video tab: download the small thumbnails of the page now (shown at
+  /// once later), and only the first few videos (the rest load when they
+  /// come on screen) — downloading many videos at once made the tab laggy.
   void _prefetchVideoAssets(List<TemplateItemModel> items) {
     if (!isVideoMode || items.isEmpty) return;
-    AppVideoCache.prefetch(items.map((e) => e.image));
+    if (kDebugMode) {
+      final missing = items.where((t) => !t.thumbnail.startsWith('http'));
+      debugPrint(
+        '[Templates] ${items.length} videos, ${missing.length} without '
+        'thumbnail (server: $baseUrl)',
+      );
+    }
+    for (final t in items) {
+      if (t.thumbnail.startsWith('http')) {
+        DefaultCacheManager().downloadFile(t.thumbnail).ignore();
+      }
+    }
+    AppVideoCache.prefetch(items.map((e) => e.image), limit: 4);
   }
 
   Future<void> fetchCategoryAssets(

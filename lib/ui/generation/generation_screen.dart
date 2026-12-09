@@ -16,10 +16,14 @@ import '../../constant/app_constant.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../constant/app_strings.dart';
+import '../../controllers/anniversary/anniversary_controller.dart';
 import '../../controllers/home/home_controller.dart';
+import '../../controllers/templates/templates_controller.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../services/api_service.dart';
 import '../../services/generation_job_poll_service.dart';
+import '../../services/generation_progress.dart';
+import '../../services/generation_result_opener.dart';
 import '../../services/log_event_manager.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -140,6 +144,25 @@ class GenerationScreen extends StatefulWidget {
     );
   }
 
+  /// Backend category (sub-category) name of [template], e.g. "Baby", for
+  /// the notifications. Empty when it can't be found.
+  static String categoryNameFor(
+    TemplateItemModel? template,
+    String generationType,
+  ) {
+    final id = template?.id ?? '';
+    if (id.isEmpty) return '';
+    String fromTemplates() => Get.isRegistered<TemplatesController>()
+        ? Get.find<TemplatesController>().categoryNameOf(id)
+        : '';
+    if (generationType == 'anniversary') {
+      final n = AnniversaryController.categoryNameOf(id);
+      return n.isNotEmpty ? n : fromTemplates();
+    }
+    final n = fromTemplates();
+    return n.isNotEmpty ? n : AnniversaryController.categoryNameOf(id);
+  }
+
   /// [generationType]: `photo`, `video`, `card` or `anniversary` (analytics).
   static Future<GenerationStartResult?> startGenerationJob({
     required File imageFile,
@@ -248,6 +271,8 @@ class GenerationScreen extends StatefulWidget {
             isCard: customEndpoint == 'generations/card',
             imagePath: imageFile.path,
             endpoint: customEndpoint,
+            kind: generationType,
+            templateName: categoryNameFor(template, generationType),
           );
           return GenerationStartResult(
             jobId: jobId,
@@ -336,9 +361,12 @@ class _GenerationScreenState extends State<GenerationScreen>
   String get analyticsScreenName => AnalyticsScreen.generation;
 
   int _percent = 0;
-  int _targetPercent = 18;
+
+  /// Smooths the server percent (fast up to it, then a slow creep).
+  GenerationProgress _progress = GenerationProgress(
+    introPercent: GenerationProgress.introPercent,
+  );
   Timer? _timer;
-  Timer? _creepTimer;
 
   /// Server error text when the job failed (shows Try again / Go back).
   String? _failedMessage;
@@ -355,9 +383,7 @@ class _GenerationScreenState extends State<GenerationScreen>
   @override
   void initState() {
     super.initState();
-    if (widget.initialProgress > _targetPercent) {
-      _targetPercent = widget.initialProgress.clamp(18, 100);
-    }
+    _progress.setServer(widget.initialProgress);
     _startProgressTimers();
     if (widget.initialJobId != null && widget.initialJobId!.isNotEmpty) {
       _startBackgroundPoll(widget.initialJobId!);
@@ -369,18 +395,12 @@ class _GenerationScreenState extends State<GenerationScreen>
 
   void _startProgressTimers() {
     _timer?.cancel();
-    _creepTimer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 45), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted) return;
-      if (_percent < _targetPercent && _percent < 99) {
-        setState(() => _percent++);
-      }
-    });
-    _creepTimer = Timer.periodic(const Duration(milliseconds: 450), (_) {
-      if (!mounted) return;
-      if (_targetPercent < 95) {
-        _targetPercent++;
-      }
+      _progress.step(0.1);
+      // 100 only when the job is really done (set there).
+      final v = _progress.value.clamp(0, 99);
+      if (v != _percent) setState(() => _percent = v);
     });
   }
 
@@ -411,9 +431,9 @@ class _GenerationScreenState extends State<GenerationScreen>
       _failedMessage = null;
       _retrying = false;
       _percent = 0;
-      _targetPercent = result.initialProgress > 18
-          ? result.initialProgress.clamp(18, 100)
-          : 18;
+      _progress = GenerationProgress(
+        introPercent: GenerationProgress.introPercent,
+      )..setServer(result.initialProgress);
     });
     _startProgressTimers();
     await _pollJobStatus(result.jobId);
@@ -432,6 +452,11 @@ class _GenerationScreenState extends State<GenerationScreen>
       isCard: widget.customEndpoint == 'generations/card',
       imagePath: widget.imageFile.path,
       endpoint: widget.customEndpoint,
+      kind: widget.generationType,
+      templateName: GenerationScreen.categoryNameFor(
+        widget.template,
+        widget.generationType,
+      ),
     );
   }
 
@@ -448,9 +473,7 @@ class _GenerationScreenState extends State<GenerationScreen>
     );
     if (!mounted) return;
     if (result != null) {
-      if (result.initialProgress > _targetPercent) {
-        _targetPercent = result.initialProgress.clamp(0, 100);
-      }
+      _progress.setServer(result.initialProgress);
       await _startBackgroundPoll(result.jobId);
       await _pollJobStatus(result.jobId);
     } else {
@@ -528,24 +551,27 @@ class _GenerationScreenState extends State<GenerationScreen>
           final progress = (data['progress'] as num?)?.toInt();
           final resultUrl = data['resultUrl']?.toString();
 
-          if (progress != null && mounted && progress > _targetPercent) {
-            _targetPercent = progress.clamp(0, 100);
-          }
+          _progress.setServer(progress);
 
           if (status == 'completed' &&
               resultUrl != null &&
               resultUrl.isNotEmpty) {
+            // The result screen opens next: not "New" in Creations.
+            GenerationResultOpener.markShown(jobId);
+            // Out of the queue, saved to Creations, and a "ready"
+            // notification when the app is in the background.
             await GenerationJobPollService.onTerminalStatus(
               jobId: jobId,
               status: 'completed',
               resultUrl: resultUrl,
+              kind: widget.generationType,
+              imagePath: widget.imageFile.path,
             );
             _logJobSuccess(jobId);
             if (Get.isRegistered<HomeController>()) {
               Get.find<HomeController>().fetchCredits();
             }
             _timer?.cancel();
-            _creepTimer?.cancel();
             if (mounted) {
               setState(() => _percent = 100);
             }
@@ -572,10 +598,11 @@ class _GenerationScreenState extends State<GenerationScreen>
             await GenerationJobPollService.onTerminalStatus(
               jobId: jobId,
               status: status,
+              kind: widget.generationType,
+              imagePath: widget.imageFile.path,
             );
             _logJobFail(jobId, data, nsfw: GenerationScreen.isNsfwError(data));
             _timer?.cancel();
-            _creepTimer?.cancel();
             // Photo rejected (nudity): back to the photo picker, then our
             // own NSFW dialog (credits are refunded by the backend).
             if (GenerationScreen.isNsfwError(data)) {
@@ -650,7 +677,6 @@ class _GenerationScreenState extends State<GenerationScreen>
   void dispose() {
     _borderShimmer.dispose();
     _timer?.cancel();
-    _creepTimer?.cancel();
     super.dispose();
   }
 
@@ -772,25 +798,12 @@ class _GenerationScreenState extends State<GenerationScreen>
                             onGoBack: _onGoBack,
                           )
                         else ...[
-                          ShaderMask(
-                            shaderCallback: (bounds) =>
-                                AppColors.primaryGradient.createShader(
-                                  Rect.fromLTWH(
-                                    0,
-                                    0,
-                                    bounds.width,
-                                    bounds.height,
-                                  ),
-                                ),
-                            child: CommonText.text(
-                              title: '$_percent%',
-                              fontSize: 44,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.whiteColor,
-                            ),
-                          ),
+                          // Gradient painted by the text itself (no
+                          // ShaderMask layer, which cut the big digits at
+                          // the top and bottom on some phones).
+                          _GradientPercentText(text: '$_percent%'),
 
-                          SizedBox(height: 8.h),
+                          SizedBox(height: 2.h),
 
                           CommonText.text(
                             title: _statusTitle,
@@ -822,7 +835,10 @@ class _GenerationScreenState extends State<GenerationScreen>
                 // ── Full-width ad pinned to bottom ────────────────
                 Padding(
                   padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 7.h),
-                  child: DynamicAdWidget(adLabel: adLabel),
+                  child: DynamicAdWidget(
+                    adLabel: adLabel,
+                    nativeSurface: NativeAdSurface.softPink,
+                  ),
                 ),
               ],
             ),
@@ -1045,4 +1061,43 @@ class _GenerationMeta {
   });
 
   int get elapsedSec => _clock.elapsed.inSeconds;
+}
+
+/// Big "45%" with the pink → orange gradient, drawn with the text's own
+/// paint and a line height that leaves room for the whole glyphs.
+class _GradientPercentText extends StatelessWidget {
+  const _GradientPercentText({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: 44.sp,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
+    // Size of the text, so the gradient spans exactly from its left to its
+    // right edge (like before).
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 4.h),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: style.copyWith(
+          foreground: Paint()
+            ..shader = AppColors.primaryGradient.createShader(
+              Rect.fromLTWH(0, 0, size.width, size.height),
+            ),
+        ),
+      ),
+    );
+  }
 }

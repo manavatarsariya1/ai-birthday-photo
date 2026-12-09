@@ -37,6 +37,10 @@
         android:label="Birthday Photo &amp; Video Maker"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Small icon for the generation foreground-service notification. -->
+        <meta-data
+            android:name="com.aibirthdayphoto.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_stat_notification" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

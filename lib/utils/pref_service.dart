@@ -46,6 +46,7 @@ class PrefService {
   static const String pendingGenerationImagePath =
       'pending_generation_image_path';
   static const String pendingGenerationEndpoint = 'pending_generation_endpoint';
+  static const String pendingGenerationKind = 'pending_generation_kind';
   static const String lastGenerationStatus = 'last_generation_status';
   static const String lastGenerationResultUrl = 'last_generation_result_url';
   static const String lastGenerationJobId = 'last_generation_job_id';

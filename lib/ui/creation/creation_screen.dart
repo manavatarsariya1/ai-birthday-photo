@@ -20,6 +20,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_birthday_dialog.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
+import '../../utils/new_badges.dart';
 
 class CreationScreen extends StatefulWidget {
   const CreationScreen({super.key});
@@ -405,6 +406,9 @@ class _CreationTile extends StatelessWidget {
                 else
                   Container(color: AppColors.reminderCardBg),
 
+                if (item.isNew && !inSelectionMode)
+                  Positioned(top: 8.r, left: 8.r, child: const NewBadge()),
+
                 if (inSelectionMode)
                   Positioned(
                     top: 8.r,
@@ -683,18 +687,42 @@ class _CreationTabBar extends StatelessWidget {
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: CommonText.text(
-                              title: CreationController.tabs[i],
-                              fontSize: 13,
-                              maxLines: 1,
-                              fontWeight: t > 0.5
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              textColor: Color.lerp(
-                                AppColors.blackColor.withValues(alpha: 0.55),
-                                AppColors.blackColor,
-                                t,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                CommonText.text(
+                                  title: CreationController.tabs[i],
+                                  fontSize: 13,
+                                  maxLines: 1,
+                                  fontWeight: t > 0.5
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  textColor: Color.lerp(
+                                    AppColors.blackColor.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    AppColors.blackColor,
+                                    t,
+                                  ),
+                                ),
+                                // New results not seen in this tab yet.
+                                Obx(() {
+                                  if (!controller.hasDotFor(i)) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Padding(
+                                    padding: EdgeInsets.only(left: 5.w),
+                                    child: Container(
+                                      width: 7.r,
+                                      height: 7.r,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primaryPink,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  );
+                                }),
+                              ],
                             ),
                           ),
                         ),

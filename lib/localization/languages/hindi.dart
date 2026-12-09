@@ -45,17 +45,22 @@ const Map<String, String> hi = {
 
   // App Update
   'updateAvailable': 'अपडेट उपलब्ध है',
-  'newVersionAvailable': 'ऐप का एक नया संस्करण सुधारों और नई सुविधाओं के साथ उपलब्ध है।',
+  'newVersionAvailable':
+      'ऐप का एक नया संस्करण सुधारों और नई सुविधाओं के साथ उपलब्ध है।',
   'forceUpdateRequired': 'अपडेट आवश्यक है',
-  'forceUpdateMessage': 'ऐप का उपयोग जारी रखने के लिए, कृपया नवीनतम संस्करण में अपडेट करें।',
+  'forceUpdateMessage':
+      'ऐप का उपयोग जारी रखने के लिए, कृपया नवीनतम संस्करण में अपडेट करें।',
 
   // Onboarding
   'onboardingTitle1': 'हर छोटी उपलब्धि का\nजश्न मनाएं',
-  'onboardingDesc1': 'अपने बच्चे के पहले साल के हर महीने और अपनी गर्भावस्था यात्रा के लिए सुंदर AI फोटोशूट बनाएं।',
+  'onboardingDesc1':
+      'अपने बच्चे के पहले साल के हर महीने और अपनी गर्भावस्था यात्रा के लिए सुंदर AI फोटोशूट बनाएं।',
   'onboardingTitle2': 'अपनी प्रेम कहानी को\nकला में बदलें',
-  'onboardingDesc2': 'AI के साथ अपनी पहली डेट, प्रपोज़ल, सगाई, सालगिरह और प्री-वेडिंग पलों को फिर से बनाएं।',
+  'onboardingDesc2':
+      'AI के साथ अपनी पहली डेट, प्रपोज़ल, सगाई, सालगिरह और प्री-वेडिंग पलों को फिर से बनाएं।',
   'onboardingTitle3': 'एक फोटो\nखूबसूरत यादें',
-  'onboardingDesc3': 'अपनी फोटो अपलोड करें, एक पल चुनें और AI को हमेशा के लिए संजोने योग्य फोटोशूट बनाने दें।',
+  'onboardingDesc3':
+      'अपनी फोटो अपलोड करें, एक पल चुनें और AI को हमेशा के लिए संजोने योग्य फोटोशूट बनाने दें।',
 
   // Camera
   'camera': 'कैमरा',
@@ -64,12 +69,16 @@ const Map<String, String> hi = {
   'takeAPhoto': 'फोटो लें',
   'chooseExisting': 'मौजूदा चुनें',
   'addPhoto': 'फोटो जोड़ें',
-  'babyCaptureTip': 'सर्वोत्तम परिणामों के लिए स्पष्ट, अच्छी रोशनी वाली फोटो का उपयोग करें',
+  'babyCaptureTip':
+      'सर्वोत्तम परिणामों के लिए स्पष्ट, अच्छी रोशनी वाली फोटो का उपयोग करें',
   'cameraPermissionTitle': 'कैमरा अनुमति',
-  'cameraPermissionDesc': 'इमेज जेनरेशन के लिए फोटो लेने हेतु कृपया सेटिंग्स में कैमरा एक्सेस की अनुमति दें।',
+  'cameraPermissionDesc':
+      'इमेज जेनरेशन के लिए फोटो लेने हेतु कृपया सेटिंग्स में कैमरा एक्सेस की अनुमति दें।',
   'galleryPermissionTitle': 'फोटो लाइब्रेरी एक्सेस',
-  'galleryPermissionDesc': 'इमेज जेनरेशन के लिए फोटो चुनने हेतु कृपया सेटिंग्स में फोटो लाइब्रेरी एक्सेस की अनुमति दें।',
-  'cameraAccessDenied': 'कैमरा एक्सेस अस्वीकृत है। कृपया सेटिंग्स में अनुमति दें।',
+  'galleryPermissionDesc':
+      'इमेज जेनरेशन के लिए फोटो चुनने हेतु कृपया सेटिंग्स में फोटो लाइब्रेरी एक्सेस की अनुमति दें।',
+  'cameraAccessDenied':
+      'कैमरा एक्सेस अस्वीकृत है। कृपया सेटिंग्स में अनुमति दें।',
   'openSettings': 'सेटिंग्स खोलें',
   'noCameraFound': 'इस डिवाइस पर कोई कैमरा नहीं मिला',
   'openingCamera': 'कैमरा खुल रहा है...',
@@ -78,17 +87,22 @@ const Map<String, String> hi = {
   'processingPhoto': 'फोटो प्रोसेस हो रही है...',
 
   // AI Generation
-  'tipHdExport': "सुझाव: बेहतरीन AI परिणामों के लिए स्पष्ट और अच्छी रोशनी वाले फोटो का उपयोग करें।",
+  'tipHdExport':
+      "सुझाव: बेहतरीन AI परिणामों के लिए स्पष्ट और अच्छी रोशनी वाले फोटो का उपयोग करें।",
   'generateImage': 'इमेज बनाएं',
   'generationFailed': 'जेनरेशन विफल',
-  'generationFailedDesc': 'आपकी फोटो जेनरेट करते समय एक समस्या आई। कृपया पुनः प्रयास करें।',
-  'highResolutionRenderingWaitingInQueue': 'हाई-रिज़ॉल्यूशन रेंडरिंग कतार में प्रतीक्षा कर रही है',
+  'generationFailedDesc':
+      'आपकी फोटो जेनरेट करते समय एक समस्या आई। कृपया पुनः प्रयास करें।',
+  'highResolutionRenderingWaitingInQueue':
+      'हाई-रिज़ॉल्यूशन रेंडरिंग कतार में प्रतीक्षा कर रही है',
   'creatingYourCreation': 'आपकी रचना बनाई जा रही है...',
-  'creatingCreationDesc': 'हमारा AI आपके लिए एक शानदार फोटो बनाने के लिए हर विवरण को सावधानीपूर्वक व्यवस्थित कर रहा है।',
+  'creatingCreationDesc':
+      'हमारा AI आपके लिए एक शानदार फोटो बनाने के लिए हर विवरण को सावधानीपूर्वक व्यवस्थित कर रहा है।',
 
   // Exit Dialog
   'leaveAlready': 'पहले से जा रहे हैं?',
-  'leaveAlreadyDesc': 'आपकी यादें सुरक्षित हैं, लेकिन आपका व्यक्तिगत कीप सेक पूरा होने में बस कुछ ही पल बाकी है।',
+  'leaveAlreadyDesc':
+      'आपकी यादें सुरक्षित हैं, लेकिन आपका व्यक्तिगत कीप सेक पूरा होने में बस कुछ ही पल बाकी है।',
   'continueCreating': 'बनाना जारी रखें',
 
   // Result
@@ -107,18 +121,21 @@ const Map<String, String> hi = {
 
   // Watermark
   'removeWatermark': 'वॉटरमार्क हटाएं',
-  'removeWatermarkDesc': 'वॉटरमार्क हटाने के लिए एक विज्ञापन देखें, या\nवॉटरमार्क-मुक्त डाउनलोड के लिए प्रीमियम लें।',
+  'removeWatermarkDesc':
+      'वॉटरमार्क हटाने के लिए एक विज्ञापन देखें, या\nवॉटरमार्क-मुक्त डाउनलोड के लिए प्रीमियम लें।',
 
   // Regenerate
   'generateAdorableMomentPhotos': 'प्यारे पल की\nफोटो बनाएं',
-  'generateAdorableMomentPhotosDesc': 'अपने बच्चे, कपल और परिवार की फोटो जोड़ें और\nकई स्टाइल के साथ सुंदर AI फोटोशूट\nबनाएं',
+  'generateAdorableMomentPhotosDesc':
+      'अपने बच्चे, कपल और परिवार की फोटो जोड़ें और\nकई स्टाइल के साथ सुंदर AI फोटोशूट\nबनाएं',
   'multiplePhotoshootStyles': 'कई फोटोशूट स्टाइल',
   'highQualityHdResults': 'उच्च गुणवत्ता HD परिणाम',
   'unlimitedAiPhotoGeneration': 'असीमित AI फोटो जेनरेशन',
 
   // Paywall
   'upgradeToPremium': 'प्रीमियम में अपग्रेड करें',
-  'upgradeToPremiumDesc': 'अपने जीवन के हर खास पल के लिए असीमित AI फोटो अनलॉक करें।',
+  'upgradeToPremiumDesc':
+      'अपने जीवन के हर खास पल के लिए असीमित AI फोटो अनलॉक करें।',
   'createUnlimitedPhotosWithAiAnytime': 'AI के साथ कभी भी असीमित फोटो बनाएं',
   'getStunningHdPhotosEveryTime': 'हर बार शानदार HD फोटो पाएं',
   'noAdsDistraction': 'कोई विज्ञापन बाधा नहीं',
@@ -159,7 +176,8 @@ const Map<String, String> hi = {
   'feedbackTitle': 'शीर्षक',
   'enterFeedbackTitle': 'प्रतिक्रिया शीर्षक दर्ज करें',
   'feedbackDescription': 'विवरण',
-  'enterFeedbackDescription': 'अपनी प्रतिक्रिया, समस्या या सुझाव का वर्णन करें...',
+  'enterFeedbackDescription':
+      'अपनी प्रतिक्रिया, समस्या या सुझाव का वर्णन करें...',
   'attachments': 'अटैचमेंट',
   'max2Images': '(अधिकतम 2 इमेज)',
   'max2ImagesAllowed': 'आप अधिकतम 2 इमेज अपलोड कर सकते हैं',
@@ -172,12 +190,15 @@ const Map<String, String> hi = {
 
   // Rate Us
   'howWasYourExperience': 'आपका अनुभव कैसा रहा?',
-  'rateUsDescription': 'आपका उत्तर हमें सुधार करने में मदद करता है,\nअपने अनुभव को रेट करने के लिए एक स्टार टैप करें',
+  'rateUsDescription':
+      'आपका उत्तर हमें सुधार करने में मदद करता है,\nअपने अनुभव को रेट करने के लिए एक स्टार टैप करें',
 
   // Creation
   'areYouSure': 'क्या आप निश्चित हैं?',
-  'deletePermanentlyDesc': 'क्या आप वाकई सभी चयनित इमेज को स्थायी रूप से हटाना चाहते हैं?',
-  'deleteSinglePermanentlyDesc': 'क्या आप वाकई इस इमेज को स्थायी रूप से हटाना चाहते हैं?',
+  'deletePermanentlyDesc':
+      'क्या आप वाकई सभी चयनित इमेज को स्थायी रूप से हटाना चाहते हैं?',
+  'deleteSinglePermanentlyDesc':
+      'क्या आप वाकई इस इमेज को स्थायी रूप से हटाना चाहते हैं?',
 
   // Social
   'instagram': 'Instagram',
@@ -186,7 +207,8 @@ const Map<String, String> hi = {
 
   // Photo Selection
   'forBestResults': 'सर्वोत्तम परिणामों के लिए',
-  'bestResultsDesc': 'अपने चेहरे की स्पष्ट रंगीन फोटो का उपयोग करें। ब्लैक एंड व्हाइट, धुंधली या कम रिज़ॉल्यूशन वाली इमेज से बचें।',
+  'bestResultsDesc':
+      'अपने चेहरे की स्पष्ट रंगीन फोटो का उपयोग करें। ब्लैक एंड व्हाइट, धुंधली या कम रिज़ॉल्यूशन वाली इमेज से बचें।',
   'singleFace': 'एक चेहरा',
   'lessOcclusion': 'कम रुकावट',
   'slightMovement': 'हल्की मूवमेंट',
@@ -194,8 +216,10 @@ const Map<String, String> hi = {
   'highQualityColorPhoto': 'उच्च गुणवत्ता रंगीन फोटो',
   'clearFace': 'स्पष्ट चेहरा',
   'pleaseSelectAPhoto': 'कृपया एक फोटो चुनें',
-  'selectPhotoSingleDesc': 'अपना सुंदर पल बनाने के लिए बच्चे/पुरुष/महिला की एक स्पष्ट फोटो जोड़ें।',
-  'selectPhotoDoubleDesc': 'अपना सुंदर पल बनाने के लिए पुरुष और महिला की एक स्पष्ट फोटो जोड़ें।',
+  'selectPhotoSingleDesc':
+      'अपना सुंदर पल बनाने के लिए बच्चे/पुरुष/महिला की एक स्पष्ट फोटो जोड़ें।',
+  'selectPhotoDoubleDesc':
+      'अपना सुंदर पल बनाने के लिए पुरुष और महिला की एक स्पष्ट फोटो जोड़ें।',
   'addImage': 'इमेज जोड़ें',
   'babyMaleFemale': 'बच्चा/ पुरुष/ महिला',
   'addMale': 'पुरुष जोड़ें',
@@ -212,12 +236,14 @@ const Map<String, String> hi = {
   'pleaseSelectPhotoToProceed': 'जारी रखने के लिए कृपया आवश्यक फोटो अपलोड करें',
 
   // Face Detection
-  'noFaceDetected': 'कोई चेहरा नहीं मिला। कृपया एक स्पष्ट सामने वाली फोटो चुनें।',
+  'noFaceDetected':
+      'कोई चेहरा नहीं मिला। कृपया एक स्पष्ट सामने वाली फोटो चुनें।',
   'multipleFacesDetected': 'कई चेहरे मिले। कृपया केवल 1 चेहरे वाली फोटो चुनें।',
 
   // No Internet
   'noInternetConnection': 'इंटरनेट कनेक्शन नहीं है',
-  'noInternetDesc': 'आप वर्तमान में ऑफलाइन हैं। आगे बढ़ने के लिए कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।',
+  'noInternetDesc':
+      'आप वर्तमान में ऑफलाइन हैं। आगे बढ़ने के लिए कृपया अपना इंटरनेट कनेक्शन जांचें और पुनः प्रयास करें।',
 
   // Errors
   'pleaseWait': 'कृपया प्रतीक्षा करें...',
@@ -229,7 +255,8 @@ const Map<String, String> hi = {
   'loadingAd': 'विज्ञापन लोड हो रहा है...',
   // Uninstall Flow
   'uninstallSorryTitle': 'असुविधा के लिए खेद है!',
-  'uninstallSorrySubtitle': 'क्या आप बता सकते हैं कि बेबी फोटो अनुभव में क्या समस्या आई?',
+  'uninstallSorrySubtitle':
+      'क्या आप बता सकते हैं कि बेबी फोटो अनुभव में क्या समस्या आई?',
   'uninstallIssueGeneration': 'AI बेबी जनरेशन में बहुत समय लगा या विफल रहा',
   'uninstallActionRetry': 'अभी\nबनाएं',
   'uninstallIssueStyle': 'तैयार फोटो थीम से मेल नहीं खाती',
@@ -241,7 +268,8 @@ const Map<String, String> hi = {
   'uninstallStay': 'अभी अनइंस्टॉल न करें',
   'uninstallStillWant': 'फिर भी अनइंस्टॉल करना चाहते हैं',
   'uninstallWhyTitle': 'आप अनइंस्टॉल क्यों कर रहे हैं?',
-  'uninstallWhySubtitle': 'AI बेबी फोटो अनुभव को बेहतर बनाने में हमारी मदद करें',
+  'uninstallWhySubtitle':
+      'AI बेबी फोटो अनुभव को बेहतर बनाने में हमारी मदद करें',
   'uninstallButton': 'अनइंस्टॉल',
   'uninstallSending': 'भेजा जा रहा है...',
   'uninstallChooseReason': 'कृपया अनइंस्टॉल करने का कारण चुनें',
@@ -257,9 +285,11 @@ const Map<String, String> hi = {
   'uninstallOtherHint': 'कृपया हमें और बताएं...',
   'uninstallEnterOtherReason': 'कृपया अनइंस्टॉल करने का अपना कारण दर्ज करें',
   'uninstallThankYouTitle': 'Lifepix AI का उपयोग करने के लिए धन्यवाद!',
-  'uninstallThankYouSubtitle': 'हम आपके समय की सराहना करते हैं। आशा है कि आप सुंदर बेबी यादें बनाने के लिए जल्द ही वापस आएंगे।',
+  'uninstallThankYouSubtitle':
+      'हम आपके समय की सराहना करते हैं। आशा है कि आप सुंदर बेबी यादें बनाने के लिए जल्द ही वापस आएंगे।',
   'noMoreCoins': 'और कॉइन्स नहीं बचे',
-  'noMoreCoinsSubtitle': 'इस फ़ोटो को जनरेट करने के लिए आपके पास पर्याप्त कॉइन्स नहीं हैं। शानदार फ़ोटो बनाना जारी रखने के लिए और कॉइन्स प्राप्त करें!',
+  'noMoreCoinsSubtitle':
+      'इस फ़ोटो को जनरेट करने के लिए आपके पास पर्याप्त कॉइन्स नहीं हैं। शानदार फ़ोटो बनाना जारी रखने के लिए और कॉइन्स प्राप्त करें!',
   'coinsUnit': 'कॉइन्स',
   'getMoreCoins': 'और कॉइन्स प्राप्त करें',
   'maybeLater': 'शायद बाद में',
@@ -267,7 +297,8 @@ const Map<String, String> hi = {
   'pressBackAgainToExit': 'बाहर निकलने के लिए फिर से वापस दबाएं',
   'mirrorEffect': 'मिरर इफेक्ट',
   'dislikeFeedbackTitle': 'AI जेनरेशन गुणवत्ता समस्या',
-  'dislikeFeedbackDescription': 'मैं इस जेनरेट की गई फोटो की गुणवत्ता से संतुष्ट नहीं था। कृपया परिणाम में सुधार करें।',
+  'dislikeFeedbackDescription':
+      'मैं इस जेनरेट की गई फोटो की गुणवत्ता से संतुष्ट नहीं था। कृपया परिणाम में सुधार करें।',
   'preview': 'पूर्वावलोकन',
   'login': 'लॉगिन',
   'loginTitle': 'साइन इन करें',
@@ -290,17 +321,21 @@ const Map<String, String> hi = {
 
   // Exit Without Save Keys
   'exitWithoutSaveTitle': 'बिना सेव किए बाहर निकलें?',
-  'exitWithoutSaveDesc': 'क्या आप वाकई अपनी रचना को सेव किए बिना बाहर निकलना चाहते हैं?',
+  'exitWithoutSaveDesc':
+      'क्या आप वाकई अपनी रचना को सेव किए बिना बाहर निकलना चाहते हैं?',
   'exitWithoutSaveButton': 'बिना सेव किए बाहर निकलें',
   'restorePurchaseSuccess': 'खरीदारी सफलतापूर्वक पुनर्स्थापित की गई।',
   'purchaseSuccessful': 'खरीदारी सफल रही!',
   'coinsIncreasedSuccess': 'आपके कॉइन सफलतापूर्वक बढ़ा दिए गए हैं!',
-  'noPurchasesToRestore': 'पुनर्स्थापित करने के लिए कोई सक्रिय खरीदारी नहीं मिली।',
-  'restorePurchaseFailed': 'खरीदारी पुनर्स्थापित करने में विफल। कृपया पुन: प्रयास करें।',
+  'noPurchasesToRestore':
+      'पुनर्स्थापित करने के लिए कोई सक्रिय खरीदारी नहीं मिली।',
+  'restorePurchaseFailed':
+      'खरीदारी पुनर्स्थापित करने में विफल। कृपया पुन: प्रयास करें।',
 
   // Onboarding 4 & Age Selection Keys
   'onboardingTitle4': 'आप किसके लिए बनाएंगे?',
-  'onboardingDesc4': 'चुनें कि आप परिवार, जोड़े या बच्चे के लिए AI फोटो बनाना चाहते हैं।',
+  'onboardingDesc4':
+      'चुनें कि आप परिवार, जोड़े या बच्चे के लिए AI फोटो बनाना चाहते हैं।',
   'family': 'परिवार',
   'familyDesc': 'माता-पिता, बच्चों और पारिवारिक पलों के लिए फोटो बनाएं।',
   'couple': 'जोड़ा (कपल)',
@@ -331,7 +366,8 @@ const Map<String, String> hi = {
   'firstBirthday': 'पहला जन्मदिन',
   // Save Photo Before Proceed Dialog Keys
   'savePhotoBeforeProceedTitle': 'फोटो सेव करें?',
-  'savePhotoBeforeProceedDesc': 'नई रचना शुरू करने से पहले क्या आप इस फोटो को सेव करना चाहते हैं?',
+  'savePhotoBeforeProceedDesc':
+      'नई रचना शुरू करने से पहले क्या आप इस फोटो को सेव करना चाहते हैं?',
   'dontSave': 'सेव न करें',
 
   // Age Calculator & Result
@@ -342,12 +378,41 @@ const Map<String, String> hi = {
   'calculateAge': 'आयु की गणना करें',
   'selectDate': 'तिथि चुनें',
   'yourAgeIs': 'आपकी आयु है',
+  'notifCreatingPhoto': 'आपकी बर्थडे फोटो बन रही है…',
+  'notifCreatingVideo': 'आपका बर्थडे वीडियो बन रहा है…',
+  'notifCreatingCard': 'आपका बर्थडे कार्ड डिज़ाइन हो रहा है…',
+  'notifCreatingAnniversary': 'आपकी एनिवर्सरी फोटो बन रही है…',
+  'notifCreatingBody': 'आप ऐप छोड़ सकते हैं। तैयार होने पर हम आपको बताएँगे।',
+  'notifReadyPhoto': 'आपकी बर्थडे फोटो तैयार है! 🎉',
+  'notifReadyVideo': 'आपका बर्थडे वीडियो तैयार है! 🎬',
+  'notifReadyCard': 'आपका बर्थडे कार्ड तैयार है! 💌',
+  'notifReadyAnniversary': 'आपकी एनिवर्सरी फोटो तैयार है! 💕',
+  'notifReadyBody': 'अभी देखने के लिए टैप करें।',
+  'notifFailedTitle': 'आपकी क्रिएशन पूरी नहीं हो सकी',
+  'notifFailedBody': 'कुछ गलत हो गया। फिर से कोशिश करने के लिए ऐप खोलें।',
+  'notifCreatingMany': '{count} क्रिएशन बन रहे हैं…',
+  'creationReadyOne': 'आपकी क्रिएशन तैयार है! 🎉',
+  'creationsReadyTitle': '{count} क्रिएशन तैयार हैं! 🎉',
+  'creationsReadySubtitle':
+      'क्रिएशन्स में सेव हो गए। खोलने के लिए किसी पर टैप करें।',
+  'creationsFailedLine': '{count} पूरे नहीं हो सके। कृपया फिर से कोशिश करें।',
+  'viewInCreations': 'क्रिएशन्स में देखें',
+  'savedToGalleryLabel': 'सेव हो गया ✓',
+  'notifCreatingPhotoNamed': '{name} बर्थडे फोटो बन रही है…',
+  'notifCreatingVideoNamed': '{name} बर्थडे वीडियो बन रहा है…',
+  'notifCreatingCardNamed': '{name} बर्थडे कार्ड डिज़ाइन हो रहा है…',
+  'notifCreatingAnniversaryNamed': '{name} एनिवर्सरी फोटो बन रही है…',
+  'notifReadyPhotoNamed': '{name} बर्थडे फोटो तैयार है! 🎉',
+  'notifReadyVideoNamed': '{name} बर्थडे वीडियो तैयार है! 🎬',
+  'notifReadyCardNamed': '{name} बर्थडे कार्ड तैयार है! 💌',
+  'notifReadyAnniversaryNamed': '{name} एनिवर्सरी फोटो तैयार है! 💕',
   'nextBirthday': 'अगला जन्मदिन',
   'youAlreadyLived': 'आप अब तक जी चुके हैं',
 
   // Card & Generation
   'addDetails': 'विवरण जोड़ें',
-  'usedForCelebrationCards': 'सेलिब्रेशन कार्ड और अवतार के लिए उपयोग किया जाता है',
+  'usedForCelebrationCards':
+      'सेलिब्रेशन कार्ड और अवतार के लिए उपयोग किया जाता है',
   'fullName': 'पूरा नाम',
   'celebrationDate': 'उत्सव की तिथि',
   'venue': 'स्थान',
@@ -773,7 +838,8 @@ const Map<String, String> hi = {
   'dlgKeepEditing': 'एडिट जारी रखें',
   'dlgLeaveBtn': 'बिना सेव किए जाएं',
   'dlgSaveBeforeTitle': 'आगे बढ़ने से पहले सहेजें?',
-  'dlgSaveBeforeDesc': 'आपकी मौजूदा क्रिएशन अभी सहेजी नहीं गई है। नए टेम्पलेट के लिए आपकी वही फ़ोटो इस्तेमाल होगी।',
+  'dlgSaveBeforeDesc':
+      'आपकी मौजूदा क्रिएशन अभी सहेजी नहीं गई है। नए टेम्पलेट के लिए आपकी वही फ़ोटो इस्तेमाल होगी।',
   'dlgSaveAndContinue': 'सहेजें और आगे बढ़ें',
   'dlgGoAnyway': 'फिर भी आगे बढ़ें',
   'dlgNsfwTitle': 'फोटो की अनुमति नहीं',
@@ -791,13 +857,13 @@ const Map<String, String> hi = {
   'today': 'आज',
   'yesterday': 'कल',
   'optional': 'वैकल्पिक',
-  'feedbackSpacesWarning': 'फीडबैक में सिर्फ स्पेस नहीं हो सकते। कुछ लिखें या खाली छोड़ दें।',
+  'feedbackSpacesWarning':
+      'फीडबैक में सिर्फ स्पेस नहीं हो सकते। कुछ लिखें या खाली छोड़ दें।',
   'dlgDeleteDesc': 'इसे वापस नहीं किया जा सकता',
 
   'remindersOnTime': 'रिमाइंडर समय पर पाएं',
 
   'remindersOnTimeSubtitle':
-
       'अलार्म और रिमाइंडर की अनुमति दें ताकि जन्मदिन के रिमाइंडर ठीक आपके चुने समय पर आएं।',
   'permissionAccessNeeded': 'अनुमति आवश्यक है',
   'permissionDeniedMessage':
@@ -823,7 +889,8 @@ const Map<String, String> hi = {
   'removeThisVideoConfirm': 'क्या आप वाकई इस वीडियो को\nहटाना चाहते हैं?',
   'removeThisCardConfirm': 'क्या आप वाकई इस कार्ड को\nहटाना चाहते हैं?',
   'removeThisImageConfirm': 'क्या आप वाकई इस छवि को\nहटाना चाहते हैं?',
-  'deleteCreationPermanentDesc': 'क्या आप सच में इस क्रिएशन को हटाना चाहते हैं?',
+  'deleteCreationPermanentDesc':
+      'क्या आप सच में इस क्रिएशन को हटाना चाहते हैं?',
   'deletedSuccessfully': 'सफलतापूर्वक हटाया गया',
   'failedToShare': 'शेयर करने में विफल',
   'fileNotFound': 'फ़ाइल नहीं मिली',
@@ -914,7 +981,8 @@ const Map<String, String> hi = {
   'ageCalculatorPerkSub': 'सटीक उम्र, अगला जन्मदिन और लाइव आंकड़े',
   'tellUsWhy': 'हमें कारण बताएं',
   'whatMadeYouUninstall': 'आपने अनइंस्टॉल करने का निर्णय क्यों लिया?',
-  'uninstallFeedbackHelps': 'आपका फ़ीडबैक हमें अनुभव बेहतर बनाने में मदद करता है',
+  'uninstallFeedbackHelps':
+      'आपका फ़ीडबैक हमें अनुभव बेहतर बनाने में मदद करता है',
   'reasonTooManyAds': 'बहुत अधिक विज्ञापन',
   'reasonSlowOrCrashing': 'ऐप धीमा है या क्रैश हो रहा है',
   'reasonResultsNotProper': 'परिणाम सही नहीं आ रहे हैं',

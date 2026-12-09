@@ -3,6 +3,7 @@ package com.aibirthdayphoto.ai_birthday_photo
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.content.FileProvider
@@ -20,10 +21,15 @@ class MainActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         // Block screenshots / screen recording from the first frame (the
         // no_screenshot package also turns this on from Dart, and covers iOS).
-        window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE
-        )
+        // Release only: debug builds (debuggable) allow screenshots.
+        val isDebuggable =
+            (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!isDebuggable) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
         pendingShortcut = intent?.getStringExtra("shortcut_type")
         if (!isTaskRoot && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true && Intent.ACTION_MAIN == intent?.action) {
             finish()
