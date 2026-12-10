@@ -510,6 +510,21 @@ class HomeController extends GetxController {
     selectedTabIndex.value = 1;
   }
 
+  RemindersController get _remindersCtrl =>
+      Get.isRegistered<RemindersController>()
+      ? Get.find<RemindersController>()
+      : Get.put(RemindersController());
+
+  /// Upcoming Events header shows "+ Add New" until the first reminder is
+  /// saved, then "View All".
+  bool get hasAnyReminder => _remindersCtrl.reminders.isNotEmpty;
+
+  /// "+ Add New" next to Upcoming Events → Add Reminder screen.
+  void onUpcomingAddTap() {
+    LogEventManager.logEvent('home_upcoming_events_add_click');
+    _remindersCtrl.openAddReminder();
+  }
+
   /// "View All" next to Upcoming Events → Reminders tab.
   void onUpcomingViewAllTap() {
     LogEventManager.logEvent('home_upcoming_events_view_all_click', {

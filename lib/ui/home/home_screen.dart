@@ -526,19 +526,46 @@ class _HomeScreenState extends State<HomeScreen>
                                   ),
                                 ),
                                 SizedBox(width: 8.w),
-                                GestureDetector(
-                                  // Same plain "View All" as the template
-                                  // sections above.
-                                  onTap: controller.onUpcomingViewAllTap,
-                                  child: CommonText.text(
-                                    title: AppStrings.viewAll,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.55,
+                                // No reminders yet → "+ Add New" pill;
+                                // after the first one → plain "View All"
+                                // like the template sections above.
+                                Obx(() {
+                                  if (controller.hasAnyReminder) {
+                                    return GestureDetector(
+                                      onTap: controller.onUpcomingViewAllTap,
+                                      child: CommonText.text(
+                                        title: AppStrings.viewAll,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        textColor: AppColors.blackColor
+                                            .withValues(alpha: 0.55),
+                                      ),
+                                    );
+                                  }
+                                  // Light pink pill (#FFE2F3 / #F754A9) so "+ Add New"
+                                  // reads as a call to action.
+                                  return GestureDetector(
+                                    onTap: controller.onUpcomingAddTap,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 5.h,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFE2F3),
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
+                                      ),
+                                      child: CommonText.text(
+                                        title: AppStrings.addNew,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        textColor: const Color(0xFFF754A9),
+                                      ),
                                     ),
-                                  ),
-                                ),
+                                  );
+                                }),
                               ],
                             ),
                             SizedBox(height: 12.h),

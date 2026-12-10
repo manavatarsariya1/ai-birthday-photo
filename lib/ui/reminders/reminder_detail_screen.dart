@@ -30,13 +30,15 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
     with ScreenAnalyticsMixin<ReminderDetailScreen> {
   late final controller = Get.find<RemindersController>();
 
+  // Read once: Get.arguments follows the top route, so while the delete
+  // sheet is open it is null and the screen behind went blank.
+  late final String reminderId = Get.arguments as String? ?? '';
+
   @override
   String get analyticsScreenName => AnalyticsScreen.reminderDetail;
 
   @override
   Widget build(BuildContext context) {
-    final reminderId = Get.arguments as String? ?? '';
-
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       // No text fields here; avoids an overflow flash when returning from
@@ -136,6 +138,8 @@ class _ReminderDetailScreenState extends State<ReminderDetailScreen>
                                 children: [
                                   CommonText.text(
                                     title: item.fullName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     textColor: AppColors.blackColor,

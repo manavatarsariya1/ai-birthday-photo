@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -384,179 +383,178 @@ Future<void> showDeleteReminderSheet(
   ReminderModel item,
   String formattedDate,
 ) async {
+  // No BackdropFilter here: unclipped, it blurred the whole screen behind the
+  // sheet so the reminder details looked blank. The dim barrier is enough.
   await Get.bottomSheet(
-    BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 36.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: AppColors.blackColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(2.r),
-              ),
+    Container(
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 36.w,
+            height: 4.h,
+            decoration: BoxDecoration(
+              color: AppColors.blackColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(2.r),
             ),
-            SizedBox(height: 14.h),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                // Side padding keeps long titles clear of the close button.
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 34.r),
-                  child: Center(
-                    child: CommonText.text(
-                      title: AppStrings.deleteReminder,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
-                      textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 14.h),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              // Side padding keeps long titles clear of the close button.
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 34.r),
+                child: Center(
+                  child: CommonText.text(
+                    title: AppStrings.deleteReminder,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    textColor: AppColors.blackColor,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () {
+                    LogEventManager.logClick(_deleteSheet, 'close');
+                    Get.back();
+                  },
+                  child: Container(
+                    width: 28.r,
+                    height: 28.r,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryPink.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.close,
+                      size: 16.r,
+                      color: AppColors.primaryPink,
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: GestureDetector(
-                    onTap: () {
-                      LogEventManager.logClick(_deleteSheet, 'close');
-                      Get.back();
-                    },
-                    child: Container(
-                      width: 28.r,
-                      height: 28.r,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryPink.withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.close,
-                        size: 16.r,
-                        color: AppColors.primaryPink,
-                      ),
-                    ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w400,
+                color: AppColors.blackColor.withValues(alpha: 0.6),
+                height: 1.4,
+              ),
+              children: [
+                TextSpan(text: AppStrings.deleteReminderConfirmPrefix),
+                TextSpan(
+                  text: item.fullName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.blackColor,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 8.h),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w400,
-                  color: AppColors.blackColor.withValues(alpha: 0.6),
-                  height: 1.4,
-                ),
-                children: [
-                  TextSpan(text: AppStrings.deleteReminderConfirmPrefix),
-                  TextSpan(
-                    text: item.fullName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.blackColor,
-                    ),
-                  ),
-                ],
-              ),
+          ),
+          SizedBox(height: 18.h),
+          Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(
+              color: AppColors.captionCardBg,
+              borderRadius: BorderRadius.circular(16.r),
             ),
-            SizedBox(height: 18.h),
-            Container(
-              padding: EdgeInsets.all(12.r),
-              decoration: BoxDecoration(
-                color: AppColors.captionCardBg,
-                borderRadius: BorderRadius.circular(16.r),
-              ),
-              child: Row(
-                children: [
-                  if (item.photoPath != null &&
-                      item.photoPath!.isNotEmpty &&
-                      File(item.photoPath!).existsSync())
-                    ClipOval(
-                      child: Image.file(
-                        File(item.photoPath!),
-                        width: 44.r,
-                        height: 44.r,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  else
-                    Container(
+            child: Row(
+              children: [
+                if (item.photoPath != null &&
+                    item.photoPath!.isNotEmpty &&
+                    File(item.photoPath!).existsSync())
+                  ClipOval(
+                    child: Image.file(
+                      File(item.photoPath!),
                       width: 44.r,
                       height: 44.r,
-                      decoration: BoxDecoration(
-                        color: item.avatarColor,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: CommonText.text(
-                        title: item.initials,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.whiteColor,
-                      ),
+                      fit: BoxFit.cover,
                     ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CommonText.text(
-                          title: item.fullName,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          textColor: AppColors.blackColor,
-                        ),
-                        SizedBox(height: 2.h),
-                        CommonText.text(
-                          title:
-                              '${ReminderL10n.occasion(item.occasion)} • $formattedDate',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          textColor: AppColors.blackColor.withValues(
-                            alpha: 0.55,
-                          ),
-                        ),
-                      ],
+                  )
+                else
+                  Container(
+                    width: 44.r,
+                    height: 44.r,
+                    decoration: BoxDecoration(
+                      color: item.avatarColor,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: CommonText.text(
+                      title: item.initials,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      textColor: AppColors.whiteColor,
                     ),
                   ),
-                ],
-              ),
-            ),
-            SizedBox(height: 20.h),
-            CommonButton.primary(
-              onTap: () {
-                Get.back(); // close sheet
-                controller.deleteReminder(item.id);
-              },
-              title: AppStrings.deleteReminder,
-            ),
-            SizedBox(height: 12.h),
-            GestureDetector(
-              onTap: () {
-                LogEventManager.logClick(_deleteSheet, 'cancel');
-                Get.back();
-              },
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
-                child: CommonText.text(
-                  title: AppStrings.cancel,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  textColor: AppColors.blackColor.withValues(alpha: 0.6),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CommonText.text(
+                        title: item.fullName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                      ),
+                      SizedBox(height: 2.h),
+                      CommonText.text(
+                        title:
+                            '${ReminderL10n.occasion(item.occasion)} • $formattedDate',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                      ),
+                    ],
+                  ),
                 ),
+              ],
+            ),
+          ),
+          SizedBox(height: 20.h),
+          CommonButton.primary(
+            onTap: () {
+              Get.back(); // close sheet
+              controller.deleteReminder(item.id);
+            },
+            title: AppStrings.deleteReminder,
+          ),
+          SizedBox(height: 12.h),
+          GestureDetector(
+            onTap: () {
+              LogEventManager.logClick(_deleteSheet, 'cancel');
+              Get.back();
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 16.w),
+              child: CommonText.text(
+                title: AppStrings.cancel,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                textColor: AppColors.blackColor.withValues(alpha: 0.6),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
     isScrollControlled: true,

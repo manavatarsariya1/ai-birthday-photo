@@ -210,6 +210,7 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                                   FilteringTextInputFormatter.deny(
                                     RegExp(r'^\s+'),
                                   ),
+                                  LengthLimitingTextInputFormatter(30),
                                 ],
                                 onChanged: (_) {
                                   if (controller

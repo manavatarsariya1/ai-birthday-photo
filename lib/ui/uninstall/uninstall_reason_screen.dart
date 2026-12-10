@@ -196,6 +196,7 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
                         maxLines: 3,
                         inputFormatters: [
                           FilteringTextInputFormatter.deny(RegExp(r'^\s+')),
+                          LengthLimitingTextInputFormatter(300),
                         ],
                         onChanged: (_) {
                           if (_errorText != null) {

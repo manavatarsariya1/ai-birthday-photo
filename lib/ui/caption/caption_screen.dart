@@ -148,6 +148,7 @@ class _CaptionScreenState extends State<CaptionScreen>
                       focusNode: nameFocusNode,
                       inputFormatters: [
                         FilteringTextInputFormatter.deny(RegExp(r'^\s+')),
+                        LengthLimitingTextInputFormatter(30),
                       ],
                       onChanged: (_) {
                         if (errorText != null) {

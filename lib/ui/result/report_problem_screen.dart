@@ -176,6 +176,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                                     FilteringTextInputFormatter.deny(
                                       RegExp(r'^\s+'),
                                     ),
+                                    LengthLimitingTextInputFormatter(300),
                                   ],
                                   onTap: () => setState(() {
                                     _selectedIndex = i;

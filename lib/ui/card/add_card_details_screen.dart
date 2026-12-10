@@ -237,6 +237,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                         FilteringTextInputFormatter.deny(
                                           RegExp(r'^\s+'),
                                         ),
+                                        LengthLimitingTextInputFormatter(30),
                                       ],
                                       onChanged: (_) {
                                         if (controller
@@ -394,6 +395,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                         FilteringTextInputFormatter.deny(
                                           RegExp(r'^\s+'),
                                         ),
+                                        LengthLimitingTextInputFormatter(100),
                                       ],
                                       onChanged: (_) {
                                         if (controller
