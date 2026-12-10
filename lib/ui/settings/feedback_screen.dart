@@ -54,7 +54,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Feedback',
+                    title: 'feedback'.tr,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -72,7 +72,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CommonText.text(
-                      title: 'HOW IS YOUR JOURNEY FEELINGS WITH US?',
+                      title: 'howIsYourJourney'.tr,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -154,7 +154,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
 
                     // Topics
                     CommonText.text(
-                      title: 'WHAT IS THIS ABOUT?',
+                      title: 'whatIsThisAbout'.tr,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor.withValues(alpha: 0.75),
@@ -241,7 +241,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                                     SizedBox(width: 6.w),
                                     Flexible(
                                       child: CommonText.text(
-                                        title: 'Detailed Feedback',
+                                        title: 'detailedFeedback'.tr,
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
                                         textColor: AppColors.blackColor,
@@ -370,7 +370,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
               padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 20.h),
               child: CommonButton.primary(
                 onTap: controller.submitFeedback,
-                title: 'Send Feedback',
+                title: 'sendFeedback'.tr,
               ),
             ),
           ],

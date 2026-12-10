@@ -83,6 +83,12 @@ class ReminderL10n {
         return 'relationshipPartner'.tr;
       case 'Brother':
         return 'relationshipBrother'.tr;
+      case 'Daughter':
+        return 'relationshipDaughter'.tr;
+      case 'Son':
+        return 'relationshipSon'.tr;
+      case 'Other':
+        return 'relationshipOther'.tr;
       default:
         return value;
     }

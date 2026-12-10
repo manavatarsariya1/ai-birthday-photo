@@ -13,6 +13,7 @@ import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
+import 'widgets/template_peek_preview.dart';
 import 'widgets/template_tag_badge.dart';
 import 'widgets/template_video_tile.dart';
 
@@ -289,7 +290,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                                 ),
                                 SizedBox(height: 10.h),
                                 CommonText.text(
-                                  title: 'No templates available',
+                                  title: 'noTemplatesAvailable'.tr,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                   textColor: AppColors.blackColor.withValues(
@@ -355,7 +356,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                                   ),
                                   SizedBox(height: 10.h),
                                   CommonText.text(
-                                    title: 'No templates available',
+                                    title: 'noTemplatesAvailable'.tr,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     textColor: AppColors.blackColor.withValues(
@@ -428,10 +429,40 @@ class _CategoryGridState extends State<_CategoryGrid> {
   double _viewport = 0;
   double _offset = 0;
 
+  /// First tile, for the one-time "hold to preview" demo.
+  final GlobalKey _firstTileKey = GlobalKey();
+  bool _demoScheduled = false;
+
   @override
   void dispose() {
     _visible.dispose();
     super.dispose();
+  }
+
+  /// First visit with templates on screen: show the hold demo once.
+  void _maybeShowHoldDemo() {
+    if (_demoScheduled || !widget.isCurrent || !TemplateHoldDemo.shouldShow) {
+      return;
+    }
+    final items = widget.items;
+    if (widget.isLoading || items.isEmpty) return;
+    final item = items.first;
+    if (!item.image.startsWith('http')) return;
+    _demoScheduled = true;
+    // Let the grid settle (and any sheet from the tab switch close).
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (!mounted || !widget.isCurrent) {
+        _demoScheduled = false;
+        return;
+      }
+      TemplateHoldDemo.show(
+        context: context,
+        tileKey: _firstTileKey,
+        item: item,
+        isVideo: _isVideoUrl(item.image),
+        onGenerate: () => widget.controller.onTemplateTap(0),
+      ).whenComplete(() => _demoScheduled = false);
+    });
   }
 
   void _updateVisible() {
@@ -475,7 +506,9 @@ class _CategoryGridState extends State<_CategoryGrid> {
         _viewport = constraints.maxHeight;
         // Not during build (it rebuilds the tiles).
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _updateVisible();
+          if (!mounted) return;
+          _updateVisible();
+          _maybeShowHoldDemo();
         });
 
         return RefreshIndicator(
@@ -560,8 +593,22 @@ class _CategoryGridState extends State<_CategoryGrid> {
                       ),
                     );
                   }
+                  final isVideoItem = _isVideoUrl(imageUrl);
                   return GestureDetector(
+                    key: index == 0 ? _firstTileKey : null,
                     onTap: () => controller.onTemplateTap(index),
+                    // Hold → full preview popup (Close / Generate).
+                    onLongPress: imageUrl.startsWith('http')
+                        ? () => TemplatePeekPreview.show(
+                            item: item,
+                            isVideo: isVideoItem,
+                            generateLabel:
+                                controller.selectedTypeIndex.value == 2
+                                ? AppStrings.generateCard
+                                : null,
+                            onGenerate: () => controller.onTemplateTap(index),
+                          )
+                        : null,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16.r),
                       child: Stack(

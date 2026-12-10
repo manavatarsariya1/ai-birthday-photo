@@ -77,6 +77,9 @@ class RemindersController extends GetxController {
     'Mom',
     'Partner',
     'Brother',
+    'Daughter',
+    'Son',
+    'Other',
   ];
 
   static List<String> get monthNames =>

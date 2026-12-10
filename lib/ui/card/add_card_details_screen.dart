@@ -77,7 +77,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                       ),
                       SizedBox(width: 8.w),
                       CommonText.text(
-                        title: 'Add Details',
+                        title: 'addDetails'.tr,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,
@@ -160,7 +160,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 CommonText.text(
-                                  title: 'Add Photo',
+                                  title: 'addPhoto'.tr,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
                                   textColor: AppColors.blackColor,
@@ -169,7 +169,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                             ),
                             SizedBox(height: 2.h),
                             CommonText.text(
-                              title: 'Used for celebration cards & avatars',
+                              title: 'usedForCelebrationCards'.tr,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w400,
                               textColor: AppColors.blackColor.withValues(
@@ -216,7 +216,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   CommonText.text(
-                                    title: 'Full Name',
+                                    title: 'fullName'.tr,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.blackColor.withValues(
@@ -306,7 +306,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                   }),
                                   SizedBox(height: 16.h),
                                   CommonText.text(
-                                    title: 'Celebration Date',
+                                    title: 'celebrationDate'.tr,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
                                     textColor: AppColors.blackColor.withValues(
@@ -362,7 +362,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                             ),
                                           ),
                                           CommonText.text(
-                                            title: 'Change ›',
+                                            title: 'changeArrow'.tr,
                                             fontSize: 13,
                                             fontWeight: FontWeight.w600,
                                             textColor: AppColors.primaryPink,
@@ -372,12 +372,26 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                     ),
                                   ),
                                   SizedBox(height: 16.h),
-                                  CommonText.text(
-                                    title: 'Venue',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.75,
+                                  Text.rich(
+                                    TextSpan(
+                                      text: 'venue'.tr,
+                                      children: [
+                                        TextSpan(
+                                          text: 'optionalSuffix'.tr,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w400,
+                                            color: AppColors.blackColor
+                                                .withValues(alpha: 0.45),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.75,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(height: 8.h),
@@ -474,9 +488,9 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                         onProceed: controller.generateCard,
                       );
                     },
-                    title: 'Generate Card',
+                    title: 'generateCard'.tr,
                     isLoading: controller.isGenerating.value,
-                    loadingText: 'Generating...',
+                    loadingText: 'generating'.tr,
                   ),
                 ),
               ],
@@ -531,7 +545,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                 children: [
                   Center(
                     child: CommonText.text(
-                      title: 'Select Date',
+                      title: 'selectDate'.tr,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,

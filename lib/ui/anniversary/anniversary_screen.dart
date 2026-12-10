@@ -14,6 +14,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
 import '../templates/widgets/template_sheets.dart';
+import '../templates/widgets/template_peek_preview.dart';
 import '../templates/widgets/template_tag_badge.dart';
 
 class AnniversaryScreen extends StatefulWidget {
@@ -58,7 +59,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen>
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Anniversary',
+                    title: 'toolAnniversary'.tr,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -224,7 +225,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen>
                                 ),
                                 SizedBox(height: 10.h),
                                 CommonText.text(
-                                  title: 'No templates available',
+                                  title: 'noTemplatesAvailable'.tr,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                   textColor: AppColors.blackColor.withValues(
@@ -296,6 +297,21 @@ class _AnniversaryScreenState extends State<AnniversaryScreen>
                                 );
                               }
                             },
+                            // Hold → full preview popup (Close / Generate).
+                            onLongPress: imageUrl.startsWith('http')
+                                ? () => TemplatePeekPreview.show(
+                                    item: items[index],
+                                    isVideo: false,
+                                    source: 'anniversary',
+                                    onGenerate: () =>
+                                        TemplateSheets.showTipsSheet(
+                                          isVideo: false,
+                                          template: items[index],
+                                          adLabel:
+                                              ADLabelKey.anniPhotoSelectSheet,
+                                        ),
+                                  )
+                                : null,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16.r),
                               child: Stack(

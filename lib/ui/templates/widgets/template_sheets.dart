@@ -661,7 +661,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                           : PrefService.getInt(PrefService.userCredits);
                       return CommonText.text(
                         title:
-                            '${widget.template?.credits ?? 1} CREDITS  |  Balance: $balance',
+                            '${widget.template?.credits ?? 1} ${'credits'.tr.toUpperCase()}  |  ${'balanceColon'.tr} $balance',
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         textColor: AppColors.whiteColor,
@@ -789,10 +789,10 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
 
               CommonButton.primary(
                 title: _selectedImage != null
-                    ? AppStrings.generate
+                    ? (widget.isVideo ? 'generateVideo'.tr : 'generatePhoto'.tr)
                     : AppStrings.createNow,
                 isLoading: _isGenerating,
-                loadingText: 'Generating...',
+                loadingText: 'generating'.tr,
                 onTap: () async {
                   if (_isGenerating) return;
                   if (_selectedImage == null ||

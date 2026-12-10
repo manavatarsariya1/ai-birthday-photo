@@ -113,7 +113,7 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                     children: [
                       SizedBox(height: 12.h),
                       CommonText.text(
-                        title: 'Wait! Before You Go...',
+                        title: 'waitBeforeYouGo'.tr,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         textColor: AppColors.blackColor,

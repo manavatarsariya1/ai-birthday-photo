@@ -110,14 +110,14 @@ class _CardResultScreenState extends State<CardResultScreen>
               SizedBox(height: 8.h),
 
               CommonText.text(
-                title: 'Your Birthday Card is Ready!',
+                title: 'yourBirthdayCardIsReady'.tr,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 textColor: AppColors.blackColor,
               ),
               SizedBox(height: 2.h),
               CommonText.text(
-                title: 'Do you want to change anything?',
+                title: 'doYouWantToChangeAnything'.tr,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w400,
                 textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -196,7 +196,7 @@ class _CardResultScreenState extends State<CardResultScreen>
                   LogEventManager.logClick(AnalyticsScreen.cardResult, 'save');
                   AppToast.showSuccess('Card saved!');
                 },
-                title: 'Save Card',
+                title: 'saveCard'.tr,
               ),
               SizedBox(height: 10.h),
               Row(
@@ -223,7 +223,7 @@ class _CardResultScreenState extends State<CardResultScreen>
                             ),
                             SizedBox(width: 6.w),
                             CommonText.text(
-                              title: 'Regenerate',
+                              title: 'regenerate'.tr,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                               textColor: AppColors.blackColor,
@@ -265,7 +265,7 @@ class _CardResultScreenState extends State<CardResultScreen>
                             ),
                             SizedBox(width: 6.w),
                             CommonText.text(
-                              title: 'Share',
+                              title: 'share'.tr,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                               textColor: AppColors.blackColor,

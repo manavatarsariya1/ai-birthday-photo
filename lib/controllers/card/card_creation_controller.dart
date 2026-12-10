@@ -119,12 +119,7 @@ class CardCreationController extends GetxController {
       nameFocusNode.requestFocus();
       return false;
     }
-    // Venue is required; only spaces / new lines count as empty.
-    if (cleanVenue.isEmpty) {
-      venueErrorText.value = AppStrings.pleaseEnterVenue;
-      venueFocusNode.requestFocus();
-      return false;
-    }
+    // Venue is optional.
     // Insufficient credits: backend returns INSUFFICIENT_CREDITS
     // (handled in GenerationScreen.startGenerationJob).
     return true;
@@ -143,7 +138,8 @@ class CardCreationController extends GetxController {
       final extraFields = <String, String>{
         'name': name,
         'date': formattedDate,
-        'venue': venue,
+        // Optional: sent only when the user typed one.
+        if (venue.isNotEmpty) 'venue': venue,
       };
       final result = await GenerationScreen.startGenerationJob(
         imageFile: imageFile,

@@ -316,7 +316,7 @@ const Map<String, String> hi = {
   'reportReasonDistorted': 'विकृत आउटपुट',
   'reportReasonFaceMismatch': 'चेहरा मेल नहीं खाता',
   'reportReasonLowQuality': 'कम गुणवत्ता या धुंधला',
-  'submitReport': 'रिपोर्ट सबमिट करें',
+  'submitReport': 'रिपोर्ट भेजें',
   'reportFailed': 'रिपोर्ट सबमिट करने में विफल। कृपया पुनः प्रयास करें।',
 
   // Exit Without Save Keys
@@ -349,7 +349,7 @@ const Map<String, String> hi = {
   'age26To35': '26-35 वर्ष',
   'age36To45': '36-45 वर्ष',
   'ageAbove46': '46 वर्ष से अधिक',
-  'done': 'पूर्ण',
+  'done': 'हो गया',
 
   // Baby Age Months (1 Month to 1st Birthday)
   'month1': '1 महीना',
@@ -545,7 +545,11 @@ const Map<String, String> hi = {
       'अपना सुंदर पल बनाने के लिए पुरुष और महिला की स्पष्ट फ़ोटो जोड़ें।',
   'supportedFormats': 'JPG, PNG, HEIC समर्थित',
   'master4kRendering': 'मास्टर 4K रिज़ॉल्यूशन और प्राथमिकता रेंडरिंग',
-  'generate': 'जनरेट करें',
+  'generate': 'बनाएं',
+  'generatePhoto': 'फोटो बनाएं',
+  'generateVideo': 'वीडियो बनाएं',
+  'close': 'बंद करें',
+  'holdToPreview': 'प्रीव्यू के लिए टेम्पलेट दबाकर रखें',
   'creatingAnniversaryMagic': 'आपकी सालगिरह का जादू बन रहा है',
   'creatingAnniversaryMagicSub': 'आपकी खास प्रेम कहानी जीवंत हो रही है',
   'creatingPhoto': 'आपकी फ़ोटो बन रही है',
@@ -560,7 +564,7 @@ const Map<String, String> hi = {
   'savedCaption': 'सहेजे गए कैप्शन',
   'enterNameToPersonalize': 'शुभकामना को व्यक्तिगत बनाने के लिए नाम दर्ज करें',
   'enterName': 'नाम दर्ज करें',
-  'generateCaption': 'कैप्शन जनरेट करें',
+  'generateCaption': 'कैप्शन बनाएं',
   'forMoreUniqueCaption': 'अधिक अनोखे और रचनात्मक कैप्शन के लिए',
   'noSavedCaptions': 'अभी तक कोई कैप्शन सहेजा नहीं गया!',
 
@@ -758,6 +762,9 @@ const Map<String, String> hi = {
   'relationshipMom': 'माँ',
   'relationshipPartner': 'साथी',
   'relationshipBrother': 'भाई',
+  'relationshipDaughter': 'बेटी',
+  'relationshipSon': 'बेटा',
+  'relationshipOther': 'अन्य',
   'monthJanuary': 'जनवरी',
   'monthFebruary': 'फ़रवरी',
   'monthMarch': 'मार्च',
@@ -981,7 +988,7 @@ const Map<String, String> hi = {
       'शेयर करने के लिए तैयार कस्टम कार्ड, शुभकामनाएं और कैप्शन',
   'ageCalculatorPerkSub': 'सटीक उम्र, अगला जन्मदिन और लाइव आंकड़े',
   'tellUsWhy': 'हमें कारण बताएं',
-  'whatMadeYouUninstall': 'आपने अनइंस्टॉल करने का निर्णय क्यों लिया?',
+  'whatMadeYouUninstall': 'आपने ऐप क्यों हटाया?',
   'uninstallFeedbackHelps':
       'आपका फ़ीडबैक हमें अनुभव बेहतर बनाने में मदद करता है',
   'reasonTooManyAds': 'बहुत अधिक विज्ञापन',
@@ -993,7 +1000,7 @@ const Map<String, String> hi = {
   'reasonOther': 'अन्य कारण',
   'pleaseTellUsYourReasonRequired': 'कृपया अपना कारण बताएं (आवश्यक)...',
   'additionalFeedbackOptional': 'अतिरिक्त फ़ीडबैक (वैकल्पिक)...',
-  'submitAndUninstall': 'सबमिट करें और अनइंस्टॉल करें',
-  'backToHome': 'होम पर वापस जाएं',
+  'submitAndUninstall': 'भेजें और हटाएं',
+  'backToHome': 'होम पर जाएं',
   'pleaseEnterYourReason': 'कृपया अपना कारण दर्ज करें',
 };

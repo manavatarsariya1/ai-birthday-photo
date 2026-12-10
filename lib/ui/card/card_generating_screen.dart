@@ -68,7 +68,7 @@ class _CardGeneratingScreenState extends State<CardGeneratingScreen>
               ),
               SizedBox(height: 6.h),
               CommonText.text(
-                title: 'Creating Your Birthday Card',
+                title: 'creatingYourBirthdayCard'.tr,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 textColor: AppColors.blackColor,

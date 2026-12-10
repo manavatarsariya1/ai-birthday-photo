@@ -761,7 +761,7 @@ class _ResultScreenState extends State<ResultScreen>
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 _ToggleChip(
-                                                  title: 'Before',
+                                                  title: 'before'.tr,
                                                   isSelected: !_showAfter,
                                                   onTap: () {
                                                     LogEventManager.logClick(
@@ -775,7 +775,7 @@ class _ResultScreenState extends State<ResultScreen>
                                                   },
                                                 ),
                                                 _ToggleChip(
-                                                  title: 'After',
+                                                  title: 'after'.tr,
                                                   isSelected: _showAfter,
                                                   onTap: () {
                                                     LogEventManager.logClick(
@@ -808,12 +808,12 @@ class _ResultScreenState extends State<ResultScreen>
                               active: _isSaving,
                               CommonButton.primary(
                                 title: widget.isVideo
-                                    ? 'Save Video'
+                                    ? 'saveVideo'.tr
                                     : (widget.isCard
-                                          ? 'Save Card'
-                                          : 'Save Photo'),
+                                          ? 'saveCard'.tr
+                                          : 'savePhoto'.tr),
                                 isLoading: _isSaving,
-                                loadingText: 'Saving...',
+                                loadingText: 'saving'.tr,
                                 onTap: () {
                                   if (_isSaving || _isRegenerating) return;
                                   LogEventManager.logEvent('result_save_click');
@@ -852,10 +852,10 @@ class _ResultScreenState extends State<ResultScreen>
                                     _SecondaryActionBtn(
                                       icon: Icons.auto_awesome,
                                       svgPath: AppAssets.icRegenerate,
-                                      title: 'Regenerate',
+                                      title: 'regenerate'.tr,
                                       isLoading: _isRegenerating,
                                       isDisabled: _isSaving,
-                                      loadingText: 'Generating...',
+                                      loadingText: 'generating'.tr,
                                       onTap: () {
                                         if (_isSaving || _isRegenerating) {
                                           return;
@@ -1047,8 +1047,8 @@ class _ResultScreenState extends State<ResultScreen>
                                 alignment: Alignment.centerLeft,
                                 child: CommonText.text(
                                   title: widget.isVideo
-                                      ? 'MORE VIDEOS'
-                                      : 'MORE IMAGES',
+                                      ? 'moreVideos'.tr
+                                      : 'moreImages'.tr,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,

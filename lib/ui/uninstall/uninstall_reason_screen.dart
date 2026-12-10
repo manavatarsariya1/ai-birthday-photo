@@ -83,7 +83,7 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Tell Us Why',
+                    title: 'tellUsWhy'.tr,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -101,14 +101,14 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CommonText.text(
-                      title: 'What made you decide to uninstall?',
+                      title: 'whatMadeYouUninstall'.tr,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       textColor: AppColors.blackColor,
                     ),
                     SizedBox(height: 4.h),
                     CommonText.text(
-                      title: 'Your feedback helps us improve the experience',
+                      title: 'uninstallFeedbackHelps'.tr,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w400,
                       textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -251,7 +251,7 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
                 children: [
                   CommonButton.primary(
                     onTap: _submitUninstallReason,
-                    title: 'Submit & Uninstall',
+                    title: 'submitAndUninstall'.tr,
                   ),
                   SizedBox(height: 10.h),
                   GestureDetector(
@@ -268,7 +268,7 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
                         horizontal: 16.w,
                       ),
                       child: CommonText.text(
-                        title: 'Back to Home',
+                        title: 'backToHome'.tr,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w500,
                         textColor: AppColors.blackColor.withValues(alpha: 0.55),
@@ -290,7 +290,10 @@ class _UninstallReasonScreenState extends State<UninstallReasonScreen>
     // it has at least one real character (letter or digit in any language), so
     // spaces-only or symbols-only input is treated as empty.
     final rawNote = _noteController.text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final hasRealText = RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(rawNote);
+    final hasRealText = RegExp(
+      r'[\p{L}\p{N}]',
+      unicode: true,
+    ).hasMatch(rawNote);
     final note = hasRealText ? rawNote : '';
     final selected = _reasons[_selectedIndex];
 

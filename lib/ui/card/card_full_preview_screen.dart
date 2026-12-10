@@ -114,7 +114,7 @@ class _CardFullPreviewScreenState extends State<CardFullPreviewScreen>
                     text: ShareTexts.card,
                   );
                 },
-                title: 'Share',
+                title: 'share'.tr,
               ),
             ),
             Padding(

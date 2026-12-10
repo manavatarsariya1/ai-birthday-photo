@@ -2,10 +2,7 @@
 import 'package:flutter/cupertino.dart';
 import 'config_packages.dart';
 
-enum ButtonIconPosition {
-  left,
-  right,
-}
+enum ButtonIconPosition { left, right }
 
 class CommonButton extends StatelessWidget {
   final VoidCallback? onTap;
@@ -94,13 +91,13 @@ class CommonButton extends StatelessWidget {
       height: height ?? 54.h,
       width: width ?? double.infinity,
       backgroundColor: backgroundColor,
-      gradient: gradient ?? (backgroundColor == null ? AppColors.primaryButtonGradient : null),
+      gradient:
+          gradient ??
+          (backgroundColor == null ? AppColors.primaryButtonGradient : null),
       disabledGradient: disabledGradient,
-      disabledBackgroundColor:
-          disabledBackgroundColor ?? AppColors.cardColor,
+      disabledBackgroundColor: disabledBackgroundColor ?? AppColors.cardColor,
       textColor: textColor ?? AppColors.primaryTextColor,
-      disabledTextColor:
-          disabledTextColor ?? AppColors.secondaryTextColor,
+      disabledTextColor: disabledTextColor ?? AppColors.secondaryTextColor,
       borderRadius: borderRadius ?? 30.r,
       fontSize: fontSize ?? 16,
       fontWeight: FontWeight.bold,
@@ -164,7 +161,9 @@ class CommonButton extends StatelessWidget {
       height: height ?? 36.h,
       width: width ?? 90.w,
       backgroundColor: backgroundColor,
-      gradient: gradient ?? (backgroundColor == null ? AppColors.primaryButtonGradient : null),
+      gradient:
+          gradient ??
+          (backgroundColor == null ? AppColors.primaryButtonGradient : null),
       disabledBackgroundColor: disabledBackgroundColor ?? AppColors.cardColor,
       textColor: textColor ?? AppColors.primaryTextColor,
       borderRadius: borderRadius ?? 20.r,
@@ -177,11 +176,18 @@ class CommonButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? 54.h;
     final effectiveGradient = isEnabled
-        ? (gradient ?? (backgroundColor == null ? AppColors.primaryButtonGradient : null))
+        ? (gradient ??
+              (backgroundColor == null
+                  ? AppColors.primaryButtonGradient
+                  : null))
         : disabledGradient;
     final effectiveBgColor = isEnabled
-        ? (effectiveGradient == null ? (backgroundColor ?? AppColors.primaryColor) : null)
-        : (effectiveGradient == null ? (disabledBackgroundColor ?? AppColors.cardColor) : null);
+        ? (effectiveGradient == null
+              ? (backgroundColor ?? AppColors.primaryColor)
+              : null)
+        : (effectiveGradient == null
+              ? (disabledBackgroundColor ?? AppColors.cardColor)
+              : null);
     final effectiveTextColor = isEnabled
         ? (textColor ?? AppColors.primaryTextColor)
         : (disabledTextColor ?? AppColors.secondaryTextColor);
@@ -202,10 +208,7 @@ class CommonButton extends StatelessWidget {
           gradient: effectiveGradient,
           borderRadius: BorderRadius.circular(effectiveRadius),
           border: borderColor != null
-              ? Border.all(
-                  color: borderColor!,
-                  width: borderWidth ?? 1.w,
-                )
+              ? Border.all(color: borderColor!, width: borderWidth ?? 1.w)
               : null,
           boxShadow: boxShadow,
         ),
@@ -219,19 +222,15 @@ class CommonButton extends StatelessWidget {
                     height: 20.r,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2.w,
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(effectiveTextColor),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        effectiveTextColor,
+                      ),
                     ),
                   ),
                   if (loadingText != null && loadingText!.isNotEmpty) ...[
                     SizedBox(width: 10.w),
-                    CommonText.text(
-                      title: loadingText!,
-                      color: effectiveTextColor,
-                      fontWeight: fontWeight ?? FontWeight.w700,
-                      fontSize: fontSize ?? 16,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Flexible(
+                      child: _fitLabel(loadingText!, effectiveTextColor),
                     ),
                   ],
                 ],
@@ -239,15 +238,7 @@ class CommonButton extends StatelessWidget {
             : LayoutBuilder(
                 builder: (context, constraints) {
                   final bool hasBoundedWidth = constraints.hasBoundedWidth;
-                  final Widget textWidget = CommonText.text(
-                    title: title,
-                    color: effectiveTextColor,
-                    fontWeight: fontWeight ?? FontWeight.w700,
-                    fontSize: fontSize ?? 16,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  );
+                  final Widget textWidget = _label(title, effectiveTextColor);
 
                   return Row(
                     mainAxisSize: width != null && width != double.infinity
@@ -261,14 +252,11 @@ class CommonButton extends StatelessWidget {
                       if (iconPosition == ButtonIconPosition.left &&
                           (iconPath != null || customIcon != null))
                         SizedBox(width: iconGap ?? 8.w),
-                      // Long translations shrink to fit on one line instead
-                      // of losing their ending to an ellipsis.
+                      // Long labels wrap to 2 lines (then shrink if needed)
+                      // instead of being cut.
                       hasBoundedWidth
                           ? Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: textWidget,
-                              ),
+                              child: _fitLabel(title, effectiveTextColor),
                             )
                           : textWidget,
                       if (iconPosition == ButtonIconPosition.right &&
@@ -280,6 +268,37 @@ class CommonButton extends StatelessWidget {
                   );
                 },
               ),
+      ),
+    );
+  }
+
+  // Button label, never cut and never "...": it uses the full button width,
+  // wraps to a second line when it is too long (Hindi and other long
+  // translations), and only shrinks if two lines still do not fit the
+  // button height.
+  Widget _fitLabel(String text, Color color) {
+    return LayoutBuilder(
+      builder: (context, c) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: c.maxWidth),
+          child: _label(text, color, maxLines: 2),
+        ),
+      ),
+    );
+  }
+
+  Widget _label(String text, Color color, {int maxLines = 1}) {
+    return Text(
+      text,
+      maxLines: maxLines,
+      softWrap: maxLines > 1,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: color,
+        fontWeight: fontWeight ?? FontWeight.w700,
+        fontSize: (fontSize ?? 16).sp,
+        height: maxLines > 1 ? 1.15 : null,
       ),
     );
   }

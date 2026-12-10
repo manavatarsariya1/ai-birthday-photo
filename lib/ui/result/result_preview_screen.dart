@@ -154,7 +154,7 @@ class _ResultPreviewScreenState extends State<ResultPreviewScreen>
                     ),
                   );
                 },
-                title: 'Share',
+                title: 'share'.tr,
               ),
               SizedBox(height: 8.h),
             ],

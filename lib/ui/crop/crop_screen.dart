@@ -466,7 +466,7 @@ class _CropScreenState extends State<CropScreen>
                         Expanded(
                           child: _CropToolButton(
                             icon: Icons.crop,
-                            label: 'Crop',
+                            label: 'crop'.tr,
                             onTap: () {
                               LogEventManager.logClick(
                                 AnalyticsScreen.crop,
@@ -479,21 +479,21 @@ class _CropScreenState extends State<CropScreen>
                         Expanded(
                           child: _CropToolButton(
                             icon: Icons.rotate_right,
-                            label: 'Rotate',
+                            label: 'rotate'.tr,
                             onTap: _onRotate,
                           ),
                         ),
                         Expanded(
                           child: _CropToolButton(
                             icon: Icons.flip,
-                            label: 'Flip',
+                            label: 'flip'.tr,
                             onTap: _onFlip,
                           ),
                         ),
                         Expanded(
                           child: _CropToolButton(
                             icon: Icons.refresh,
-                            label: 'Reset',
+                            label: 'reset'.tr,
                             onTap: _onReset,
                           ),
                         ),

@@ -81,7 +81,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                   ),
                   SizedBox(width: 8.w),
                   CommonText.text(
-                    title: 'Report Problem',
+                    title: 'reportProblemTitle'.tr,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     textColor: AppColors.blackColor,
@@ -285,7 +285,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                     }
                   }
                 },
-                title: 'Submit Report',
+                title: 'submitReport'.tr,
               ),
             ),
           ],
