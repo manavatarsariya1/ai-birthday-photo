@@ -923,6 +923,7 @@ const Map<String, String> bg = {
   'venueHint':
       'Банкетна зала „Кралска орхидея“, бул. Роузууд 125, Бевърли Хилс...',
   'pleaseAddAPhoto': 'Добавете снимка',
+  'pleaseAddBothPhotos': 'Моля, добавете и двете снимки',
   'cardSavedToast': 'Картичката е запазена!',
   'noFaceDetectedUpload': 'Не е открито лице. Качете ясна снимка на лице.',
   'multipleFacesDetectedUpload':

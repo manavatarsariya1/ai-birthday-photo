@@ -30,6 +30,10 @@ class TemplatePeekPreview {
     String source = 'templates',
     bool isDemo = false,
 
+    /// Card templates: the design has its own frame/border close to the
+    /// edge, so the popup uses much smaller corners to not cut it.
+    bool isCard = false,
+
     /// Button text; defaults to "Generate Photo" / "Generate Video".
     String? generateLabel,
 
@@ -42,7 +46,7 @@ class TemplatePeekPreview {
     HapticFeedback.mediumImpact();
     final params = {
       'template': item.id,
-      'type': isVideo ? 'video' : 'photo',
+      'type': isVideo ? 'video' : (isCard ? 'card' : 'photo'),
       'source': source,
       'demo': isDemo ? 1 : 0,
     };
@@ -78,6 +82,7 @@ class TemplatePeekPreview {
         pageBuilder: (context, animation, _) => _PeekDialog(
           item: item,
           isVideo: isVideo,
+          isCard: isCard,
           animation: animation,
           heroTag: heroTag,
           generateLabel:
@@ -103,14 +108,20 @@ class _PeekDialog extends StatelessWidget {
     required this.isVideo,
     required this.animation,
     required this.generateLabel,
+    this.isCard = false,
     this.heroTag,
   });
 
   final TemplateItemModel item;
   final bool isVideo;
+  final bool isCard;
   final Animation<double> animation;
   final String generateLabel;
   final String? heroTag;
+
+  /// Popup corner radius (before .r): small for cards so their printed
+  /// frame is not cut off at the corners.
+  double get _radius => isCard ? 6 : 24;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +131,7 @@ class _PeekDialog extends StatelessWidget {
     final fade = CurvedAnimation(parent: animation, curve: Curves.easeOut);
 
     Widget media = ClipRRect(
-      borderRadius: BorderRadius.circular(24.r),
+      borderRadius: BorderRadius.circular(_radius.r),
       child: isVideo
           ? _PeekVideo(url: item.image, thumbnailUrl: item.thumbnail)
           : _PeekImage(url: item.image),
@@ -128,13 +139,15 @@ class _PeekDialog extends StatelessWidget {
     if (heroTag != null) {
       media = Hero(
         tag: heroTag!,
-        // While flying: the tile's picture, corners growing 16 → 24.
+        // While flying: the tile's picture, corners going 16 → popup radius.
         flightShuttleBuilder: (_, anim, _, _, _) {
           final url = isVideo ? item.thumbnail : item.image;
           return AnimatedBuilder(
             animation: anim,
             builder: (context, _) => ClipRRect(
-              borderRadius: BorderRadius.circular((16 + 8 * anim.value).r),
+              borderRadius: BorderRadius.circular(
+                (16 + (_radius - 16) * anim.value).r,
+              ),
               child: url.startsWith('http')
                   ? Image(
                       image: CachedNetworkImageProvider(url),
@@ -200,7 +213,7 @@ class _PeekDialog extends StatelessWidget {
                   constraints: BoxConstraints(maxWidth: maxW, maxHeight: maxH),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24.r),
+                      borderRadius: BorderRadius.circular(_radius.r),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.blackColor.withValues(alpha: 0.3),

@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../constant/app_constant.dart';
 import '../constant/app_strings.dart';
 import 'app_toast.dart';
+import 'media_type_sniffer.dart';
 
 /// Single entry-point for shares. Blocks repeat taps until the sheet flow
 /// finishes (+ short cooldown), so one tap = one share sheet.
@@ -53,6 +54,40 @@ class ShareHelper {
   /// Downloads [url], then shares the file with [text] + the app link.
   /// The media is required: if it can't be downloaded nothing is shared
   /// and a "failed to share" toast shows.
+  /// File extension and MIME type of a downloaded result, from its bytes
+  /// first (then Content-Type / URL / the flow for videos).
+  static (String, String) _typeOf({
+    required List<int> bytes,
+    String? contentType,
+    required String url,
+    required bool expectedVideo,
+  }) {
+    final head = bytes.length > 16 ? bytes.sublist(0, 16) : bytes;
+    final video = MediaTypeSniffer.resultIsVideo(
+      bytes: head,
+      contentType: contentType,
+      url: url,
+      expectedVideo: expectedVideo,
+    );
+    if (video) {
+      final isWebm =
+          head.length >= 4 &&
+          head[0] == 0x1A &&
+          head[1] == 0x45 &&
+          head[2] == 0xDF &&
+          head[3] == 0xA3;
+      return isWebm ? ('webm', 'video/webm') : ('mp4', 'video/mp4');
+    }
+    final ext = MediaTypeSniffer.imageExt(head);
+    const mimes = {
+      'jpg': 'image/jpeg',
+      'webp': 'image/webp',
+      'gif': 'image/gif',
+      'png': 'image/png',
+    };
+    return (ext, mimes[ext] ?? 'image/png');
+  }
+
   static Future<void> shareNetworkMedia({
     required String url,
     required bool isVideo,
@@ -69,12 +104,19 @@ class ShareHelper {
             .timeout(const Duration(seconds: 60));
         if (res.statusCode == 200 && res.bodyBytes.isNotEmpty) {
           final tempDir = await getTemporaryDirectory();
-          final ext = isVideo ? 'mp4' : 'png';
-          final mime = isVideo ? 'video/mp4' : 'image/png';
+          final bytes = res.bodyBytes;
+          // Name / type from what the server really sent (webp, jpg, png,
+          // mp4...), not from the flow: a wrong label (webp named .png)
+          // breaks some apps.
+          final (ext, mime) = _typeOf(
+            bytes: bytes,
+            contentType: res.headers['content-type'],
+            url: url,
+            expectedVideo: isVideo,
+          );
           final file = File(
             '${tempDir.path}/share_${DateTime.now().millisecondsSinceEpoch}.$ext',
           );
-          final bytes = res.bodyBytes;
           await file.writeAsBytes(bytes, flush: true);
           await SharePlus.instance.share(
             ShareParams(

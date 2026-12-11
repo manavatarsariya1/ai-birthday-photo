@@ -885,6 +885,7 @@ const Map<String, String> vi = {
   'venueHint':
       'Trung tâm Tiệc cưới Royal Orchid, 125 Đại lộ Rosewood, Beverly Hills...',
   'pleaseAddAPhoto': 'Vui lòng thêm một ảnh',
+  'pleaseAddBothPhotos': 'Vui lòng thêm cả hai ảnh',
   'cardSavedToast': 'Đã lưu thiệp!',
   'noFaceDetectedUpload':
       'Không phát hiện khuôn mặt. Vui lòng tải lên ảnh khuôn mặt rõ nét.',

@@ -855,6 +855,7 @@ const Map<String, String> fil = {
   'venueHint':
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Mangyaring magdagdag ng larawan',
+  'pleaseAddBothPhotos': 'Pakidagdag ang dalawang larawan',
   'cardSavedToast': 'Na-save ang card!',
   'noFaceDetectedUpload':
       'Walang mukha na na-detect. Mangyaring mag-upload ng malinaw na larawan ng mukha.',

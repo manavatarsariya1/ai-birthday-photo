@@ -815,6 +815,7 @@ const Map<String, String> ar = {
   'watermarkLabel': 'Birthday Photo & Video Maker',
   'venueHint': 'قاعة رويال أوركيد للاحتفالات، 125 شارع روزوود، بيفرلي هيلز...',
   'pleaseAddAPhoto': 'يرجى إضافة صورة',
+  'pleaseAddBothPhotos': 'يرجى إضافة الصورتين',
   'cardSavedToast': 'تم حفظ البطاقة!',
   'noFaceDetectedUpload': 'لم يتم اكتشاف وجه. يرجى رفع صورة وجه واضحة.',
   'multipleFacesDetectedUpload':

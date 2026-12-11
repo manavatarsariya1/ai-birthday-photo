@@ -918,6 +918,7 @@ const Map<String, String> mr = {
   'venueHint':
       'द रॉयल ऑर्किड बँक्वेट हॉल, 125 रोझवुड अव्हेन्यू, बेव्हरली हिल्स...',
   'pleaseAddAPhoto': 'कृपया फोटो जोडा',
+  'pleaseAddBothPhotos': 'कृपया दोन्ही फोटो जोडा',
   'cardSavedToast': 'कार्ड सेव्ह झाले!',
   'noFaceDetectedUpload':
       'चेहरा आढळला नाही. कृपया स्पष्ट चेहऱ्याचा फोटो अपलोड करा.',

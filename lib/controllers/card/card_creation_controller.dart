@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import '../../data/models/templates_api_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -13,6 +12,7 @@ import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
 import '../../constant/app_strings.dart';
 import '../../utils/common_photo_picker_sheet.dart';
+import '../../utils/face_check.dart';
 import '../home/home_controller.dart';
 
 class CardCreationController extends GetxController {
@@ -20,10 +20,29 @@ class CardCreationController extends GetxController {
   final FocusNode nameFocusNode = FocusNode();
   final RxString nameErrorText = ''.obs;
   final RxString photoErrorText = ''.obs;
-  final RxString selectedPhotoPath = ''.obs;
+
+  /// One path per photo slot ('' = not picked). Slot 1 is used only when
+  /// the template needs 2 photos (`imageCount: 2`).
+  final RxList<String> photoPaths = <String>['', ''].obs;
+
+  /// Slots that are still empty after Generate was tapped (red border).
+  final RxList<bool> photoSlotErrors = <bool>[false, false].obs;
   final RxString templateImageUrl = ''.obs;
   final RxBool isGenerating = false.obs;
   TemplateItemModel? selectedTemplate;
+
+  /// Photos the template needs: 1, or 2 (e.g. male + female couple card).
+  int get imageCount => (selectedTemplate?.imageCount ?? 1) >= 2 ? 2 : 1;
+
+  /// Label for a slot from the template's `imageGenders`
+  /// (male → "Add Male", female → "Add Female", else "Add Photo").
+  String slotLabel(int slot) {
+    final genders = selectedTemplate?.imageGenders ?? const <String>[];
+    final raw = slot < genders.length ? genders[slot].trim().toLowerCase() : '';
+    if (raw == 'male') return 'addMale'.tr;
+    if (raw == 'female') return 'addFemale'.tr;
+    return 'addPhoto'.tr;
+  }
 
   @override
   void onInit() {
@@ -43,8 +62,8 @@ class CardCreationController extends GetxController {
   final RxInt progress = 0.obs;
   Timer? _timer;
 
-  Future<void> pickPhoto() async {
-    if (isGenerating.value) return;
+  Future<void> pickPhoto({int slot = 0}) async {
+    if (isGenerating.value || slot < 0 || slot >= imageCount) return;
     final picked = await CommonPhotoPickerSheet.show();
     if (picked == null || picked.isEmpty) return;
     // Same as the photo/video flow: crop before using the photo.
@@ -53,25 +72,12 @@ class CardCreationController extends GetxController {
     );
     if (cropped == null) return;
     final path = cropped.path;
-    if (selectedTemplate?.singleFace == true) {
-      final detector = FaceDetector(options: FaceDetectorOptions());
-      try {
-        final inputImage = InputImage.fromFile(File(path));
-        final faces = await detector.processImage(inputImage);
-        if (faces.isEmpty) {
-          AppToast.showInfo(AppStrings.noFaceDetectedUpload);
-          return;
-        }
-        if (faces.length > 1) {
-          AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
-          return;
-        }
-      } finally {
-        await detector.close();
-      }
+    if (!await FaceCheck.validate(selectedTemplate, [File(path)])) return;
+    photoPaths[slot] = path;
+    photoSlotErrors[slot] = false;
+    if (!photoSlotErrors.take(imageCount).contains(true)) {
+      photoErrorText.value = '';
     }
-    selectedPhotoPath.value = path;
-    photoErrorText.value = '';
     if (Get.isRegistered<HomeController>()) {
       Get.find<HomeController>().fetchCredits();
     }
@@ -85,12 +91,22 @@ class CardCreationController extends GetxController {
 
   bool validateCardInputs() {
     if (isGenerating.value) return false;
-    if (selectedPhotoPath.value.isEmpty) {
-      photoErrorText.value = AppStrings.pleaseAddAPhoto;
-      AppToast.showInfo(AppStrings.pleaseAddAPhoto);
+    // Every photo slot of the template is required.
+    var missing = false;
+    for (var i = 0; i < imageCount; i++) {
+      final empty = photoPaths[i].isEmpty;
+      photoSlotErrors[i] = empty;
+      if (empty) missing = true;
+    }
+    if (missing) {
+      final message = imageCount == 2
+          ? AppStrings.pleaseAddBothPhotos
+          : AppStrings.pleaseAddAPhoto;
+      photoErrorText.value = message;
+      AppToast.showInfo(message);
       return false;
     }
-    // Only the photo is required; the name is optional.
+    // Only the photos are required; the name is optional.
     // Insufficient credits: backend returns INSUFFICIENT_CREDITS
     // (handled in GenerationScreen.startGenerationJob).
     return true;
@@ -103,11 +119,13 @@ class CardCreationController extends GetxController {
     nameFocusNode.unfocus();
     isGenerating.value = true;
     try {
-      final imageFile = File(selectedPhotoPath.value);
+      final imageFile = File(photoPaths[0]);
+      final imageFile2 = imageCount == 2 ? File(photoPaths[1]) : null;
       // Name is optional: sent only when the user typed one.
       final extraFields = <String, String>{if (name.isNotEmpty) 'name': name};
       final result = await GenerationScreen.startGenerationJob(
         imageFile: imageFile,
+        imageFile2: imageFile2,
         template: selectedTemplate,
         customEndpoint: 'generations/card',
         imageFieldName: 'image1',
@@ -118,6 +136,7 @@ class CardCreationController extends GetxController {
         Get.to(
           () => GenerationScreen(
             imageFile: imageFile,
+            imageFile2: imageFile2,
             template: selectedTemplate,
             customEndpoint: 'generations/card',
             imageFieldName: 'image1',

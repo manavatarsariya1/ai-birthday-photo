@@ -35,6 +35,7 @@ import '../../utils/common_text.dart';
 import '../../services/rate_us_service.dart';
 import '../../utils/share_helper.dart';
 import '../../utils/share_texts.dart';
+import '../../utils/face_check.dart';
 import '../generation/generation_screen.dart';
 import 'report_problem_screen.dart';
 import 'result_preview_screen.dart';
@@ -388,6 +389,15 @@ class _ResultScreenState extends State<ResultScreen>
     if (template.imageCount > 1 && widget.imageFile2 == null) {
       return () => _openInTemplates(item);
     }
+    // The old photo was checked for the OLD template only: check it again
+    // for this one (e.g. 2 faces were fine there, not here) before the ad.
+    if (!await FaceCheck.validate(template, [
+      widget.beforeImage,
+      if (template.imageCount > 1) ?widget.imageFile2,
+    ])) {
+      return null;
+    }
+    if (!mounted) return null;
 
     final type = _moreItemType(item);
     final isCard = type == 'card';

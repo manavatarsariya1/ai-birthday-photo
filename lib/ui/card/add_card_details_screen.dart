@@ -93,87 +93,23 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                         physics: const ClampingScrollPhysics(),
                         child: Column(
                           children: [
-                            GestureDetector(
-                              onTap: () {
-                                LogEventManager.logClick(
-                                  AnalyticsScreen.addCardDetails,
-                                  'add_photo',
-                                );
-                                controller.pickPhoto();
-                              },
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Obx(() {
-                                    final path =
-                                        controller.selectedPhotoPath.value;
-                                    return Container(
-                                      width: 84.r,
-                                      height: 84.r,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primaryPink.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        shape: BoxShape.circle,
-                                        border:
-                                            controller
-                                                .photoErrorText
-                                                .value
-                                                .isNotEmpty
-                                            ? Border.all(
-                                                color: AppColors.errorColor,
-                                                width: 1.5,
-                                              )
-                                            : null,
-                                        image: path.isNotEmpty
-                                            ? DecorationImage(
-                                                image: FileImage(File(path)),
-                                                fit: BoxFit.cover,
-                                              )
-                                            : null,
-                                      ),
-                                      child: path.isEmpty
-                                          ? Icon(
-                                              Icons.add_a_photo_outlined,
-                                              size: 30.r,
-                                              color: AppColors.primaryPink,
-                                            )
-                                          : null,
-                                    );
-                                  }),
-                                  Positioned(
-                                    right: -2.r,
-                                    bottom: -2.r,
-                                    child: Container(
-                                      width: 28.r,
-                                      height: 28.r,
-                                      decoration: const BoxDecoration(
-                                        gradient: AppColors.primaryGradient,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.edit_outlined,
-                                        size: 15.r,
-                                        color: AppColors.whiteColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(height: 10.h),
+                            // One photo slot per image the template needs
+                            // (2 → e.g. "Add Male" + "Add Female").
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CommonText.text(
-                                  title: 'addPhoto'.tr,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
-                                ),
+                                for (
+                                  var i = 0;
+                                  i < controller.imageCount;
+                                  i++
+                                ) ...[
+                                  if (i > 0) SizedBox(width: 28.w),
+                                  _PhotoSlot(controller: controller, slot: i),
+                                ],
                               ],
                             ),
-                            SizedBox(height: 2.h),
+                            SizedBox(height: 4.h),
                             CommonText.text(
                               title: 'usedForCelebrationCards'.tr,
                               fontSize: 11.5,
@@ -360,6 +296,95 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One tappable photo circle with its label ("Add Photo" / "Add Male" /
+/// "Add Female"). Red border when it is still empty after Generate.
+class _PhotoSlot extends StatelessWidget {
+  const _PhotoSlot({required this.controller, required this.slot});
+
+  final CardCreationController controller;
+  final int slot;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        LogEventManager.logClick(AnalyticsScreen.addCardDetails, 'add_photo', {
+          'slot': slot + 1,
+        });
+        controller.pickPhoto(slot: slot);
+      },
+      child: SizedBox(
+        width: 110.w,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Obx(() {
+                  final path = controller.photoPaths[slot];
+                  final hasError = controller.photoSlotErrors[slot];
+                  return Container(
+                    width: 84.r,
+                    height: 84.r,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryPink.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                      border: hasError
+                          ? Border.all(color: AppColors.errorColor, width: 1.5)
+                          : null,
+                      image: path.isNotEmpty
+                          ? DecorationImage(
+                              image: FileImage(File(path)),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: path.isEmpty
+                        ? Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 30.r,
+                            color: AppColors.primaryPink,
+                          )
+                        : null,
+                  );
+                }),
+                Positioned(
+                  right: -2.r,
+                  bottom: -2.r,
+                  child: Container(
+                    width: 28.r,
+                    height: 28.r,
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.edit_outlined,
+                      size: 15.r,
+                      color: AppColors.whiteColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 10.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: CommonText.text(
+                title: controller.slotLabel(slot),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                maxLines: 1,
+                textColor: AppColors.blackColor,
+              ),
+            ),
+          ],
         ),
       ),
     );

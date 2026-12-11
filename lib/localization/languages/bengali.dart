@@ -914,6 +914,7 @@ const Map<String, String> bn = {
   'venueHint':
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'একটি ছবি যোগ করুন',
+  'pleaseAddBothPhotos': 'দুটি ছবিই যোগ করুন',
   'cardSavedToast': 'কার্ড সেভ হয়েছে!',
   'noFaceDetectedUpload':
       'কোনো মুখ শনাক্ত হয়নি। মুখের একটি স্পষ্ট ছবি আপলোড করুন।',

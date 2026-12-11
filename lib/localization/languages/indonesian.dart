@@ -915,6 +915,7 @@ const Map<String, String> id = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'Gedung Royal Orchid, Jl. Mawar No. 125, Jakarta...',
   'pleaseAddAPhoto': 'Silakan tambahkan foto',
+  'pleaseAddBothPhotos': 'Silakan tambahkan kedua foto',
   'cardSavedToast': 'Kartu disimpan!',
   'noFaceDetectedUpload':
       'Wajah tidak terdeteksi. Silakan unggah foto wajah yang jelas.',

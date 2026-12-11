@@ -856,6 +856,7 @@ const Map<String, String> zh = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': '皇家兰花宴会厅，玫瑰木大道 125 号，比佛利山庄...',
   'pleaseAddAPhoto': '请添加照片',
+  'pleaseAddBothPhotos': '请添加两张照片',
   'cardSavedToast': '贺卡已保存！',
   'noFaceDetectedUpload': '未检测到人脸。请上传清晰的脸部照片。',
   'multipleFacesDetectedUpload': '检测到多张人脸。请上传单人脸部照片。',

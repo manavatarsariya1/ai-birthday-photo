@@ -924,6 +924,7 @@ const Map<String, String> it = {
   'venueHint':
       'Sala Ricevimenti Orchidea Reale, Viale delle Rose 125, Milano...',
   'pleaseAddAPhoto': 'Aggiungi una foto',
+  'pleaseAddBothPhotos': 'Aggiungi entrambe le foto',
   'cardSavedToast': 'Biglietto salvato!',
   'noFaceDetectedUpload':
       'Nessun volto rilevato. Carica una foto con il volto ben visibile.',

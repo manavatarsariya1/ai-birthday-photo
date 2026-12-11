@@ -898,6 +898,7 @@ const Map<String, String> th = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'ห้องจัดเลี้ยงรอยัลออร์คิด 125 ถนนโรสวูด เบเวอร์ลีฮิลส์...',
   'pleaseAddAPhoto': 'โปรดเพิ่มรูป',
+  'pleaseAddBothPhotos': 'โปรดเพิ่มรูปภาพทั้งสองรูป',
   'cardSavedToast': 'บันทึกการ์ดแล้ว!',
   'noFaceDetectedUpload': 'ไม่พบใบหน้า โปรดอัปโหลดรูปใบหน้าที่ชัดเจน',
   'multipleFacesDetectedUpload': 'พบหลายใบหน้า โปรดอัปโหลดรูปที่มีใบหน้าเดียว',

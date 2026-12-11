@@ -914,6 +914,7 @@ const Map<String, String> uk = {
   'venueHint':
       'Банкетна зала «Королівська орхідея», проспект Розвуд, 125, Беверлі-Гіллз...',
   'pleaseAddAPhoto': 'Додайте фото',
+  'pleaseAddBothPhotos': 'Будь ласка, додайте обидва фото',
   'cardSavedToast': 'Листівку збережено!',
   'noFaceDetectedUpload': 'Обличчя не знайдено. Завантажте чітке фото обличчя.',
   'multipleFacesDetectedUpload':

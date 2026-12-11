@@ -930,6 +930,7 @@ const Map<String, String> ml = {
   'venueHint':
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'ഒരു ഫോട്ടോ ചേർക്കുക',
+  'pleaseAddBothPhotos': 'ദയവായി രണ്ട് ഫോട്ടോകളും ചേർക്കുക',
   'cardSavedToast': 'കാർഡ് സേവ് ചെയ്തു!',
   'noFaceDetectedUpload':
       'മുഖം കണ്ടെത്തിയില്ല. വ്യക്തമായ മുഖമുള്ള ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.',

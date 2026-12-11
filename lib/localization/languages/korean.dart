@@ -778,6 +778,7 @@ const Map<String, String> ko = {
   'watermarkLabel': 'Birthday Photo & Video Maker',
   'venueHint': '로열 오키드 연회장, 로즈우드 애비뉴 125, 비버리 힐스...',
   'pleaseAddAPhoto': '사진을 추가해 주세요',
+  'pleaseAddBothPhotos': '사진 두 장을 모두 추가해 주세요',
   'cardSavedToast': '카드가 저장되었습니다!',
   'noFaceDetectedUpload': '얼굴이 감지되지 않았습니다. 선명한 얼굴 사진을 업로드해 주세요.',
   'multipleFacesDetectedUpload': '여러 얼굴이 감지되었습니다. 한 명의 얼굴만 있는 사진을 업로드해 주세요.',

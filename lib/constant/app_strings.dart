@@ -378,6 +378,7 @@ class AppStrings {
   static const String watermarkLabel = appName;
   static String get sectionToday => 'sectionToday'.tr;
   static String get pleaseAddAPhoto => 'pleaseAddAPhoto'.tr;
+  static String get pleaseAddBothPhotos => 'pleaseAddBothPhotos'.tr;
   static String get noFaceDetectedUpload => 'noFaceDetectedUpload'.tr;
   static String get multipleFacesDetectedUpload =>
       'multipleFacesDetectedUpload'.tr;

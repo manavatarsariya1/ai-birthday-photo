@@ -859,6 +859,7 @@ const Map<String, String> ja = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'ロイヤルオーキッド・バンケットホール、ローズウッド・アベニュー125、ビバリーヒルズ...',
   'pleaseAddAPhoto': '写真を追加してください',
+  'pleaseAddBothPhotos': '2枚の写真を追加してください',
   'cardSavedToast': 'カードを保存しました！',
   'noFaceDetectedUpload': '顔が検出されませんでした。顔がはっきり写った写真をアップロードしてください。',
   'multipleFacesDetectedUpload': '複数の顔が検出されました。顔が1人だけの写真をアップロードしてください。',

@@ -128,17 +128,22 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                                           style: TextStyle(fontSize: 22.sp),
                                         ),
                                         SizedBox(height: 6.h),
-                                        CommonText.text(
-                                          title: (mood['key'] ?? '').tr,
-                                          fontSize: 10.5,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          textColor: isSelected
-                                              ? AppColors.blackColor
-                                              : AppColors.blackColor.withValues(
-                                                  alpha: 0.55,
-                                                ),
+                                        // Long labels (e.g. Bengali) shrink to
+                                        // one line instead of wrapping.
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: CommonText.text(
+                                            title: (mood['key'] ?? '').tr,
+                                            fontSize: 10.5,
+                                            maxLines: 1,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            textColor: isSelected
+                                                ? AppColors.blackColor
+                                                : AppColors.blackColor
+                                                      .withValues(alpha: 0.55),
+                                          ),
                                         ),
                                       ],
                                     ),

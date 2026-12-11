@@ -914,6 +914,7 @@ const Map<String, String> en = {
   'venueHint':
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Please add a photo',
+  'pleaseAddBothPhotos': 'Please add both photos',
   'cardSavedToast': 'Card saved!',
   'noFaceDetectedUpload': 'No face detected. Please upload a clear face photo.',
   'multipleFacesDetectedUpload':

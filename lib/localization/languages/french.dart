@@ -930,6 +930,7 @@ const Map<String, String> fr = {
   'venueHint':
       'Salle de Réception Royal Orchid, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'Veuillez ajouter une photo',
+  'pleaseAddBothPhotos': 'Veuillez ajouter les deux photos',
   'cardSavedToast': 'Carte enregistrée !',
   'noFaceDetectedUpload':
       'Aucun visage détecté. Veuillez importer une photo claire du visage.',

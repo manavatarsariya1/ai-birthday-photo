@@ -921,6 +921,7 @@ const Map<String, String> af = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'Royal Orchid-onthaalsaal, Rooshoutlaan 125, Kaapstad...',
   'pleaseAddAPhoto': 'Voeg asseblief ’n foto by',
+  'pleaseAddBothPhotos': 'Voeg asseblief albei foto\'s by',
   'cardSavedToast': 'Kaart gestoor!',
   'noFaceDetectedUpload':
       'Geen gesig bespeur nie. Laai asseblief ’n duidelike gesigfoto op.',

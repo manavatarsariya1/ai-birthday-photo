@@ -922,6 +922,7 @@ const Map<String, String> pl = {
   'venueHint':
       'Sala bankietowa Królewska Orchidea, ul. Różana 125, Warszawa...',
   'pleaseAddAPhoto': 'Dodaj zdjęcie',
+  'pleaseAddBothPhotos': 'Dodaj oba zdjęcia',
   'cardSavedToast': 'Kartka zapisana!',
   'noFaceDetectedUpload':
       'Nie wykryto twarzy. Prześlij wyraźne zdjęcie twarzy.',

@@ -304,8 +304,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                   if (!isLoading && items.isEmpty) {
                     return RefreshIndicator(
                       color: AppColors.primaryPink,
-                      onRefresh: () =>
-                          controller.fetchTemplates(forceRefresh: true),
+                      onRefresh: controller.refreshCurrentCategory,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         child: SizedBox(
@@ -370,8 +369,7 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     if (!catLoading && items.isEmpty) {
                       return RefreshIndicator(
                         color: AppColors.primaryPink,
-                        onRefresh: () =>
-                            controller.fetchTemplates(forceRefresh: true),
+                        onRefresh: controller.refreshCurrentCategory,
                         child: SingleChildScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
                           child: SizedBox(
@@ -514,12 +512,12 @@ class _CategoryGridState extends State<_CategoryGrid> {
     if (index >= items.length) return;
     final item = items[index];
     if (!item.image.startsWith('http')) return;
+    final isCard = widget.controller.selectedTypeIndex.value == 2;
     TemplatePeekPreview.show(
       item: item,
       isVideo: _isVideoUrl(item.image),
-      generateLabel: widget.controller.selectedTypeIndex.value == 2
-          ? AppStrings.generateCard
-          : null,
+      isCard: isCard,
+      generateLabel: isCard ? AppStrings.generateCard : null,
       isDemo: isDemo,
       onGenerate: () {
         // "Generate" from the guide's demo preview also ends the guide.
@@ -657,7 +655,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
 
         return RefreshIndicator(
           color: AppColors.primaryPink,
-          onRefresh: () => controller.fetchTemplates(forceRefresh: true),
+          onRefresh: controller.refreshCurrentCategory,
           child: NotificationListener<ScrollMetricsNotification>(
             // Content size changed (first page / new page): check again.
             onNotification: (n) {

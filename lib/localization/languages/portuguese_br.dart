@@ -927,6 +927,7 @@ const Map<String, String> ptBr = {
   'venueHint':
       'Salão de Festas Orquídea Real, Avenida das Rosas, 125, São Paulo...',
   'pleaseAddAPhoto': 'Adicione uma foto',
+  'pleaseAddBothPhotos': 'Adicione as duas fotos',
   'cardSavedToast': 'Cartão salvo!',
   'noFaceDetectedUpload':
       'Nenhum rosto detectado. Envie uma foto com o rosto nítido.',

@@ -20,7 +20,7 @@ import '../../../utils/common_button.dart';
 import '../../../utils/common_photo_picker_sheet.dart';
 import '../../../utils/common_text.dart';
 import '../../../utils/pref_service.dart';
-import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import '../../../utils/face_check.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../controllers/home/home_controller.dart';
 import '../../../data/models/templates_api_model.dart';
@@ -364,22 +364,8 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
               () => CropScreen(imageFile: file),
             );
             if (cropped == null || !mounted) return;
-            if (widget.template?.singleFace == true) {
-              final detector = FaceDetector(options: FaceDetectorOptions());
-              try {
-                final inputImage = InputImage.fromFile(cropped);
-                final faces = await detector.processImage(inputImage);
-                if (faces.isEmpty) {
-                  AppToast.showInfo(AppStrings.noFaceDetectedUpload);
-                  return;
-                }
-                if (faces.length > 1) {
-                  AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
-                  return;
-                }
-              } finally {
-                await detector.close();
-              }
+            if (!await FaceCheck.validate(widget.template, [cropped])) {
+              return;
             }
             if (mounted) {
               onPicked(cropped);
@@ -802,33 +788,16 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                   }
                   setState(() => _isGenerating = true);
                   try {
-                    if (widget.template?.singleFace == true) {
-                      final detector = FaceDetector(
-                        options: FaceDetectorOptions(),
-                      );
-                      try {
-                        final filesToCheck = <File>[
-                          _selectedImage!,
-                          if (_imageCount == 2 && _selectedImage2 != null)
-                            _selectedImage2!,
-                        ];
-                        for (final file in filesToCheck) {
-                          final inputImage = InputImage.fromFile(file);
-                          final faces = await detector.processImage(inputImage);
-                          if (faces.isEmpty) {
-                            AppToast.showInfo(AppStrings.noFaceDetectedUpload);
-                            return;
-                          }
-                          if (faces.length > 1) {
-                            AppToast.showInfo(
-                              AppStrings.multipleFacesDetectedUpload,
-                            );
-                            return;
-                          }
-                        }
-                      } finally {
-                        await detector.close();
-                      }
+                    final filesToCheck = <File>[
+                      _selectedImage!,
+                      if (_imageCount == 2 && _selectedImage2 != null)
+                        _selectedImage2!,
+                    ];
+                    if (!await FaceCheck.validate(
+                      widget.template,
+                      filesToCheck,
+                    )) {
+                      return;
                     }
                   } finally {
                     if (mounted) {

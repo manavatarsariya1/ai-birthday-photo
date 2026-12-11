@@ -36,6 +36,7 @@ import '../../utils/common_text.dart';
 import '../result/result_screen.dart';
 import '../../utils/status_bar_color.dart';
 import '../../utils/media_type_sniffer.dart';
+import '../../utils/face_check.dart';
 
 class GenerationStartResult {
   final String jobId;
@@ -182,6 +183,11 @@ class GenerationScreen extends StatefulWidget {
       imageCount: imageFile2 != null ? 2 : 1,
       isRegenerate: isRegenerate,
     );
+    // Backend does not check faces: never upload a photo that breaks the
+    // template's `singleFace` rule, whatever screen started the job.
+    if (!await FaceCheck.validate(template, [imageFile, ?imageFile2])) {
+      return null;
+    }
     final url = '$baseUrl$customEndpoint';
     try {
       String appCheckToken = '';
@@ -207,7 +213,12 @@ class GenerationScreen extends StatefulWidget {
         final files = <http.MultipartFile>[
           await http.MultipartFile.fromPath(imageFieldName, imageFile.path),
           if (imageFile2 != null)
-            await http.MultipartFile.fromPath('image_2', imageFile2.path),
+            await http.MultipartFile.fromPath(
+              // Card API names its fields image1 / image2; the photo API
+              // uses image_1 / image_2.
+              imageFieldName == 'image1' ? 'image2' : 'image_2',
+              imageFile2.path,
+            ),
         ];
         response = await ApiService.multipartPost(
           url: url,

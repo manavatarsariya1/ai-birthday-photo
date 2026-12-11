@@ -932,6 +932,7 @@ const Map<String, String> ptPt = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'Quinta da Orquídea Real, Avenida das Rosas, 125, Lisboa...',
   'pleaseAddAPhoto': 'Adicione uma foto',
+  'pleaseAddBothPhotos': 'Adicione as duas fotografias',
   'cardSavedToast': 'Postal guardado!',
   'noFaceDetectedUpload':
       'Nenhum rosto detetado. Carregue uma foto com o rosto nítido.',

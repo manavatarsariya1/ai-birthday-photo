@@ -925,6 +925,7 @@ const Map<String, String> uz = {
   'venueHint':
       'Royal Orchid banket zali, Rosewood shoh koʻchasi 125, Beverly Hills...',
   'pleaseAddAPhoto': 'Surat qoʻshing',
+  'pleaseAddBothPhotos': 'Iltimos, ikkala rasmni ham qoʻshing',
   'cardSavedToast': 'Otkritka saqlandi!',
   'noFaceDetectedUpload': 'Yuz aniqlanmadi. Yuz aniq koʻringan surat yuklang.',
   'multipleFacesDetectedUpload':

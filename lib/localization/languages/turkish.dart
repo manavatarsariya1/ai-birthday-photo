@@ -922,6 +922,7 @@ const Map<String, String> tr = {
   'venueHint':
       'Royal Orchid Balo Salonu, Gül Sokak No: 125, Nişantaşı, İstanbul...',
   'pleaseAddAPhoto': 'Lütfen bir fotoğraf ekle',
+  'pleaseAddBothPhotos': 'Lütfen iki fotoğrafı da ekleyin',
   'cardSavedToast': 'Kart kaydedildi!',
   'noFaceDetectedUpload':
       'Yüz algılanmadı. Lütfen net bir yüz fotoğrafı yükle.',

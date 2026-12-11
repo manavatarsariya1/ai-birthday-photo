@@ -302,6 +302,20 @@ class TemplatesController extends GetxController {
     }
   }
 
+  /// Pull to refresh: reload only the sub-category on screen (page 1 of its
+  /// assets), keeping the user on it. With no categories yet, reload them.
+  Future<void> refreshCurrentCategory() async {
+    if (apiCategories.isEmpty) {
+      await fetchTemplates(forceRefresh: true);
+      return;
+    }
+    final catIdx = selectedCategoryIndex.value.clamp(
+      0,
+      apiCategories.length - 1,
+    );
+    await fetchCategoryAssets(apiCategories[catIdx], forceRefresh: true);
+  }
+
   Future<void> loadMoreTemplatesForCurrentCategory() async {
     if (isLoadingMore.value || apiCategories.isEmpty) return;
     final catIdx = selectedCategoryIndex.value.clamp(

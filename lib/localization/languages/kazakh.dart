@@ -918,6 +918,7 @@ const Map<String, String> kk = {
   'venueHint':
       '«Royal Orchid» банкет залы, Роузвуд даңғылы, 125, Беверли-Хиллз...',
   'pleaseAddAPhoto': 'Фото қосыңыз',
+  'pleaseAddBothPhotos': 'Екі фотоны да қосыңыз',
   'cardSavedToast': 'Ашықхат сақталды!',
   'noFaceDetectedUpload': 'Бет анықталмады. Беті анық фото жүктеңіз.',
   'multipleFacesDetectedUpload':

@@ -920,6 +920,7 @@ const Map<String, String> nl = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'Feestzaal De Koninklijke Orchidee, Rozenlaan 125, Amsterdam...',
   'pleaseAddAPhoto': 'Voeg een foto toe',
+  'pleaseAddBothPhotos': 'Voeg beide foto\'s toe',
   'cardSavedToast': 'Kaart opgeslagen!',
   'noFaceDetectedUpload':
       'Geen gezicht gevonden. Upload een duidelijke foto van een gezicht.',

@@ -921,6 +921,7 @@ const Map<String, String> ne = {
   'venueHint':
       'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
   'pleaseAddAPhoto': 'कृपया एउटा फोटो थप्नुहोस्',
+  'pleaseAddBothPhotos': 'कृपया दुवै फोटो थप्नुहोस्',
   'cardSavedToast': 'कार्ड सेभ भयो!',
   'noFaceDetectedUpload':
       'अनुहार भेटिएन। कृपया स्पष्ट अनुहारको फोटो अपलोड गर्नुहोस्।',

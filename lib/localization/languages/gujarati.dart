@@ -916,6 +916,7 @@ const Map<String, String> gu = {
   'venueHint':
       'ધ રોયલ ઓર્કિડ બેન્ક્વેટ હૉલ, 125 રોઝવુડ એવન્યુ, બેવર્લી હિલ્સ...',
   'pleaseAddAPhoto': 'કૃપા કરીને ફોટો ઉમેરો',
+  'pleaseAddBothPhotos': 'કૃપા કરીને બંને ફોટા ઉમેરો',
   'cardSavedToast': 'કાર્ડ સેવ થયું!',
   'noFaceDetectedUpload':
       'કોઈ ચહેરો મળ્યો નથી. કૃપા કરીને સ્પષ્ટ ચહેરાવાળો ફોટો અપલોડ કરો.',

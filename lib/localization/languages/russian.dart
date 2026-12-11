@@ -844,6 +844,7 @@ const Map<String, String> ru = {
   'venueHint':
       'Банкетный зал Royal Orchid, 125 Rosewood Avenue, Беверли-Хиллз...',
   'pleaseAddAPhoto': 'Пожалуйста, добавьте фото',
+  'pleaseAddBothPhotos': 'Пожалуйста, добавьте обе фотографии',
   'cardSavedToast': 'Открытка сохранена!',
   'noFaceDetectedUpload':
       'Лицо не обнаружено. Пожалуйста, загрузите чёткое фото лица.',

@@ -922,6 +922,7 @@ const Map<String, String> ms = {
   // ── Card ──────────────────────────────────────────────────
   'venueHint': 'Dewan Bankuet Royal Orchid, 125 Jalan Mawar, Kuala Lumpur...',
   'pleaseAddAPhoto': 'Sila tambah foto',
+  'pleaseAddBothPhotos': 'Sila tambah kedua-dua foto',
   'cardSavedToast': 'Kad disimpan!',
   'noFaceDetectedUpload':
       'Tiada wajah dikesan. Sila muat naik foto wajah yang jelas.',
