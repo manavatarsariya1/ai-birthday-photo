@@ -41,7 +41,7 @@ const Map<String, String> de = {
       'Um die App weiter zu nutzen, aktualisieren Sie bitte auf die neueste Version.',
   'onboardingTitle1': 'Feiern Sie Jeden Kleinen\nMeilenstein',
   'onboardingDesc1':
-      'Erstellen Sie wunderschöne AI-Fotoshootings für jeden Monat des ersten Lebensjahres Ihres Babys und Ihre Schwangerschaftsreise.',
+      'Erstellen Sie atemberaubende AI-Geburtstagsfotos und -videos für jede Feier.',
   'onboardingTitle2': 'Verwandeln Sie Ihre Liebesgeschichte\nin Kunst',
   'onboardingDesc2':
       'Erschaffen Sie Ihr erstes Date, Ihren Heiratsantrag, Ihre Verlobung, Ihren Jahrestag und Ihre Vor-Hochzeitsmomente mit AI neu.',
@@ -100,7 +100,7 @@ const Map<String, String> de = {
       'Sehen Sie sich eine Anzeige an, um das Wasserzeichen zu entfernen, oder\nWerden Sie Premium für Downloads ohne Wasserzeichen.',
   'generateAdorableMomentPhotos': 'Erstellen Sie Bezaubernde\nMoment-Fotos',
   'generateAdorableMomentPhotosDesc':
-      'Fügen Sie Ihr Baby-, Paar- und Familienfoto hinzu und\nerstellen Sie wunderschöne AI-Fotoshootings mit\nverschiedenen Stilen',
+      'Fügen Sie Ihr eigenes, Paar- oder Familienfoto hinzu und\nerstellen Sie wunderschöne AI-Geburtstagsfotos in\nverschiedenen Stilen',
   'multiplePhotoshootStyles': 'Verschiedene Fotoshooting-Stile',
   'highQualityHdResults': 'Hochwertige HD-Ergebnisse',
   'unlimitedAiPhotoGeneration': 'Unbegrenzte AI-Fotogenerierung',
@@ -178,11 +178,11 @@ const Map<String, String> de = {
   'clearFace': 'Deutliches Gesicht',
   'pleaseSelectAPhoto': 'Bitte Wählen Sie ein Foto',
   'selectPhotoSingleDesc':
-      'Fügen Sie ein deutliches Foto von Baby/Mann/Frau hinzu, um Ihren schönen Moment zu erstellen.',
+      'Fügen Sie ein deutliches Foto eines Mannes oder einer Frau hinzu, um Ihren schönen Moment zu erstellen.',
   'selectPhotoDoubleDesc':
       'Fügen Sie ein deutliches Foto von Mann und Frau hinzu, um Ihren schönen Moment zu erstellen.',
   'addImage': 'Bild Hinzufügen',
-  'babyMaleFemale': 'Baby/ Mann/ Frau',
+  'babyMaleFemale': 'Mann/ Frau',
   'addMale': 'Mann Hinzufügen',
   'partnerGroom': 'Partner/Bräutigam',
   'addFemale': 'Frau Hinzufügen',
@@ -214,8 +214,9 @@ const Map<String, String> de = {
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
   'uninstallSorrySubtitle':
-      'Could you tell us what went wrong with your baby photo experience?',
-  'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
+      'Können Sie uns sagen, was bei Ihren Geburtstagsfotos schiefgelaufen ist?',
+  'uninstallIssueGeneration':
+      'Die AI-Fotoerstellung dauert zu lange oder ist fehlgeschlagen',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
   'uninstallActionExplore': 'Explore\nThemes',
@@ -226,7 +227,8 @@ const Map<String, String> de = {
   'uninstallStay': 'Don\'t Uninstall Now',
   'uninstallStillWant': 'Still want to uninstall',
   'uninstallWhyTitle': 'Why are you uninstalling?',
-  'uninstallWhySubtitle': 'Help us improve your AI baby photo experience',
+  'uninstallWhySubtitle':
+      'Helfen Sie uns, Ihr AI-Geburtstagsfoto-Erlebnis zu verbessern',
   'uninstallButton': 'Uninstall',
   'uninstallSending': 'Sending...',
   'uninstallChooseReason': 'Please choose a reason for uninstalling',
@@ -234,16 +236,16 @@ const Map<String, String> de = {
   'uninstallReasonSlow': 'Generation took too much time',
   'uninstallReasonConfusing': 'Confusing or difficult to use',
   'uninstallReasonTooManyAds': 'Too many ads / paywall',
-  'uninstallReasonMissingStyles': 'Missing baby photoshoot themes or styles',
+  'uninstallReasonMissingStyles': 'Geburtstagsthemen oder -stile fehlen',
   'uninstallReasonDeviceIssue': 'Did not work properly on my device',
-  'uninstallReasonFoundBetter': 'Found a better baby photo app',
+  'uninstallReasonFoundBetter': 'Eine bessere Geburtstagsfoto-App gefunden',
   'uninstallReasonPrivacy': 'Privacy or photo storage concerns',
   'uninstallReasonOther': 'Other',
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
-  'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
+  'uninstallThankYouTitle': 'Thank you for using {appName}!',
   'uninstallThankYouSubtitle':
-      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+      'Vielen Dank für Ihre Zeit. Wir hoffen, Sie bald wiederzusehen, um noch mehr schöne Geburtstagserinnerungen zu erstellen.',
   'noMoreCoins': 'Keine Münzen mehr',
   'noMoreCoinsSubtitle':
       'Sie haben nicht genügend Münzen, um dieses Bild zu erstellen. Holen Sie sich mehr Münzen, um weiterhin tolle Fotos zu erstellen!',
@@ -298,8 +300,8 @@ const Map<String, String> de = {
   'couple': 'Paar',
   'coupleDesc': 'Erstellen Sie romantische und besondere Paarfotos.',
   'child': 'Kind',
-  'childDesc': 'Erstellen Sie bezaubernde Fotos für Babys & Kinder',
-  'selectYourAge': 'Wählen Sie das Alter des Babys',
+  'childDesc': 'Erstellen Sie bezaubernde Geburtstagsfotos für Kinder',
+  'selectYourAge': 'Alter wählen',
   'selectYourAgeDesc': 'Wählen Sie das perfekte Alter für die KI-Bilderzeugung',
   'ageBelow10': 'Unter 10 Jahre',
   'age11To25': '11 - 25 Jahre',
@@ -509,6 +511,7 @@ const Map<String, String> de = {
   'close': 'Schließen',
   'holdToPreview': 'Vorlage gedrückt halten für Vorschau',
   'creatingAnniversaryMagic': 'Deine Jubiläumsmagie wird erstellt',
+  'yourTurnHoldTemplate': 'Jetzt Sie — halten Sie diese Vorlage gedrückt',
   'creatingAnniversaryMagicSub':
       'Eure besondere Liebesgeschichte wird zum Leben erweckt',
   'creatingPhoto': 'Dein Foto wird erstellt',
@@ -610,7 +613,8 @@ const Map<String, String> de = {
   'enterPasswordHint': 'Passwort eingeben',
   'pleaseEnterPassword': 'Bitte Passwort eingeben',
   'testLoginSuccessful': 'Test-Anmeldung erfolgreich',
-  'testLoginSuccessMsg': 'Du bist mit dem Testkonto angemeldet. Deine Credits wurden aktualisiert.',
+  'testLoginSuccessMsg':
+      'Du bist mit dem Testkonto angemeldet. Deine Credits wurden aktualisiert.',
   'invalidCredentials': 'Ungültige Zugangsdaten',
   'howIsYourJourney': 'WIE FÜHLT SICH DEINE REISE MIT UNS AN?',
   'moodTiring': 'Anstrengend',

@@ -11,6 +11,7 @@ import '../ui/result/result_screen.dart';
 import 'ad_service/ad_services.dart';
 import 'generation_notification.dart';
 import 'log_event_manager.dart';
+import '../utils/media_type_sniffer.dart';
 
 /// Opens the result screen when the user taps a "creation ready"
 /// notification (app in background or killed).
@@ -117,7 +118,8 @@ class GenerationResultOpener {
       Get.to(
         () => ResultScreen(
           beforeImage: File(imagePath),
-          isVideo: kind == 'video',
+          // A video URL is a video, whichever flow started it.
+          isVideo: kind == 'video' || MediaTypeSniffer.isVideoUrl(url),
           isCard: kind == 'card',
           isAnniversary: kind == 'anniversary',
           resultUrl: url,

@@ -260,8 +260,8 @@ class MyApp extends StatelessWidget {
 /// it is no longer supported).
 Locale _savedLocale() {
   final code = PrefService.getString(PrefService.selectedLanguageCode);
-  if (code.isNotEmpty && AppTranslations().keys.containsKey(code)) {
-    return Locale(code);
+  if (code.isNotEmpty && AppTranslations.isSupported(code)) {
+    return AppTranslations.localeFor(code);
   }
   return const Locale('en', 'US');
 }

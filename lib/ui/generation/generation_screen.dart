@@ -35,6 +35,7 @@ import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
 import '../result/result_screen.dart';
 import '../../utils/status_bar_color.dart';
+import '../../utils/media_type_sniffer.dart';
 
 class GenerationStartResult {
   final String jobId;
@@ -281,7 +282,7 @@ class GenerationScreen extends StatefulWidget {
         }
       }
 
-      String msg = 'Generation failed. Please try again.';
+      String msg = 'generationFailedTryAgain'.tr;
       String errorCode = '';
       if (response != null && response.body.isNotEmpty) {
         try {
@@ -344,7 +345,7 @@ class GenerationScreen extends StatefulWidget {
         reason: 'exception',
         errorMessage: e.runtimeType.toString(),
       );
-      AppToast.showError('Generation failed. Please try again.');
+      AppToast.showError('generationFailedTryAgain'.tr);
       return null;
     }
   }
@@ -581,7 +582,10 @@ class _GenerationScreenState extends State<GenerationScreen>
               () => ResultScreen(
                 beforeImage: widget.imageFile,
                 imageFile2: widget.imageFile2,
-                isVideo: widget.isVideo || mediaType == 'video',
+                isVideo:
+                    widget.isVideo ||
+                    mediaType == 'video' ||
+                    MediaTypeSniffer.isVideoUrl(resultUrl),
                 isCard:
                     widget.customEndpoint == 'generations/card' ||
                     mediaType == 'card',

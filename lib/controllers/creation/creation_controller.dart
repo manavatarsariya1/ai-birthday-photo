@@ -14,6 +14,7 @@ import '../../data/models/creation_model.dart';
 import '../../services/log_event_manager.dart';
 import '../../utils/pref_service.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/media_type_sniffer.dart';
 import '../../utils/share_helper.dart';
 import '../../utils/share_texts.dart';
 
@@ -45,6 +46,7 @@ class CreationController extends GetxController {
   void onInit() {
     super.onInit();
     _loadCreations();
+    _repairMislabeled();
     _loadTabSeen();
     _selectFirstNonEmptyTab();
     pageController = PageController(initialPage: selectedTabIndex.value);
@@ -91,6 +93,38 @@ class CreationController extends GetxController {
         debugPrint('Load creations error: $e');
       }
     }
+  }
+
+  /// Older saves trusted the flow, so a video could be stored as a photo
+  /// (.png that shows a broken image). Fixes such items from their bytes.
+  Future<void> _repairMislabeled() async {
+    for (final item in creations.toList()) {
+      final fixed = await _repaired(item);
+      if (fixed != null) await _replaceStored(fixed);
+    }
+  }
+
+  /// [item] with its real type and file extension, or null if it is right.
+  static Future<CreationItemModel?> _repaired(CreationItemModel item) async {
+    final bytes = await MediaTypeSniffer.head(item.path);
+    final isVideo = MediaTypeSniffer.isVideoBytes(bytes);
+    if (isVideo == null) return null;
+    final wasVideo = item.type == 'video';
+    if (isVideo == wasVideo) return null;
+    final ext = isVideo ? 'mp4' : MediaTypeSniffer.imageExt(bytes);
+    final dot = item.path.lastIndexOf('.');
+    final base = dot > item.path.lastIndexOf('/')
+        ? item.path.substring(0, dot)
+        : item.path;
+    var newPath = '$base.$ext';
+    try {
+      if (newPath != item.path) {
+        newPath = (await File(item.path).rename(newPath)).path;
+      }
+    } catch (_) {
+      newPath = item.path;
+    }
+    return item.copyWith(path: newPath, type: isVideo ? 'video' : 'photo');
   }
 
   static Future<void> _persistList(List<CreationItemModel> list) async {
@@ -201,6 +235,11 @@ class CreationController extends GetxController {
       final existing = findStored(id);
       if (existing != null) {
         var item = existing;
+        final fixed = await _repaired(item);
+        if (fixed != null) {
+          item = fixed;
+          await _replaceStored(item);
+        }
         if (!isNew && item.isNew) {
           item = item.copyWith(isNew: false);
           await _replaceStored(item);
@@ -224,7 +263,21 @@ class CreationController extends GetxController {
         creationsDir.createSync(recursive: true);
       }
 
-      final ext = type == 'video' ? 'mp4' : 'png';
+      // The real kind from what the backend sent (not only the flow): a
+      // video template in the Photo tab still saves as a video.
+      final bytes = response.bodyBytes;
+      final isVideo = MediaTypeSniffer.resultIsVideo(
+        bytes: bytes.length > 16 ? bytes.sublist(0, 16) : bytes,
+        contentType: response.headers['content-type'],
+        url: url,
+        expectedVideo: type == 'video',
+      );
+      if (isVideo) {
+        type = 'video';
+      } else if (type == 'video') {
+        type = 'photo';
+      }
+      final ext = isVideo ? 'mp4' : MediaTypeSniffer.imageExt(bytes);
       final safeId = id.isNotEmpty
           ? id
           : DateTime.now().millisecondsSinceEpoch.toString();

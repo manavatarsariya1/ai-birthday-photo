@@ -41,7 +41,7 @@ const Map<String, String> ru = {
       'Чтобы продолжить использование приложения, пожалуйста, обновите до последней версии.',
   'onboardingTitle1': 'Отмечайте каждый\nмаленький этап',
   'onboardingDesc1':
-      'Создавайте красивые AI-фотосессии для каждого месяца первого года жизни вашего малыша и вашей беременности.',
+      'Создавайте потрясающие AI-фото и видео ко дню рождения для любого праздника.',
   'onboardingTitle2': 'Превратите вашу историю\nлюбви в искусство',
   'onboardingDesc2':
       'Воссоздайте ваше первое свидание, предложение, помолвку, годовщину и предсвадебные моменты с помощью AI.',
@@ -100,7 +100,7 @@ const Map<String, String> ru = {
       'Посмотрите рекламу, чтобы убрать водяной знак, или\nОформите премиум для скачивания без водяных знаков.',
   'generateAdorableMomentPhotos': 'Создайте очаровательные\nфото моментов',
   'generateAdorableMomentPhotosDesc':
-      'Добавьте фото вашего малыша, пары и семьи и\nсоздайте красивую AI-фотосессию с\nразличными стилями',
+      'Добавьте своё фото, фото пары или семьи и\nсоздайте красивые AI-фото ко дню рождения\nв разных стилях',
   'multiplePhotoshootStyles': 'Множество стилей фотосессий',
   'highQualityHdResults': 'Высококачественные HD-результаты',
   'unlimitedAiPhotoGeneration': 'Безлимитная генерация AI-фото',
@@ -177,11 +177,11 @@ const Map<String, String> ru = {
   'clearFace': 'Чёткое лицо',
   'pleaseSelectAPhoto': 'Пожалуйста, выберите фото',
   'selectPhotoSingleDesc':
-      'Добавьте чёткое фото малыша/мужчины/женщины, чтобы создать ваш прекрасный момент.',
+      'Добавьте чёткое фото мужчины или женщины, чтобы создать ваш прекрасный момент.',
   'selectPhotoDoubleDesc':
       'Добавьте чёткое фото мужчины и женщины, чтобы создать ваш прекрасный момент.',
   'addImage': 'Добавить изображение',
-  'babyMaleFemale': 'Малыш/Мужчина/Женщина',
+  'babyMaleFemale': 'Мужчина/ Женщина',
   'addMale': 'Добавить мужчину',
   'partnerGroom': 'Партнёр/Жених',
   'addFemale': 'Добавить женщину',
@@ -212,8 +212,8 @@ const Map<String, String> ru = {
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
   'uninstallSorrySubtitle':
-      'Could you tell us what went wrong with your baby photo experience?',
-  'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
+      'Не могли бы вы рассказать, что пошло не так с вашими фото ко дню рождения?',
+  'uninstallIssueGeneration': 'AI-фото создаются слишком долго или с ошибкой',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
   'uninstallActionExplore': 'Explore\nThemes',
@@ -224,7 +224,8 @@ const Map<String, String> ru = {
   'uninstallStay': 'Don\'t Uninstall Now',
   'uninstallStillWant': 'Still want to uninstall',
   'uninstallWhyTitle': 'Why are you uninstalling?',
-  'uninstallWhySubtitle': 'Help us improve your AI baby photo experience',
+  'uninstallWhySubtitle':
+      'Помогите нам улучшить создание AI-фото ко дню рождения',
   'uninstallButton': 'Uninstall',
   'uninstallSending': 'Sending...',
   'uninstallChooseReason': 'Please choose a reason for uninstalling',
@@ -232,16 +233,17 @@ const Map<String, String> ru = {
   'uninstallReasonSlow': 'Generation took too much time',
   'uninstallReasonConfusing': 'Confusing or difficult to use',
   'uninstallReasonTooManyAds': 'Too many ads / paywall',
-  'uninstallReasonMissingStyles': 'Missing baby photoshoot themes or styles',
+  'uninstallReasonMissingStyles': 'Не хватает тем или стилей для дня рождения',
   'uninstallReasonDeviceIssue': 'Did not work properly on my device',
-  'uninstallReasonFoundBetter': 'Found a better baby photo app',
+  'uninstallReasonFoundBetter':
+      'Нашлось приложение для фото ко дню рождения получше',
   'uninstallReasonPrivacy': 'Privacy or photo storage concerns',
   'uninstallReasonOther': 'Other',
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
-  'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
+  'uninstallThankYouTitle': 'Thank you for using {appName}!',
   'uninstallThankYouSubtitle':
-      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+      'Спасибо, что уделили нам время. Надеемся скоро снова увидеть вас, чтобы создать ещё больше прекрасных воспоминаний о днях рождения.',
   'noMoreCoins': 'Закончились монеты',
   'noMoreCoinsSubtitle':
       'У вас недостаточно монет для создания этого фото. Получите больше монет, чтобы продолжить создавать прекрасные снимки!',
@@ -294,8 +296,8 @@ const Map<String, String> ru = {
   'couple': 'Пара',
   'coupleDesc': 'Создавайте романтические и особенные моменты для пары.',
   'child': 'Ребенок',
-  'childDesc': 'Создавайте очаровательные фото малышей и детей',
-  'selectYourAge': 'Выберите возраст малыша',
+  'childDesc': 'Создавайте милые фото ко дню рождения для детей',
+  'selectYourAge': 'Выберите возраст',
   'selectYourAgeDesc':
       'Выберите подходящий возраст для генерации изображений ИИ',
   'ageBelow10': 'До 10 лет',
@@ -505,6 +507,7 @@ const Map<String, String> ru = {
   'close': 'Закрыть',
   'holdToPreview': 'Удерживайте шаблон для просмотра',
   'creatingAnniversaryMagic': 'Создаём магию вашей годовщины',
+  'yourTurnHoldTemplate': 'Ваша очередь — нажмите и удерживайте этот шаблон',
   'creatingAnniversaryMagicSub': 'Ваша особенная история любви оживает',
   'creatingPhoto': 'Создаём ваше фото',
   'creatingPhotoSub': 'Ваше ИИ-фото почти готово',
@@ -603,7 +606,8 @@ const Map<String, String> ru = {
   'enterPasswordHint': 'Введите пароль',
   'pleaseEnterPassword': 'Пожалуйста, введите пароль',
   'testLoginSuccessful': 'Тестовый вход выполнен успешно',
-  'testLoginSuccessMsg': 'Вы вошли с тестовым аккаунтом. Ваши кредиты обновлены.',
+  'testLoginSuccessMsg':
+      'Вы вошли с тестовым аккаунтом. Ваши кредиты обновлены.',
   'invalidCredentials': 'Неверные учётные данные',
   'howIsYourJourney': 'КАК ВАМ ПОЛЬЗОВАНИЕ НАШИМ ПРИЛОЖЕНИЕМ?',
   'moodTiring': 'Утомительно',

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,7 @@ import '../../services/log_event_manager.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_toast.dart';
+import '../../utils/common_app_sheets.dart';
 import '../../utils/common_photo_picker_sheet.dart';
 import '../../utils/pref_service.dart';
 import '../../utils/reminder_l10n.dart';
@@ -429,6 +431,7 @@ class RemindersController extends GetxController {
         LogEventManager.logReminderNotificationPermission(
           result: 'already_allowed',
         );
+        await _ensureExactAlarmPermission();
         return;
       }
       final result = await Permission.notification.request();
@@ -441,8 +444,31 @@ class RemindersController extends GetxController {
       );
       if (result.isGranted) {
         await NotificationService().rescheduleSavedReminders();
+        await _ensureExactAlarmPermission();
       }
     } catch (_) {}
+  }
+
+  /// "Alarms & reminders" (Android 12+): without it the reminder can arrive
+  /// late or not at the set time. Asked on every save while it is off (the
+  /// Home ask is skipped when the notification prompt was closed).
+  Future<void> _ensureExactAlarmPermission() async {
+    if (!Platform.isAndroid) return;
+    final service = NotificationService();
+    if (await service.canScheduleExactAlarms()) return;
+    // Let the Add Reminder screen close first.
+    await Future.delayed(const Duration(milliseconds: 450));
+    if (Get.isBottomSheetOpen ?? false) return;
+    LogEventManager.logEvent('reminder_save_exact_alarm_ask');
+    await CommonAppSheets.showExactAlarmPermission(
+      onAllow: () async {
+        final granted = await service.requestExactAlarmPermission();
+        LogEventManager.logEvent(
+          granted ? 'exact_alarm_granted' : 'exact_alarm_denied',
+        );
+        if (granted) await service.rescheduleSavedReminders();
+      },
+    );
   }
 
   @override

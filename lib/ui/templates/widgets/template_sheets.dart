@@ -797,7 +797,7 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                   if (_isGenerating) return;
                   if (_selectedImage == null ||
                       (_imageCount == 2 && _selectedImage2 == null)) {
-                    AppToast.showError('Please add a photo');
+                    AppToast.showError('pleaseAddAPhoto'.tr);
                     return;
                   }
                   setState(() => _isGenerating = true);

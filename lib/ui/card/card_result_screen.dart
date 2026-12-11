@@ -194,7 +194,7 @@ class _CardResultScreenState extends State<CardResultScreen>
               CommonButton.primary(
                 onTap: () {
                   LogEventManager.logClick(AnalyticsScreen.cardResult, 'save');
-                  AppToast.showSuccess('Card saved!');
+                  AppToast.showSuccess('cardSavedTitle'.tr);
                 },
                 title: 'saveCard'.tr,
               ),

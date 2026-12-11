@@ -83,8 +83,7 @@ class _UninstallThankYouScreenState extends State<UninstallThankYouScreen>
                 ),
                 SizedBox(height: 10.h),
                 CommonText.text(
-                  title:
-                      'We truly appreciate your feedback and\nhope to see you again soon.',
+                  title: AppStrings.appreciateFeedback,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
                   textColor: AppColors.blackColor.withValues(alpha: 0.55),

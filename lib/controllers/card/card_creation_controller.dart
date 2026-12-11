@@ -8,6 +8,7 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import '../../data/models/templates_api_model.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/log_event_manager.dart';
+import '../../ui/crop/crop_screen.dart';
 import '../../ui/generation/generation_screen.dart';
 import '../../utils/app_toast.dart';
 import '../../constant/app_strings.dart';
@@ -16,13 +17,9 @@ import '../home/home_controller.dart';
 
 class CardCreationController extends GetxController {
   final TextEditingController nameController = TextEditingController();
-  final TextEditingController venueController = TextEditingController();
   final FocusNode nameFocusNode = FocusNode();
-  final FocusNode venueFocusNode = FocusNode();
   final RxString nameErrorText = ''.obs;
-  final RxString venueErrorText = ''.obs;
   final RxString photoErrorText = ''.obs;
-  final Rx<DateTime> celebrationDate = DateTime.now().obs;
   final RxString selectedPhotoPath = ''.obs;
   final RxString templateImageUrl = ''.obs;
   final RxBool isGenerating = false.obs;
@@ -46,58 +43,37 @@ class CardCreationController extends GetxController {
   final RxInt progress = 0.obs;
   Timer? _timer;
 
-  static const List<String> shortMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  String get formattedDate {
-    final d = celebrationDate.value;
-    return '${d.day} ${shortMonths[d.month - 1]} ${d.year}';
-  }
-
-  void updateDate(int day, int month, int year) {
-    if (isGenerating.value) return;
-    final maxDay = DateTime(year, month + 1, 0).day;
-    celebrationDate.value = DateTime(year, month, day.clamp(1, maxDay));
-  }
-
   Future<void> pickPhoto() async {
     if (isGenerating.value) return;
-    final path = await CommonPhotoPickerSheet.show();
-    if (path != null && path.isNotEmpty) {
-      if (selectedTemplate?.singleFace == true) {
-        final detector = FaceDetector(options: FaceDetectorOptions());
-        try {
-          final inputImage = InputImage.fromFile(File(path));
-          final faces = await detector.processImage(inputImage);
-          if (faces.isEmpty) {
-            AppToast.showInfo(AppStrings.noFaceDetectedUpload);
-            return;
-          }
-          if (faces.length > 1) {
-            AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
-            return;
-          }
-        } finally {
-          await detector.close();
+    final picked = await CommonPhotoPickerSheet.show();
+    if (picked == null || picked.isEmpty) return;
+    // Same as the photo/video flow: crop before using the photo.
+    final cropped = await Get.to<File?>(
+      () => CropScreen(imageFile: File(picked)),
+    );
+    if (cropped == null) return;
+    final path = cropped.path;
+    if (selectedTemplate?.singleFace == true) {
+      final detector = FaceDetector(options: FaceDetectorOptions());
+      try {
+        final inputImage = InputImage.fromFile(File(path));
+        final faces = await detector.processImage(inputImage);
+        if (faces.isEmpty) {
+          AppToast.showInfo(AppStrings.noFaceDetectedUpload);
+          return;
         }
+        if (faces.length > 1) {
+          AppToast.showInfo(AppStrings.multipleFacesDetectedUpload);
+          return;
+        }
+      } finally {
+        await detector.close();
       }
-      selectedPhotoPath.value = path;
-      photoErrorText.value = '';
-      if (Get.isRegistered<HomeController>()) {
-        Get.find<HomeController>().fetchCredits();
-      }
+    }
+    selectedPhotoPath.value = path;
+    photoErrorText.value = '';
+    if (Get.isRegistered<HomeController>()) {
+      Get.find<HomeController>().fetchCredits();
     }
   }
 
@@ -106,20 +82,15 @@ class CardCreationController extends GetxController {
       value.replaceAll(RegExp(r'\s+'), ' ').trim();
 
   String get cleanName => _clean(nameController.text);
-  String get cleanVenue => _clean(venueController.text);
 
   bool validateCardInputs() {
     if (isGenerating.value) return false;
     if (selectedPhotoPath.value.isEmpty) {
       photoErrorText.value = AppStrings.pleaseAddAPhoto;
+      AppToast.showInfo(AppStrings.pleaseAddAPhoto);
       return false;
     }
-    if (cleanName.isEmpty) {
-      nameErrorText.value = AppStrings.pleaseEnterFullName;
-      nameFocusNode.requestFocus();
-      return false;
-    }
-    // Venue is optional.
+    // Only the photo is required; the name is optional.
     // Insufficient credits: backend returns INSUFFICIENT_CREDITS
     // (handled in GenerationScreen.startGenerationJob).
     return true;
@@ -128,19 +99,13 @@ class CardCreationController extends GetxController {
   Future<void> generateCard() async {
     if (!validateCardInputs()) return;
     final name = cleanName;
-    final venue = cleanVenue;
     LogEventManager.logEvent('card_generate_click');
     nameFocusNode.unfocus();
-    venueFocusNode.unfocus();
     isGenerating.value = true;
     try {
       final imageFile = File(selectedPhotoPath.value);
-      final extraFields = <String, String>{
-        'name': name,
-        'date': formattedDate,
-        // Optional: sent only when the user typed one.
-        if (venue.isNotEmpty) 'venue': venue,
-      };
+      // Name is optional: sent only when the user typed one.
+      final extraFields = <String, String>{if (name.isNotEmpty) 'name': name};
       final result = await GenerationScreen.startGenerationJob(
         imageFile: imageFile,
         template: selectedTemplate,
@@ -172,9 +137,7 @@ class CardCreationController extends GetxController {
   void onClose() {
     _timer?.cancel();
     nameController.dispose();
-    venueController.dispose();
     nameFocusNode.dispose();
-    venueFocusNode.dispose();
     super.onClose();
   }
 }

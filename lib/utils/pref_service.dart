@@ -10,6 +10,7 @@ class PrefService {
   static const String refreshToken = 'refresh_token';
   static const String userCredits = 'user_credits';
   static const String hasSeenTipsSheet = 'has_seen_tips_sheet';
+  static const String hasSeenTemplateHoldGuide = 'has_seen_template_hold_guide';
   static const String hasAskedNotification = 'has_asked_notification';
   static const String lastExactAlarmAskMs = 'last_exact_alarm_ask_ms';
   static const String savedReminders = 'saved_reminders_v1';

@@ -53,8 +53,7 @@ const Map<String, String> hi = {
 
   // Onboarding
   'onboardingTitle1': 'हर छोटी उपलब्धि का\nजश्न मनाएं',
-  'onboardingDesc1':
-      'अपने बच्चे के पहले साल के हर महीने और अपनी गर्भावस्था यात्रा के लिए सुंदर AI फोटोशूट बनाएं।',
+  'onboardingDesc1': 'हर जश्न के लिए शानदार AI जन्मदिन फोटो और वीडियो बनाएं।',
   'onboardingTitle2': 'अपनी प्रेम कहानी को\nकला में बदलें',
   'onboardingDesc2':
       'AI के साथ अपनी पहली डेट, प्रपोज़ल, सगाई, सालगिरह और प्री-वेडिंग पलों को फिर से बनाएं।',
@@ -127,7 +126,7 @@ const Map<String, String> hi = {
   // Regenerate
   'generateAdorableMomentPhotos': 'प्यारे पल की\nफोटो बनाएं',
   'generateAdorableMomentPhotosDesc':
-      'अपने बच्चे, कपल और परिवार की फोटो जोड़ें और\nकई स्टाइल के साथ सुंदर AI फोटोशूट\nबनाएं',
+      'अपनी, कपल या परिवार की फोटो जोड़ें और\nकई स्टाइल में सुंदर AI जन्मदिन\nफोटो बनाएं',
   'multiplePhotoshootStyles': 'कई फोटोशूट स्टाइल',
   'highQualityHdResults': 'उच्च गुणवत्ता HD परिणाम',
   'unlimitedAiPhotoGeneration': 'असीमित AI फोटो जेनरेशन',
@@ -217,11 +216,11 @@ const Map<String, String> hi = {
   'clearFace': 'स्पष्ट चेहरा',
   'pleaseSelectAPhoto': 'कृपया एक फोटो चुनें',
   'selectPhotoSingleDesc':
-      'अपना सुंदर पल बनाने के लिए बच्चे/पुरुष/महिला की एक स्पष्ट फोटो जोड़ें।',
+      'अपना सुंदर पल बनाने के लिए किसी पुरुष या महिला की एक स्पष्ट फोटो जोड़ें।',
   'selectPhotoDoubleDesc':
       'अपना सुंदर पल बनाने के लिए पुरुष और महिला की एक स्पष्ट फोटो जोड़ें।',
   'addImage': 'इमेज जोड़ें',
-  'babyMaleFemale': 'बच्चा/ पुरुष/ महिला',
+  'babyMaleFemale': 'पुरुष/ महिला',
   'addMale': 'पुरुष जोड़ें',
   'partnerGroom': 'पार्टनर/दूल्हा',
   'addFemale': 'महिला जोड़ें',
@@ -256,8 +255,8 @@ const Map<String, String> hi = {
   // Uninstall Flow
   'uninstallSorryTitle': 'असुविधा के लिए खेद है!',
   'uninstallSorrySubtitle':
-      'क्या आप बता सकते हैं कि बेबी फोटो अनुभव में क्या समस्या आई?',
-  'uninstallIssueGeneration': 'AI बेबी जनरेशन में बहुत समय लगा या विफल रहा',
+      'क्या आप बता सकते हैं कि आपके जन्मदिन फोटो अनुभव में क्या समस्या आई?',
+  'uninstallIssueGeneration': 'AI फोटो बनने में बहुत समय लगा या विफल रहा',
   'uninstallActionRetry': 'अभी\nबनाएं',
   'uninstallIssueStyle': 'तैयार फोटो थीम से मेल नहीं खाती',
   'uninstallActionExplore': 'थीम\nदेखें',
@@ -269,7 +268,7 @@ const Map<String, String> hi = {
   'uninstallStillWant': 'फिर भी अनइंस्टॉल करना चाहते हैं',
   'uninstallWhyTitle': 'आप अनइंस्टॉल क्यों कर रहे हैं?',
   'uninstallWhySubtitle':
-      'AI बेबी फोटो अनुभव को बेहतर बनाने में हमारी मदद करें',
+      'अपने AI जन्मदिन फोटो अनुभव को बेहतर बनाने में हमारी मदद करें',
   'uninstallButton': 'अनइंस्टॉल',
   'uninstallSending': 'भेजा जा रहा है...',
   'uninstallChooseReason': 'कृपया अनइंस्टॉल करने का कारण चुनें',
@@ -277,16 +276,16 @@ const Map<String, String> hi = {
   'uninstallReasonSlow': 'जनरेशन में बहुत अधिक समय लगा',
   'uninstallReasonConfusing': 'उपयोग करने में भ्रमित या कठिन',
   'uninstallReasonTooManyAds': 'बहुत अधिक विज्ञापन / पेवॉल',
-  'uninstallReasonMissingStyles': 'बेबी फोटोशूट थीम या स्टाइल की कमी',
+  'uninstallReasonMissingStyles': 'जन्मदिन थीम या स्टाइल की कमी',
   'uninstallReasonDeviceIssue': 'मेरे डिवाइस पर ठीक से काम नहीं किया',
-  'uninstallReasonFoundBetter': 'एक बेहतर बेबी फोटो ऐप मिला',
+  'uninstallReasonFoundBetter': 'एक बेहतर जन्मदिन फोटो ऐप मिला',
   'uninstallReasonPrivacy': 'गोपनीयता या फोटो स्टोरेज संबंधी चिंताएं',
   'uninstallReasonOther': 'अन्य',
   'uninstallOtherHint': 'कृपया हमें और बताएं...',
   'uninstallEnterOtherReason': 'कृपया अनइंस्टॉल करने का अपना कारण दर्ज करें',
-  'uninstallThankYouTitle': 'Lifepix AI का उपयोग करने के लिए धन्यवाद!',
+  'uninstallThankYouTitle': '{appName} का उपयोग करने के लिए धन्यवाद!',
   'uninstallThankYouSubtitle':
-      'हम आपके समय की सराहना करते हैं। आशा है कि आप सुंदर बेबी यादें बनाने के लिए जल्द ही वापस आएंगे।',
+      'हम आपके समय की सराहना करते हैं। आशा है कि आप जन्मदिन की और भी सुंदर यादें बनाने के लिए जल्द ही वापस आएंगे।',
   'noMoreCoins': 'और कॉइन्स नहीं बचे',
   'noMoreCoinsSubtitle':
       'इस फ़ोटो को जनरेट करने के लिए आपके पास पर्याप्त कॉइन्स नहीं हैं। शानदार फ़ोटो बनाना जारी रखने के लिए और कॉइन्स प्राप्त करें!',
@@ -341,8 +340,8 @@ const Map<String, String> hi = {
   'couple': 'जोड़ा (कपल)',
   'coupleDesc': 'कपल तस्वीरों के रोमांटिक और खास पल बनाएं।',
   'child': 'बच्चा',
-  'childDesc': 'शिशुओं और बच्चों के लिए मनमोहक तस्वीरें बनाएं',
-  'selectYourAge': 'बच्चे की आयु चुनें',
+  'childDesc': 'बच्चों के लिए प्यारी जन्मदिन फोटो बनाएं',
+  'selectYourAge': 'आयु चुनें',
   'selectYourAgeDesc': 'AI छवि निर्माण के लिए सही आयु चुनें',
   'ageBelow10': '10 वर्ष से कम',
   'age11To25': '11 -25 वर्ष',
@@ -551,6 +550,7 @@ const Map<String, String> hi = {
   'close': 'बंद करें',
   'holdToPreview': 'प्रीव्यू के लिए टेम्पलेट दबाकर रखें',
   'creatingAnniversaryMagic': 'आपकी सालगिरह का जादू बन रहा है',
+  'yourTurnHoldTemplate': 'अब आपकी बारी — इस टेम्पलेट को दबाकर रखें',
   'creatingAnniversaryMagicSub': 'आपकी खास प्रेम कहानी जीवंत हो रही है',
   'creatingPhoto': 'आपकी फ़ोटो बन रही है',
   'creatingPhotoSub': 'आपकी AI फ़ोटो लगभग तैयार है',
@@ -661,7 +661,8 @@ const Map<String, String> hi = {
   'enterPasswordHint': 'पासवर्ड दर्ज करें',
   'pleaseEnterPassword': 'कृपया पासवर्ड दर्ज करें',
   'testLoginSuccessful': 'टेस्ट लॉगिन सफल रहा',
-  'testLoginSuccessMsg': 'आप टेस्ट अकाउंट से साइन इन हो गए हैं। आपके क्रेडिट अपडेट हो गए हैं।',
+  'testLoginSuccessMsg':
+      'आप टेस्ट अकाउंट से साइन इन हो गए हैं। आपके क्रेडिट अपडेट हो गए हैं।',
   'invalidCredentials': 'अमान्य क्रेडेंशियल',
 
   // ── Feedback Screen ───────────────────────────────────────

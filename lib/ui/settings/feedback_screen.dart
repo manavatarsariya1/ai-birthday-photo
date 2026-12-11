@@ -129,7 +129,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                                         ),
                                         SizedBox(height: 6.h),
                                         CommonText.text(
-                                          title: mood['label'] ?? '',
+                                          title: (mood['key'] ?? '').tr,
                                           fontSize: 10.5,
                                           fontWeight: isSelected
                                               ? FontWeight.w700
@@ -202,7 +202,10 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                                   ),
                                   SizedBox(width: 6.w),
                                   CommonText.text(
-                                    title: topic,
+                                    title:
+                                        (SettingsController.topicKeys[topic] ??
+                                                topic)
+                                            .tr,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w600,
                                     textColor: isSelected
@@ -312,8 +315,7 @@ class _FeedbackScreenState extends State<FeedbackScreen>
                                 color: AppColors.blackColor,
                               ),
                               decoration: InputDecoration(
-                                hintText:
-                                    'Tell us more details... What kind of themes, cake designs, or features would you like to see next?',
+                                hintText: 'feedbackDetailsHint'.tr,
                                 hintStyle: TextStyle(
                                   fontSize: 12.5.sp,
                                   color: AppColors.blackColor.withValues(

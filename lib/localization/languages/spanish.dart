@@ -54,7 +54,7 @@ const Map<String, String> es = {
   // Onboarding
   'onboardingTitle1': 'Celebra cada pequeño\nhito',
   'onboardingDesc1':
-      'Crea hermosas sesiones de fotos con AI para cada mes del primer año de tu bebé y tu viaje de embarazo.',
+      'Crea increíbles fotos y videos de cumpleaños con AI para cada celebración.',
   'onboardingTitle2': 'Convierte tu historia\nde amor en arte',
   'onboardingDesc2':
       'Recrea tu primera cita, propuesta, compromiso, aniversario y momentos previos a la boda con AI.',
@@ -127,7 +127,7 @@ const Map<String, String> es = {
   // Regenerate Bottom Sheet
   'generateAdorableMomentPhotos': 'Genera adorables\nfotos de momentos',
   'generateAdorableMomentPhotosDesc':
-      'Agrega la foto de tu bebé, pareja y familia y\ncrea hermosas sesiones de fotos AI con\nmúltiples estilos',
+      'Agrega tu foto, de pareja o de familia y\ncrea hermosas fotos de cumpleaños con AI\nen múltiples estilos',
   'multiplePhotoshootStyles': 'Múltiples estilos de sesión fotográfica',
   'highQualityHdResults': 'Resultados HD de alta calidad',
   'unlimitedAiPhotoGeneration': 'Generación ilimitada de fotos AI',
@@ -219,11 +219,11 @@ const Map<String, String> es = {
   'clearFace': 'Rostro claro',
   'pleaseSelectAPhoto': 'Por favor selecciona una foto',
   'selectPhotoSingleDesc':
-      'Agrega una foto clara de bebé/hombre/mujer para crear tu hermoso momento.',
+      'Agrega una foto clara de un hombre o una mujer para crear tu hermoso momento.',
   'selectPhotoDoubleDesc':
       'Agrega una foto clara de hombre y mujer para crear tu hermoso momento.',
   'addImage': 'Agregar imagen',
-  'babyMaleFemale': 'Bebé/ Hombre/ Mujer',
+  'babyMaleFemale': 'Hombre/ Mujer',
   'addMale': 'Agregar hombre',
   'partnerGroom': 'Pareja/Novio',
   'addFemale': 'Agregar mujer',
@@ -261,8 +261,9 @@ const Map<String, String> es = {
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
   'uninstallSorrySubtitle':
-      'Could you tell us what went wrong with your baby photo experience?',
-  'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
+      '¿Podrías contarnos qué salió mal con tu experiencia de fotos de cumpleaños?',
+  'uninstallIssueGeneration':
+      'La generación de fotos con AI tarda demasiado o falló',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
   'uninstallActionExplore': 'Explore\nThemes',
@@ -273,7 +274,8 @@ const Map<String, String> es = {
   'uninstallStay': 'Don\'t Uninstall Now',
   'uninstallStillWant': 'Still want to uninstall',
   'uninstallWhyTitle': 'Why are you uninstalling?',
-  'uninstallWhySubtitle': 'Help us improve your AI baby photo experience',
+  'uninstallWhySubtitle':
+      'Ayúdanos a mejorar tu experiencia de fotos de cumpleaños con AI',
   'uninstallButton': 'Uninstall',
   'uninstallSending': 'Sending...',
   'uninstallChooseReason': 'Please choose a reason for uninstalling',
@@ -281,16 +283,16 @@ const Map<String, String> es = {
   'uninstallReasonSlow': 'Generation took too much time',
   'uninstallReasonConfusing': 'Confusing or difficult to use',
   'uninstallReasonTooManyAds': 'Too many ads / paywall',
-  'uninstallReasonMissingStyles': 'Missing baby photoshoot themes or styles',
+  'uninstallReasonMissingStyles': 'Faltan temas o estilos de cumpleaños',
   'uninstallReasonDeviceIssue': 'Did not work properly on my device',
-  'uninstallReasonFoundBetter': 'Found a better baby photo app',
+  'uninstallReasonFoundBetter': 'Encontré una mejor app de fotos de cumpleaños',
   'uninstallReasonPrivacy': 'Privacy or photo storage concerns',
   'uninstallReasonOther': 'Other',
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
-  'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
+  'uninstallThankYouTitle': 'Thank you for using {appName}!',
   'uninstallThankYouSubtitle':
-      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+      'Agradecemos tu tiempo. Esperamos verte pronto de nuevo para crear más recuerdos de cumpleaños hermosos.',
   'noMoreCoins': 'No quedan monedas',
   'noMoreCoinsSubtitle':
       'No tienes suficientes monedas para generar esta imagen. ¡Obtén más monedas para seguir creando fotos increíbles!',
@@ -345,8 +347,8 @@ const Map<String, String> es = {
   'couple': 'Pareja',
   'coupleDesc': 'Crea momentos románticos y especiales en pareja.',
   'child': 'Niño/a',
-  'childDesc': 'Crea fotos adorables para bebés y niños',
-  'selectYourAge': 'Selecciona la edad del bebé',
+  'childDesc': 'Crea adorables fotos de cumpleaños para niños',
+  'selectYourAge': 'Selecciona la edad',
   'selectYourAgeDesc':
       'Elige la edad perfecta para la generación de imágenes con IA',
   'ageBelow10': 'Menos de 10 años',
@@ -556,6 +558,7 @@ const Map<String, String> es = {
   'close': 'Cerrar',
   'holdToPreview': 'Mantén pulsada una plantilla para verla',
   'creatingAnniversaryMagic': 'Creando Tu Magia de Aniversario',
+  'yourTurnHoldTemplate': 'Tu turno: mantén pulsada esta plantilla',
   'creatingAnniversaryMagicSub':
       'Tu historia de amor especial está cobrando vida',
   'creatingPhoto': 'Creando tu foto',
@@ -669,7 +672,8 @@ const Map<String, String> es = {
   'enterPasswordHint': 'Ingresa la contraseña',
   'pleaseEnterPassword': 'Por favor ingresa la contraseña',
   'testLoginSuccessful': 'Inicio de sesión de prueba exitoso',
-  'testLoginSuccessMsg': 'Has iniciado sesión con la cuenta de prueba. Tus créditos están actualizados.',
+  'testLoginSuccessMsg':
+      'Has iniciado sesión con la cuenta de prueba. Tus créditos están actualizados.',
   'invalidCredentials': 'Credenciales inválidas',
 
   // ── Feedback Screen ───────────────────────────────────────

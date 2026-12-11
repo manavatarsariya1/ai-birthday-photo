@@ -150,11 +150,19 @@ class _HomeScreenState extends State<HomeScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  CommonText.text(
-                                    title: AppStrings.homeTitle,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    textColor: AppColors.blackColor,
+                                  // App name on one line: shrinks a little
+                                  // when the coins pill is wide instead of
+                                  // breaking onto a second line.
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: CommonText.text(
+                                      title: AppStrings.homeTitle,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      textColor: AppColors.blackColor,
+                                      maxLines: 1,
+                                    ),
                                   ),
                                   SizedBox(height: 2.h),
                                   CommonText.text(
@@ -168,6 +176,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 ],
                               ),
                             ),
+                            SizedBox(width: 10.w),
                             // Coins Pill
                             GestureDetector(
                               onTap: controller.onCoinsTap,
@@ -1128,7 +1137,9 @@ class _BottomNavItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
+        // Room on each side so long labels (Tamil, Malayalam...) never touch
+        // the next tab's label.
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -41,7 +41,7 @@ const Map<String, String> fil = {
       'Para makapagpatuloy sa paggamit ng app, mangyaring mag-update sa pinakabagong bersyon.',
   'onboardingTitle1': 'Ipagdiwang ang Bawat Maliit\nna Milestone',
   'onboardingDesc1':
-      'Gumawa ng magagandang AI photoshoot para sa bawat buwan ng unang taon ng iyong baby at ng iyong pregnancy journey.',
+      'Gumawa ng kamangha-manghang AI birthday photos at videos para sa bawat selebrasyon.',
   'onboardingTitle2': 'Gawing Sining ang Iyong\nLove Story',
   'onboardingDesc2':
       'I-recreate ang iyong first date, proposal, engagement, anniversary at pre-wedding moments gamit ang AI.',
@@ -100,7 +100,7 @@ const Map<String, String> fil = {
       'Manood ng ad para alisin ang watermark, o\nMag-premium para sa watermark-free na pag-download.',
   'generateAdorableMomentPhotos': 'Gumawa ng Mga Adorable\nna Moment Photo',
   'generateAdorableMomentPhotosDesc':
-      'Idagdag ang larawan ng iyong baby, mag-asawa at pamilya at\ngumawa ng magandang AI Photoshoot na may\niba\'t ibang estilo',
+      'Idagdag ang sarili mong larawan, ng mag-asawa o pamilya at\ngumawa ng magagandang AI birthday photos na may\niba\'t ibang estilo',
   'multiplePhotoshootStyles': 'Iba\'t Ibang Estilo ng Photoshoot',
   'highQualityHdResults': 'Mataas na Kalidad na HD Resulta',
   'unlimitedAiPhotoGeneration': 'Walang Limitasyong AI Photo Generation',
@@ -178,11 +178,11 @@ const Map<String, String> fil = {
   'clearFace': 'Malinaw na Mukha',
   'pleaseSelectAPhoto': 'Mangyaring Pumili ng Larawan',
   'selectPhotoSingleDesc':
-      'Magdagdag ng malinaw na larawan ng baby/lalaki/babae para gumawa ng iyong magandang sandali.',
+      'Magdagdag ng malinaw na larawan ng lalaki o babae para gumawa ng iyong magandang sandali.',
   'selectPhotoDoubleDesc':
       'Magdagdag ng malinaw na larawan ng lalaki at babae para gumawa ng iyong magandang sandali.',
   'addImage': 'Magdagdag ng Larawan',
-  'babyMaleFemale': 'Baby/Lalaki/Babae',
+  'babyMaleFemale': 'Lalaki/ Babae',
   'addMale': 'Magdagdag ng Lalaki',
   'partnerGroom': 'Partner/Groom',
   'addFemale': 'Magdagdag ng Babae',
@@ -214,8 +214,9 @@ const Map<String, String> fil = {
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
   'uninstallSorrySubtitle':
-      'Could you tell us what went wrong with your baby photo experience?',
-  'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
+      'Puwede mo bang sabihin sa amin kung ano ang naging problema sa iyong birthday photo experience?',
+  'uninstallIssueGeneration':
+      'Masyadong matagal o pumalya ang paggawa ng AI photo',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
   'uninstallActionExplore': 'Explore\nThemes',
@@ -226,7 +227,8 @@ const Map<String, String> fil = {
   'uninstallStay': 'Don\'t Uninstall Now',
   'uninstallStillWant': 'Still want to uninstall',
   'uninstallWhyTitle': 'Why are you uninstalling?',
-  'uninstallWhySubtitle': 'Help us improve your AI baby photo experience',
+  'uninstallWhySubtitle':
+      'Tulungan kaming pagandahin ang iyong AI birthday photo experience',
   'uninstallButton': 'Uninstall',
   'uninstallSending': 'Sending...',
   'uninstallChooseReason': 'Please choose a reason for uninstalling',
@@ -234,16 +236,16 @@ const Map<String, String> fil = {
   'uninstallReasonSlow': 'Generation took too much time',
   'uninstallReasonConfusing': 'Confusing or difficult to use',
   'uninstallReasonTooManyAds': 'Too many ads / paywall',
-  'uninstallReasonMissingStyles': 'Missing baby photoshoot themes or styles',
+  'uninstallReasonMissingStyles': 'Kulang ang mga birthday theme o estilo',
   'uninstallReasonDeviceIssue': 'Did not work properly on my device',
-  'uninstallReasonFoundBetter': 'Found a better baby photo app',
+  'uninstallReasonFoundBetter': 'Nakahanap ng mas magandang birthday photo app',
   'uninstallReasonPrivacy': 'Privacy or photo storage concerns',
   'uninstallReasonOther': 'Other',
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
-  'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
+  'uninstallThankYouTitle': 'Thank you for using {appName}!',
   'uninstallThankYouSubtitle':
-      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+      'Salamat sa iyong oras. Sana makita ka naming muli para gumawa ng mas marami pang magagandang birthday memories.',
   'noMoreCoins': 'Wala nang Barya',
   'noMoreCoinsSubtitle':
       'Wala kang sapat na barya upang gawin ang larawang ito. Kumuha ng higit pang barya upang magpatuloy sa paggawa ng magagandang larawan!',
@@ -299,9 +301,8 @@ const Map<String, String> fil = {
   'coupleDesc':
       'Lumikha ng romantiko at espesyal na mga larawan ng magkapareha.',
   'child': 'Bata',
-  'childDesc':
-      'Gumawa ng mga kaibig-ibig na larawan para sa mga sanggol at bata',
-  'selectYourAge': 'Piliin ang Edad ng Sanggol',
+  'childDesc': 'Gumawa ng mga kaibig-ibig na birthday photo para sa mga bata',
+  'selectYourAge': 'Piliin ang Edad',
   'selectYourAgeDesc':
       'Piliin ang perpektong edad para sa pagbuo ng imahe ng AI',
   'ageBelow10': 'Wala pang 10 taon',
@@ -513,6 +514,8 @@ const Map<String, String> fil = {
   'close': 'Isara',
   'holdToPreview': 'Pindutin nang matagal ang template para makita',
   'creatingAnniversaryMagic': 'Nililikha ang Iyong Mahika ng Anibersaryo',
+  'yourTurnHoldTemplate':
+      'Ikaw naman — pindutin nang matagal ang template na ito',
   'creatingAnniversaryMagicSub':
       'Ang inyong espesyal na kuwento ng pag-ibig ay nabubuo na',
   'creatingPhoto': 'Ginagawa ang Iyong Larawan',
@@ -614,7 +617,8 @@ const Map<String, String> fil = {
   'enterPasswordHint': 'Ilagay ang password',
   'pleaseEnterPassword': 'Mangyaring ilagay ang password',
   'testLoginSuccessful': 'Matagumpay ang test login',
-  'testLoginSuccessMsg': 'Naka-sign in ka na gamit ang test account. Na-update na ang iyong credits.',
+  'testLoginSuccessMsg':
+      'Naka-sign in ka na gamit ang test account. Na-update na ang iyong credits.',
   'invalidCredentials': 'Hindi wastong mga kredensyal',
   'howIsYourJourney': 'KUMUSTA ANG IYONG KARANASAN SA AMIN?',
   'moodTiring': 'Nakakapagod',

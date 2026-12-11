@@ -75,7 +75,7 @@ class _CardGeneratingScreenState extends State<CardGeneratingScreen>
               ),
               SizedBox(height: 4.h),
               CommonText.text(
-                title: 'Your personalized celebration is\ncoming to life',
+                title: 'creatingBirthdayMagicSub'.tr,
                 fontSize: 13,
                 fontWeight: FontWeight.w400,
                 textColor: AppColors.blackColor.withValues(alpha: 0.55),

@@ -99,7 +99,7 @@ class RateUsSheet {
               const _RateUsCelebrationBadge(),
               SizedBox(height: 15.h),
               CommonText.text(
-                title: 'Enjoying This App?',
+                title: 'enjoyingThisApp'.tr,
                 fontSize: 19,
                 fontWeight: FontWeight.w700,
                 textColor: AppColors.blackColor,

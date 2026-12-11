@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:lottie/lottie.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../data/models/templates_api_model.dart';
@@ -16,6 +15,14 @@ class TemplatePeekPreview {
 
   static bool _isOpen = false;
 
+  /// True while the preview popup is on screen.
+  static bool get isOpen => _isOpen;
+
+  /// Closes the popup if it is open (used by the one-time guide demo).
+  static void closeIfOpen() {
+    if (_isOpen) Get.back();
+  }
+
   static Future<void> show({
     required TemplateItemModel item,
     required bool isVideo,
@@ -25,6 +32,10 @@ class TemplatePeekPreview {
 
     /// Button text; defaults to "Generate Photo" / "Generate Video".
     String? generateLabel,
+
+    /// Same tag as a [Hero] around the tile: the tile flies into the popup
+    /// and back. Must be unique among the tiles on screen.
+    String? heroTag,
   }) async {
     if (_isOpen || item.image.isEmpty) return;
     _isOpen = true;
@@ -36,16 +47,44 @@ class TemplatePeekPreview {
       'demo': isDemo ? 1 : 0,
     };
     LogEventManager.logEvent('template_preview_open', params);
-    final result = await Get.dialog<String>(
-      _PeekDialog(
-        item: item,
-        isVideo: isVideo,
-        generateLabel:
-            generateLabel ??
-            (isVideo ? 'generateVideo'.tr : 'generatePhoto'.tr),
+
+    // Load the picture first (usually from disk cache) so the popup has its
+    // final size on the first frame and the hero lands without a jump.
+    final firstImage = isVideo ? item.thumbnail : item.image;
+    final ctx = Get.context;
+    if (ctx != null && firstImage.startsWith('http')) {
+      try {
+        await precacheImage(
+          CachedNetworkImageProvider(firstImage),
+          ctx,
+        ).timeout(const Duration(milliseconds: 400));
+      } catch (_) {
+        // Slow / failed: open anyway, the placeholder shows.
+      }
+    }
+
+    final navigator = Get.key.currentState;
+    if (navigator == null) {
+      _isOpen = false;
+      return;
+    }
+    // A see-through page route (not a dialog) so the Hero can fly.
+    final result = await navigator.push<String>(
+      PageRouteBuilder<String>(
+        opaque: false,
+        barrierDismissible: false,
+        transitionDuration: const Duration(milliseconds: 340),
+        reverseTransitionDuration: const Duration(milliseconds: 280),
+        pageBuilder: (context, animation, _) => _PeekDialog(
+          item: item,
+          isVideo: isVideo,
+          animation: animation,
+          heroTag: heroTag,
+          generateLabel:
+              generateLabel ??
+              (isVideo ? 'generateVideo'.tr : 'generatePhoto'.tr),
+        ),
       ),
-      barrierColor: AppColors.blackColor.withValues(alpha: 0.45),
-      useSafeArea: false,
     );
     _isOpen = false;
     if (result == 'generate') {
@@ -62,103 +101,170 @@ class _PeekDialog extends StatelessWidget {
   const _PeekDialog({
     required this.item,
     required this.isVideo,
+    required this.animation,
     required this.generateLabel,
+    this.heroTag,
   });
 
   final TemplateItemModel item;
   final bool isVideo;
+  final Animation<double> animation;
   final String generateLabel;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final maxW = size.width - 48.w;
     final maxH = size.height * 0.68;
+    final fade = CurvedAnimation(parent: animation, curve: Curves.easeOut);
+
+    Widget media = ClipRRect(
+      borderRadius: BorderRadius.circular(24.r),
+      child: isVideo
+          ? _PeekVideo(url: item.image, thumbnailUrl: item.thumbnail)
+          : _PeekImage(url: item.image),
+    );
+    if (heroTag != null) {
+      media = Hero(
+        tag: heroTag!,
+        // While flying: the tile's picture, corners growing 16 → 24.
+        flightShuttleBuilder: (_, anim, _, _, _) {
+          final url = isVideo ? item.thumbnail : item.image;
+          return AnimatedBuilder(
+            animation: anim,
+            builder: (context, _) => ClipRRect(
+              borderRadius: BorderRadius.circular((16 + 8 * anim.value).r),
+              child: url.startsWith('http')
+                  ? Image(
+                      image: CachedNetworkImageProvider(url),
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                    )
+                  : const ColoredBox(color: AppColors.captionCardBg),
+            ),
+          );
+        },
+        child: media,
+      );
+    } else {
+      // Centre zoom: grows from the middle of the screen, shrinks back
+      // into the middle on close.
+      media = ScaleTransition(
+        scale: Tween(begin: 0.72, end: 1.0).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
+        child: FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: const Interval(0, 0.6, curve: Curves.easeOut),
+          ),
+          child: media,
+        ),
+      );
+    }
 
     return Stack(
       children: [
-        // Blur everything behind (the popup covers the whole screen).
+        // Dark + blurred screen behind, growing with the route animation.
         Positioned.fill(
           child: GestureDetector(
             onTap: () => Get.back(),
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: const ColoredBox(color: Colors.transparent),
+            child: AnimatedBuilder(
+              animation: fade,
+              builder: (context, _) => BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: 10 * fade.value,
+                  sigmaY: 10 * fade.value,
+                ),
+                child: ColoredBox(
+                  color: AppColors.blackColor.withValues(
+                    alpha: 0.45 * fade.value,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
         Center(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.88, end: 1),
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
-            builder: (context, scale, child) =>
-                Transform.scale(scale: scale, child: child),
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: maxW,
-                      maxHeight: maxH,
-                    ),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.blackColor.withValues(alpha: 0.3),
-                            blurRadius: 30.r,
-                            offset: Offset(0, 12.h),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24.r),
-                        child: isVideo
-                            ? _PeekVideo(
-                                url: item.image,
-                                thumbnailUrl: item.thumbnail,
-                              )
-                            : _PeekImage(url: item.image),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  SizedBox(
-                    width: maxW,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: CommonButton(
-                            onTap: () => Get.back(),
-                            title: 'close'.tr,
-                            height: 50.h,
-                            backgroundColor: AppColors.whiteColor,
-                            textColor: AppColors.blackColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            borderRadius: 30.r,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: CommonButton.primary(
-                            onTap: () => Get.back(result: 'generate'),
-                            title: isVideo
-                                ? 'generateVideo'.tr
-                                : 'generatePhoto'.tr,
-                            height: 50.h,
-                            fontSize: 15,
-                          ),
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxW, maxHeight: maxH),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.blackColor.withValues(alpha: 0.3),
+                          blurRadius: 30.r,
+                          offset: Offset(0, 12.h),
                         ),
                       ],
                     ),
+                    child: media,
                   ),
-                ],
-              ),
+                ),
+                SizedBox(height: 20.h),
+                // Buttons fade / slide in after the picture.
+                FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: animation,
+                    curve: const Interval(0.45, 1, curve: Curves.easeOut),
+                  ),
+                  child: SlideTransition(
+                    position:
+                        Tween(
+                          begin: const Offset(0, 0.4),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: const Interval(
+                              0.45,
+                              1,
+                              curve: Curves.easeOut,
+                            ),
+                          ),
+                        ),
+                    child: SizedBox(
+                      width: maxW,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CommonButton(
+                              onTap: () => Get.back(),
+                              title: 'close'.tr,
+                              height: 50.h,
+                              backgroundColor: AppColors.whiteColor,
+                              textColor: AppColors.blackColor,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              borderRadius: 30.r,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: CommonButton.primary(
+                              onTap: () => Get.back(result: 'generate'),
+                              title: generateLabel,
+                              height: 50.h,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -275,109 +381,5 @@ class _PeekVideoState extends State<_PeekVideo> {
       );
     }
     return _PeekImage(url: widget.thumbnailUrl);
-  }
-}
-
-/// First visit to Templates: a hand on the first tile shows "hold to
-/// preview", then that template's preview opens by itself. Shown once.
-class TemplateHoldDemo {
-  TemplateHoldDemo._();
-
-  static const String _prefKey = 'has_seen_template_hold_demo';
-  static bool _running = false;
-
-  static bool get shouldShow =>
-      !_running && !PrefService.getBool(_prefKey, defaultValue: false);
-
-  static Future<void> show({
-    required BuildContext context,
-    required GlobalKey tileKey,
-    required TemplateItemModel item,
-    required bool isVideo,
-    required VoidCallback onGenerate,
-  }) async {
-    if (!shouldShow) return;
-    final box = tileKey.currentContext?.findRenderObject() as RenderBox?;
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
-    if (box == null || !box.hasSize || overlay == null) return;
-    if (Get.isDialogOpen == true || Get.isBottomSheetOpen == true) return;
-
-    _running = true;
-    await PrefService.setValue(_prefKey, true);
-    LogEventManager.logEvent('template_hold_demo_show');
-
-    final rect = box.localToGlobal(Offset.zero) & box.size;
-    final entry = OverlayEntry(builder: (_) => _HoldDemoOverlay(tile: rect));
-    overlay.insert(entry);
-    await Future.delayed(const Duration(milliseconds: 2200));
-    entry.remove();
-    _running = false;
-
-    await TemplatePeekPreview.show(
-      item: item,
-      isVideo: isVideo,
-      onGenerate: onGenerate,
-      isDemo: true,
-    );
-  }
-}
-
-class _HoldDemoOverlay extends StatelessWidget {
-  const _HoldDemoOverlay({required this.tile});
-
-  final Rect tile;
-
-  @override
-  Widget build(BuildContext context) {
-    final hand = 90.r;
-    return Material(
-      color: AppColors.blackColor.withValues(alpha: 0.45),
-      child: Stack(
-        children: [
-          // The tile stays bright so the user sees which card to hold.
-          Positioned.fromRect(
-            rect: tile,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.whiteColor, width: 2.r),
-              ),
-            ),
-          ),
-          Positioned(
-            left: tile.center.dx - hand / 2,
-            top: tile.center.dy - hand / 2,
-            child: IgnorePointer(
-              child: Lottie.asset(
-                AppAssets.handTapLottie,
-                width: hand,
-                height: hand,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 24.w,
-            right: 24.w,
-            top: tile.bottom + 16.h,
-            child: Center(
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
-                  borderRadius: BorderRadius.circular(30.r),
-                ),
-                child: CommonText.text(
-                  title: 'holdToPreview'.tr,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  textColor: AppColors.blackColor,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

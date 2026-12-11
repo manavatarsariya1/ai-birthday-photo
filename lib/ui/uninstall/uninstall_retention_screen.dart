@@ -140,9 +140,8 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                           children: [
                             _PerkRow(
                               icon: Icons.auto_awesome_rounded,
-                              title: 'AI Birthday Photos',
-                              subtitle:
-                                  'Create studio-quality memories in seconds',
+                              title: 'aiBirthdayPhotos'.tr,
+                              subtitle: 'aiBirthdayPhotosSub'.tr,
                               onTap: () => _openTemplates(
                                 typeIndex: 0,
                                 perk: 'ai_birthday_photos',
@@ -151,8 +150,8 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                             SizedBox(height: 12.h),
                             _PerkRow(
                               icon: Icons.movie_creation_rounded,
-                              title: 'AI Birthday Videos',
-                              subtitle: 'Cinematic 4K celebration reels',
+                              title: 'aiBirthdayVideos'.tr,
+                              subtitle: 'aiBirthdayVideosSub'.tr,
                               onTap: () => _openTemplates(
                                 typeIndex: 1,
                                 perk: 'ai_birthday_videos',
@@ -161,16 +160,15 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                             SizedBox(height: 12.h),
                             _PerkRow(
                               icon: Icons.notifications_active_rounded,
-                              title: 'Smart Birthday Reminders',
-                              subtitle: 'Never miss a loved one’s special day',
+                              title: 'smartBirthdayReminders'.tr,
+                              subtitle: 'smartBirthdayRemindersSub'.tr,
                               onTap: () => _openReminders(),
                             ),
                             SizedBox(height: 12.h),
                             _PerkRow(
                               icon: Icons.card_giftcard_rounded,
-                              title: 'Personalized Greeting Cards',
-                              subtitle:
-                                  'Custom cards, wishes & captions ready to share',
+                              title: 'personalizedGreetingCards'.tr,
+                              subtitle: 'personalizedGreetingCardsSub'.tr,
                               onTap: () => _openTemplates(
                                 typeIndex: 2,
                                 perk: 'greeting_cards',
@@ -179,8 +177,8 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                             SizedBox(height: 12.h),
                             _PerkRow(
                               icon: Icons.calculate_rounded,
-                              title: 'Age Calculator',
-                              subtitle: 'Exact age, next birthday & live stats',
+                              title: 'ageCalculator'.tr,
+                              subtitle: 'ageCalculatorPerkSub'.tr,
                               onTap: () => _openAgeCalculator(),
                             ),
                           ],
@@ -193,7 +191,7 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                           LogEventManager.logEvent('uninstall_stay_click');
                           Get.offAllNamed(AppRoutes.home);
                         },
-                        title: 'Stay & Keep Creating',
+                        title: 'stayAndKeepCreating'.tr,
                       ),
                       SizedBox(height: 12.h),
                       GestureDetector(
@@ -207,7 +205,7 @@ class _UninstallRetentionScreenState extends State<UninstallRetentionScreen>
                             horizontal: 16.w,
                           ),
                           child: CommonText.text(
-                            title: 'Continue to Uninstall',
+                            title: 'continueToUninstall'.tr,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w500,
                             textColor: AppColors.blackColor.withValues(

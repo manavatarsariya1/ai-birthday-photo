@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/language_model.dart';
+import '../../localization/app_translations.dart';
 import '../../routes/app_routes.dart';
 import '../../services/notification_service.dart';
 import '../../services/ad_service/ad_label_key.dart';
@@ -21,6 +22,7 @@ class LanguageController extends GetxController {
   final RxString selectedCode = 'en'.obs;
   final RxInt adRefreshTick = 0.obs;
 
+  /// Used only when Remote Config `list_language` can't be read.
   static const String _defaultListLanguage =
       'en, hi, es, fr, de, ar, ru, ko, vi, fil';
 
@@ -86,29 +88,191 @@ class LanguageController extends GetxController {
       subtitle: 'Filipino • Pilipinas',
       flagEmoji: '🇵🇭',
     ),
+    LanguageModel(
+      code: 'gu',
+      name: 'ગુજરાતી',
+      subtitle: 'Gujarati • ભારત',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'mr',
+      name: 'मराठी',
+      subtitle: 'Marathi • भारत',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'ta',
+      name: 'தமிழ்',
+      subtitle: 'Tamil • இந்தியா',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'te',
+      name: 'తెలుగు',
+      subtitle: 'Telugu • భారతదేశం',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'kn',
+      name: 'ಕನ್ನಡ',
+      subtitle: 'Kannada • ಭಾರತ',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'ml',
+      name: 'മലയാളം',
+      subtitle: 'Malayalam • ഇന്ത്യ',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'pa',
+      name: 'ਪੰਜਾਬੀ',
+      subtitle: 'Punjabi • ਭਾਰਤ',
+      flagEmoji: '🇮🇳',
+    ),
+    LanguageModel(
+      code: 'ne',
+      name: 'नेपाली',
+      subtitle: 'Nepali • नेपाल',
+      flagEmoji: '🇳🇵',
+    ),
+    LanguageModel(
+      code: 'bn',
+      name: 'বাংলা',
+      subtitle: 'Bengali • বাংলাদেশ ও ভারত',
+      flagEmoji: '🇧🇩',
+    ),
+    LanguageModel(
+      code: 'pt_pt',
+      name: 'Português (Portugal)',
+      subtitle: 'Portuguese • Portugal',
+      flagEmoji: '🇵🇹',
+    ),
+    LanguageModel(
+      code: 'pt_br',
+      name: 'Português (Brasil)',
+      subtitle: 'Portuguese • Brasil',
+      flagEmoji: '🇧🇷',
+    ),
+    LanguageModel(
+      code: 'zh',
+      name: '简体中文',
+      subtitle: 'Chinese • 中国',
+      flagEmoji: '🇨🇳',
+    ),
+    LanguageModel(
+      code: 'ja',
+      name: '日本語',
+      subtitle: 'Japanese • 日本',
+      flagEmoji: '🇯🇵',
+    ),
+    LanguageModel(
+      code: 'it',
+      name: 'Italiano',
+      subtitle: 'Italian • Italia',
+      flagEmoji: '🇮🇹',
+    ),
+    LanguageModel(
+      code: 'tr',
+      name: 'Türkçe',
+      subtitle: 'Turkish • Türkiye',
+      flagEmoji: '🇹🇷',
+    ),
+    LanguageModel(
+      code: 'id',
+      name: 'Bahasa Indonesia',
+      subtitle: 'Indonesian • Indonesia',
+      flagEmoji: '🇮🇩',
+    ),
+    LanguageModel(
+      code: 'th',
+      name: 'ไทย',
+      subtitle: 'Thai • ประเทศไทย',
+      flagEmoji: '🇹🇭',
+    ),
+    LanguageModel(
+      code: 'ms',
+      name: 'Bahasa Melayu',
+      subtitle: 'Malay • Malaysia',
+      flagEmoji: '🇲🇾',
+    ),
+    LanguageModel(
+      code: 'nl',
+      name: 'Nederlands',
+      subtitle: 'Dutch • Nederland & België',
+      flagEmoji: '🇳🇱',
+    ),
+    LanguageModel(
+      code: 'pl',
+      name: 'Polski',
+      subtitle: 'Polish • Polska',
+      flagEmoji: '🇵🇱',
+    ),
+    LanguageModel(
+      code: 'uk',
+      name: 'Українська',
+      subtitle: 'Ukrainian • Україна',
+      flagEmoji: '🇺🇦',
+    ),
+    LanguageModel(
+      code: 'bg',
+      name: 'Български',
+      subtitle: 'Bulgarian • България',
+      flagEmoji: '🇧🇬',
+    ),
+    LanguageModel(
+      code: 'kk',
+      name: 'Қазақ тілі',
+      subtitle: 'Kazakh • Қазақстан',
+      flagEmoji: '🇰🇿',
+    ),
+    LanguageModel(
+      code: 'uz',
+      name: 'Oʻzbekcha',
+      subtitle: 'Uzbek • Oʻzbekiston',
+      flagEmoji: '🇺🇿',
+    ),
+    LanguageModel(
+      code: 'af',
+      name: 'Afrikaans',
+      subtitle: 'Afrikaans • Suid-Afrika',
+      flagEmoji: '🇿🇦',
+    ),
+    LanguageModel(
+      code: 'en_gb',
+      name: 'English (UK)',
+      subtitle: 'English • United Kingdom',
+      flagEmoji: '🇬🇧',
+    ),
+    LanguageModel(
+      code: 'en_ca',
+      name: 'English (Canada)',
+      subtitle: 'English • Canada',
+      flagEmoji: '🇨🇦',
+    ),
   ];
 
+  /// Only the languages listed in Remote Config `list_language`, in that
+  /// exact order. A language that is not listed is not shown.
   List<LanguageModel> get languages {
     final raw = RemoteConfigService.getString(
       'list_language',
       defaultValue: _defaultListLanguage,
     );
-    final codes = raw
+    final list = _parseLanguages(raw);
+    return list.isNotEmpty ? list : _parseLanguages(_defaultListLanguage);
+  }
+
+  List<LanguageModel> _parseLanguages(String raw) {
+    final byCode = {for (final item in allLanguages) item.code: item};
+    final seen = <String>{};
+    return raw
         .split(',')
         .map((c) => c.trim().toLowerCase())
-        .where((c) => c.isNotEmpty)
-        .toList();
-    if (codes.isEmpty) return allLanguages;
-
-    final byCode = {for (final item in allLanguages) item.code: item};
-    final ordered = codes
+        .where((c) => c.isNotEmpty && seen.add(c))
         .map((code) => byCode[code])
         .whereType<LanguageModel>()
         .toList();
-    final remaining = allLanguages
-        .where((item) => !codes.contains(item.code))
-        .toList();
-    return [...ordered, ...remaining];
   }
 
   bool get isFromSettings =>
@@ -142,7 +306,7 @@ class LanguageController extends GetxController {
     if (isFirstTimeFlow) {
       selectedCode.value = autoSelectDefault ? defaultLanguageCode : '';
     } else {
-      selectedCode.value = Get.locale?.languageCode ?? 'en';
+      selectedCode.value = AppTranslations.codeOf(Get.locale);
       _loadSavedLanguage();
     }
   }
@@ -176,7 +340,7 @@ class LanguageController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefSelectedLanguage, selectedCode.value);
     await PrefService.setValue(PrefService.isLanguageDone, true);
-    await Get.updateLocale(Locale(selectedCode.value));
+    await Get.updateLocale(AppTranslations.localeFor(selectedCode.value));
     // Reminder notification texts are fixed when scheduled: schedule them
     // again so they arrive in the new language.
     NotificationService().rescheduleSavedReminders();

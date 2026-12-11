@@ -228,7 +228,7 @@ class _ResultScreenState extends State<ResultScreen>
     if (_isSaving) return false;
     final url = widget.resultUrl ?? '';
     if (url.isEmpty) {
-      AppToast.showError('Nothing to save');
+      AppToast.showError('nothingToSave'.tr);
       return false;
     }
     setState(() => _isSaving = true);
@@ -1246,7 +1246,9 @@ class _SecondaryActionBtn extends StatelessWidget {
       child: Opacity(
         opacity: isDisabled ? 0.5 : 1.0,
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: 11.h),
+          // Side room so the icon and long labels (Malayalam, Tamil...)
+          // stay inside the pill; the label shrinks to fit.
+          padding: EdgeInsets.symmetric(vertical: 11.h, horizontal: 12.w),
           decoration: BoxDecoration(
             color: AppColors.backgroundColor,
             borderRadius: BorderRadius.circular(24.r),

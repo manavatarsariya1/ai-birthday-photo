@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +14,6 @@ import '../../services/log_event_manager.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_button.dart';
 import '../../utils/common_text.dart';
-import '../../utils/wheel_tap_item.dart';
 
 class AddCardDetailsScreen extends StatefulWidget {
   const AddCardDetailsScreen({super.key});
@@ -27,8 +25,6 @@ class AddCardDetailsScreen extends StatefulWidget {
 class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
     with ScreenAnalyticsMixin<AddCardDetailsScreen> {
   late final controller = Get.put(CardCreationController());
-
-  static const String _dateSheet = 'add_card_details_date_sheet';
 
   @override
   String get analyticsScreenName => AnalyticsScreen.addCardDetails;
@@ -119,6 +115,16 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                           alpha: 0.1,
                                         ),
                                         shape: BoxShape.circle,
+                                        border:
+                                            controller
+                                                .photoErrorText
+                                                .value
+                                                .isNotEmpty
+                                            ? Border.all(
+                                                color: AppColors.errorColor,
+                                                width: 1.5,
+                                              )
+                                            : null,
                                         image: path.isNotEmpty
                                             ? DecorationImage(
                                                 image: FileImage(File(path)),
@@ -215,12 +221,26 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  CommonText.text(
-                                    title: 'fullName'.tr,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.75,
+                                  Text.rich(
+                                    TextSpan(
+                                      text: 'fullName'.tr,
+                                      children: [
+                                        TextSpan(
+                                          text: 'optionalSuffix'.tr,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w400,
+                                            color: AppColors.blackColor
+                                                .withValues(alpha: 0.45),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.blackColor.withValues(
+                                        alpha: 0.75,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(height: 8.h),
@@ -234,8 +254,16 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                       focusNode: controller.nameFocusNode,
                                       readOnly: controller.isGenerating.value,
                                       inputFormatters: [
+                                        // No leading space, no new line,
+                                        // and never two spaces in a row.
                                         FilteringTextInputFormatter.deny(
                                           RegExp(r'^\s+'),
+                                        ),
+                                        FilteringTextInputFormatter.deny(
+                                          RegExp(r'[\n\r\t]'),
+                                        ),
+                                        FilteringTextInputFormatter.deny(
+                                          RegExp(r'(?<= ) '),
                                         ),
                                         LengthLimitingTextInputFormatter(30),
                                       ],
@@ -253,7 +281,7 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                         color: AppColors.blackColor,
                                       ),
                                       decoration: InputDecoration(
-                                        hintText: 'Sophia Martinez',
+                                        hintText: 'nameHintSophia'.tr,
                                         hintStyle: TextStyle(
                                           fontSize: 14.sp,
                                           color: AppColors.blackColor
@@ -304,170 +332,6 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                                       ),
                                     );
                                   }),
-                                  SizedBox(height: 16.h),
-                                  CommonText.text(
-                                    title: 'celebrationDate'.tr,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor.withValues(
-                                      alpha: 0.75,
-                                    ),
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  GestureDetector(
-                                    onTap: () {
-                                      LogEventManager.logClick(
-                                        AnalyticsScreen.addCardDetails,
-                                        'date',
-                                      );
-                                      _showDatePicker(controller);
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 12.w,
-                                        vertical: 12.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        borderRadius: BorderRadius.circular(
-                                          14.r,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            width: 32.r,
-                                            height: 32.r,
-                                            decoration: BoxDecoration(
-                                              color: AppColors.primaryPink
-                                                  .withValues(alpha: 0.12),
-                                              borderRadius:
-                                                  BorderRadius.circular(8.r),
-                                            ),
-                                            child: Icon(
-                                              Icons.calendar_today_rounded,
-                                              size: 16.r,
-                                              color: AppColors.primaryPink,
-                                            ),
-                                          ),
-                                          SizedBox(width: 12.w),
-                                          Expanded(
-                                            child: Obx(
-                                              () => CommonText.text(
-                                                title: controller.formattedDate,
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w600,
-                                                textColor: AppColors.blackColor,
-                                              ),
-                                            ),
-                                          ),
-                                          CommonText.text(
-                                            title: 'changeArrow'.tr,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            textColor: AppColors.primaryPink,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 16.h),
-                                  Text.rich(
-                                    TextSpan(
-                                      text: 'venue'.tr,
-                                      children: [
-                                        TextSpan(
-                                          text: 'optionalSuffix'.tr,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w400,
-                                            color: AppColors.blackColor
-                                                .withValues(alpha: 0.45),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    style: TextStyle(
-                                      fontSize: 12.5.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.blackColor.withValues(
-                                        alpha: 0.75,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.whiteColor,
-                                      borderRadius: BorderRadius.circular(14.r),
-                                    ),
-                                    child: TextField(
-                                      controller: controller.venueController,
-                                      focusNode: controller.venueFocusNode,
-                                      maxLines: 3,
-                                      readOnly: controller.isGenerating.value,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.deny(
-                                          RegExp(r'^\s+'),
-                                        ),
-                                        LengthLimitingTextInputFormatter(100),
-                                      ],
-                                      onChanged: (_) {
-                                        if (controller
-                                            .venueErrorText
-                                            .value
-                                            .isNotEmpty) {
-                                          controller.venueErrorText.value = '';
-                                        }
-                                      },
-                                      style: TextStyle(
-                                        fontSize: 13.5.sp,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.blackColor,
-                                      ),
-                                      decoration: InputDecoration(
-                                        hintText:
-                                            'The Royal Orchid Banquet Hall, 125 Rosewood Avenue, Beverly Hills...',
-                                        hintStyle: TextStyle(
-                                          fontSize: 13.sp,
-                                          color: AppColors.blackColor
-                                              .withValues(alpha: 0.35),
-                                        ),
-                                        border: InputBorder.none,
-                                        contentPadding: EdgeInsets.all(14.r),
-                                      ),
-                                    ),
-                                  ),
-                                  Obx(() {
-                                    if (controller
-                                        .venueErrorText
-                                        .value
-                                        .isEmpty) {
-                                      return const SizedBox.shrink();
-                                    }
-                                    return Padding(
-                                      padding: EdgeInsets.only(top: 6.h),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.error_outline,
-                                            size: 14.r,
-                                            color: AppColors.errorColor,
-                                          ),
-                                          SizedBox(width: 4.w),
-                                          Flexible(
-                                            child: CommonText.text(
-                                              title: controller
-                                                  .venueErrorText
-                                                  .value,
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w500,
-                                              textColor: AppColors.errorColor,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }),
                                 ],
                               ),
                             ),
@@ -499,187 +363,5 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
         ),
       ),
     );
-  }
-
-  Future<void> _showDatePicker(CardCreationController controller) async {
-    if (controller.isGenerating.value) return;
-    const startYear = 2020;
-    final endYear = DateTime.now().year + 10;
-
-    var tempDay = controller.celebrationDate.value.day;
-    var tempMonth = controller.celebrationDate.value.month;
-    var tempYear = controller.celebrationDate.value.year.clamp(
-      startYear,
-      endYear,
-    );
-
-    final dayCtrl = FixedExtentScrollController(initialItem: tempDay - 1);
-    final monthCtrl = FixedExtentScrollController(initialItem: tempMonth - 1);
-    final yearCtrl = FixedExtentScrollController(
-      initialItem: tempYear - startYear,
-    );
-
-    await Get.bottomSheet(
-      BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          ),
-          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.blackColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(2.r),
-                ),
-              ),
-              SizedBox(height: 14.h),
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Center(
-                    child: CommonText.text(
-                      title: 'selectDate'.tr,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: GestureDetector(
-                      onTap: () {
-                        LogEventManager.logClick(_dateSheet, 'close');
-                        Get.back();
-                      },
-                      child: Container(
-                        width: 28.r,
-                        height: 28.r,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPink.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.close,
-                          size: 16.r,
-                          color: AppColors.primaryPink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 12.h),
-              SizedBox(
-                height: 210.h,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IgnorePointer(
-                      child: Container(
-                        height: 44.h,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryPink.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: dayCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) => tempDay = i + 1,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: 31,
-                              builder: (_, i) => WheelTapItem(
-                                controller: dayCtrl,
-                                index: i,
-                                child: Center(
-                                  child: CommonText.text(
-                                    title: '${i + 1}',
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: monthCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) => tempMonth = i + 1,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: 12,
-                              builder: (_, i) => WheelTapItem(
-                                controller: monthCtrl,
-                                index: i,
-                                child: Center(
-                                  child: CommonText.text(
-                                    title:
-                                        CardCreationController.shortMonths[i],
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListWheelScrollView.useDelegate(
-                            controller: yearCtrl,
-                            itemExtent: 44.h,
-                            physics: const FixedExtentScrollPhysics(),
-                            perspective: 0.003,
-                            onSelectedItemChanged: (i) =>
-                                tempYear = startYear + i,
-                            childDelegate: ListWheelChildBuilderDelegate(
-                              childCount: endYear - startYear + 1,
-                              builder: (_, i) => WheelTapItem(
-                                controller: yearCtrl,
-                                index: i,
-                                child: Center(
-                                  child: CommonText.text(
-                                    title: '${startYear + i}',
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    textColor: AppColors.blackColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      isScrollControlled: true,
-      backgroundColor: AppColors.transparentColor,
-      barrierColor: AppColors.blackColor.withValues(alpha: 0.25),
-    );
-    controller.updateDate(tempDay, tempMonth, tempYear);
   }
 }

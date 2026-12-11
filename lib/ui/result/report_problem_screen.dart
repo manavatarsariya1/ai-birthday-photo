@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -46,6 +44,20 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
     'Incorrect or Distorted AI Image',
     'Other Issue',
   ];
+
+  /// Translation key per issue. The English issue is what goes to the
+  /// backend and analytics; only the text on screen is translated.
+  static const Map<String, String> _issueKeys = {
+    'Inappropriate or Sexual Content': 'reportIssueInappropriate',
+    'Child Safety Concern': 'reportIssueChildSafety',
+    'Harmful or Offensive Content': 'reportIssueHarmful',
+    'Non Consensual Intimate Content': 'reportIssueNonConsensual',
+    'Privacy or Consent Violation': 'reportIssuePrivacy',
+    'Misleading or Deceptive Content': 'reportIssueMisleading',
+    'Copyright or Ownership Violation': 'reportIssueCopyright',
+    'Incorrect or Distorted AI Image': 'reportIssueDistortedAi',
+    'Other Issue': 'reportIssueOther',
+  };
 
   @override
   void dispose() {
@@ -130,7 +142,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                               children: [
                                 Expanded(
                                   child: CommonText.text(
-                                    title: _issues[i],
+                                    title:
+                                        (_issueKeys[_issues[i]] ?? _issues[i])
+                                            .tr,
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w500,
                                     textColor: AppColors.blackColor,
@@ -192,7 +206,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                                     color: AppColors.blackColor,
                                   ),
                                   decoration: InputDecoration(
-                                    hintText: 'Describe the issue...',
+                                    hintText: 'describeTheIssueHint'.tr,
                                     hintStyle: TextStyle(
                                       fontSize: 12.5.sp,
                                       color: AppColors.blackColor.withValues(
@@ -243,7 +257,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                   if (_issues[_selectedIndex] == 'Other Issue' &&
                       _otherController.text.trim().isEmpty) {
                     setState(() {
-                      _errorText = 'Please describe the issue';
+                      _errorText = 'pleaseDescribeTheIssue'.tr;
                     });
                     return;
                   }
@@ -266,18 +280,12 @@ class _ReportProblemScreenState extends State<ReportProblemScreen>
                     if (response != null &&
                         (response.statusCode == 200 ||
                             response.statusCode == 201)) {
-                      String msg = 'Report submitted successfully';
-                      try {
-                        final decoded =
-                            jsonDecode(response.body) as Map<String, dynamic>;
-                        if (decoded['message'] != null) {
-                          msg = decoded['message'].toString();
-                        }
-                      } catch (_) {}
-                      AppToast.showSuccess(msg);
+                      // Our own (translated) text; the backend message is
+                      // English only.
+                      AppToast.showSuccess('reportSubmittedSuccessfully'.tr);
                       Get.offAllNamed(AppRoutes.home);
                     } else {
-                      AppToast.showError('Failed to submit report. Try again.');
+                      AppToast.showError('failedToSubmitReportTryAgain'.tr);
                     }
                   } finally {
                     if (mounted) {

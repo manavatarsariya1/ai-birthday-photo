@@ -54,7 +54,7 @@ const Map<String, String> vi = {
   // Onboarding
   'onboardingTitle1': 'Tôn vinh mọi cột mốc\nnhỏ bé',
   'onboardingDesc1':
-      'Tạo bộ ảnh AI tuyệt đẹp cho mỗi tháng trong năm đầu tiên của bé và hành trình mang thai của bạn.',
+      'Tạo ảnh và video sinh nhật AI tuyệt đẹp cho mọi dịp kỷ niệm.',
   'onboardingTitle2': 'Biến câu chuyện tình yêu\nthành nghệ thuật',
   'onboardingDesc2':
       'Tái hiện buổi hẹn đầu tiên, lời cầu hôn, đính hôn, kỷ niệm và những khoảnh khắc trước đám cưới với AI.',
@@ -126,7 +126,7 @@ const Map<String, String> vi = {
   // Regenerate Bottom Sheet
   'generateAdorableMomentPhotos': 'Tạo những bức ảnh\nkhoảnh khắc đáng yêu',
   'generateAdorableMomentPhotosDesc':
-      'Thêm ảnh bé, cặp đôi và gia đình của bạn và\ntạo bộ ảnh AI tuyệt đẹp với\nnhiều phong cách',
+      'Thêm ảnh của bạn, cặp đôi hoặc gia đình và\ntạo ảnh sinh nhật AI tuyệt đẹp với\nnhiều phong cách',
   'multiplePhotoshootStyles': 'Nhiều phong cách chụp ảnh',
   'highQualityHdResults': 'Kết quả HD chất lượng cao',
   'unlimitedAiPhotoGeneration': 'Tạo ảnh AI không giới hạn',
@@ -215,11 +215,11 @@ const Map<String, String> vi = {
   'clearFace': 'Khuôn mặt rõ nét',
   'pleaseSelectAPhoto': 'Vui lòng chọn một ảnh',
   'selectPhotoSingleDesc':
-      'Thêm ảnh rõ của bé/nam/nữ để tạo khoảnh khắc đẹp của bạn.',
+      'Thêm ảnh rõ nét của nam hoặc nữ để tạo khoảnh khắc đẹp của bạn.',
   'selectPhotoDoubleDesc':
       'Thêm ảnh rõ của nam và nữ để tạo khoảnh khắc đẹp của bạn.',
   'addImage': 'Thêm hình ảnh',
-  'babyMaleFemale': 'Bé/ Nam/ Nữ',
+  'babyMaleFemale': 'Nam/ Nữ',
   'addMale': 'Thêm nam',
   'partnerGroom': 'Bạn đời/Chú rể',
   'addFemale': 'Thêm nữ',
@@ -255,8 +255,9 @@ const Map<String, String> vi = {
   // Uninstall Flow
   'uninstallSorryTitle': 'Sorry for the inconvenience!',
   'uninstallSorrySubtitle':
-      'Could you tell us what went wrong with your baby photo experience?',
-  'uninstallIssueGeneration': 'AI baby generation takes too long or failed',
+      'Bạn có thể cho chúng tôi biết trải nghiệm ảnh sinh nhật của bạn gặp vấn đề gì không?',
+  'uninstallIssueGeneration':
+      'Tạo ảnh AI mất quá nhiều thời gian hoặc thất bại',
   'uninstallActionRetry': 'Generate\nNow',
   'uninstallIssueStyle': 'Generated photos don\'t match theme',
   'uninstallActionExplore': 'Explore\nThemes',
@@ -267,7 +268,8 @@ const Map<String, String> vi = {
   'uninstallStay': 'Don\'t Uninstall Now',
   'uninstallStillWant': 'Still want to uninstall',
   'uninstallWhyTitle': 'Why are you uninstalling?',
-  'uninstallWhySubtitle': 'Help us improve your AI baby photo experience',
+  'uninstallWhySubtitle':
+      'Giúp chúng tôi cải thiện trải nghiệm ảnh sinh nhật AI của bạn',
   'uninstallButton': 'Uninstall',
   'uninstallSending': 'Sending...',
   'uninstallChooseReason': 'Please choose a reason for uninstalling',
@@ -275,16 +277,16 @@ const Map<String, String> vi = {
   'uninstallReasonSlow': 'Generation took too much time',
   'uninstallReasonConfusing': 'Confusing or difficult to use',
   'uninstallReasonTooManyAds': 'Too many ads / paywall',
-  'uninstallReasonMissingStyles': 'Missing baby photoshoot themes or styles',
+  'uninstallReasonMissingStyles': 'Thiếu chủ đề hoặc phong cách sinh nhật',
   'uninstallReasonDeviceIssue': 'Did not work properly on my device',
-  'uninstallReasonFoundBetter': 'Found a better baby photo app',
+  'uninstallReasonFoundBetter': 'Đã tìm thấy ứng dụng ảnh sinh nhật tốt hơn',
   'uninstallReasonPrivacy': 'Privacy or photo storage concerns',
   'uninstallReasonOther': 'Other',
   'uninstallOtherHint': 'Please tell us more...',
   'uninstallEnterOtherReason': 'Please enter your reason for uninstalling',
-  'uninstallThankYouTitle': 'Thank you for using Lifepix AI!',
+  'uninstallThankYouTitle': 'Thank you for using {appName}!',
   'uninstallThankYouSubtitle':
-      'We appreciate your time. Hope to see you back soon to create more beautiful baby memories.',
+      'Cảm ơn bạn đã dành thời gian. Mong sớm gặp lại bạn để tạo thêm nhiều kỷ niệm sinh nhật đẹp.',
   'noMoreCoins': 'Hết xu',
   'noMoreCoinsSubtitle':
       'Bạn không có đủ xu để tạo ảnh này. Nhận thêm xu để tiếp tục tạo những bức ảnh tuyệt đẹp!',
@@ -339,8 +341,8 @@ const Map<String, String> vi = {
   'couple': 'Cặp đôi',
   'coupleDesc': 'Tạo những khoảnh khắc lãng mạn và đặc biệt của ảnh cặp đôi.',
   'child': 'Trẻ em / Em bé',
-  'childDesc': 'Tạo những bức ảnh đáng yêu cho trẻ sơ sinh và trẻ nhỏ',
-  'selectYourAge': 'Chọn tuổi em bé',
+  'childDesc': 'Tạo ảnh sinh nhật đáng yêu cho trẻ em',
+  'selectYourAge': 'Chọn tuổi',
   'selectYourAgeDesc': 'Chọn độ tuổi phù hợp nhất để tạo ảnh AI',
   'ageBelow10': 'Dưới 10 tuổi',
   'age11To25': '11 - 25 tuổi',
@@ -548,6 +550,7 @@ const Map<String, String> vi = {
   'close': 'Đóng',
   'holdToPreview': 'Nhấn giữ mẫu để xem trước',
   'creatingAnniversaryMagic': 'Đang Tạo Phép Màu Kỷ Niệm',
+  'yourTurnHoldTemplate': 'Đến lượt bạn — nhấn giữ mẫu này',
   'creatingAnniversaryMagicSub':
       'Câu chuyện tình yêu đặc biệt của bạn đang thành hình',
   'creatingPhoto': 'Đang tạo ảnh của bạn',
@@ -648,7 +651,8 @@ const Map<String, String> vi = {
   'enterPasswordHint': 'Nhập mật khẩu',
   'pleaseEnterPassword': 'Vui lòng nhập mật khẩu',
   'testLoginSuccessful': 'Đăng nhập thử nghiệm thành công',
-  'testLoginSuccessMsg': 'Bạn đã đăng nhập bằng tài khoản thử nghiệm. Tín dụng của bạn đã được cập nhật.',
+  'testLoginSuccessMsg':
+      'Bạn đã đăng nhập bằng tài khoản thử nghiệm. Tín dụng của bạn đã được cập nhật.',
   'invalidCredentials': 'Thông tin đăng nhập không hợp lệ',
   'howIsYourJourney': 'TRẢI NGHIỆM CỦA BẠN VỚI CHÚNG TÔI THẾ NÀO?',
   'moodTiring': 'Mệt mỏi',

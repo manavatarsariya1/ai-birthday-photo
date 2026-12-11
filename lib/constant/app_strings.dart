@@ -242,6 +242,10 @@ class AppStrings {
   static String get stayAndKeepCreating => 'stayAndKeepCreating'.tr;
   static String get continueToUninstall => 'continueToUninstall'.tr;
   static String get thankYouForTrying => 'thankYouForTrying'.tr;
+
+  /// "Thank you for using {appName}!" — the app name is never translated.
+  static String get uninstallThankYouTitle =>
+      'uninstallThankYouTitle'.trFill({'appName': appName});
   static String get appreciateFeedback => 'appreciateFeedback'.tr;
 
   // ── Settings Screen ───────────────────────────────────────

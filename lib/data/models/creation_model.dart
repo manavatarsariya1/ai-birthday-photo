@@ -29,16 +29,20 @@ class CreationItemModel {
     this.savedToGallery = false,
   });
 
-  CreationItemModel copyWith({bool? isNew, bool? savedToGallery}) =>
-      CreationItemModel(
-        id: id,
-        path: path,
-        type: type,
-        createdAt: createdAt,
-        isAnniversary: isAnniversary,
-        isNew: isNew ?? this.isNew,
-        savedToGallery: savedToGallery ?? this.savedToGallery,
-      );
+  CreationItemModel copyWith({
+    String? path,
+    String? type,
+    bool? isNew,
+    bool? savedToGallery,
+  }) => CreationItemModel(
+    id: id,
+    path: path ?? this.path,
+    type: type ?? this.type,
+    createdAt: createdAt,
+    isAnniversary: isAnniversary,
+    isNew: isNew ?? this.isNew,
+    savedToGallery: savedToGallery ?? this.savedToGallery,
+  );
 
   String get sectionLabel {
     final now = DateTime.now();

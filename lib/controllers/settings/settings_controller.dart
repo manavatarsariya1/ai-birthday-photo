@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../localization/app_translations.dart';
 import '../../constant/app_constant.dart';
 import '../../constant/app_constant.dart' as app_constant;
 import '../../controllers/home/home_controller.dart';
@@ -36,11 +37,12 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
   final RxBool isSubmittingFeedback = false.obs;
 
   static const List<Map<String, String>> moods = [
-    {'emoji': '😪', 'label': 'Tiring'},
-    {'emoji': '😐', 'label': 'Neutral'},
-    {'emoji': '😊', 'label': 'Supported'},
-    {'emoji': '💖', 'label': 'Loving it'},
-    {'emoji': '🌟', 'label': 'Lifesaver'},
+    // 'label' (English) goes to analytics; 'key' is shown, translated.
+    {'emoji': '😪', 'label': 'Tiring', 'key': 'moodTiring'},
+    {'emoji': '😐', 'label': 'Neutral', 'key': 'moodNeutral'},
+    {'emoji': '😊', 'label': 'Supported', 'key': 'moodSupported'},
+    {'emoji': '💖', 'label': 'Loving it', 'key': 'moodLovingIt'},
+    {'emoji': '🌟', 'label': 'Lifesaver', 'key': 'moodLifesaver'},
   ];
 
   static const List<String> topics = [
@@ -51,6 +53,17 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
     'Bug or Glitch',
     'Other Ideas',
   ];
+
+  /// Translation key for each topic. The English topic itself is what goes
+  /// to the backend and analytics; only the chip text is translated.
+  static const Map<String, String> topicKeys = {
+    'New Style / Template': 'topicNewStyleTemplate',
+    'AI Photo Quality': 'topicAiPhotoQuality',
+    'Video Generation': 'topicVideoGeneration',
+    'Birthday Reminders': 'topicBirthdayReminders',
+    'Bug or Glitch': 'topicBugOrGlitch',
+    'Other Ideas': 'topicOtherIdeas',
+  };
 
   @override
   void onInit() {
@@ -119,7 +132,7 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
   String get currentLanguageDisplayName {
     // Read from the static list: the Language screen's controller is gone
     // once the user is back on Home, which used to show just "hi" / "es".
-    final code = Get.locale?.languageCode ?? 'en';
+    final code = AppTranslations.codeOf(Get.locale);
     for (final l in LanguageController.allLanguages) {
       if (l.code == code) return l.name;
     }
@@ -204,19 +217,16 @@ class SettingsController extends GetxController with WidgetsBindingObserver {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         if (decoded['success'] == true) {
           Get.back();
-          AppToast.showSuccess(
-            decoded['message']?.toString() ?? 'Feedback submitted successfully',
-          );
+          // Our own translated text (the backend message is English).
+          AppToast.showSuccess('feedbackSubmittedSuccessfully'.tr);
           return;
         }
-        AppToast.showError(
-          decoded['message']?.toString() ?? 'Failed to submit feedback',
-        );
+        AppToast.showError('failedToSubmitFeedback'.tr);
       } else {
-        AppToast.showError('Failed to submit feedback');
+        AppToast.showError('failedToSubmitFeedback'.tr);
       }
     } catch (_) {
-      AppToast.showError('Something went wrong. Please try again.');
+      AppToast.showError('somethingWentWrongTryAgain'.tr);
     } finally {
       isSubmittingFeedback.value = false;
     }

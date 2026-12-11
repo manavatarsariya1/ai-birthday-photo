@@ -13,7 +13,9 @@ import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/common_shimmer_box.dart';
 import '../../utils/common_text.dart';
+import 'widgets/template_hold_guide.dart';
 import 'widgets/template_peek_preview.dart';
+import 'widgets/template_press_scale.dart';
 import 'widgets/template_tag_badge.dart';
 import 'widgets/template_video_tile.dart';
 
@@ -31,6 +33,27 @@ class _TemplatesScreenState extends State<TemplatesScreen>
   @override
   String get analyticsScreenName => AnalyticsScreen.templates;
 
+  Widget _headerTitles() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CommonText.text(
+          title: AppStrings.exploreTemplates,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          textColor: AppColors.blackColor,
+        ),
+        SizedBox(height: 2.h),
+        CommonText.text(
+          title: AppStrings.exploreTemplatesSubtitle,
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          textColor: AppColors.blackColor.withValues(alpha: 0.55),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -42,21 +65,31 @@ class _TemplatesScreenState extends State<TemplatesScreen>
           // ── Header ────────────────────────────────────────────
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CommonText.text(
-                  title: AppStrings.exploreTemplates,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  textColor: AppColors.blackColor,
-                ),
-                SizedBox(height: 2.h),
-                CommonText.text(
-                  title: AppStrings.exploreTemplatesSubtitle,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                  textColor: AppColors.blackColor.withValues(alpha: 0.55),
+                Expanded(child: _headerTitles()),
+                SizedBox(width: 8.w),
+                // Replays the "press & hold to preview" guide.
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: TemplateHoldGuide.requestReplay,
+                  child: Container(
+                    width: 32.r,
+                    height: 32.r,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE3F9),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.primaryPink.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.question_mark_rounded,
+                      size: 17.r,
+                      color: AppColors.primaryPink,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -429,39 +462,150 @@ class _CategoryGridState extends State<_CategoryGrid> {
   double _viewport = 0;
   double _offset = 0;
 
-  /// First tile, for the one-time "hold to preview" demo.
+  /// First tile, for the one-time "hold to preview" guide.
   final GlobalKey _firstTileKey = GlobalKey();
-  bool _demoScheduled = false;
+  bool _guideScheduled = false;
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    TemplateHoldGuide.replayRequest.addListener(_replayGuide);
+  }
+
+  /// "?" on the header: scroll to the top and play the guide again.
+  Future<void> _replayGuide() async {
+    if (!mounted || !widget.isCurrent || widget.isLoading) return;
+    if (widget.items.isEmpty || !widget.items.first.image.startsWith('http')) {
+      return;
+    }
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      await _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    }
+    await Future.delayed(const Duration(milliseconds: 150));
+    if (!mounted || !widget.isCurrent) return;
+    TemplateHoldGuide.show(
+      context: context,
+      owner: this,
+      tileKey: _firstTileKey,
+      force: true,
+      onDemoPreview: () => _openPreview(0, isDemo: true),
+      onLongPress: () => _openPreview(0),
+    );
+  }
 
   @override
   void dispose() {
+    // Screen closed before the user touched the template: show it next time.
+    TemplateHoldGuide.dismiss(owner: this);
+    TemplateHoldGuide.replayRequest.removeListener(_replayGuide);
+    _scroll.dispose();
     _visible.dispose();
     super.dispose();
   }
 
-  /// First visit with templates on screen: show the hold demo once.
-  void _maybeShowHoldDemo() {
-    if (_demoScheduled || !widget.isCurrent || !TemplateHoldDemo.shouldShow) {
+  /// Hold → full preview popup (Close / Generate).
+  void _openPreview(int index, {bool isDemo = false}) {
+    final items = widget.items;
+    if (index >= items.length) return;
+    final item = items[index];
+    if (!item.image.startsWith('http')) return;
+    TemplatePeekPreview.show(
+      item: item,
+      isVideo: _isVideoUrl(item.image),
+      generateLabel: widget.controller.selectedTypeIndex.value == 2
+          ? AppStrings.generateCard
+          : null,
+      isDemo: isDemo,
+      onGenerate: () {
+        // "Generate" from the guide's demo preview also ends the guide.
+        if (isDemo) {
+          TemplateHoldGuide.dismiss(completed: true, action: 'generate');
+        }
+        widget.controller.onTemplateTap(index);
+      },
+    );
+  }
+
+  /// After the templates came from the API: shows the one-time guide on
+  /// the first template (Photo, Video or Card tab — only once in total).
+  /// The first tile's picture (photo, or video thumbnail) is loaded, with
+  /// the same size the tile asks for, so it is really on screen. False if
+  /// it failed or took too long.
+  Future<bool> _firstTileImageReady() async {
+    final item = widget.items.first;
+    final isVideo = _isVideoUrl(item.image);
+    final url = isVideo ? item.thumbnail : item.image;
+    // Video without a backend thumbnail: its first frame shows instead.
+    if (!url.startsWith('http')) {
+      if (!isVideo) return false;
+      await Future.delayed(const Duration(milliseconds: 1500));
+      return true;
+    }
+    final provider = ResizeImage.resizeIfNeeded(
+      isVideo ? 400 : 500,
+      null,
+      CachedNetworkImageProvider(url),
+    );
+    var ok = true;
+    await precacheImage(
+      provider,
+      context,
+      onError: (_, _) => ok = false,
+    ).timeout(const Duration(seconds: 12), onTimeout: () => ok = false);
+    return ok;
+  }
+
+  /// Set when the first picture failed: don't keep retrying on this grid.
+  bool _guideImageFailed = false;
+
+  void _maybeShowGuide() {
+    if (_guideScheduled ||
+        _guideImageFailed ||
+        !widget.isCurrent ||
+        widget.isLoading ||
+        !TemplateHoldGuide.shouldShow ||
+        TemplateHoldGuide.isShowing) {
       return;
     }
     final items = widget.items;
-    if (widget.isLoading || items.isEmpty) return;
-    final item = items.first;
-    if (!item.image.startsWith('http')) return;
-    _demoScheduled = true;
-    // Let the grid settle (and any sheet from the tab switch close).
-    Future.delayed(const Duration(milliseconds: 900), () {
-      if (!mounted || !widget.isCurrent) {
-        _demoScheduled = false;
+    if (items.isEmpty || !items.first.image.startsWith('http')) return;
+    if (_offset > 0) return;
+    _guideScheduled = true;
+    // Start only once the first template's picture is loaded and drawn.
+    _firstTileImageReady().then((ok) async {
+      if (!mounted) return;
+      if (!ok) {
+        _guideImageFailed = true;
+        _guideScheduled = false;
         return;
       }
-      TemplateHoldDemo.show(
-        context: context,
-        tileKey: _firstTileKey,
-        item: item,
-        isVideo: _isVideoUrl(item.image),
-        onGenerate: () => widget.controller.onTemplateTap(0),
-      ).whenComplete(() => _demoScheduled = false);
+      await Future.delayed(const Duration(milliseconds: 400));
+      if (!mounted) return;
+      final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+      final ready =
+          widget.isCurrent &&
+          !widget.isLoading &&
+          widget.items.isNotEmpty &&
+          _offset <= 0 &&
+          onTop &&
+          !(Get.isDialogOpen ?? false) &&
+          !(Get.isBottomSheetOpen ?? false);
+      final shown =
+          ready &&
+          TemplateHoldGuide.show(
+            context: context,
+            owner: this,
+            tileKey: _firstTileKey,
+            onDemoPreview: () => _openPreview(0, isDemo: true),
+            onLongPress: () => _openPreview(0),
+          );
+      // Not shown now (e.g. a sheet was open): try again on a later frame.
+      if (!shown) _guideScheduled = false;
     });
   }
 
@@ -508,7 +652,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
           _updateVisible();
-          _maybeShowHoldDemo();
+          _maybeShowGuide();
         });
 
         return RefreshIndicator(
@@ -529,6 +673,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
                 return false;
               },
               child: GridView.builder(
+                controller: _scroll,
                 scrollCacheExtent: const ScrollCacheExtent.pixels(500),
                 padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
                 physics: const AlwaysScrollableScrollPhysics(
@@ -593,30 +738,28 @@ class _CategoryGridState extends State<_CategoryGrid> {
                       ),
                     );
                   }
-                  final isVideoItem = _isVideoUrl(imageUrl);
                   return GestureDetector(
-                    key: index == 0 ? _firstTileKey : null,
+                    key: index == 0 && widget.isCurrent ? _firstTileKey : null,
                     onTap: () => controller.onTemplateTap(index),
-                    // Hold → full preview popup (Close / Generate).
                     onLongPress: imageUrl.startsWith('http')
-                        ? () => TemplatePeekPreview.show(
-                            item: item,
-                            isVideo: isVideoItem,
-                            generateLabel:
-                                controller.selectedTypeIndex.value == 2
-                                ? AppStrings.generateCard
-                                : null,
-                            onGenerate: () => controller.onTemplateTap(index),
-                          )
+                        ? () => _openPreview(index)
                         : null,
-                    child: ClipRRect(
+                    // Shrinks a little while held, so holding feels
+                    // like it does something.
+                    child: TemplatePressScale(
                       borderRadius: BorderRadius.circular(16.r),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          media,
-                          TemplateTagBadge(tag: item.tagText),
-                        ],
+                      forcePressed: index == 0 && widget.isCurrent
+                          ? TemplateHoldGuide.tilePressed
+                          : null,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16.r),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            media,
+                            TemplateTagBadge(tag: item.tagText),
+                          ],
+                        ),
                       ),
                     ),
                   );
