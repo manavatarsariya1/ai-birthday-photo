@@ -3,7 +3,6 @@ package com.aibirthdayphoto.ai_birthday_photo
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.RemoteException
-import android.util.Log
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
 import com.android.installreferrer.api.ReferrerDetails
@@ -80,7 +79,7 @@ object GoogleAdsReferrerHelper {
         try {
             referrerClient = InstallReferrerClient.newBuilder(context).build()
         } catch (e: Exception) {
-            Log.e(TAG, "Unable to create InstallReferrerClient: ${e.message}")
+            AppLog.e(TAG, "Unable to create InstallReferrerClient: ${e.message}")
             reply(TYPE_ORGANIC)
             return
         }
@@ -96,8 +95,8 @@ object GoogleAdsReferrerHelper {
                                 val attributionType = resolveAttributionType(referrerUrl)
                                 val isFromAds = attributionType != TYPE_ORGANIC
 
-                                Log.d(TAG, "Referrer URL: $referrerUrl")
-                                Log.d(TAG, "Attribution type: $attributionType (isFromAds: $isFromAds)")
+                                AppLog.d(TAG, "Referrer URL: $referrerUrl")
+                                AppLog.d(TAG, "Attribution type: $attributionType (isFromAds: $isFromAds)")
 
                                 prefs.edit()
                                     .putString(KEY_ATTRIBUTION_TYPE, attributionType)
@@ -107,16 +106,16 @@ object GoogleAdsReferrerHelper {
 
                                 reply(attributionType)
                             } catch (e: RemoteException) {
-                                Log.e(TAG, "RemoteException: ${e.message}")
+                                AppLog.e(TAG, "RemoteException: ${e.message}")
                                 reply(TYPE_ORGANIC)
                             } catch (e: Exception) {
-                                Log.e(TAG, "Exception: ${e.message}")
+                                AppLog.e(TAG, "Exception: ${e.message}")
                                 reply(TYPE_ORGANIC)
                             }
                         }
 
                         else -> {
-                            Log.w(TAG, "Install Referrer unavailable (responseCode=$responseCode)")
+                            AppLog.w(TAG, "Install Referrer unavailable (responseCode=$responseCode)")
                             reply(TYPE_ORGANIC)
                         }
                     }
@@ -128,12 +127,12 @@ object GoogleAdsReferrerHelper {
                 }
 
                 override fun onInstallReferrerServiceDisconnected() {
-                    Log.w(TAG, "Service disconnected")
+                    AppLog.w(TAG, "Service disconnected")
                     reply(TYPE_ORGANIC)
                 }
             })
         } catch (e: Exception) {
-            Log.e(TAG, "startConnection failed: ${e.message}")
+            AppLog.e(TAG, "startConnection failed: ${e.message}")
             reply(TYPE_ORGANIC)
         }
     }

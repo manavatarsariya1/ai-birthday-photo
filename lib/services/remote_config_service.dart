@@ -101,7 +101,9 @@ class RemoteConfigService {
   /// Rate Us prompt rules (root RC key).
   static const String keyRateUsConfig = 'rate_us_config';
 
-  // ── Default In-App Ads Fallbacks (100% Test Ad Unit IDs) ───────────────────
+  // ── Default In-App Ads Fallbacks (LIVE AdMob unit IDs) ─────────────────────
+  // Used only when Remote Config has no ads key (e.g. first launch offline).
+  // Same IDs as the live Remote Config (organic / marketing / meta).
   static const String defaultFirebaseAdConfigJson =
       fallbackFirebaseAdConfigJson;
 
@@ -117,37 +119,39 @@ class RemoteConfigService {
   "native_refresh_interval_sec": 30,
   "click_after_refresh_enable": true,
   "splash_inter_list": [
-    "ca-app-pub-3940256099942544/1033173712"
+    "ca-app-pub-5930682041000484/8734206727",
+    "ca-app-pub-5930682041000484/5558872331",
+    "ca-app-pub-5930682041000484/1619627321"
   ],
   "splash_inter_timeouts_sec": [
     10
   ],
   "splash_open_app_ad_list": [
-    "ca-app-pub-3940256099942544/9257395921"
+    "ca-app-pub-5930682041000484/3661436923"
   ],
   "splash_native_ad_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/8063716364"
   ],
   "open_app_ad_list": [
-    "ca-app-pub-3940256099942544/9257395921"
+    "ca-app-pub-5930682041000484/3661436923"
   ],
   "language_native_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/4267941586"
   ],
   "onboarding_native_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/3794840854"
   ],
   "inter_ad_list": [
-    "ca-app-pub-3940256099942544/1033173712"
+    "ca-app-pub-5930682041000484/6149842771"
   ],
   "native_ad_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/8063716364"
   ],
   "banner_ad_list": [
-    "ca-app-pub-3940256099942544/6300978111"
+    "ca-app-pub-5930682041000484/7409110243"
   ],
   "rewarded_ad_list": [
-    "ca-app-pub-3940256099942544/5224354917"
+    "ca-app-pub-5930682041000484/2042775484"
   ],
   "ads_data": {
     "background_open_app": {
@@ -243,37 +247,39 @@ class RemoteConfigService {
   "native_refresh_interval_sec": 30,
   "click_after_refresh_enable": false,
   "splash_inter_list": [
-    "ca-app-pub-3940256099942544/1033173712"
+    "ca-app-pub-5930682041000484/8734206727",
+    "ca-app-pub-5930682041000484/5558872331",
+    "ca-app-pub-5930682041000484/1619627321"
   ],
   "splash_inter_timeouts_sec": [
     10
   ],
   "splash_open_app_ad_list": [
-    "ca-app-pub-3940256099942544/9257395921"
+    "ca-app-pub-5930682041000484/3661436923"
   ],
   "splash_native_ad_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/8063716364"
   ],
   "open_app_ad_list": [
-    "ca-app-pub-3940256099942544/9257395921"
+    "ca-app-pub-5930682041000484/3661436923"
   ],
   "language_native_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/4267941586"
   ],
   "onboarding_native_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/3794840854"
   ],
   "inter_ad_list": [
-    "ca-app-pub-3940256099942544/1033173712"
+    "ca-app-pub-5930682041000484/6149842771"
   ],
   "native_ad_list": [
-    "ca-app-pub-3940256099942544/2247696110"
+    "ca-app-pub-5930682041000484/8063716364"
   ],
   "banner_ad_list": [
-    "ca-app-pub-3940256099942544/6300978111"
+    "ca-app-pub-5930682041000484/7409110243"
   ],
   "rewarded_ad_list": [
-    "ca-app-pub-3940256099942544/5224354917"
+    "ca-app-pub-5930682041000484/2042775484"
   ],
   "ads_data": {
     "background_open_app": {

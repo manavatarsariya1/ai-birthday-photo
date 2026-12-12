@@ -13,7 +13,6 @@ import '../../services/ad_service/ad_services.dart';
 import '../../services/api_service.dart';
 import '../../services/log_event_manager.dart';
 import '../../ui/templates/widgets/template_sheets.dart';
-import '../../utils/video_cache_manager.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 class TemplatesController extends GetxController {
@@ -226,8 +225,9 @@ class TemplatesController extends GetxController {
   }
 
   /// Video tab: download the small thumbnails of the page now (shown at
-  /// once later), and only the first few videos (the rest load when they
-  /// come on screen) — downloading many videos at once made the tab laggy.
+  /// once later). Videos are NOT downloaded here: the grid shows thumbnails
+  /// only, and a video is fetched (and kept in the small AppVideoCache)
+  /// only when the user holds its template to preview it.
   void _prefetchVideoAssets(List<TemplateItemModel> items) {
     if (!isVideoMode || items.isEmpty) return;
     if (kDebugMode) {
@@ -242,7 +242,6 @@ class TemplatesController extends GetxController {
         DefaultCacheManager().downloadFile(t.thumbnail).ignore();
       }
     }
-    AppVideoCache.prefetch(items.map((e) => e.image), limit: 4);
   }
 
   Future<void> fetchCategoryAssets(

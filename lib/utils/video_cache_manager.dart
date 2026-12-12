@@ -3,14 +3,15 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
-/// Disk cache for template / preview videos.
-/// Keeps many files (cheap); live players stay limited separately.
+/// Disk cache for template preview videos and the Home autoplay video.
+/// Kept small and short-lived to save phone space: only videos the user
+/// held to preview (and Home's) are stored; the oldest go first.
 class AppVideoCache {
   AppVideoCache._();
 
   static const String _key = 'app_video_cache';
-  static const int maxCachedVideos = 50;
-  static const Duration stalePeriod = Duration(days: 14);
+  static const int maxCachedVideos = 15;
+  static const Duration stalePeriod = Duration(days: 3);
 
   static final CacheManager instance = CacheManager(
     Config(
@@ -32,11 +33,16 @@ class AppVideoCache {
       if (!url.startsWith('http')) continue;
       if (count >= limit) break;
       count++;
-      instance.downloadFile(url).then((_) {}, onError: (Object e) {
-        if (kDebugMode) {
-          debugPrint('AppVideoCache prefetch error: $e');
-        }
-      });
+      instance
+          .downloadFile(url)
+          .then(
+            (_) {},
+            onError: (Object e) {
+              if (kDebugMode) {
+                debugPrint('AppVideoCache prefetch error: $e');
+              }
+            },
+          );
     }
   }
 }

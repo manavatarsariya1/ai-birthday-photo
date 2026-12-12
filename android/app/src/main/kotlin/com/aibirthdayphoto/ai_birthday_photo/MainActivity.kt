@@ -31,6 +31,8 @@ class MainActivity : FlutterActivity() {
         // Release only, and only while BLOCK_SCREENSHOTS is true.
         val isDebuggable =
             (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        // Our native logs only in debug builds.
+        AppLog.enabled = isDebuggable
         if (BLOCK_SCREENSHOTS && !isDebuggable) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,

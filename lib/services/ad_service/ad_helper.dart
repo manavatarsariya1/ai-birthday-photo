@@ -9,23 +9,27 @@ import 'ad_services.dart';
 class ADHelper {
   static const String splashOpenApp = ADLabelKey.splashOpenApp;
 
-  // Official Google Test AdMob unit IDs (Android & iOS safe)
+  // LIVE AdMob unit IDs (same as the live Remote Config). Used only when
+  // Remote Config has no ID for a placement.
   static const String _fallbackInterstitialId =
-      "ca-app-pub-3940256099942544/1033173712";
-  static const String _fallbackSplashInterstitialId =
-      "ca-app-pub-3940256099942544/1033173712";
+      "ca-app-pub-5930682041000484/6149842771";
+  static const List<String> _fallbackSplashInterstitialIds = [
+    "ca-app-pub-5930682041000484/8734206727",
+    "ca-app-pub-5930682041000484/5558872331",
+    "ca-app-pub-5930682041000484/1619627321",
+  ];
   static const String _fallbackBannerId =
-      "ca-app-pub-3940256099942544/6300978111";
+      "ca-app-pub-5930682041000484/7409110243";
   static const String _fallbackNativeId =
-      "ca-app-pub-3940256099942544/2247696110";
+      "ca-app-pub-5930682041000484/8063716364";
   static const String _fallbackLanguageNativeId =
-      "ca-app-pub-3940256099942544/2247696110";
+      "ca-app-pub-5930682041000484/4267941586";
   static const String _fallbackOnboardNativeId =
-      "ca-app-pub-3940256099942544/2247696110";
+      "ca-app-pub-5930682041000484/3794840854";
   static const String _fallbackOpenAppId =
-      "ca-app-pub-3940256099942544/9257395921";
+      "ca-app-pub-5930682041000484/3661436923";
   static const String _fallbackRewardedId =
-      "ca-app-pub-3940256099942544/5224354917";
+      "ca-app-pub-5930682041000484/2042775484";
 
   static List<String> _cleanAdIds(List<String>? list) {
     if (list == null || list.isEmpty) return const [];
@@ -383,9 +387,9 @@ class ADHelper {
         RemoteConfigService.getFirebaseAdConfig().splashInterstitialList,
       );
       if (list.isNotEmpty) return list;
-      return const [_fallbackSplashInterstitialId, _fallbackInterstitialId];
+      return _fallbackSplashInterstitialIds;
     } catch (_) {
-      return const [_fallbackSplashInterstitialId, _fallbackInterstitialId];
+      return _fallbackSplashInterstitialIds;
     }
   }
 

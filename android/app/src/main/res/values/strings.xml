@@ -5,7 +5,7 @@
     <string name="facebook_client_token" translatable="false">4a41e2c9687c4037f6d4519449268461</string>
     <string name="facebook_auto_log_app_events" translatable="false">true</string>
     <string name="facebook_advertiser_id_collection" translatable="false">true</string>
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-5930682041000484~8042786632</string>
     <string name="shortcut_uninstall">Uninstall App</string>
     <string name="shortcut_templates">Templates</string>
     <string name="shortcut_reminders">Reminders</string>

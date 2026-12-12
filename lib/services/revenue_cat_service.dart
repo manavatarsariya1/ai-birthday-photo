@@ -63,11 +63,11 @@ class RevenueCatService {
     }
 
     try {
+      // Debug: full RevenueCat logs. Release: errors only (its default is
+      // info, which prints purchase / customer details to logcat).
+      await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
       final config = PurchasesConfiguration(apiKey);
       await Purchases.configure(config);
-      if (kDebugMode) {
-        await Purchases.setLogLevel(LogLevel.debug);
-      }
       _configured = true;
       // Live updates: purchase, renewal, expiry, refund, restore.
       Purchases.addCustomerInfoUpdateListener(_applyCustomerInfo);

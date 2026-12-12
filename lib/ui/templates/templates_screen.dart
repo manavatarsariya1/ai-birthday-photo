@@ -30,8 +30,40 @@ class _TemplatesScreenState extends State<TemplatesScreen>
     with ScreenAnalyticsMixin<TemplatesScreen> {
   late final controller = Get.put(TemplatesController());
 
+  /// One key per category pill, to scroll the selected one to the middle.
+  final Map<int, GlobalKey> _pillKeys = {};
+  Worker? _categoryWorker;
+
   @override
   String get analyticsScreenName => AnalyticsScreen.templates;
+
+  @override
+  void initState() {
+    super.initState();
+    // Center the selected pill ONCE per change (tap, swipe on the grid,
+    // Home shortcut). It used to run from the pill's build too, so every
+    // rebuild (e.g. when the category's templates arrived) restarted the
+    // scroll animation mid-way, which felt laggy.
+    _categoryWorker = ever<int>(controller.selectedCategoryIndex, (index) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = _pillKeys[index]?.currentContext;
+        if (ctx == null) return;
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOut,
+        );
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _categoryWorker?.dispose();
+    super.dispose();
+  }
 
   Widget _headerTitles() {
     return Column(
@@ -200,74 +232,54 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                       padding: EdgeInsets.only(
                         right: index < cats.length - 1 ? 8.w : 0,
                       ),
-                      child: Builder(
-                        builder: (pillContext) {
-                          return Obx(() {
-                            final isActive =
-                                controller.selectedCategoryIndex.value == index;
-                            if (isActive) {
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (pillContext.mounted) {
-                                  Scrollable.ensureVisible(
-                                    pillContext,
-                                    alignment: 0.5,
-                                    duration: const Duration(milliseconds: 280),
-                                    curve: Curves.easeOut,
-                                  );
-                                }
-                              });
-                            }
-                            return GestureDetector(
-                              onTap: () {
-                                controller.onCategoryChanged(index);
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  if (pillContext.mounted) {
-                                    Scrollable.ensureVisible(
-                                      pillContext,
-                                      alignment: 0.5,
-                                      duration: const Duration(
-                                        milliseconds: 280,
-                                      ),
-                                      curve: Curves.easeOut,
-                                    );
-                                  }
-                                });
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 20.w,
-                                  vertical: 8.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: isActive
-                                      ? AppColors.primaryGradient
-                                      : null,
-                                  color: isActive ? null : AppColors.whiteColor,
-                                  borderRadius: BorderRadius.circular(9999.r),
-                                  border: Border.all(
+                      child: KeyedSubtree(
+                        key: _pillKeys.putIfAbsent(index, GlobalKey.new),
+                        child: Builder(
+                          builder: (pillContext) {
+                            return Obx(() {
+                              final isActive =
+                                  controller.selectedCategoryIndex.value ==
+                                  index;
+                              return GestureDetector(
+                                // Centering is done once by _categoryWorker.
+                                onTap: () =>
+                                    controller.onCategoryChanged(index),
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20.w,
+                                    vertical: 8.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    gradient: isActive
+                                        ? AppColors.primaryGradient
+                                        : null,
                                     color: isActive
-                                        ? AppColors.transparentColor
-                                        : AppColors.borderColor,
-                                    width: 1.r,
+                                        ? null
+                                        : AppColors.whiteColor,
+                                    borderRadius: BorderRadius.circular(9999.r),
+                                    border: Border.all(
+                                      color: isActive
+                                          ? AppColors.transparentColor
+                                          : AppColors.borderColor,
+                                      width: 1.r,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: CommonText.text(
+                                    title: cats[index],
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: isActive
+                                        ? AppColors.whiteColor
+                                        : AppColors.blackColor.withValues(
+                                            alpha: 0.7,
+                                          ),
                                   ),
                                 ),
-                                alignment: Alignment.center,
-                                child: CommonText.text(
-                                  title: cats[index],
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: isActive
-                                      ? AppColors.whiteColor
-                                      : AppColors.blackColor.withValues(
-                                          alpha: 0.7,
-                                        ),
-                                ),
-                              ),
-                            );
-                          });
-                        },
+                              );
+                            });
+                          },
+                        ),
                       ),
                     );
                   }),
@@ -454,10 +466,6 @@ class _CategoryGrid extends StatefulWidget {
 class _CategoryGridState extends State<_CategoryGrid> {
   static const double _aspect = 0.76;
 
-  /// First and last index on screen (one row of slack each side).
-  final ValueNotifier<(int, int)> _visible = ValueNotifier((0, 7));
-  double _rowExtent = 1;
-  double _viewport = 0;
   double _offset = 0;
 
   /// First tile, for the one-time "hold to preview" guide.
@@ -502,7 +510,6 @@ class _CategoryGridState extends State<_CategoryGrid> {
     TemplateHoldGuide.dismiss(owner: this);
     TemplateHoldGuide.replayRequest.removeListener(_replayGuide);
     _scroll.dispose();
-    _visible.dispose();
     super.dispose();
   }
 
@@ -538,7 +545,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
     final item = widget.items.first;
     final isVideo = _isVideoUrl(item.image);
     final url = isVideo ? item.thumbnail : item.image;
-    // Video without a backend thumbnail: its first frame shows instead.
+    // Video without a backend thumbnail: the tile shows a video icon.
     if (!url.startsWith('http')) {
       if (!isVideo) return false;
       await Future.delayed(const Duration(milliseconds: 1500));
@@ -607,14 +614,6 @@ class _CategoryGridState extends State<_CategoryGrid> {
     });
   }
 
-  void _updateVisible() {
-    if (_rowExtent <= 0 || _viewport <= 0) return;
-    final firstRow = (_offset / _rowExtent).floor() - 1;
-    final lastRow = ((_offset + _viewport) / _rowExtent).floor();
-    final range = ((firstRow < 0 ? 0 : firstRow) * 2, lastRow * 2 + 1);
-    if (range != _visible.value) _visible.value = range;
-  }
-
   void _maybeLoadMore(ScrollMetrics m) {
     if (!widget.isCurrent || widget.isLoadingMore) return;
     if (m.pixels >= m.maxScrollExtent - 300) {
@@ -643,13 +642,9 @@ class _CategoryGridState extends State<_CategoryGrid> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tileWidth = (constraints.maxWidth - 32.w - 12.w) / 2;
-        _rowExtent = tileWidth / _aspect + 12.h;
-        _viewport = constraints.maxHeight;
         // Not during build (it rebuilds the tiles).
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          _updateVisible();
           _maybeShowGuide();
         });
 
@@ -666,7 +661,6 @@ class _CategoryGridState extends State<_CategoryGrid> {
               onNotification: (n) {
                 if (n.depth != 0) return false;
                 _offset = n.metrics.pixels;
-                _updateVisible();
                 _maybeLoadMore(n.metrics);
                 return false;
               },
@@ -703,16 +697,11 @@ class _CategoryGridState extends State<_CategoryGrid> {
                       ),
                     );
                   } else if (_isVideoUrl(imageUrl)) {
-                    media = ValueListenableBuilder<(int, int)>(
-                      valueListenable: _visible,
-                      builder: (context, range, _) => TemplateVideoTile(
-                        videoUrl: imageUrl,
-                        thumbnailUrl: item.thumbnail,
-                        active:
-                            widget.isCurrent &&
-                            index >= range.$1 &&
-                            index <= range.$2,
-                      ),
+                    // Thumbnail + video icon only; the video plays in the
+                    // hold preview, never in the grid.
+                    media = TemplateVideoTile(
+                      videoUrl: imageUrl,
+                      thumbnailUrl: item.thumbnail,
                     );
                   } else {
                     media = CachedNetworkImage(

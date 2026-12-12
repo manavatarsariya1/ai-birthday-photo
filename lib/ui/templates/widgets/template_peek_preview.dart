@@ -323,8 +323,15 @@ class _PeekImage extends StatelessWidget {
   }
 }
 
-/// Muted looping video at its own ratio; the thumbnail shows until the
-/// first frame is ready.
+/// Muted looping video for the hold preview.
+///
+/// Smooth start, no jump:
+/// - The thumbnail stays underneath and sets the box size, so the popup
+///   never resizes when the video arrives (the buttons don't move).
+/// - The video covers that same box and fades in over ~250 ms, only once
+///   its first frame is really drawn (no black / empty flash).
+/// - Played from the small disk cache when held before; else streamed,
+///   and saved to the cache in the background for the next hold.
 class _PeekVideo extends StatefulWidget {
   const _PeekVideo({required this.url, required this.thumbnailUrl});
 
@@ -337,7 +344,7 @@ class _PeekVideo extends StatefulWidget {
 
 class _PeekVideoState extends State<_PeekVideo> {
   VideoPlayerController? _controller;
-  bool _ready = false;
+  bool _showVideo = false;
 
   @override
   void initState() {
@@ -352,15 +359,19 @@ class _PeekVideoState extends State<_PeekVideo> {
     try {
       final cached = await AppVideoCache.instance.getFileFromCache(widget.url);
       final file = cached?.file;
-      c = file != null && await file.exists()
-          ? VideoPlayerController.file(
-              File(file.path),
-              videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-            )
-          : VideoPlayerController.networkUrl(
-              uri,
-              videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-            );
+      if (file != null && await file.exists()) {
+        c = VideoPlayerController.file(
+          File(file.path),
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+      } else {
+        c = VideoPlayerController.networkUrl(
+          uri,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+        // Only videos the user actually previews are kept (small cache).
+        AppVideoCache.prefetch([widget.url], limit: 1);
+      }
       if (!mounted) {
         unawaited(c.dispose());
         return;
@@ -369,30 +380,62 @@ class _PeekVideoState extends State<_PeekVideo> {
       await c.initialize().timeout(const Duration(seconds: 15));
       await c.setLooping(true);
       await c.setVolume(0);
-      if (!mounted) return;
+      if (!mounted || _controller != c) return;
+      c.addListener(_onFrame);
       await c.play();
-      if (mounted) setState(() => _ready = true);
+      if (mounted) setState(() {});
     } catch (e) {
       if (kDebugMode) debugPrint('TemplatePeekPreview video error: $e');
       // Thumbnail stays.
     }
   }
 
+  /// Fade in only once a real frame is playing.
+  void _onFrame() {
+    final c = _controller;
+    if (c == null || _showVideo) return;
+    if (c.value.isPlaying && c.value.position > Duration.zero) {
+      c.removeListener(_onFrame);
+      if (mounted) setState(() => _showVideo = true);
+    }
+  }
+
   @override
   void dispose() {
-    _controller?.dispose();
+    final c = _controller;
+    _controller = null;
+    c?.removeListener(_onFrame);
+    c?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = _controller;
-    if (_ready && c != null && c.value.isInitialized) {
-      return AspectRatio(
-        aspectRatio: c.value.aspectRatio,
-        child: VideoPlayer(c),
-      );
-    }
-    return _PeekImage(url: widget.thumbnailUrl);
+    final ready = c != null && c.value.isInitialized;
+    final size = ready ? c.value.size : Size.zero;
+    return Stack(
+      children: [
+        // Sets the popup size (thumbnail ratio) and shows until the video.
+        _PeekImage(url: widget.thumbnailUrl),
+        if (ready)
+          Positioned.fill(
+            child: AnimatedOpacity(
+              opacity: _showVideo ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              child: FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: size.width > 0 ? size.width : 1,
+                  height: size.height > 0 ? size.height : 1,
+                  child: VideoPlayer(c),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
