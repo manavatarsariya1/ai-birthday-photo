@@ -988,10 +988,14 @@ class ADService {
         'force_ad=${rule.forceAd}',
       );
     }
+    // Ad events of this tap (load / show / click / close / failed) carry
+    // `button_key`, so Analytics shows which button the ad came from.
+    LogEventManager.backHomeButtonKey = buttonKey;
     showInterstitialOnCondition(
       adLabel: ADLabelKey.backHomeButtonAd,
       forceAd: rule.forceAd,
       onProceed: () {
+        LogEventManager.backHomeButtonKey = null;
         onProceed();
         Future.delayed(const Duration(milliseconds: 400), () {
           _backHomeBusy = false;

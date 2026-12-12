@@ -1463,22 +1463,41 @@ class LogEventManager {
     _logEvent('$key$suffix', {'ad_label': adLabel, 'ad_format': format});
   }
 
+  /// Button of the back_home_button_ad tap being handled (e.g.
+  /// `photo_result_back`), set by ADService.showBackHomeButtonAd. Sent as
+  /// `button_key` on that placement's ad events, so Analytics shows which
+  /// button an ad came from. Null when no such tap is running.
+  static String? backHomeButtonKey;
+
+  /// [params] plus `button_key` for a back_home_button_ad event.
+  static Map<String, dynamic> _withButtonKey(
+    String adLabel,
+    Map<String, dynamic> params,
+  ) {
+    final key = backHomeButtonKey;
+    if (key == null || adLabel != ADLabelKey.backHomeButtonAd) return params;
+    return {...params, 'button_key': key};
+  }
+
   static void _logAdCommon(
     String action,
     String adLabel,
     String format, [
     String? error,
   ]) {
-    _logEvent('ad_$action', {
-      'ad_label': adLabel,
-      'ad_format': format,
-      if (error != null && error.isNotEmpty) 'error': error,
-    });
+    _logEvent(
+      'ad_$action',
+      _withButtonKey(adLabel, {
+        'ad_label': adLabel,
+        'ad_format': format,
+        if (error != null && error.isNotEmpty) 'error': error,
+      }),
+    );
   }
 
   static void _adLoad(String eventName, String adLabel, String format) {
     AdsLogger.loaded(placement: adLabel, format: format);
-    _logEvent(eventName, {'ad_label': adLabel});
+    _logEvent(eventName, _withButtonKey(adLabel, {'ad_label': adLabel}));
     _logAdPlacement(adLabel, 'load', format);
     _logAdCommon('load', adLabel, format);
   }
@@ -1490,27 +1509,30 @@ class LogEventManager {
     String error,
   ) {
     AdsLogger.failed(placement: adLabel, format: format, reason: error);
-    _logEvent(eventName, {'ad_label': adLabel, 'error': error});
+    _logEvent(
+      eventName,
+      _withButtonKey(adLabel, {'ad_label': adLabel, 'error': error}),
+    );
     _logAdPlacement(adLabel, 'failed', format);
     _logAdCommon('failed', adLabel, format, error);
   }
 
   static void _adShow(String eventName, String adLabel, String format) {
     AdsLogger.shown(placement: adLabel, format: format);
-    _logEvent(eventName, {'ad_label': adLabel});
+    _logEvent(eventName, _withButtonKey(adLabel, {'ad_label': adLabel}));
     _logAdPlacement(adLabel, 'show', format);
     _logAdCommon('show', adLabel, format);
   }
 
   static void _adClick(String eventName, String adLabel, String format) {
     AdsLogger.click(placement: adLabel, format: format);
-    _logEvent(eventName, {'ad_label': adLabel});
+    _logEvent(eventName, _withButtonKey(adLabel, {'ad_label': adLabel}));
     _logAdPlacement(adLabel, 'click', format);
   }
 
   static void _adClose(String eventName, String adLabel, String format) {
     AdsLogger.dismiss(placement: adLabel, format: format);
-    _logEvent(eventName, {'ad_label': adLabel});
+    _logEvent(eventName, _withButtonKey(adLabel, {'ad_label': adLabel}));
     _logAdPlacement(adLabel, 'close', format);
     _logAdCommon('close', adLabel, format);
   }
