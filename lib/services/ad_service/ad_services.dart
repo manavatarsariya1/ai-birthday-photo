@@ -503,20 +503,27 @@ class ADService {
   // ─────────────────────────────────────────────────────────────
   // App Open Ads
   // ─────────────────────────────────────────────────────────────
+  /// [bypassPlacementEnable]: load even if [adLabel]'s own enable flag is off
+  /// (cta_force_ad with type app_open; only show_ads / premium count).
   static Future<void> loadOpenAd(
     String adLabel, {
     VoidCallback? onLoaded,
     VoidCallback? onFailed,
+    bool bypassPlacementEnable = false,
   }) async {
     if (GetPlatform.isIOS) {
       onFailed?.call();
       return;
     }
     final connected = await isNetworkConnected();
+    if (isOpenAdLoaded && openAd != null && onLoaded != null) {
+      onLoaded();
+      return;
+    }
     if (isSubscribed() ||
         !connected ||
         !getAdShowStatus() ||
-        !ADHelper.isAdEnable(adLabel) ||
+        (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel)) ||
         isBackgroundOpenAdSuppressed() ||
         isAnyFullScreenAdShowing ||
         isFullScreenAdCooldownActive() ||
@@ -530,6 +537,7 @@ class ADService {
           '🛡️ [ADService] loadOpenAd suppressed or unavailable | Label: $adLabel | Suppressed: ${isBackgroundOpenAdSuppressed()} | FullScreen: $isFullScreenAdShowing | Cooldown: ${isFullScreenAdCooldownActive()}',
         );
       }
+      onFailed?.call();
       return;
     }
 
@@ -540,6 +548,7 @@ class ADService {
           '🛡️ [ADService] loadOpenAd skipped: empty open_app_ad_list for $adLabel',
         );
       }
+      onFailed?.call();
       return;
     }
 
@@ -550,6 +559,7 @@ class ADService {
       0,
       onLoaded: onLoaded,
       onFailed: onFailed,
+      bypassPlacementEnable: bypassPlacementEnable,
     );
   }
 
@@ -560,14 +570,24 @@ class ADService {
     int index, {
     VoidCallback? onLoaded,
     VoidCallback? onFailed,
+    bool bypassPlacementEnable = false,
   }) {
-    if (index >= ids.length || !ADHelper.isAdEnable(adLabel)) {
+    if (index >= ids.length ||
+        (!bypassPlacementEnable && !ADHelper.isAdEnable(adLabel))) {
       openAd = null;
       isOpenAdLoaded = false;
       isOpenAdLoading = false;
       onFailed?.call();
       return;
     }
+    void retry() => _loadOpenAdAt(
+      adLabel,
+      ids,
+      index + 1,
+      onLoaded: onLoaded,
+      onFailed: onFailed,
+      bypassPlacementEnable: bypassPlacementEnable,
+    );
     final adUnitId = ids[index];
     LogEventManager.trackAdRequest(
       adPlatform: 'Admob',
@@ -583,6 +603,7 @@ class ADService {
           isOpenAdLoading = false;
           if (isSubscribed()) {
             ad.dispose();
+            onFailed?.call();
             return;
           }
           if (kDebugMode) {
@@ -608,10 +629,10 @@ class ADService {
             );
           }
           LogEventManager.logOpenAdFailToLoad(adLabel, error.message);
-          _loadOpenAdAt(adLabel, ids, index + 1);
+          retry();
         },
       ),
-    ).catchError((_) => _loadOpenAdAt(adLabel, ids, index + 1));
+    ).catchError((_) => retry());
   }
 
   static void showOpenAppBackgroundAds(String adLabel) {
@@ -1341,35 +1362,171 @@ class ADService {
     );
   }
 
+  /// `cta_force_ad` of a placement (Language Done, onboarding buttons): a
+  /// full-screen ad of `cta_force_ad_type` (interstitial / rewarded /
+  /// app_open / full_native), loaded on this tap with the loader, then
+  /// [onProceed] once it closes.
+  ///
+  /// Independent of the placement's own `enable_ads` (that one only drives
+  /// the screen's native ad); only `show_ads`, premium and `cta_force_ad`
+  /// count. No click counter / gap / cap: it is a force ad. Never on top of
+  /// another full-screen ad.
+  ///
+  /// [onNotShown]: runs instead of [onProceed] when no ad was shown (off,
+  /// load failed, another full-screen ad on screen). Defaults to [onProceed].
   static void showCtaForceAdIfEnabled({
     required String adLabel,
     required VoidCallback onProceed,
+    VoidCallback? onNotShown,
   }) {
+    final notShown = onNotShown ?? onProceed;
     if (GetPlatform.isIOS ||
         isSubscribed() ||
         !getAdShowStatus() ||
-        !ADHelper.isCtaForceAd(adLabel)) {
-      onProceed();
+        !ADHelper.isCtaForceAd(adLabel) ||
+        isAnyFullScreenAdShowing) {
+      notShown();
       return;
     }
 
     final forceType = ADHelper.getCtaForceAdType(adLabel);
+    if (kDebugMode) {
+      debugPrint('🎯 [ADService] cta_force_ad | $adLabel | type=$forceType');
+    }
+
+    void failed() {
+      dismissLoadingDialog();
+      notShown();
+    }
+
+    if (forceType.contains('native')) {
+      final unitIds = adLabel.contains('onboarding')
+          ? ADHelper.onboardNativeList()
+          : ADHelper.splashNativeAdList();
+      Get.to(
+        () => SplashFullNativeAdScreen(adUnitIds: unitIds, adLabel: adLabel),
+      )?.then((_) => onProceed());
+      return;
+    }
+
+    showLoadingDialog();
+
     if (forceType.contains('app_open') ||
         forceType.contains('appopen') ||
         forceType.contains('open_app')) {
-      showOpenAppBackgroundAds(adLabel);
-      onProceed();
+      loadOpenAd(
+        adLabel,
+        bypassPlacementEnable: true,
+        onLoaded: () => _showOpenAdNow(
+          adLabel: adLabel,
+          onDone: onProceed,
+          onNotShown: notShown,
+        ),
+        onFailed: failed,
+      );
       return;
     }
     if (forceType.contains('reward')) {
-      showRewardedAd(
+      void show() => showRewardedAd(
         adLabel: adLabel,
         onUserEarnedReward: (_, _) {},
         onDismissed: onProceed,
       );
+      if (isRewardedLoaded && rewardedAd != null) {
+        show();
+      } else {
+        loadRewardedAd(
+          adLabel: adLabel,
+          bypassPlacementEnable: true,
+          onLoaded: show,
+          onFailed: failed,
+        );
+      }
       return;
     }
-    showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
+    void show() => showInterstitialAd(
+      adLabel: adLabel,
+      bypassPlacementEnable: true,
+      onDismissed: onProceed,
+    );
+    if (_hasFreshInterstitial()) {
+      show();
+    } else {
+      loadInterstitialAd(
+        adLabel: adLabel,
+        bypassPlacementEnable: true,
+        onLoaded: show,
+        onFailed: failed,
+      );
+    }
+  }
+
+  /// Shows the loaded app open ad for a tap / action and runs [onDone] after
+  /// it closes. [onNotShown] (default [onDone]) when it cannot be shown.
+  static void _showOpenAdNow({
+    required String adLabel,
+    required VoidCallback onDone,
+    VoidCallback? onNotShown,
+  }) {
+    if (isSubscribed() ||
+        !getAdShowStatus() ||
+        !isOpenAdLoaded ||
+        openAd == null ||
+        isAnyFullScreenAdShowing) {
+      dismissLoadingDialog();
+      (onNotShown ?? onDone)();
+      return;
+    }
+    final ad = openAd!;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (ad) {
+        dismissLoadingDialog();
+        isOpenAdShowing = true;
+        isFullScreenAdShowing = true;
+        markOpenAdShown();
+        LogEventManager.logOpenAdShow(adLabel);
+      },
+      onAdDismissedFullScreenContent: (ad) {
+        isOpenAdShowing = false;
+        isFullScreenAdShowing = false;
+        isOpenAdLoaded = false;
+        openAd = null;
+        ad.dispose();
+        markFullScreenAdDismissed();
+        LogEventManager.logOpenAdClose(adLabel);
+        onDone();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        dismissLoadingDialog();
+        isOpenAdShowing = false;
+        isFullScreenAdShowing = false;
+        isOpenAdLoaded = false;
+        openAd = null;
+        ad.dispose();
+        markFullScreenAdDismissed();
+        LogEventManager.logAdShowFailed(
+          adLabel: adLabel,
+          adFormat: 'app_open',
+          error: error.message,
+        );
+        (onNotShown ?? onDone)();
+      },
+      onAdClicked: (ad) {
+        _logFullScreenAdClick(ad, adLabel, 'app_open');
+        LogEventManager.logOpenAdClick(adLabel);
+      },
+    );
+    ad.onPaidEvent = (ad, valueMicros, precision, currencyCode) {
+      LogEventManager.logPaidAdEvent(
+        revenue: valueMicros / 1000000.0,
+        currency: currencyCode,
+        precision: precision.index,
+        adUnitId: ad.adUnitId,
+        adType: 'app_open',
+        screenName: adLabel,
+      );
+    };
+    ad.show();
   }
 
   /// Show Action Ad with full Remote Config Fallback support:
@@ -1508,21 +1665,21 @@ class ADService {
           );
         }
       } else if (fbType.contains('open')) {
-        if (isOpenAdLoaded && openAd != null) {
-          showOpenAppBackgroundAds(adLabel);
-          onProceed();
-        } else {
-          loadOpenAd(
-            adLabel,
-            onLoaded: () {
-              showOpenAppBackgroundAds(adLabel);
-              onProceed();
-            },
-            onFailed: () => executeFallback(index + 1),
-          );
-        }
+        // Loader stays until the open ad is on screen; the action goes on
+        // after it closes (not under it).
+        loadOpenAd(
+          adLabel,
+          onLoaded: () => _showOpenAdNow(adLabel: adLabel, onDone: onProceed),
+          onFailed: () => executeFallback(index + 1),
+        );
       } else if (fbType.contains('native')) {
         dismissLoadingDialog();
+        // An app open ad may have come up while the earlier types loaded:
+        // never a full native on top of it.
+        if (isAnyFullScreenAdShowing) {
+          onProceed();
+          return;
+        }
         final unitIds = adLabel.contains('onboarding')
             ? ADHelper.onboardNativeList()
             : ADHelper.splashNativeAdList();

@@ -121,7 +121,11 @@ class _SplashFullNativeAdScreenState extends State<SplashFullNativeAdScreen>
   }
 
   void _refreshAfterClick() {
-    if (_closed || !mounted || _isRefreshing || ADService.isSubscribed()) {
+    if (_closed ||
+        !mounted ||
+        _isRefreshing ||
+        ADService.isSubscribed() ||
+        !ADService.getAdShowStatus()) {
       return;
     }
     if (kDebugMode) {

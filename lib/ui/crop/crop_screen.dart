@@ -461,7 +461,7 @@ class _CropScreenState extends State<CropScreen>
                       AnimatedAlign(
                         duration: const Duration(milliseconds: 240),
                         curve: Curves.easeInOut,
-                        alignment: Alignment(
+                        alignment: AlignmentDirectional(
                           -1.0 + (_activeToolIndex * (2.0 / 3.0)),
                           0.0,
                         ),

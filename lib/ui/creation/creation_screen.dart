@@ -675,7 +675,7 @@ class _CreationTabBar extends StatelessWidget {
               // Sliding white pill.
               Positioned.fill(
                 child: Align(
-                  alignment: Alignment(
+                  alignment: AlignmentDirectional(
                     count > 1 ? -1 + 2 * page / (count - 1) : 0,
                     0,
                   ),

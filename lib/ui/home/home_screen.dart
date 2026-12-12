@@ -155,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   // breaking onto a second line.
                                   FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: CommonText.text(
                                       title: AppStrings.homeTitle,
                                       fontSize: 16,
@@ -220,7 +220,9 @@ class _HomeScreenState extends State<HomeScreen>
                               () => ADService.isSubscribed()
                                   ? const SizedBox.shrink()
                                   : Padding(
-                                      padding: EdgeInsets.only(left: 8.w),
+                                      padding: EdgeInsetsDirectional.only(
+                                        start: 8.w,
+                                      ),
                                       child: GestureDetector(
                                         onTap: controller.onPremiumTap,
                                         child: Container(

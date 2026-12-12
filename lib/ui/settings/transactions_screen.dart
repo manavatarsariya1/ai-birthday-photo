@@ -262,7 +262,10 @@ class _FilterTabs extends StatelessWidget {
               // Sliding white pill under the labels.
               Positioned.fill(
                 child: Align(
-                  alignment: Alignment(-1 + 2 * page / (count - 1), 0),
+                  alignment: AlignmentDirectional(
+                    -1 + 2 * page / (count - 1),
+                    0,
+                  ),
                   child: FractionallySizedBox(
                     widthFactor: 1 / count,
                     heightFactor: 1,

@@ -395,7 +395,11 @@ class _CaptionScreenState extends State<CaptionScreen>
                         AnimatedAlign(
                           duration: const Duration(milliseconds: 240),
                           curve: Curves.easeInOut,
-                          alignment: Alignment(selected == 0 ? -1.0 : 1.0, 0.0),
+                          // Directional: the pill follows the tabs in RTL too.
+                          alignment: AlignmentDirectional(
+                            selected == 0 ? -1.0 : 1.0,
+                            0.0,
+                          ),
                           child: FractionallySizedBox(
                             widthFactor: 0.5,
                             heightFactor: 1.0,

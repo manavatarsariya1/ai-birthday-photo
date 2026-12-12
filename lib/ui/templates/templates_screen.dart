@@ -146,7 +146,11 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                     AnimatedAlign(
                       duration: const Duration(milliseconds: 240),
                       curve: Curves.easeInOut,
-                      alignment: Alignment(-1.0 + (selected * 1.0), 0.0),
+                      // Directional: the pill follows the tabs in RTL (ar, ur...) too.
+                      alignment: AlignmentDirectional(
+                        -1.0 + (selected * 1.0),
+                        0.0,
+                      ),
                       child: FractionallySizedBox(
                         widthFactor: 1 / controller.types.length,
                         heightFactor: 1.0,
@@ -229,8 +233,8 @@ class _TemplatesScreenState extends State<TemplatesScreen>
                 child: Row(
                   children: List.generate(cats.length, (index) {
                     return Padding(
-                      padding: EdgeInsets.only(
-                        right: index < cats.length - 1 ? 8.w : 0,
+                      padding: EdgeInsetsDirectional.only(
+                        end: index < cats.length - 1 ? 8.w : 0,
                       ),
                       child: KeyedSubtree(
                         key: _pillKeys.putIfAbsent(index, GlobalKey.new),

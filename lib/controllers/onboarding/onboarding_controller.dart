@@ -63,14 +63,21 @@ class OnboardingController extends GetxController {
           ? ADLabelKey.onboarding1NextPage
           : ADLabelKey.onboarding2NextPage;
       _isNavigatingFromNext = true;
-      ADService.showActionAd(
-        adLabel: nextAdLabel,
-        onProceed: () {
-          pageController.nextPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        },
+      void goNext() {
+        pageController.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      }
+
+      // One ad per tap: the page's cta_force_ad first (onboarding_1 /
+      // onboarding_2, independent of its enable_ads); only when it does not
+      // show, the next_page full native. Each has its own switch.
+      ADService.showCtaForceAdIfEnabled(
+        adLabel: idx == 0 ? ADLabelKey.onboarding1 : ADLabelKey.onboarding2,
+        onProceed: goNext,
+        onNotShown: () =>
+            ADService.showActionAd(adLabel: nextAdLabel, onProceed: goNext),
       );
     } else {
       ADService.showCtaForceAdIfEnabled(
