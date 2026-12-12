@@ -11,6 +11,8 @@ import '../../controllers/home/home_controller.dart';
 import '../../constant/app_strings.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
@@ -92,12 +94,30 @@ class _SavedMediaScreenState extends State<SavedMediaScreen>
     controller.shareCreation(widget.item, logEvent: false);
   }
 
+  /// Flow prefix for the back / home button ad keys.
+  String get _flowKey => widget.item.isAnniversary
+      ? 'anni'
+      : widget.item.type == 'card'
+      ? 'card'
+      : _isVideo
+      ? 'video'
+      : 'photo';
+
+  /// Back / Home: back_home_button_ad (`<flow>_share_back` /
+  /// `<flow>_share_home`), then Home.
+  void _goHomeWithAd(String suffix) {
+    ADService.showBackHomeButtonAd(
+      buttonKey: ADLabelKey.flowButton(_flowKey, suffix),
+      onProceed: _goHome,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goHome();
+        if (!didPop) _goHomeWithAd('share_back');
       },
       child: Scaffold(
         backgroundColor: AppColors.whiteColor,
@@ -111,7 +131,7 @@ class _SavedMediaScreenState extends State<SavedMediaScreen>
                   GestureDetector(
                     onTap: () {
                       logBackClick();
-                      _goHome();
+                      _goHomeWithAd('share_back');
                     },
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
@@ -138,7 +158,7 @@ class _SavedMediaScreenState extends State<SavedMediaScreen>
                         AnalyticsScreen.savedMedia,
                         'home',
                       );
-                      _goHome();
+                      _goHomeWithAd('share_home');
                     },
                     behavior: HitTestBehavior.opaque,
                     child: Padding(

@@ -876,7 +876,7 @@ class ADService {
         dismissLoadingDialog();
         isInterShowing = true;
         isFullScreenAdShowing = true;
-        adCounter = 0;
+        _onInterstitialShownFor(adLabel);
         markInterstitialShown();
         recordInterstitialImpression();
         LogEventManager.logInterAdShow(adLabel);
@@ -888,6 +888,9 @@ class ADService {
         isInterLoaded = false;
         interstitialAd = null;
         markInterstitialShown();
+        if (_placementLastShown.containsKey(adLabel)) {
+          _placementLastShown[adLabel] = DateTime.now();
+        }
         markFullScreenAdDismissed();
         LogEventManager.logInterAdClose(adLabel);
         callback();
@@ -939,9 +942,48 @@ class ADService {
     );
   }
 
+  // ── Back / Home buttons ───────────────────────────────────────────────
+  static bool _backHomeBusy = false;
+
+  /// Back / home button tap: interstitial from back_home_button_ad when the
+  /// button's `buttons` entry is enabled (its `force_ad` skips the counter
+  /// and the gap), then [onProceed]. A button not listed gets no ad. Taps
+  /// while one is being handled are ignored, so a double tap cannot pop two
+  /// screens.
+  static void showBackHomeButtonAd({
+    required String buttonKey,
+    required VoidCallback onProceed,
+  }) {
+    if (_backHomeBusy) return;
+    final rule = ADHelper.backHomeButtonRule(buttonKey);
+    if (rule == null || !rule.enable) {
+      onProceed();
+      return;
+    }
+    _backHomeBusy = true;
+    if (kDebugMode) {
+      debugPrint(
+        '🎯 [ADService] back/home button | $buttonKey | '
+        'force_ad=${rule.forceAd}',
+      );
+    }
+    showInterstitialOnCondition(
+      adLabel: ADLabelKey.backHomeButtonAd,
+      forceAd: rule.forceAd,
+      onProceed: () {
+        onProceed();
+        Future.delayed(const Duration(milliseconds: 400), () {
+          _backHomeBusy = false;
+        });
+      },
+    );
+  }
+
+  /// [forceAd] overrides the placement's own `force_ad` when given.
   static void showInterstitialOnCondition({
     required String adLabel,
     required VoidCallback onProceed,
+    bool? forceAd,
   }) {
     // Never a full-screen ad on top of another one.
     if (isAnyFullScreenAdShowing) {
@@ -961,6 +1003,32 @@ class ADService {
     // without counting the click or checking the gap.
     if (ADHelper.getAdType(adLabel).toLowerCase().contains('reward')) {
       showActionAd(adLabel: adLabel, onProceed: onProceed);
+      return;
+    }
+
+    // force_ad: show on this tap, no click counter / gap / cap check.
+    if (forceAd ?? ADHelper.isForceAd(adLabel)) {
+      if (kDebugMode) {
+        debugPrint(
+          '🎯 [ADService] showInterstitialOnCondition | Label: $adLabel | '
+          'force_ad=true → ShouldShowAd: true',
+        );
+      }
+      _showInterstitialNow(adLabel: adLabel, onProceed: onProceed);
+      return;
+    }
+
+    // Placement with its own is_inter_timer / user_click_counter /
+    // interstitial_min_gap_seconds (e.g. home_bottom_nav_tap).
+    final own = ADHelper.ownInterRules(adLabel);
+    if (own != null) {
+      _showInterstitialWithOwnRules(
+        adLabel: adLabel,
+        timerMode: own.timerMode,
+        targetClicks: own.clicks,
+        gapSeconds: own.gapSeconds,
+        onProceed: onProceed,
+      );
       return;
     }
 
@@ -1002,25 +1070,88 @@ class ADService {
     }
 
     if (shouldShowAd) {
-      showLoadingDialog();
-      if (_hasFreshInterstitial()) {
-        showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
-      } else {
-        loadInterstitialAd(
-          adLabel: adLabel,
-          onLoaded: () {
-            showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
-          },
-          onFailed: () {
-            dismissLoadingDialog();
-            onProceed();
-          },
-        );
-      }
+      _showInterstitialNow(adLabel: adLabel, onProceed: onProceed);
     } else {
       // No preloading: the interstitial is requested on demand, only on the
       // tap that is actually allowed to show it.
       onProceed();
+    }
+  }
+
+  // ── Per-placement interstitial rules ──────────────────────────────────
+  // A placement with its own rules keeps its own click counter and its own
+  // last-shown time; the global counter / gap are not used for it. The
+  // session / daily caps stay shared.
+
+  static final Map<String, int> _placementClicks = {};
+  static final Map<String, DateTime> _placementLastShown = {};
+
+  static void _showInterstitialWithOwnRules({
+    required String adLabel,
+    required bool timerMode,
+    required int targetClicks,
+    required int gapSeconds,
+    required VoidCallback onProceed,
+  }) {
+    final clicks = (_placementClicks[adLabel] ?? 0) + 1;
+    _placementClicks[adLabel] = clicks;
+
+    // is_inter_timer true → only the gap counts (like the global rule).
+    final clickMet = timerMode || (targetClicks > 0 && clicks >= targetClicks);
+    final last = _placementLastShown[adLabel];
+    final elapsed = last == null
+        ? -1
+        : DateTime.now().difference(last).inSeconds;
+    final gapMet = gapSeconds <= 0 || last == null || elapsed >= gapSeconds;
+    final underCap = !isInterstitialCapReached();
+    final shouldShow = clickMet && gapMet && underCap;
+
+    if (kDebugMode) {
+      debugPrint(
+        '🎯 [ADService] own rules | Label: $adLabel | timer=$timerMode | '
+        'Clicks: $clicks/$targetClicks (Met: $clickMet) | '
+        'Gap: ${elapsed == -1 ? "No previous ad" : "${elapsed}s"}/$gapSeconds s '
+        '(Met: $gapMet) | Cap ok: $underCap | ShouldShowAd: $shouldShow',
+      );
+    }
+    if (!shouldShow) {
+      onProceed();
+      return;
+    }
+    _showInterstitialNow(adLabel: adLabel, onProceed: onProceed);
+  }
+
+  /// Called when an interstitial is on screen: a placement with its own
+  /// rules resets only its own counter / timer, others the global counter.
+  static void _onInterstitialShownFor(String adLabel) {
+    if (ADHelper.ownInterRules(adLabel) != null) {
+      _placementClicks[adLabel] = 0;
+      _placementLastShown[adLabel] = DateTime.now();
+    } else {
+      adCounter = 0;
+    }
+  }
+
+  /// Loader, then the interstitial (fresh one or loaded now); onProceed
+  /// after it closes, or at once if it fails to load.
+  static void _showInterstitialNow({
+    required String adLabel,
+    required VoidCallback onProceed,
+  }) {
+    showLoadingDialog();
+    if (_hasFreshInterstitial()) {
+      showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
+    } else {
+      loadInterstitialAd(
+        adLabel: adLabel,
+        onLoaded: () {
+          showInterstitialAd(adLabel: adLabel, onDismissed: onProceed);
+        },
+        onFailed: () {
+          dismissLoadingDialog();
+          onProceed();
+        },
+      );
     }
   }
 
@@ -1251,6 +1382,13 @@ class ADService {
     required VoidCallback onProceed,
     bool ignoreInterstitialGap = false,
   }) {
+    // force_ad: true on the placement → interstitial gap / caps don't apply.
+    if (!ignoreInterstitialGap && ADHelper.isForceAd(adLabel)) {
+      if (kDebugMode) {
+        debugPrint('🎯 [ADService] $adLabel force_ad=true → no gap / cap');
+      }
+      ignoreInterstitialGap = true;
+    }
     // Never a full-screen ad (interstitial / rewarded / app open / full
     // native) on top of another one.
     if (isAnyFullScreenAdShowing) {

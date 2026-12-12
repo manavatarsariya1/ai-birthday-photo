@@ -12,6 +12,8 @@ import 'package:share_plus/share_plus.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -91,10 +93,9 @@ class _AgeResultScreenState extends State<AgeResultScreen>
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) controller.stopLiveTicker();
-      },
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnAgeResultBack,
+      onPopped: controller.stopLiveTicker,
       child: Scaffold(
         backgroundColor: AppColors.whiteColor,
         body: SafeArea(
@@ -109,7 +110,10 @@ class _AgeResultScreenState extends State<AgeResultScreen>
                     GestureDetector(
                       onTap: () {
                         logBackClick();
-                        Get.back();
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnAgeResultBack,
+                          onProceed: () => Get.back(),
+                        );
                       },
                       child: Padding(
                         padding: EdgeInsets.all(6.r),

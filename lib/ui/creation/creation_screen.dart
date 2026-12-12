@@ -12,6 +12,8 @@ import '../../controllers/creation/creation_controller.dart';
 import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -42,167 +44,196 @@ class _CreationScreenState extends State<CreationScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── AppBar ────────────────────────────────────────────
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 10.h,
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnCreationBack,
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
+          bottom: false,
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── AppBar ────────────────────────────────────────────
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 10.h,
+                    ),
+                    child: Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            logBackClick();
+                            ADService.showBackHomeButtonAd(
+                              buttonKey: ADLabelKey.btnCreationBack,
+                              onProceed: () => Get.back(),
+                            );
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.all(6.r),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 20.r,
+                              color: AppColors.blackColor,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        CommonText.text(
+                          title: AppStrings.creation,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          textColor: AppColors.blackColor,
+                        ),
+                      ],
+                    ),
                   ),
+
+                  // ── Segmented Tab (Photo | Video | Card) ──────────────
+                  // The white pill follows the finger while swiping.
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 18.w),
+                    child: _CreationTabBar(controller: controller),
+                  ),
+                  SizedBox(height: 14.h),
+
+                  // ── Body: swipe Photo ⇄ Video ⇄ Card ──────────────────
+                  Expanded(
+                    child: PageView(
+                      controller: controller.pageController,
+                      onPageChanged: controller.onPageChanged,
+                      children: List.generate(
+                        CreationController.tabs.length,
+                        (i) => _CreationTabPage(
+                          controller: controller,
+                          tabIndex: i,
+                          onDeleteTap: (item) =>
+                              _showDeleteSheet(controller, item),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ── Ad fixed at the bottom (like the language screen) ──
+                  // Only while the open tab has creations: an empty tab shows
+                  // no ad and requests none. Switching between two tabs that
+                  // both have creations keeps the same ad. Hidden (kept
+                  // loaded) in multi-select, where the action buttons sit here.
+                  Obx(() {
+                    final hasItems = controller
+                        .groupedFor(controller.selectedTabIndex.value)
+                        .isNotEmpty;
+                    if (!hasItems) return const SizedBox.shrink();
+                    return Offstage(
+                      offstage: controller.isSelectionMode.value,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 3.h),
+                        child: const DynamicAdWidget(
+                          adLabel: ADLabelKey.creationListMiddleAd,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+
+              // ── Multi-Select Floating Action Buttons ──────────────────
+              Obx(() {
+                if (!controller.isSelectionMode.value) {
+                  return const SizedBox.shrink();
+                }
+                return Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 24.h,
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GestureDetector(
                         onTap: () {
-                          logBackClick();
-                          Get.back();
+                          LogEventManager.logClick(
+                            AnalyticsScreen.creation,
+                            'delete_selected',
+                            {'count': controller.selectedIds.length},
+                          );
+                          CommonBirthdayDialog.show(
+                            type: BirthdayDialogType.delete,
+                            analyticsKey: 'creation_delete_dialog',
+                            logButtonClicks: false,
+                            title: AppStrings.deleteCreation,
+                            message: AppStrings.dlgDeleteDesc,
+                            confirmText: AppStrings.delete,
+                            cancelText: AppStrings.cancel,
+                            onConfirm: controller.deleteSelected,
+                            onCancel: () => LogEventManager.logClick(
+                              _deleteDialog,
+                              'cancel',
+                            ),
+                          );
                         },
-                        child: Padding(
-                          padding: EdgeInsets.all(6.r),
+                        child: Container(
+                          width: 50.r,
+                          height: 50.r,
+                          decoration: BoxDecoration(
+                            gradient: AppColors.primaryGradient,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primaryPink.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 12.r,
+                                offset: Offset(0, 4.h),
+                              ),
+                            ],
+                          ),
                           child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 20.r,
-                            color: AppColors.blackColor,
+                            Icons.delete_outline_rounded,
+                            color: AppColors.whiteColor,
+                            size: 24.r,
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      CommonText.text(
-                        title: AppStrings.creation,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        textColor: AppColors.blackColor,
+                      SizedBox(width: 18.w),
+                      GestureDetector(
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.creation,
+                            'clear_selection',
+                          );
+                          controller.clearSelection();
+                        },
+                        child: Container(
+                          width: 50.r,
+                          height: 50.r,
+                          decoration: BoxDecoration(
+                            gradient: AppColors.primaryGradient,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primaryPink.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 12.r,
+                                offset: Offset(0, 4.h),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.close_rounded,
+                            color: AppColors.whiteColor,
+                            size: 24.r,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                ),
-
-                // ── Segmented Tab (Photo | Video | Card) ──────────────
-                // The white pill follows the finger while swiping.
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 18.w),
-                  child: _CreationTabBar(controller: controller),
-                ),
-                SizedBox(height: 14.h),
-
-                // ── Body: swipe Photo ⇄ Video ⇄ Card ──────────────────
-                Expanded(
-                  child: PageView(
-                    controller: controller.pageController,
-                    onPageChanged: controller.onPageChanged,
-                    children: List.generate(
-                      CreationController.tabs.length,
-                      (i) => _CreationTabPage(
-                        controller: controller,
-                        tabIndex: i,
-                        onDeleteTap: (item) =>
-                            _showDeleteSheet(controller, item),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // ── Multi-Select Floating Action Buttons ──────────────────
-            Obx(() {
-              if (!controller.isSelectionMode.value) {
-                return const SizedBox.shrink();
-              }
-              return Positioned(
-                left: 0,
-                right: 0,
-                bottom: 24.h,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        LogEventManager.logClick(
-                          AnalyticsScreen.creation,
-                          'delete_selected',
-                          {'count': controller.selectedIds.length},
-                        );
-                        CommonBirthdayDialog.show(
-                          type: BirthdayDialogType.delete,
-                          analyticsKey: 'creation_delete_dialog',
-                          logButtonClicks: false,
-                          title: AppStrings.deleteCreation,
-                          message: AppStrings.dlgDeleteDesc,
-                          confirmText: AppStrings.delete,
-                          cancelText: AppStrings.cancel,
-                          onConfirm: controller.deleteSelected,
-                          onCancel: () =>
-                              LogEventManager.logClick(_deleteDialog, 'cancel'),
-                        );
-                      },
-                      child: Container(
-                        width: 50.r,
-                        height: 50.r,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryPink.withValues(
-                                alpha: 0.35,
-                              ),
-                              blurRadius: 12.r,
-                              offset: Offset(0, 4.h),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.delete_outline_rounded,
-                          color: AppColors.whiteColor,
-                          size: 24.r,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 18.w),
-                    GestureDetector(
-                      onTap: () {
-                        LogEventManager.logClick(
-                          AnalyticsScreen.creation,
-                          'clear_selection',
-                        );
-                        controller.clearSelection();
-                      },
-                      child: Container(
-                        width: 50.r,
-                        height: 50.r,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryPink.withValues(
-                                alpha: 0.35,
-                              ),
-                              blurRadius: 12.r,
-                              offset: Offset(0, 4.h),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.close_rounded,
-                          color: AppColors.whiteColor,
-                          size: 24.r,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
+                );
+              }),
+            ],
+          ),
         ),
       ),
     );
@@ -780,19 +811,19 @@ class _CreationTabPage extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 10.h),
-              child: const DynamicAdWidget(
-                adLabel: ADLabelKey.creationListMiddleAd,
-              ),
-            ),
           ],
         );
       }
 
       final entries = grouped.entries.toList();
       return ListView.builder(
-        padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 96.h),
+        // Room for the multi-select buttons; the ad is below the list.
+        padding: EdgeInsets.fromLTRB(
+          18.w,
+          0,
+          18.w,
+          controller.isSelectionMode.value ? 96.h : 20.h,
+        ),
         physics: const ClampingScrollPhysics(),
         itemCount: entries.length,
         itemBuilder: (_, sectionIdx) {
@@ -830,13 +861,6 @@ class _CreationTabPage extends StatelessWidget {
                 },
               ),
               SizedBox(height: 14.h),
-              if (sectionIdx == 0)
-                Padding(
-                  padding: EdgeInsets.only(bottom: 12.h),
-                  child: const DynamicAdWidget(
-                    adLabel: ADLabelKey.creationListMiddleAd,
-                  ),
-                ),
             ],
           );
         },

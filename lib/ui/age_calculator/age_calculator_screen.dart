@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/age_calculator/age_calculator_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -34,120 +36,67 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── AppBar ──────────────────────────────────────────────
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              logBackClick();
-                              Get.back();
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.all(6.r),
-                              child: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 20.r,
-                                color: AppColors.blackColor,
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnAgeCalculatorBack,
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 18.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // ── AppBar ──────────────────────────────────────────────
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                logBackClick();
+                                ADService.showBackHomeButtonAd(
+                                  buttonKey: ADLabelKey.btnAgeCalculatorBack,
+                                  onProceed: () => Get.back(),
+                                );
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.all(6.r),
+                                child: Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 20.r,
+                                  color: AppColors.blackColor,
+                                ),
                               ),
                             ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Flexible(
-                            child: CommonText.text(
-                              title: AppStrings.ageCalculator,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              textColor: AppColors.blackColor,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            SizedBox(width: 8.w),
+                            Flexible(
+                              child: CommonText.text(
+                                title: AppStrings.ageCalculator,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                textColor: AppColors.blackColor,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 12.h),
+                      SizedBox(height: 12.h),
 
-                    // ── Current Date ────────────────────────────────────────
-                    CommonText.text(
-                      title: AppStrings.currentDate,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      textColor: AppColors.blackColor.withValues(alpha: 0.75),
-                    ),
-                    SizedBox(height: 8.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: 13.h,
+                      // ── Current Date ────────────────────────────────────────
+                      CommonText.text(
+                        title: AppStrings.currentDate,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.75),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.reminderCardBg,
-                        borderRadius: BorderRadius.circular(14.r),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 32.r,
-                            height: 32.r,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryPink.withValues(
-                                alpha: 0.12,
-                              ),
-                              borderRadius: BorderRadius.circular(8.r),
-                            ),
-                            child: Icon(
-                              Icons.calendar_today_rounded,
-                              size: 16.r,
-                              color: AppColors.primaryPink,
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Flexible(
-                            child: CommonText.text(
-                              title: controller.formatDate(
-                                controller.currentDate,
-                              ),
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.blackColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 18.h),
-
-                    // ── Date of Birth ───────────────────────────────────────
-                    CommonText.text(
-                      title: AppStrings.dateOfBirth,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      textColor: AppColors.blackColor.withValues(alpha: 0.75),
-                    ),
-                    SizedBox(height: 8.h),
-                    GestureDetector(
-                      onTap: () {
-                        LogEventManager.logClick(
-                          AnalyticsScreen.ageCalculator,
-                          'dob',
-                        );
-                        _showDobPicker(controller);
-                      },
-                      child: Container(
+                      SizedBox(height: 8.h),
+                      Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 14.w,
                           vertical: 13.h,
@@ -174,47 +123,106 @@ class _AgeCalculatorScreenState extends State<AgeCalculatorScreen>
                               ),
                             ),
                             SizedBox(width: 12.w),
-                            Expanded(
-                              child: Obx(
-                                () => CommonText.text(
-                                  title: controller.formatDate(
-                                    controller.dob.value,
-                                  ),
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  textColor: AppColors.blackColor,
+                            Flexible(
+                              child: CommonText.text(
+                                title: controller.formatDate(
+                                  controller.currentDate,
                                 ),
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                textColor: AppColors.blackColor,
                               ),
-                            ),
-                            SizedBox(width: 8.w),
-                            CommonText.text(
-                              title: AppStrings.changeArrow,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.primaryPink,
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    SizedBox(height: 28.h),
+                      SizedBox(height: 18.h),
 
-                    // ── Calculate Age CTA ───────────────────────────────────
-                    CommonButton.primary(
-                      onTap: controller.calculateAge,
-                      title: AppStrings.calculateAge,
-                    ),
-                  ],
+                      // ── Date of Birth ───────────────────────────────────────
+                      CommonText.text(
+                        title: AppStrings.dateOfBirth,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        textColor: AppColors.blackColor.withValues(alpha: 0.75),
+                      ),
+                      SizedBox(height: 8.h),
+                      GestureDetector(
+                        onTap: () {
+                          LogEventManager.logClick(
+                            AnalyticsScreen.ageCalculator,
+                            'dob',
+                          );
+                          _showDobPicker(controller);
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 13.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.reminderCardBg,
+                            borderRadius: BorderRadius.circular(14.r),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 32.r,
+                                height: 32.r,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryPink.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                child: Icon(
+                                  Icons.calendar_today_rounded,
+                                  size: 16.r,
+                                  color: AppColors.primaryPink,
+                                ),
+                              ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Obx(
+                                  () => CommonText.text(
+                                    title: controller.formatDate(
+                                      controller.dob.value,
+                                    ),
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                    textColor: AppColors.blackColor,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              CommonText.text(
+                                title: AppStrings.changeArrow,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                textColor: AppColors.primaryPink,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 28.h),
+
+                      // ── Calculate Age CTA ───────────────────────────────────
+                      CommonButton.primary(
+                        onTap: controller.calculateAge,
+                        title: AppStrings.calculateAge,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
-              child: const DynamicAdWidget(
-                adLabel: ADLabelKey.ageCalculatorBottomAd,
+              Padding(
+                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+                child: const DynamicAdWidget(
+                  adLabel: ADLabelKey.ageCalculatorBottomAd,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

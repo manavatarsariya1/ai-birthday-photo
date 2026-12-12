@@ -497,6 +497,15 @@ class _ResultScreenState extends State<ResultScreen>
     if (!foundHome) Get.offAllNamed(AppRoutes.home);
   }
 
+  /// Flow prefix for the back / home button ad keys.
+  String get _flowKey => widget.isAnniversary
+      ? 'anni'
+      : widget.isCard
+      ? 'card'
+      : widget.isVideo
+      ? 'video'
+      : 'photo';
+
   void _handleBack() =>
       _confirmLeaveWithoutSaving(() => Get.back(), source: 'back');
 
@@ -520,7 +529,17 @@ class _ResultScreenState extends State<ResultScreen>
       }),
       onCancel: () {
         LogEventManager.logClick(_leaveDialog, 'leave', {'source': source});
-        onLeave();
+        // Regenerate shows its own rewarded ad right after: no second ad.
+        if (source == 'regenerate') {
+          onLeave();
+          return;
+        }
+        // back_home_button_ad (`<flow>_result_back` / `<flow>_result_home`),
+        // then leave.
+        ADService.showBackHomeButtonAd(
+          buttonKey: ADLabelKey.flowButton(_flowKey, 'result_$source'),
+          onProceed: onLeave,
+        );
       },
     );
   }

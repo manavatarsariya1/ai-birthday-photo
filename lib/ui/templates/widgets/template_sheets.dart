@@ -724,26 +724,6 @@ class _UploadPhotoBottomSheetState extends State<_UploadPhotoBottomSheet> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                            SizedBox(width: 6.w),
-                                            Container(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: 6.w,
-                                                vertical: 2.h,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFFFD54F),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      9999.r,
-                                                    ),
-                                              ),
-                                              child: CommonText.text(
-                                                title: '50% OFF',
-                                                fontSize: 8.5,
-                                                fontWeight: FontWeight.w700,
-                                                textColor: AppColors.blackColor,
-                                              ),
-                                            ),
                                           ],
                                         ),
                                         CommonText.text(

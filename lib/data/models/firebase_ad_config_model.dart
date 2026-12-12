@@ -257,6 +257,22 @@ class AdsDatum {
   List<String>? supportedTypes;
   String? adUnitId;
   List<String>? adUnitList;
+
+  /// `force_ad` (interstitial placements): true = show on every tap,
+  /// ignoring user_click_counter, interstitial_min_gap_seconds and the
+  /// session / daily caps.
+  bool? forceAd;
+
+  /// Own interstitial rules for this placement (e.g. home_bottom_nav_tap).
+  /// When any is set, the placement keeps its own click counter and its own
+  /// gap timer; a missing one falls back to the global value.
+  bool? isInterTimer;
+  int? userClickCounter;
+  int? interstitialMinGapSeconds;
+
+  /// `buttons` (back_home_button_ad): per-button `enable` / `force_ad`.
+  /// A button missing here shows no ad.
+  Map<String, AdButtonRule>? buttons;
   bool? ctaForceAd;
   String? ctaForceAdType;
 
@@ -286,6 +302,11 @@ class AdsDatum {
     this.clickAfterRefreshEnable,
     this.bannerType,
     this.useClickCounter,
+    this.forceAd,
+    this.isInterTimer,
+    this.userClickCounter,
+    this.interstitialMinGapSeconds,
+    this.buttons,
     this.ctaForceAd,
     this.ctaForceAdType,
     this.showUnlockDialog,
@@ -409,6 +430,13 @@ class AdsDatum {
         json["layout"] ??
         json["type"],
     useClickCounter: json["use_click_counter"] ?? json["useClickCounter"],
+    forceAd: _parseOptionalBool(json["force_ad"] ?? json["forceAd"]),
+    isInterTimer: _parseOptionalBool(json["is_inter_timer"]),
+    userClickCounter: _parseOptionalInt(json["user_click_counter"]),
+    interstitialMinGapSeconds: _parseOptionalInt(
+      json["interstitial_min_gap_seconds"],
+    ),
+    buttons: _parseButtons(json["buttons"]),
     ctaForceAd: json["cta_force_ad"] ?? json["ctaForceAd"],
     ctaForceAdType: json["cta_force_ad_type"] ?? json["ctaForceAdType"],
     showUnlockDialog: _parseOptionalBool(
@@ -451,6 +479,11 @@ class AdsDatum {
     "click_after_refresh_enable": clickAfterRefreshEnable,
     "banner_type": bannerType,
     "use_click_counter": useClickCounter,
+    "force_ad": forceAd,
+    "is_inter_timer": isInterTimer,
+    "user_click_counter": userClickCounter,
+    "interstitial_min_gap_seconds": interstitialMinGapSeconds,
+    "buttons": buttons?.map((k, v) => MapEntry(k, v.toJson())),
     "cta_force_ad": ctaForceAd,
     "cta_force_ad_type": ctaForceAdType,
     "show_unlock_dialog": showUnlockDialog,
@@ -458,6 +491,41 @@ class AdsDatum {
     "ad_unit_id": adUnitId,
     "ad_unit_list": adUnitList,
   };
+}
+
+Map<String, AdButtonRule>? _parseButtons(dynamic value) {
+  if (value is! Map) return null;
+  final out = <String, AdButtonRule>{};
+  value.forEach((k, v) {
+    if (v is Map) {
+      out[k.toString().trim()] = AdButtonRule(
+        enable: _parseOptionalBool(v["enable"]) ?? true,
+        forceAd: _parseOptionalBool(v["force_ad"] ?? v["forceAd"]) ?? false,
+      );
+    } else {
+      // "key": true / false shorthand.
+      final on = _parseOptionalBool(v);
+      if (on != null) out[k.toString().trim()] = AdButtonRule(enable: on);
+    }
+  });
+  return out;
+}
+
+/// One entry of `buttons`: is the ad on for this button, and does it skip
+/// the click counter / gap (`force_ad`).
+class AdButtonRule {
+  final bool enable;
+  final bool forceAd;
+
+  const AdButtonRule({this.enable = true, this.forceAd = false});
+
+  Map<String, dynamic> toJson() => {"enable": enable, "force_ad": forceAd};
+}
+
+int? _parseOptionalInt(dynamic value) {
+  if (value == null) return null;
+  if (value is num) return value.toInt();
+  return int.tryParse(value.toString().trim());
 }
 
 bool? _parseOptionalBool(dynamic value) {

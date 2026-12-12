@@ -314,7 +314,12 @@ class RemindersController extends GetxController {
     }
   }
 
+  /// True from a successful save until its ad is done: a second tap on
+  /// Save meanwhile must not add the reminder twice.
+  bool _isSaving = false;
+
   void saveReminder() {
+    if (_isSaving) return;
     final name = nameController.text.trim();
     if (name.isEmpty) {
       nameErrorText.value = AppStrings.pleaseEnterFullName;
@@ -407,16 +412,25 @@ class RemindersController extends GetxController {
     }
 
     if (savedItem != null) {
+      // Saved first, so the reminder is safe whatever happens with the ad.
       NotificationService().scheduleReminderNotifications(savedItem);
-      _ensureNotificationPermission();
       _persistReminders();
       LogEventManager.logEvent('add_reminder_save_click');
-      AppToast.showSuccess(
-        isEditing
-            ? AppStrings.reminderUpdatedSuccess
-            : AppStrings.reminderSavedSuccess,
+      _isSaving = true;
+      // Interstitial (add or edit), then the permission ask, toast and back.
+      ADService.showInterstitialOnCondition(
+        adLabel: ADLabelKey.reminderSaveEditButtonAd,
+        onProceed: () {
+          _isSaving = false;
+          _ensureNotificationPermission();
+          AppToast.showSuccess(
+            isEditing
+                ? AppStrings.reminderUpdatedSuccess
+                : AppStrings.reminderSavedSuccess,
+          );
+          Get.back();
+        },
       );
-      Get.back();
     } else {
       AppToast.showError(AppStrings.failedToSaveReminder);
     }

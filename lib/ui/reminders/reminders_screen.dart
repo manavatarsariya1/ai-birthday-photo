@@ -183,12 +183,11 @@ class _EmptyRemindersView extends StatelessWidget {
             textColor: AppColors.blackColor.withValues(alpha: 0.65),
           ),
           SizedBox(height: 44.h),
+          // No reminders: no ad here (not even requested).
           CommonButton.primary(
             onTap: onCreateTap,
             title: AppStrings.createReminder,
           ),
-          SizedBox(height: 20.h),
-          const DynamicAdWidget(adLabel: ADLabelKey.reminderListMiddleAd),
         ],
       ),
     );

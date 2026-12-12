@@ -39,7 +39,16 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
 
     return Obx(
       () => PopScope(
-        canPop: !controller.isGenerating.value,
+        // Back is blocked while generating; otherwise the card_form_back ad,
+        // then back.
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop || controller.isGenerating.value) return;
+          ADService.showBackHomeButtonAd(
+            buttonKey: ADLabelKey.btnCardFormBack,
+            onProceed: () => Get.back(),
+          );
+        },
         child: Scaffold(
           backgroundColor: AppColors.whiteColor,
           body: SafeArea(
@@ -58,7 +67,10 @@ class _AddCardDetailsScreenState extends State<AddCardDetailsScreen>
                             ? null
                             : () {
                                 logBackClick();
-                                Get.back();
+                                ADService.showBackHomeButtonAd(
+                                  buttonKey: ADLabelKey.btnCardFormBack,
+                                  onProceed: () => Get.back(),
+                                );
                               },
                         child: Padding(
                           padding: EdgeInsets.all(6.r),

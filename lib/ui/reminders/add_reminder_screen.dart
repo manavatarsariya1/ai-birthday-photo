@@ -8,7 +8,8 @@ import 'package:get/get.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/reminders/reminders_controller.dart';
 import '../../services/ad_service/ad_label_key.dart';
-import '../../services/ad_service/dynamic_ad_widget.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
@@ -33,15 +34,22 @@ class _AddReminderScreenState extends State<AddReminderScreen>
   @override
   String get analyticsScreenName => AnalyticsScreen.addReminder;
 
+  void _goBack() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (Get.key.currentState?.canPop() ?? false) {
+      Get.back();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnReminderAddEditBack,
+      onBack: _goBack,
       // Leaving the screen clears the "Please enter full name" error.
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) {
-          FocusManager.instance.primaryFocus?.unfocus();
-          controller.clearFormErrors();
-        }
+      onPopped: () {
+        FocusManager.instance.primaryFocus?.unfocus();
+        controller.clearFormErrors();
       },
       child: Scaffold(
         backgroundColor: AppColors.whiteColor,
@@ -58,9 +66,10 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                       onTap: () {
                         logBackClick();
                         FocusManager.instance.primaryFocus?.unfocus();
-                        if (Get.key.currentState?.canPop() ?? false) {
-                          Get.back();
-                        }
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnReminderAddEditBack,
+                          onProceed: _goBack,
+                        );
                       },
                       child: Padding(
                         padding: EdgeInsets.all(6.r),
@@ -704,12 +713,6 @@ class _AddReminderScreenState extends State<AddReminderScreen>
                 child: CommonButton.primary(
                   onTap: controller.saveReminder,
                   title: AppStrings.saveReminder,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
-                child: const DynamicAdWidget(
-                  adLabel: ADLabelKey.reminderSaveBottomAd,
                 ),
               ),
             ],

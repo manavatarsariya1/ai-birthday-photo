@@ -681,6 +681,59 @@ class ADHelper {
     }
   }
 
+  /// `force_ad: true` on a placement: its interstitial shows on every tap,
+  /// skipping user_click_counter, the interstitial gap and the caps.
+  /// Missing = false (normal rules).
+  static bool isForceAd(String adLabel) {
+    try {
+      return RemoteConfigService.getFirebaseAdConfig()
+              .adsData?[adLabel]
+              ?.forceAd ==
+          true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Rule of one back / home button inside back_home_button_ad.`buttons`.
+  /// Null = the button is not listed: no ad.
+  static AdButtonRule? backHomeButtonRule(String buttonKey) {
+    try {
+      return RemoteConfigService.getFirebaseAdConfig()
+          .adsData?[ADLabelKey.backHomeButtonAd]
+          ?.buttons?[buttonKey];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Own interstitial rules of a placement (`is_inter_timer`,
+  /// `user_click_counter`, `interstitial_min_gap_seconds` inside its
+  /// ads_data entry). Null = none set: the placement uses the global rules.
+  /// A key missing on the placement takes the global value.
+  static ({bool timerMode, int clicks, int gapSeconds})? ownInterRules(
+    String adLabel,
+  ) {
+    try {
+      final d = RemoteConfigService.getFirebaseAdConfig().adsData?[adLabel];
+      if (d == null ||
+          (d.isInterTimer == null &&
+              d.userClickCounter == null &&
+              d.interstitialMinGapSeconds == null)) {
+        return null;
+      }
+      return (
+        timerMode: d.isInterTimer ?? RemoteConfigService.isInterTimerEnabled,
+        clicks: d.userClickCounter ?? RemoteConfigService.userClickCounter,
+        gapSeconds:
+            d.interstitialMinGapSeconds ??
+            RemoteConfigService.interstitialGapSeconds,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   static bool shouldUseClickCounter(String adLabel) {
     try {
       final config = RemoteConfigService.getFirebaseAdConfig();

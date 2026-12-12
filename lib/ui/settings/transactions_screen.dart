@@ -7,6 +7,9 @@ import '../../constant/app_assets.dart';
 import '../../constant/app_strings.dart';
 import '../../controllers/settings/transactions_controller.dart';
 import '../../data/models/credit_transaction_model.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
@@ -58,75 +61,81 @@ class _TransactionsScreenState extends State<TransactionsScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── App bar ──────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      logBackClick();
-                      Get.back();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: AppColors.blackColor,
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnTransactionsBack,
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── App bar ──────────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        logBackClick();
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnTransactionsBack,
+                          onProceed: () => Get.back(),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(6.r),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20.r,
+                          color: AppColors.blackColor,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Flexible(
-                    child: CommonText.text(
-                      title: AppStrings.transactions,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    SizedBox(width: 8.w),
+                    Flexible(
+                      child: CommonText.text(
+                        title: AppStrings.transactions,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // ── Balance card ─────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18.w),
-              child: _BalanceCard(controller: c),
-            ),
-            SizedBox(height: 16.h),
-
-            // ── Filter tabs ──────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18.w),
-              child: _FilterTabs(controller: c),
-            ),
-            SizedBox(height: 8.h),
-
-            // ── List ─────────────────────────────────────────────
-            // Swipe left/right between tabs; each page keeps its own
-            // list and scroll position.
-            Expanded(
-              child: PageView(
-                controller: c.pageController,
-                onPageChanged: c.onPageChanged,
-                children: [
-                  for (final f in TxnFilter.values)
-                    _TxnTabPage(controller: c, filter: f),
-                ],
+              // ── Balance card ─────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                child: _BalanceCard(controller: c),
               ),
-            ),
-          ],
+              SizedBox(height: 16.h),
+
+              // ── Filter tabs ──────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                child: _FilterTabs(controller: c),
+              ),
+              SizedBox(height: 8.h),
+
+              // ── List ─────────────────────────────────────────────
+              // Swipe left/right between tabs; each page keeps its own
+              // list and scroll position.
+              Expanded(
+                child: PageView(
+                  controller: c.pageController,
+                  onPageChanged: c.onPageChanged,
+                  children: [
+                    for (final f in TxnFilter.values)
+                      _TxnTabPage(controller: c, filter: f),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

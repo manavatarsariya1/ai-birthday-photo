@@ -11,6 +11,7 @@ import '../../data/models/creation_model.dart';
 import '../../routes/app_routes.dart';
 import '../../services/ad_service/ad_label_key.dart';
 import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -106,183 +107,194 @@ class _CreationPreviewScreenState extends State<CreationPreviewScreen>
         ? Get.find<CreationController>()
         : Get.put(CreationController());
 
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // ── AppBar ────────────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      logBackClick();
-                      Get.back();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: AppColors.blackColor,
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: () {
-                      LogEventManager.logClick(
-                        AnalyticsScreen.creationPreview,
-                        'home',
-                      );
-                      Get.offAllNamed(AppRoutes.home);
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: Icon(
-                        Icons.home_outlined,
-                        size: 22.r,
-                        color: AppColors.blackColor,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  GestureDetector(
-                    onTap: () {
-                      if (item == null) return;
-                      LogEventManager.logClick(
-                        AnalyticsScreen.creationPreview,
-                        'delete',
-                        {'type': item.type},
-                      );
-                      CommonBirthdayDialog.show(
-                        type: BirthdayDialogType.delete,
-                        analyticsKey: 'creation_preview_delete_dialog',
-                        logButtonClicks: false,
-                        title: AppStrings.deleteCreation,
-                        message: AppStrings.dlgDeleteDesc,
-                        confirmText: AppStrings.delete,
-                        cancelText: AppStrings.cancel,
-                        onConfirm: () {
-                          controller.deleteSingle(item.id);
-                          Get.back();
-                          AppToast.showSuccess(AppStrings.deletedSuccessfully);
-                        },
-                        onCancel: () => LogEventManager.logClick(
-                          AnalyticsScreen.creationPreview,
-                          'delete_cancel',
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnCreationDetailBack,
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              // ── AppBar ────────────────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        logBackClick();
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnCreationDetailBack,
+                          onProceed: () => Get.back(),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(6.r),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20.r,
+                          color: AppColors.blackColor,
                         ),
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(6.r),
-                      child: Icon(
-                        Icons.delete_outline_rounded,
-                        size: 22.r,
-                        color: AppColors.blackColor,
                       ),
                     ),
-                  ),
-                ],
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.creationPreview,
+                          'home',
+                        );
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnCreationDetailHome,
+                          onProceed: () => Get.offAllNamed(AppRoutes.home),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(6.r),
+                        child: Icon(
+                          Icons.home_outlined,
+                          size: 22.r,
+                          color: AppColors.blackColor,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    GestureDetector(
+                      onTap: () {
+                        if (item == null) return;
+                        LogEventManager.logClick(
+                          AnalyticsScreen.creationPreview,
+                          'delete',
+                          {'type': item.type},
+                        );
+                        CommonBirthdayDialog.show(
+                          type: BirthdayDialogType.delete,
+                          analyticsKey: 'creation_preview_delete_dialog',
+                          logButtonClicks: false,
+                          title: AppStrings.deleteCreation,
+                          message: AppStrings.dlgDeleteDesc,
+                          confirmText: AppStrings.delete,
+                          cancelText: AppStrings.cancel,
+                          onConfirm: () {
+                            controller.deleteSingle(item.id);
+                            Get.back();
+                            AppToast.showSuccess(
+                              AppStrings.deletedSuccessfully,
+                            );
+                          },
+                          onCancel: () => LogEventManager.logClick(
+                            AnalyticsScreen.creationPreview,
+                            'delete_cancel',
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(6.r),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 22.r,
+                          color: AppColors.blackColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            // ── Full Preview Card ─────────────────────────────────────
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 18.h),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20.r),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (item != null && item.type == 'video')
-                        (item.path.startsWith('http') ||
-                                File(item.path).existsSync()
-                            ? _PreviewVideo(path: item.path)
-                            : Container(color: AppColors.reminderCardBg))
-                      else if (item != null && item.path.startsWith('http'))
-                        InteractiveViewer(
-                          minScale: 1,
-                          maxScale: 4,
-                          clipBehavior: Clip.hardEdge,
-                          child: SizedBox.expand(
-                            child: _PreviewImage(
-                              provider: NetworkImage(item.path),
+              // ── Full Preview Card ─────────────────────────────────────
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(18.w, 4.h, 18.w, 18.h),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (item != null && item.type == 'video')
+                          (item.path.startsWith('http') ||
+                                  File(item.path).existsSync()
+                              ? _PreviewVideo(path: item.path)
+                              : Container(color: AppColors.reminderCardBg))
+                        else if (item != null && item.path.startsWith('http'))
+                          InteractiveViewer(
+                            minScale: 1,
+                            maxScale: 4,
+                            clipBehavior: Clip.hardEdge,
+                            child: SizedBox.expand(
+                              child: _PreviewImage(
+                                provider: NetworkImage(item.path),
+                              ),
                             ),
-                          ),
-                        )
-                      else if (item != null && File(item.path).existsSync())
-                        InteractiveViewer(
-                          minScale: 1,
-                          maxScale: 4,
-                          clipBehavior: Clip.hardEdge,
-                          child: SizedBox.expand(
-                            child: _PreviewImage(
-                              provider: FileImage(File(item.path)),
+                          )
+                        else if (item != null && File(item.path).existsSync())
+                          InteractiveViewer(
+                            minScale: 1,
+                            maxScale: 4,
+                            clipBehavior: Clip.hardEdge,
+                            child: SizedBox.expand(
+                              child: _PreviewImage(
+                                provider: FileImage(File(item.path)),
+                              ),
                             ),
-                          ),
-                        )
-                      else
-                        Container(color: AppColors.reminderCardBg),
-                    ],
+                          )
+                        else
+                          Container(color: AppColors.reminderCardBg),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            // ── Save to gallery + Share ───────────────────────────────
-            Padding(
-              padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
-              child: Row(
-                children: [
-                  if (item != null) ...[
+              // ── Save to gallery + Share ───────────────────────────────
+              Padding(
+                padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 12.h),
+                child: Row(
+                  children: [
+                    if (item != null) ...[
+                      Expanded(
+                        // Outline text defaults to white (made for dark
+                        // backgrounds): pink here so "Save" shows.
+                        // Always "Save": it can be saved to the gallery as
+                        // many times as the user wants.
+                        child: CommonButton.outline(
+                          onTap: _saving ? null : _onSaveTap,
+                          title: AppStrings.save,
+                          isLoading: _saving,
+                          fontSize: 15,
+                          textColor: AppColors.primaryPink,
+                          borderColor: AppColors.primaryPink,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                    ],
                     Expanded(
-                      // Outline text defaults to white (made for dark
-                      // backgrounds): pink here so "Save" shows.
-                      // Always "Save": it can be saved to the gallery as
-                      // many times as the user wants.
-                      child: CommonButton.outline(
-                        onTap: _saving ? null : _onSaveTap,
-                        title: AppStrings.save,
-                        isLoading: _saving,
+                      child: CommonButton.primary(
+                        onTap: () {
+                          // The file is required: shareCreation sends it with
+                          // its feature message + link, or "file not found".
+                          if (item != null) {
+                            controller.shareCreation(item);
+                          } else {
+                            // Same event shareCreation logs above.
+                            LogEventManager.logEvent('creation_share_click');
+                            AppToast.showError(AppStrings.fileNotFound);
+                          }
+                        },
+                        title: AppStrings.share,
                         fontSize: 15,
-                        textColor: AppColors.primaryPink,
-                        borderColor: AppColors.primaryPink,
                       ),
                     ),
-                    SizedBox(width: 12.w),
                   ],
-                  Expanded(
-                    child: CommonButton.primary(
-                      onTap: () {
-                        // The file is required: shareCreation sends it with
-                        // its feature message + link, or "file not found".
-                        if (item != null) {
-                          controller.shareCreation(item);
-                        } else {
-                          // Same event shareCreation logs above.
-                          LogEventManager.logEvent('creation_share_click');
-                          AppToast.showError(AppStrings.fileNotFound);
-                        }
-                      },
-                      title: AppStrings.share,
-                      fontSize: 15,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
-              child: const DynamicAdWidget(
-                adLabel: ADLabelKey.creationDetailBottomAd,
+              Padding(
+                padding: EdgeInsets.fromLTRB(5.w, 0, 5.w, 0.h),
+                child: const DynamicAdWidget(
+                  adLabel: ADLabelKey.creationDetailBottomAd,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

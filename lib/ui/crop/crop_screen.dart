@@ -8,6 +8,9 @@ import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../constant/app_strings.dart';
+import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
 import '../../services/log_event_manager.dart';
@@ -217,293 +220,306 @@ class _CropScreenState extends State<CropScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.blackColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ── Top Bar ─────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      logBackClick();
-                      Get.back();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(4.r),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: AppColors.whiteColor,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: _onDone,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 18.w,
-                        vertical: 7.h,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: _isSaving
-                          ? SizedBox(
-                              width: 16.r,
-                              height: 16.r,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.whiteColor,
-                              ),
-                            )
-                          : CommonText.text(
-                              title: AppStrings.done,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              textColor: AppColors.whiteColor,
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Interactive Crop Area (Bounded Strictly to Image) ─
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                child: Center(
-                  child: AspectRatio(
-                    aspectRatio: _quarterTurns.isOdd
-                        ? (1 / _imageAspectRatio)
-                        : _imageAspectRatio,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final boxSize = Size(
-                          constraints.maxWidth,
-                          constraints.maxHeight,
-                        );
-                        final cropPx = Rect.fromLTWH(
-                          _cropRect.left * boxSize.width,
-                          _cropRect.top * boxSize.height,
-                          _cropRect.width * boxSize.width,
-                          _cropRect.height * boxSize.height,
-                        );
-
-                        return Stack(
-                          fit: StackFit.expand,
-                          clipBehavior: Clip.none,
-                          children: [
-                            // Base Image (captured by RepaintBoundary)
-                            RepaintBoundary(
-                              key: _cropBoundaryKey,
-                              child: Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.identity()
-                                  ..scaleByDouble(
-                                    _isFlipped ? -1.0 : 1.0,
-                                    1.0,
-                                    1.0,
-                                    1.0,
-                                  ),
-                                child: RotatedBox(
-                                  quarterTurns: _quarterTurns,
-                                  child: Image.file(
-                                    widget.imageFile,
-                                    fit: BoxFit.fill,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // Darkened overlay outside crop rect + 3x3 grid
-                            IgnorePointer(
-                              child: CustomPaint(
-                                painter: _CropOverlayPainter(cropRect: cropPx),
-                              ),
-                            ),
-
-                            // Draggable Crop Box
-                            Positioned.fromRect(
-                              rect: cropPx,
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.translucent,
-                                onPanUpdate: (d) => _dragCropBox(d, boxSize),
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-
-                            // 4 Corner Resize Handles
-                            _CornerHandle(
-                              left: cropPx.left - 10.r,
-                              top: cropPx.top - 10.r,
-                              onDrag: (d) => _resizeCorner(
-                                d,
-                                boxSize,
-                                isLeft: true,
-                                isTop: true,
-                              ),
-                            ),
-                            _CornerHandle(
-                              left: cropPx.right - 10.r,
-                              top: cropPx.top - 10.r,
-                              onDrag: (d) => _resizeCorner(
-                                d,
-                                boxSize,
-                                isLeft: false,
-                                isTop: true,
-                              ),
-                            ),
-                            _CornerHandle(
-                              left: cropPx.left - 10.r,
-                              top: cropPx.bottom - 10.r,
-                              onDrag: (d) => _resizeCorner(
-                                d,
-                                boxSize,
-                                isLeft: true,
-                                isTop: false,
-                              ),
-                            ),
-                            _CornerHandle(
-                              left: cropPx.right - 10.r,
-                              top: cropPx.bottom - 10.r,
-                              onDrag: (d) => _resizeCorner(
-                                d,
-                                boxSize,
-                                isLeft: false,
-                                isTop: false,
-                              ),
-                            ),
-                          ],
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnCropBack,
+      child: Scaffold(
+        backgroundColor: AppColors.blackColor,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // ── Top Bar ─────────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        logBackClick();
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnCropBack,
+                          onProceed: () => Get.back(),
                         );
                       },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            SizedBox(height: 12.h),
-
-            // ── Aspect Ratio Chips (Centered) ───────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_ratios.length, (index) {
-                final isActive = _selectedRatioIndex == index;
-                return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: GestureDetector(
-                    onTap: () {
-                      LogEventManager.logClick(AnalyticsScreen.crop, 'ratio', {
-                        'ratio': _ratios[index],
-                      });
-                      _onSelectRatio(index);
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 13.w,
-                        vertical: 7.h,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: isActive ? AppColors.primaryGradient : null,
-                        color: isActive
-                            ? null
-                            : AppColors.whiteColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20.r),
-                      ),
-                      child: CommonText.text(
-                        title: _ratios[index],
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        textColor: AppColors.whiteColor,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-
-            SizedBox(height: 14.h),
-
-            // ── Bottom Toolbar with Smooth Sliding Pill ─────────
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 18.h),
-              child: Container(
-                height: 58.h,
-                padding: EdgeInsets.all(5.r),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1C1C22),
-                  borderRadius: BorderRadius.circular(18.r),
-                ),
-                child: Stack(
-                  children: [
-                    AnimatedAlign(
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeInOut,
-                      alignment: Alignment(
-                        -1.0 + (_activeToolIndex * (2.0 / 3.0)),
-                        0.0,
-                      ),
-                      child: FractionallySizedBox(
-                        widthFactor: 0.25,
-                        heightFactor: 1.0,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryGradient,
-                            borderRadius: BorderRadius.circular(13.r),
-                          ),
+                      child: Padding(
+                        padding: EdgeInsets.all(4.r),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20.r,
+                          color: AppColors.whiteColor,
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _CropToolButton(
-                            icon: Icons.crop,
-                            label: 'crop'.tr,
-                            onTap: () {
-                              LogEventManager.logClick(
-                                AnalyticsScreen.crop,
-                                'crop_tool',
-                              );
-                              setState(() => _activeToolIndex = 0);
-                            },
-                          ),
+                    GestureDetector(
+                      onTap: _onDone,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 18.w,
+                          vertical: 7.h,
                         ),
-                        Expanded(
-                          child: _CropToolButton(
-                            icon: Icons.rotate_right,
-                            label: 'rotate'.tr,
-                            onTap: _onRotate,
-                          ),
+                        decoration: BoxDecoration(
+                          gradient: AppColors.primaryGradient,
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
-                        Expanded(
-                          child: _CropToolButton(
-                            icon: Icons.flip,
-                            label: 'flip'.tr,
-                            onTap: _onFlip,
-                          ),
-                        ),
-                        Expanded(
-                          child: _CropToolButton(
-                            icon: Icons.refresh,
-                            label: 'reset'.tr,
-                            onTap: _onReset,
-                          ),
-                        ),
-                      ],
+                        child: _isSaving
+                            ? SizedBox(
+                                width: 16.r,
+                                height: 16.r,
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.whiteColor,
+                                ),
+                              )
+                            : CommonText.text(
+                                title: AppStrings.done,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                textColor: AppColors.whiteColor,
+                              ),
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+
+              // ── Interactive Crop Area (Bounded Strictly to Image) ─
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: _quarterTurns.isOdd
+                          ? (1 / _imageAspectRatio)
+                          : _imageAspectRatio,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final boxSize = Size(
+                            constraints.maxWidth,
+                            constraints.maxHeight,
+                          );
+                          final cropPx = Rect.fromLTWH(
+                            _cropRect.left * boxSize.width,
+                            _cropRect.top * boxSize.height,
+                            _cropRect.width * boxSize.width,
+                            _cropRect.height * boxSize.height,
+                          );
+
+                          return Stack(
+                            fit: StackFit.expand,
+                            clipBehavior: Clip.none,
+                            children: [
+                              // Base Image (captured by RepaintBoundary)
+                              RepaintBoundary(
+                                key: _cropBoundaryKey,
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()
+                                    ..scaleByDouble(
+                                      _isFlipped ? -1.0 : 1.0,
+                                      1.0,
+                                      1.0,
+                                      1.0,
+                                    ),
+                                  child: RotatedBox(
+                                    quarterTurns: _quarterTurns,
+                                    child: Image.file(
+                                      widget.imageFile,
+                                      fit: BoxFit.fill,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // Darkened overlay outside crop rect + 3x3 grid
+                              IgnorePointer(
+                                child: CustomPaint(
+                                  painter: _CropOverlayPainter(
+                                    cropRect: cropPx,
+                                  ),
+                                ),
+                              ),
+
+                              // Draggable Crop Box
+                              Positioned.fromRect(
+                                rect: cropPx,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onPanUpdate: (d) => _dragCropBox(d, boxSize),
+                                  child: const SizedBox.expand(),
+                                ),
+                              ),
+
+                              // 4 Corner Resize Handles
+                              _CornerHandle(
+                                left: cropPx.left - 10.r,
+                                top: cropPx.top - 10.r,
+                                onDrag: (d) => _resizeCorner(
+                                  d,
+                                  boxSize,
+                                  isLeft: true,
+                                  isTop: true,
+                                ),
+                              ),
+                              _CornerHandle(
+                                left: cropPx.right - 10.r,
+                                top: cropPx.top - 10.r,
+                                onDrag: (d) => _resizeCorner(
+                                  d,
+                                  boxSize,
+                                  isLeft: false,
+                                  isTop: true,
+                                ),
+                              ),
+                              _CornerHandle(
+                                left: cropPx.left - 10.r,
+                                top: cropPx.bottom - 10.r,
+                                onDrag: (d) => _resizeCorner(
+                                  d,
+                                  boxSize,
+                                  isLeft: true,
+                                  isTop: false,
+                                ),
+                              ),
+                              _CornerHandle(
+                                left: cropPx.right - 10.r,
+                                top: cropPx.bottom - 10.r,
+                                onDrag: (d) => _resizeCorner(
+                                  d,
+                                  boxSize,
+                                  isLeft: false,
+                                  isTop: false,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 12.h),
+
+              // ── Aspect Ratio Chips (Centered) ───────────────────
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_ratios.length, (index) {
+                  final isActive = _selectedRatioIndex == index;
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    child: GestureDetector(
+                      onTap: () {
+                        LogEventManager.logClick(
+                          AnalyticsScreen.crop,
+                          'ratio',
+                          {'ratio': _ratios[index]},
+                        );
+                        _onSelectRatio(index);
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 13.w,
+                          vertical: 7.h,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: isActive ? AppColors.primaryGradient : null,
+                          color: isActive
+                              ? null
+                              : AppColors.whiteColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20.r),
+                        ),
+                        child: CommonText.text(
+                          title: _ratios[index],
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          textColor: AppColors.whiteColor,
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+
+              SizedBox(height: 14.h),
+
+              // ── Bottom Toolbar with Smooth Sliding Pill ─────────
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 18.h),
+                child: Container(
+                  height: 58.h,
+                  padding: EdgeInsets.all(5.r),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1C1C22),
+                    borderRadius: BorderRadius.circular(18.r),
+                  ),
+                  child: Stack(
+                    children: [
+                      AnimatedAlign(
+                        duration: const Duration(milliseconds: 240),
+                        curve: Curves.easeInOut,
+                        alignment: Alignment(
+                          -1.0 + (_activeToolIndex * (2.0 / 3.0)),
+                          0.0,
+                        ),
+                        child: FractionallySizedBox(
+                          widthFactor: 0.25,
+                          heightFactor: 1.0,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(13.r),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _CropToolButton(
+                              icon: Icons.crop,
+                              label: 'crop'.tr,
+                              onTap: () {
+                                LogEventManager.logClick(
+                                  AnalyticsScreen.crop,
+                                  'crop_tool',
+                                );
+                                setState(() => _activeToolIndex = 0);
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: _CropToolButton(
+                              icon: Icons.rotate_right,
+                              label: 'rotate'.tr,
+                              onTap: _onRotate,
+                            ),
+                          ),
+                          Expanded(
+                            child: _CropToolButton(
+                              icon: Icons.flip,
+                              label: 'flip'.tr,
+                              onTap: _onFlip,
+                            ),
+                          ),
+                          Expanded(
+                            child: _CropToolButton(
+                              icon: Icons.refresh,
+                              label: 'reset'.tr,
+                              onTap: _onReset,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

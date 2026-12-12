@@ -43,7 +43,9 @@ class ADLabelKey {
   static const String reminderFabTap = "reminder_fab_tap";
   static const String reminderListMiddleAd = "reminder_list_middle_ad";
   static const String reminderDetailBottomAd = "reminder_detail_bottom_ad";
-  static const String reminderSaveBottomAd = "reminder_save_bottom_ad";
+
+  /// "Save Reminder" (add and edit): interstitial, then back.
+  static const String reminderSaveEditButtonAd = "reminder_save_edit_button_ad";
 
   // ── Age Calculator Flow ───────────────────────────────────────────────────
   static const String ageCalculateButtonTap = "age_calculate_button_tap";
@@ -96,6 +98,29 @@ class ADLabelKey {
   static const String videoCreationSaveButton = "video_creation_save_button";
   static const String cardCreationSaveButton = "card_creation_save_button";
   static const String anniCreationSaveButton = "anni_creation_save_button";
+
+  // ── Back / Home buttons ───────────────────────────────────────────────
+  /// One interstitial block for the back / home buttons. Each button has its
+  /// own key in the block's `buttons` map (enable / force_ad); the click
+  /// counter and the gap are the common (global) ones.
+  static const String backHomeButtonAd = "back_home_button_ad";
+
+  static const String btnAgeCalculatorBack = "age_calculator_back";
+  static const String btnAgeResultBack = "age_result_back";
+  static const String btnReminderDetailBack = "reminder_detail_back";
+  static const String btnReminderAddEditBack = "reminder_add_edit_back";
+  static const String btnCaptionBack = "caption_back";
+  static const String btnCaptionDetailBack = "caption_detail_back";
+  static const String btnCreationBack = "creation_back";
+  static const String btnCreationDetailBack = "creation_detail_back";
+  static const String btnCreationDetailHome = "creation_detail_home";
+  static const String btnTransactionsBack = "transactions_back";
+  static const String btnCardFormBack = "card_form_back";
+  static const String btnCropBack = "crop_back";
+
+  /// Flow prefix (photo / video / anni / card) + suffix, e.g.
+  /// `photo_result_back`, `card_share_home`.
+  static String flowButton(String flow, String suffix) => "${flow}_$suffix";
 
   // ── Uninstall Flow ────────────────────────────────────────────────────────
   static const String uninstallRetentionNative = "uninstall_retention_native";

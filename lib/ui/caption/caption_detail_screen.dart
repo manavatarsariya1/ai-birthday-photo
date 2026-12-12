@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import '../../controllers/caption/caption_controller.dart';
 import '../../data/models/caption_models.dart';
 import '../../services/ad_service/ad_label_key.dart';
+import '../../services/ad_service/ad_services.dart';
+import '../../services/ad_service/back_ad_pop_scope.dart';
 import '../../services/ad_service/dynamic_ad_widget.dart';
 import '../../services/analytics/analytics_screen.dart';
 import '../../services/analytics/screen_analytics_mixin.dart';
@@ -30,111 +32,117 @@ class _CaptionDetailScreenState extends State<CaptionDetailScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            SizedBox(height: 16.h),
+    return BackAdPopScope(
+      buttonKey: ADLabelKey.btnCaptionDetailBack,
+      child: Scaffold(
+        backgroundColor: AppColors.whiteColor,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              SizedBox(height: 16.h),
 
-            // ── Top Bar ─────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      logBackClick();
-                      Get.back();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.all(4.r),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20.r,
-                        color: AppColors.blackColor,
+              // ── Top Bar ─────────────────────────────────────────
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        logBackClick();
+                        ADService.showBackHomeButtonAd(
+                          buttonKey: ADLabelKey.btnCaptionDetailBack,
+                          onProceed: () => Get.back(),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(4.r),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20.r,
+                          color: AppColors.blackColor,
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Flexible(
-                    child: CommonText.text(
-                      title: widget.title,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      textColor: AppColors.blackColor,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    SizedBox(width: 8.w),
+                    Flexible(
+                      child: CommonText.text(
+                        title: widget.title,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        textColor: AppColors.blackColor,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            SizedBox(height: 14.h),
+              SizedBox(height: 14.h),
 
-            // ── Captions List ───────────────────────────────────
-            Expanded(
-              child: Obx(() {
-                if (controller.isLoadingCaptions.value &&
-                    controller.generatedCaptions.isEmpty) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primaryPink,
+              // ── Captions List ───────────────────────────────────
+              Expanded(
+                child: Obx(() {
+                  if (controller.isLoadingCaptions.value &&
+                      controller.generatedCaptions.isEmpty) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primaryPink,
+                      ),
+                    );
+                  }
+
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification.metrics.pixels >=
+                              notification.metrics.maxScrollExtent - 200 &&
+                          controller.hasMoreCaptions &&
+                          !controller.isLoadingMoreCaptions.value) {
+                        controller.fetchCaptions(loadMore: true);
+                      }
+                      return false;
+                    },
+                    child: ListView.separated(
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
+                      physics: const ClampingScrollPhysics(),
+                      itemCount:
+                          controller.generatedCaptions.length +
+                          1 +
+                          (controller.isLoadingMoreCaptions.value ? 1 : 0),
+                      separatorBuilder: (_, _) => SizedBox(height: 12.h),
+                      itemBuilder: (context, index) {
+                        final total = controller.generatedCaptions.length;
+                        final adInsertIndex = total >= 3 ? 3 : total;
+                        if (index == adInsertIndex) {
+                          return const DynamicAdWidget(
+                            adLabel: ADLabelKey.captionDetailBottomAd,
+                          );
+                        }
+                        final itemIndex = index > adInsertIndex
+                            ? index - 1
+                            : index;
+                        if (itemIndex >= total) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primaryPink,
+                              ),
+                            ),
+                          );
+                        }
+                        return CaptionCardWidget(
+                          item: controller.generatedCaptions[itemIndex],
+                          controller: controller,
+                        );
+                      },
                     ),
                   );
-                }
-
-                return NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.metrics.pixels >=
-                            notification.metrics.maxScrollExtent - 200 &&
-                        controller.hasMoreCaptions &&
-                        !controller.isLoadingMoreCaptions.value) {
-                      controller.fetchCaptions(loadMore: true);
-                    }
-                    return false;
-                  },
-                  child: ListView.separated(
-                    padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
-                    physics: const ClampingScrollPhysics(),
-                    itemCount:
-                        controller.generatedCaptions.length +
-                        1 +
-                        (controller.isLoadingMoreCaptions.value ? 1 : 0),
-                    separatorBuilder: (_, _) => SizedBox(height: 12.h),
-                    itemBuilder: (context, index) {
-                      final total = controller.generatedCaptions.length;
-                      final adInsertIndex = total >= 3 ? 3 : total;
-                      if (index == adInsertIndex) {
-                        return const DynamicAdWidget(
-                          adLabel: ADLabelKey.captionDetailBottomAd,
-                        );
-                      }
-                      final itemIndex = index > adInsertIndex
-                          ? index - 1
-                          : index;
-                      if (itemIndex >= total) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          child: const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.primaryPink,
-                            ),
-                          ),
-                        );
-                      }
-                      return CaptionCardWidget(
-                        item: controller.generatedCaptions[itemIndex],
-                        controller: controller,
-                      );
-                    },
-                  ),
-                );
-              }),
-            ),
-          ],
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );
