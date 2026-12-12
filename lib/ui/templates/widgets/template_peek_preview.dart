@@ -18,6 +18,11 @@ class TemplatePeekPreview {
   /// True while the preview popup is on screen.
   static bool get isOpen => _isOpen;
 
+  /// True once the open popup's video is really playing (first frame up).
+  /// The hold guide's demo waits for it before closing a video preview.
+  static bool _videoPlaying = false;
+  static bool get isVideoPlaying => _videoPlaying;
+
   /// Closes the popup if it is open (used by the one-time guide demo).
   static void closeIfOpen() {
     if (_isOpen) Get.back();
@@ -43,6 +48,7 @@ class TemplatePeekPreview {
   }) async {
     if (_isOpen || item.image.isEmpty) return;
     _isOpen = true;
+    _videoPlaying = false;
     HapticFeedback.mediumImpact();
     final params = {
       'template': item.id,
@@ -92,6 +98,7 @@ class TemplatePeekPreview {
       ),
     );
     _isOpen = false;
+    _videoPlaying = false;
     if (result == 'generate') {
       LogEventManager.logEvent('template_preview_generate_click', params);
       onGenerate();
@@ -396,6 +403,7 @@ class _PeekVideoState extends State<_PeekVideo> {
     if (c == null || _showVideo) return;
     if (c.value.isPlaying && c.value.position > Duration.zero) {
       c.removeListener(_onFrame);
+      TemplatePeekPreview._videoPlaying = true;
       if (mounted) setState(() => _showVideo = true);
     }
   }

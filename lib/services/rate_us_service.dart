@@ -6,6 +6,7 @@ import '../controllers/settings/settings_controller.dart';
 import '../data/models/rate_us_config_model.dart';
 import '../utils/pref_service.dart';
 import '../utils/rate_us_sheet.dart';
+import 'ad_service/ad_services.dart';
 import 'remote_config_service.dart';
 
 class RateUsService {
@@ -92,6 +93,13 @@ class RateUsService {
     }
   }
 
+  /// Save that must not show the sheet (already asked on this result):
+  /// keeps the save counter right.
+  static Future<void> countSaveOnly() async {
+    final next = PrefService.getInt(PrefService.rateUsSaveCount) + 1;
+    await PrefService.setValue(PrefService.rateUsSaveCount, next);
+  }
+
   /// Call after a successful creation save. Increments save counter.
   static Future<void> maybeShowForSave() async {
     final config = _config;
@@ -139,6 +147,75 @@ class RateUsService {
     }
     if (!canShowAutomaticPrompt()) return;
     await show(source: RateUsSheetSource.result);
+  }
+
+  /// Result screen of a finished generation (new job: Generate,
+  /// Regenerate, More like this, Try again, or opened from the "ready"
+  /// notification). Each job counts once; shows the sheet when the count
+  /// matches `generation_trigger_counts` / `generation_repeat_interval`,
+  /// after `show_on_result_delay_ms`, never over a full-screen ad.
+  ///
+  /// [isStillVisible]: false once the user left the result screen (then
+  /// nothing shows). Returns true when the sheet was shown.
+  static Future<bool> maybeShowForGeneration({
+    required String jobId,
+    required bool Function() isStillVisible,
+  }) async {
+    if (jobId.isEmpty) return false;
+    final config = _config;
+    if (!config.enabled || !config.generationTriggerCountsShow) {
+      if (kDebugMode) {
+        debugPrint(
+          '⭐ [RateUs] generation prompt skipped '
+          'enabled=${config.enabled} '
+          'show=${config.generationTriggerCountsShow}',
+        );
+      }
+      return false;
+    }
+
+    // Count this job once (back / reopen of the same result: no count).
+    final counted = List<String>.from(
+      PrefService.getStringList(PrefService.rateUsCountedJobIds),
+    );
+    if (counted.contains(jobId)) return false;
+    counted.add(jobId);
+    if (counted.length > 50) counted.removeRange(0, counted.length - 50);
+    await PrefService.setValue(PrefService.rateUsCountedJobIds, counted);
+    final next = PrefService.getInt(PrefService.rateUsGenerationCount) + 1;
+    await PrefService.setValue(PrefService.rateUsGenerationCount, next);
+
+    final match = RateUsConfig.matchesCount(
+      count: next,
+      triggers: config.generationTriggerCounts,
+      repeatInterval: config.generationRepeatInterval,
+    );
+    if (kDebugMode) {
+      debugPrint(
+        '⭐ [RateUs] generation check count=$next match=$match '
+        'triggers=${config.generationTriggerCounts} '
+        'interval=${config.generationRepeatInterval}',
+      );
+    }
+    if (!match) return false;
+
+    // Let the user see the result first.
+    await Future.delayed(Duration(milliseconds: config.showOnResultDelayMs));
+
+    // Wait (up to ~30 s) while an ad / other sheet / dialog is on screen.
+    for (var i = 0; i < 60; i++) {
+      if (!isStillVisible()) return false;
+      final blocked =
+          ADService.isAnyFullScreenAdShowing ||
+          Get.isBottomSheetOpen == true ||
+          Get.isDialogOpen == true;
+      if (!blocked) break;
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+    if (!isStillVisible() || !canShowAutomaticPrompt()) return false;
+    if (ADService.isAnyFullScreenAdShowing) return false;
+    await show(source: RateUsSheetSource.generation);
+    return true;
   }
 
   static Future<void> show({

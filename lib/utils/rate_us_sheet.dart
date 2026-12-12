@@ -10,7 +10,7 @@ import '../constant/app_strings.dart';
 import 'common_button.dart';
 import 'common_text.dart';
 
-enum RateUsSheetSource { settings, result, session, save }
+enum RateUsSheetSource { settings, result, session, save, generation }
 
 class RateUsSheet {
   RateUsSheet._();
@@ -21,6 +21,11 @@ class RateUsSheet {
     // Stars at or above this → "Rate App" (store); below → feedback.
     int highRatingThreshold = 4,
   }) async {
+    // Own event too, to see in Firebase how many prompts come after a
+    // generation (the shared rate_us_* events below stay as before).
+    if (source == RateUsSheetSource.generation) {
+      LogEventManager.logEvent('rate_us_generation_show');
+    }
     switch (source) {
       case RateUsSheetSource.settings:
         LogEventManager.logSettingsRateUsSheetShow();
@@ -30,6 +35,7 @@ class RateUsSheet {
         break;
       case RateUsSheetSource.session:
       case RateUsSheetSource.save:
+      case RateUsSheetSource.generation:
         LogEventManager.logRateUsBottomSheetShow();
         break;
     }
@@ -227,6 +233,7 @@ class RateUsSheet {
         break;
       case RateUsSheetSource.session:
       case RateUsSheetSource.save:
+      case RateUsSheetSource.generation:
         LogEventManager.logRateUsCloseClick();
         break;
     }
@@ -242,6 +249,7 @@ class RateUsSheet {
         break;
       case RateUsSheetSource.session:
       case RateUsSheetSource.save:
+      case RateUsSheetSource.generation:
         LogEventManager.logRateUsStarSelect(starCount: stars);
         break;
     }
@@ -257,6 +265,7 @@ class RateUsSheet {
         break;
       case RateUsSheetSource.session:
       case RateUsSheetSource.save:
+      case RateUsSheetSource.generation:
         LogEventManager.logRateUsSubmitClick(starCount: stars);
         break;
     }

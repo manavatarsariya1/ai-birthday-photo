@@ -37,6 +37,11 @@ class PrefService {
 
   // Rate Us prompts
   static const String rateUsSaveCount = 'rate_us_save_count';
+
+  /// Finished generations whose result was shown (Rate Us trigger) and
+  /// the last job ids already counted (each job counts once).
+  static const String rateUsGenerationCount = 'rate_us_generation_count';
+  static const String rateUsCountedJobIds = 'rate_us_counted_job_ids';
   static const String rateUsHasHighRated = 'rate_us_has_high_rated';
   static const String rateUsHasLowRated = 'rate_us_has_low_rated';
 
@@ -92,6 +97,10 @@ class PrefService {
 
   static double getDouble(String key, {double defaultValue = 0.0}) {
     return _prefs?.getDouble(key) ?? defaultValue;
+  }
+
+  static List<String> getStringList(String key) {
+    return _prefs?.getStringList(key) ?? const [];
   }
 
   // Setters

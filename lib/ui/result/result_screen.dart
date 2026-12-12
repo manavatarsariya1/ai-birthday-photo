@@ -97,6 +97,25 @@ class _ResultScreenState extends State<ResultScreen>
   bool _isSharing = false;
   late final AnimationController _panController;
 
+  /// Rate Us already shown on this visit (generation trigger): like / save
+  /// don't show it a second time.
+  bool _rateUsShownHere = false;
+
+  /// Rate Us after N generations (rate_us_config generation_* keys).
+  Future<void> _maybeRateUsForGeneration(String jobId) async {
+    final shown = await RateUsService.maybeShowForGeneration(
+      jobId: jobId,
+      isStillVisible: () {
+        if (!mounted) return false;
+        // Still here: on top, or only a dialog / sheet over it.
+        return (ModalRoute.of(context)?.isCurrent ?? false) ||
+            Get.isDialogOpen == true ||
+            Get.isBottomSheetOpen == true;
+      },
+    );
+    if (shown) _rateUsShownHere = true;
+  }
+
   /// "Leave Without Saving?" dialog clicks.
   static const String _leaveDialog = 'result_leave_dialog';
   late final Animation<Alignment> _afterAlignmentAnim;
@@ -163,7 +182,7 @@ class _ResultScreenState extends State<ResultScreen>
 
     if (!mounted) return;
     if (reaction == 'like') {
-      await RateUsService.maybeShowForLike();
+      if (!_rateUsShownHere) await RateUsService.maybeShowForLike();
     } else if (reaction == 'dislike') {
       _openFeedbackFromResult();
     }
@@ -181,7 +200,10 @@ class _ResultScreenState extends State<ResultScreen>
     super.initState();
     // Saved to Creations automatically: seen now, no "New" badge.
     final jobId = widget.jobId ?? '';
-    if (jobId.isNotEmpty) CreationController.markSeen(jobId);
+    if (jobId.isNotEmpty) {
+      CreationController.markSeen(jobId);
+      _maybeRateUsForGeneration(jobId);
+    }
     _panController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2400),
@@ -252,7 +274,12 @@ class _ResultScreenState extends State<ResultScreen>
                   : AppStrings.photoSavedToGallery);
         AppToast.showSuccess(toast);
         if (!openDownload) return true;
-        await RateUsService.maybeShowForSave();
+        if (_rateUsShownHere) {
+          // Already asked on this visit: only count the save.
+          await RateUsService.countSaveOnly();
+        } else {
+          await RateUsService.maybeShowForSave();
+        }
         if (!mounted) return true;
         // Saved: open the Download screen (its Back / Home go to Home).
         Get.off(() => SavedMediaScreen(item: savedItem));

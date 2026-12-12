@@ -7,6 +7,10 @@ class RateUsConfig {
   final List<int> saveTriggerCounts;
   final int saveRepeatInterval;
   final bool likePhotoShow;
+  final bool generationTriggerCountsShow;
+  final List<int> generationTriggerCounts;
+  final int generationRepeatInterval;
+  final int showOnResultDelayMs;
   final int highRatingThreshold;
   final String highRatingAction;
   final String lowRatingAction;
@@ -23,6 +27,10 @@ class RateUsConfig {
     this.saveTriggerCounts = const [3, 6],
     this.saveRepeatInterval = 3,
     this.likePhotoShow = true,
+    this.generationTriggerCountsShow = true,
+    this.generationTriggerCounts = const [2, 5],
+    this.generationRepeatInterval = 5,
+    this.showOnResultDelayMs = 2000,
     this.highRatingThreshold = 4,
     this.highRatingAction = 'store',
     this.lowRatingAction = 'feedback',
@@ -97,6 +105,23 @@ class RateUsConfig {
         json['like_photo_show'] ?? json['likePhotoShow'],
         true,
       ),
+      generationTriggerCountsShow: flag(
+        json['generation_trigger_counts_show'] ??
+            json['generationTriggerCountsShow'],
+        true,
+      ),
+      generationTriggerCounts: intList(
+        json['generation_trigger_counts'] ?? json['generationTriggerCounts'],
+        const [2, 5],
+      ),
+      generationRepeatInterval: number(
+        json['generation_repeat_interval'] ?? json['generationRepeatInterval'],
+        5,
+      ).clamp(0, 1000),
+      showOnResultDelayMs: number(
+        json['show_on_result_delay_ms'] ?? json['showOnResultDelayMs'],
+        2000,
+      ).clamp(0, 60000),
       highRatingThreshold: number(
         json['high_rating_threshold'] ?? json['highRatingThreshold'],
         4,

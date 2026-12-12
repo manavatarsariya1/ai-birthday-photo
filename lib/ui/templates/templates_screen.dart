@@ -501,6 +501,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
       force: true,
       onDemoPreview: () => _openPreview(0, isDemo: true),
       onLongPress: () => _openPreview(0),
+      isVideoDemo: _isVideoUrl(widget.items.first.image),
     );
   }
 
@@ -608,6 +609,7 @@ class _CategoryGridState extends State<_CategoryGrid> {
             tileKey: _firstTileKey,
             onDemoPreview: () => _openPreview(0, isDemo: true),
             onLongPress: () => _openPreview(0),
+            isVideoDemo: _isVideoUrl(widget.items.first.image),
           );
       // Not shown now (e.g. a sheet was open): try again on a later frame.
       if (!shown) _guideScheduled = false;

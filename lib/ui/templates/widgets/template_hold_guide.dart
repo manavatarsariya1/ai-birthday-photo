@@ -51,6 +51,10 @@ class TemplateHoldGuide {
 
     /// Replay from the "?" button: shows even if already seen.
     bool force = false,
+
+    /// The demo template is a video: its preview stays open until the
+    /// video has really played a few seconds.
+    bool isVideoDemo = false,
   }) {
     if (isShowing || (!force && !shouldShow)) return false;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -83,6 +87,7 @@ class TemplateHoldGuide {
         isRouteCovered: () =>
             route != null && !route.isCurrent && !TemplatePeekPreview.isOpen,
         onDemoPreview: onDemoPreview,
+        isVideoDemo: isVideoDemo,
         onLongPress: () {
           dismiss(completed: true, action: 'hold');
           onLongPress();
@@ -125,7 +130,10 @@ class _HoldGuideOverlay extends StatefulWidget {
     required this.onLongPress,
     required this.onSkip,
     required this.onOutside,
+    this.isVideoDemo = false,
   });
+
+  final bool isVideoDemo;
 
   final Rect hole;
 
@@ -233,15 +241,40 @@ class _HoldGuideOverlayState extends State<_HoldGuideOverlay>
     if (!await _wait(700)) return;
     _set(_Phase.preview);
     widget.onDemoPreview();
-    // Keep it open ~1.9s, or less if the user closes it first.
-    for (var i = 0; i < 19; i++) {
-      if (!await _wait(100)) return;
-      if (i > 2 && !TemplatePeekPreview.isOpen) break;
+    if (widget.isVideoDemo) {
+      // Video: wait for it to really start (up to 6s on a slow network),
+      // then let it play ~3.5s so the user sees it move. Stops early if
+      // the user closes the preview.
+      var playingTicks = 0;
+      for (var i = 0; i < 95; i++) {
+        if (!await _wait(100)) return;
+        if (i > 2 && !TemplatePeekPreview.isOpen) break;
+        if (TemplatePeekPreview.isVideoPlaying) {
+          if (++playingTicks >= 35) break;
+        } else if (i >= 60) {
+          break; // Never started: don't hold the guide forever.
+        }
+      }
+    } else {
+      // Photo / card: keep it open ~1.9s, or less if the user closes it.
+      for (var i = 0; i < 19; i++) {
+        if (!await _wait(100)) return;
+        if (i > 2 && !TemplatePeekPreview.isOpen) break;
+      }
     }
     TemplatePeekPreview.closeIfOpen();
-    _set(_Phase.release);
     TemplateHoldGuide.tilePressed.value = false;
-    _ring.reverse();
+    // Border back to empty at once (the guide is hidden now): no "un-fill"
+    // animation when it shows again. Filling it is the user's own hold.
+    _ring.stop();
+    _ring.value = 0;
+    // Show the guide again only once the popup has fully closed (its own
+    // 280 ms close animation), so two dark layers never animate together.
+    for (var i = 0; i < 20 && TemplatePeekPreview.isOpen; i++) {
+      if (!await _wait(50)) return;
+    }
+    if (!await _wait(300)) return;
+    _set(_Phase.release);
     if (!await _wait(350)) return;
     _set(_Phase.yourTurn);
   }
@@ -257,8 +290,23 @@ class _HoldGuideOverlayState extends State<_HoldGuideOverlay>
   @override
   Widget build(BuildContext context) {
     // The real preview popup is on screen (it has its own dark backdrop):
-    // step aside so its buttons work whatever the overlay order is.
-    if (_phase == _Phase.preview) return const SizedBox.shrink();
+    // the guide is hidden and lets every touch through, so the popup's
+    // buttons work whatever the overlay order is. It stays built (not
+    // removed), so coming back is one smooth fade — no rebuild, no replayed
+    // fade-in.
+    final hidden = _phase == _Phase.preview;
+    return IgnorePointer(
+      ignoring: hidden,
+      child: AnimatedOpacity(
+        opacity: hidden ? 0 : 1,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        child: _guideBody(context),
+      ),
+    );
+  }
+
+  Widget _guideBody(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     // The dark layer is cut exactly to the template (same 16 corner as the
